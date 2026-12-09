@@ -1,5 +1,5 @@
 // University stories: the right panel shows the campus of the university a student went to,
-// washed in that university's colour, with their testimonial card sliding in front. Every few
+// melting into a static Ambitio-warm wash at the edges, with their testimonial card in front. Every few
 // seconds the card slides on and the campus behind it crossfades to the next student's.
 //
 // Content: testimonials, names, photos and logos are the live website testimonials (Figma
@@ -18,7 +18,6 @@ const STORIES = [
     logoAlt: "University of Cambridge Judge Business School",
     photo: "assets/stories/cambridge.jpg",
     focus: "50% 45%",
-    tint: "#a3c1ad",   // Cambridge blue
     credit: "Placeholder photo: Sandra Humphrey, CC BY-SA 2.0",
   },
   {
@@ -30,7 +29,6 @@ const STORIES = [
     logoAlt: "Max Planck Institute for Terrestrial Microbiology",
     photo: "assets/stories/max-planck.jpg",
     focus: "88% 30%",
-    tint: "#006c66",   // Max Planck green
     credit: "Placeholder photo: Aram M, public domain",
   },
   {
@@ -42,7 +40,6 @@ const STORIES = [
     logoAlt: "University of Essex",
     photo: "assets/stories/essex.jpg",
     focus: "55% 50%",
-    tint: "#7f8f6a",   // taken from the campus photo; confirm the Essex brand colour
     credit: "Placeholder photo: John Ben Hall, CC BY-SA 4.0",
   },
 ];
@@ -62,7 +59,6 @@ document.querySelectorAll("[data-stories]").forEach((root) => {
   const rail = root.querySelector(".stories__rail");
   const dots = root.querySelector(".stories__dots");
   const credit = root.querySelector(".stories__credit");
-  const toggle = root.querySelector(".stories__toggle");
   const n = STORIES.length;
 
   // Campus scenes, one per story.
@@ -100,22 +96,21 @@ document.querySelectorAll("[data-stories]").forEach((root) => {
     const logo = el("img", "story-card__logo", { src: s.logo, alt: s.logoAlt });
     author.append(avatar, who, logo);
     card.append(quote, author);
-    card.style.setProperty("--card-tint", s.tint);
     card.addEventListener("click", () => { const o = offsetOf(k); if (o) go(cur + o, true); });
     rail.append(card);
     return card;
   });
 
-  // Dots: one per story, each a real button. The current one fills over the story's duration.
+  // Dots: one per story, each a real button; the current one is larger and filled.
   const dotEls = STORIES.map((s, i) => {
     const b = el("button", "stories__dot", { type: "button", "aria-label": `Show story ${i + 1} of ${n}: ${s.name}` });
     b.addEventListener("click", () => goToStory(i, true));
-    dots.insertBefore(b, toggle);
+    dots.append(b);
     return b;
   });
 
   let cur = 0;          // current slot
-  let timer = 0, started = 0, left = DURATION, paused = false, hold = false;
+  let timer = 0, started = 0, left = DURATION, hold = false;
   const storyOf = (slot) => slots[((slot % m) + m) % m];
   const offsetOf = (k) => {
     const half = Math.floor(m / 2);
@@ -135,14 +130,13 @@ document.querySelectorAll("[data-stories]").forEach((root) => {
     });
     sceneEls.forEach((s, i) => s.classList.toggle("is-current", i === si));
     dotEls.forEach((d, i) => { d.classList.toggle("is-current", i === si); d.setAttribute("aria-current", i === si ? "true" : "false"); });
-    root.style.setProperty("--tint", STORIES[si].tint);
     credit.textContent = STORIES[si].credit;
   };
 
-  // ---------- autoplay (paused on hover, focus, hidden tab, reduced motion, or the toggle) ----------
+  // ---------- autoplay (paused on hover, focus, a hidden tab, or reduced motion) ----------
   const schedule = () => {
     clearTimeout(timer);
-    const stop = paused || hold || document.hidden || reduce.matches;
+    const stop = hold || document.hidden || reduce.matches;
     root.classList.toggle("is-paused", stop);
     if (stop) return;
     started = performance.now();
@@ -152,17 +146,11 @@ document.querySelectorAll("[data-stories]").forEach((root) => {
     if (!root.classList.contains("is-paused")) left = Math.max(400, left - (performance.now() - started));
     clearTimeout(timer);
   };
-  const restartProgress = () => {
-    left = DURATION;
-    root.style.setProperty("--dur", `${DURATION}ms`);
-    dotEls.forEach((d) => { d.classList.remove("is-running"); void d.offsetWidth; });
-    dotEls[storyOf(cur)].classList.add("is-running");
-  };
 
   const go = (slot, user = false) => {
     cur = ((slot % m) + m) % m;
     render();
-    restartProgress();
+    left = DURATION;
     if (user) root.classList.add("was-touched");
     schedule();
   };
@@ -181,14 +169,6 @@ document.querySelectorAll("[data-stories]").forEach((root) => {
   document.addEventListener("visibilitychange", () => { if (document.hidden) freeze(); schedule(); });
   reduce.addEventListener?.("change", schedule);
 
-  toggle.addEventListener("click", () => {
-    if (!paused) freeze();
-    paused = !paused;
-    toggle.setAttribute("aria-pressed", String(paused));
-    toggle.setAttribute("aria-label", paused ? "Play stories" : "Pause stories");
-    schedule();
-  });
-
   // Keyboard and swipe.
   root.addEventListener("keydown", (e) => {
     if (e.key === "ArrowRight") { e.preventDefault(); go(cur + 1, true); }
@@ -203,7 +183,6 @@ document.querySelectorAll("[data-stories]").forEach((root) => {
   });
 
   render();
-  restartProgress();
   // Let the first frame paint without transitions, then enable them.
   requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add("is-live")));
   setTimeout(() => root.classList.add("is-live"), 300);

@@ -1,84 +1,91 @@
 /* Concept · University stories. Builds on split.css + showcase.css (page, logo, panel frame).
-   The right panel is the campus of the university a student went to, washed in that
-   university's colour, with frosted edges. Their testimonial card sits in front and slides on
-   every few seconds while the campus crossfades behind it.
-   Card anatomy is the website testimonial card (Figma "Website" page): Host Grotesk quote,
-   dashed divider, 40px round avatar, Medium name, grey secondary line, university logo. */
+   The right panel is the campus of the university a student went to. Its edges blur and melt
+   into a static warm wash from the Ambitio palette (the same blush/peach family as the fluid on
+   the other variants). Their testimonial card sits in front and slides on every few seconds
+   while the campus crossfades behind it.
+   Card anatomy is the website testimonial card (Figma "Website" page): white card, #efe7e2
+   stroke, Host Grotesk quote, dashed divider, 40px round avatar, Medium name, grey secondary
+   line, university logo. */
 
-@property --tint { syntax: "<color>"; inherits: true; initial-value: #a3c1ad; }
+/* A slightly narrower panel than the other showcases, so the form keeps the room. */
+.stories-page .showcase__page { grid-template-columns: minmax(0, 1fr) clamp(440px, 41%, 620px); }
 
 .stories {
-  --tint: #a3c1ad;
-  --dur: 7000ms;
-  --card-w: min(78%, 560px);
+  --card-w: min(80%, 460px);
   --gap: 16px;
-  background: #e9ece8;
-  border-color: rgba(0, 0, 0, 0.05);
-  transition: --tint 1400ms var(--ease);
+  --side: 0.9;              /* side cards are drawn at 90% of the centre card */
+  background: #fcefea;
+  border-color: #efe7e4;
 }
 
 /* ---------- Campus scenes ---------- */
-.stories__scenes, .stories__blur, .stories__tint { position: absolute; inset: 0; pointer-events: none; }
+.stories__scenes, .stories__blur, .stories__wash { position: absolute; inset: 0; pointer-events: none; }
 .stories__scene { position: absolute; inset: 0; opacity: 0; transition: opacity 1400ms var(--ease); }
 .stories__scene.is-current.is-decoded { opacity: 1; }
 .stories__scene img {
   width: 100%; height: 100%; object-fit: cover; display: block;
-  transform: scale(1.08);
+  transform: scale(1.06);
   transition: transform 9000ms cubic-bezier(0.2, 0, 0, 1);
 }
 /* A slow push-in while a campus is on screen. */
 .stories__scene.is-current img { transform: scale(1); }
 
-/* Frosted edges: a heavy blur that takes over the lower half (where the cards sit) and creeps
-   in from the sides and top, so the campus reads sharp in the middle and melts at the frame. */
+/* Soft edges: the photo blurs out towards the frame and through the lower half, where the
+   cards sit, so the campus stays sharp in the middle. */
 .stories__blur {
-  -webkit-backdrop-filter: blur(26px) saturate(1.15); backdrop-filter: blur(26px) saturate(1.15);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 40%, #000 74%), radial-gradient(125% 92% at 50% 34%, transparent 58%, #000 100%);
-  mask-image: linear-gradient(to bottom, transparent 40%, #000 74%), radial-gradient(125% 92% at 50% 34%, transparent 58%, #000 100%);
+  -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 42%, #000 76%), radial-gradient(125% 92% at 50% 34%, transparent 60%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 42%, #000 76%), radial-gradient(125% 92% at 50% 34%, transparent 60%, #000 100%);
   -webkit-mask-composite: source-over; mask-composite: add;
 }
 
-/* The university's colour: a soft wash at the edges and a deeper pool behind the cards. */
-.stories__tint {
+/* Static brand wash: cream at the edges, settling into blush and a faint rose glow at the
+   bottom. It stays the same for every university, so the panel always feels like Ambitio. */
+.stories__wash {
   background:
-    radial-gradient(130% 90% at 50% 30%, transparent 50%, color-mix(in srgb, var(--tint) 42%, transparent) 100%),
-    linear-gradient(to bottom, transparent 34%, color-mix(in srgb, var(--tint) 34%, transparent) 60%, color-mix(in srgb, var(--tint) 62%, #fff) 100%);
+    radial-gradient(90% 42% at 50% 100%, rgba(242, 167, 163, 0.5) 0%, rgba(246, 191, 156, 0.22) 50%, transparent 78%),
+    radial-gradient(130% 95% at 50% 30%, transparent 56%, rgba(255, 249, 246, 0.55) 100%),
+    linear-gradient(to bottom, transparent 34%, rgba(252, 239, 234, 0.5) 56%, rgba(252, 239, 234, 0.92) 78%, #fbe6de 100%);
 }
 
 /* Placeholder photo credit, quiet in the top corner. */
 .stories__credit {
   position: absolute; top: 14px; right: 16px; z-index: 2; margin: 0;
-  font-size: 10px; line-height: 1.3; color: rgba(255, 255, 255, 0.82);
+  font-size: 10px; line-height: 1.3; color: rgba(255, 255, 255, 0.85);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
   max-width: 60%; text-align: right;
 }
 
-/* ---------- Card rail ---------- */
+/* ---------- Card rail ----------
+   Every card shares one grid cell and stretches to it, so all cards are the same size (the
+   cell is as tall as the longest quote) and the side cards line up with the centre one. */
 .stories__rail {
-  position: absolute; left: 0; right: 0; bottom: 72px; z-index: 2;
-  display: grid; /* every card shares one cell: the rail is as tall as the tallest card */
+  position: absolute; left: 0; right: 0; bottom: 68px; z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* never wider than the panel, whatever the card's content */
   touch-action: pan-y;
 }
 .story-card {
-  grid-area: 1 / 1; align-self: end; justify-self: center;
+  grid-area: 1 / 1; align-self: stretch; justify-self: center;
   width: var(--card-w);
   margin: 0;
   padding: 24px 24px 20px;
-  border-radius: 20px;
-  background:
-    radial-gradient(70% 90% at 100% 100%, color-mix(in srgb, var(--card-tint, var(--tint)) 22%, transparent) 0%, transparent 70%),
-    rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.75);
-  box-shadow: 0 1px 2px rgba(33, 33, 33, 0.05), 0 12px 32px rgba(33, 33, 33, 0.12);
-  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-  display: flex; flex-direction: column; gap: 18px;
-  transform: translateX(calc(var(--o, 0) * (100% + var(--gap)))) scale(1);
-  opacity: 1;
+  border-radius: var(--radius-card);
+  background: #fff;
+  border: 1px solid #efe7e2;
+  box-shadow: 0 1px 2px rgba(74, 15, 13, 0.04), 0 12px 32px rgba(74, 15, 13, 0.1);
+  display: flex; flex-direction: column; gap: 20px;
+  transform-origin: 50% 50%;
+  /* Neighbours sit one card-width (at their own scale) plus a gap away, so the visible gap is
+     the same on both sides whatever the card width. */
+  transform: translateX(calc(var(--o, 0) * (50% + 50% * var(--side) + var(--gap)))) scale(var(--s, 1));
   cursor: default;
 }
-.stories.is-live .story-card { transition: transform 900ms var(--ease), opacity 700ms var(--ease), filter 700ms var(--ease); }
-.story-card.is-side { transform: translateX(calc(var(--o) * (100% + var(--gap)))) scale(0.94); opacity: 0.62; filter: saturate(0.85); cursor: pointer; }
-.story-card.is-away { transform: translateX(calc(var(--o) * (100% + var(--gap)))) scale(0.94); opacity: 0; }
+.stories.is-live .story-card { transition: transform 900ms var(--ease), opacity 600ms var(--ease), box-shadow 600ms var(--ease); }
+.story-card > * { transition: opacity 600ms var(--ease); }
+.story-card.is-side { --s: var(--side); cursor: pointer; box-shadow: 0 1px 2px rgba(74, 15, 13, 0.03), 0 8px 20px rgba(74, 15, 13, 0.06); }
+.story-card.is-side > * { opacity: 0.6; }
+.story-card.is-away { --s: var(--side); opacity: 0; }
 
 .story-card__quote {
   margin: 0;
@@ -87,81 +94,63 @@
 }
 .story-card__author {
   display: flex; align-items: center; gap: 12px;
+  margin-top: auto;           /* pinned to the bottom, so short quotes leave air above it */
   padding-top: 16px;
-  border-top: 1px dashed rgba(33, 33, 33, 0.12);
+  border-top: 1px dashed #e7dfda;
 }
 .story-card__avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex-shrink: 0; box-shadow: 0 0 0 1px #f3f3f3; }
 .story-card__who { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .story-card__name { font-size: 15px; line-height: 1.4; font-weight: 500; color: var(--ink); }
-.story-card__uni { font-size: 13px; line-height: 1.4; color: #7a7a7a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.story-card__uni { font-size: 13px; line-height: 1.4; color: var(--grey-500); text-wrap: pretty; }
 /* University logo in a light grey, just enough to sign the card. */
-.story-card__logo { height: 26px; width: auto; max-width: 38%; object-fit: contain; flex-shrink: 0; filter: grayscale(1); opacity: 0.38; }
+.story-card__logo { height: 26px; width: auto; max-width: 36%; object-fit: contain; flex-shrink: 0; filter: grayscale(1); opacity: 0.38; }
 
-/* ---------- Dots + pause ---------- */
+/* ---------- Dots ----------
+   Plain dots in a frosted pill; the current one is larger and filled. */
 .stories__dots {
   position: absolute; left: 50%; bottom: 24px; z-index: 2; transform: translateX(-50%);
-  display: flex; align-items: center; gap: 2px;
-  padding: 4px 6px;
+  display: flex; align-items: center;
+  padding: 3px 6px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.6);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
 }
 .stories__dot {
-  position: relative; width: 18px; height: 18px; padding: 0; border: 0; background: none; cursor: pointer;
-  display: grid; place-items: center;
+  width: 16px; height: 16px; padding: 0; border: 0; background: none; cursor: pointer;
+  display: grid; place-items: center; border-radius: 50%;
 }
 .stories__dot::before {
-  content: ""; width: 6px; height: 6px; border-radius: 3px; background: rgba(33, 33, 33, 0.22);
-  transition: width 400ms var(--ease), background 400ms var(--ease);
+  content: ""; width: 6px; height: 6px; border-radius: 50%; background: rgba(33, 33, 33, 0.22);
+  transition: width 300ms var(--ease), height 300ms var(--ease), background 300ms var(--ease);
 }
-.stories__dot.is-current { width: 30px; }
-.stories__dot.is-current::before { width: 22px; background: rgba(33, 33, 33, 0.16); }
-/* The current dot fills with the brand gradient over the story's duration. */
-.stories__dot::after {
-  content: ""; position: absolute; left: 4px; top: 6px; height: 6px; width: 22px; border-radius: 3px;
-  background: var(--brand-gradient); transform-origin: left; transform: scaleX(0); opacity: 0;
-}
-.stories__dot.is-current::after { opacity: 1; }
-.stories__dot.is-running::after { animation: stories-fill var(--dur) linear forwards; }
-.stories.is-paused .stories__dot::after { animation-play-state: paused; }
-.stories__dot:focus-visible, .stories__toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; border-radius: 6px; }
-
-.stories__toggle {
-  width: 22px; height: 18px; padding: 0; border: 0; background: none; cursor: pointer;
-  display: grid; place-items: center; color: rgba(33, 33, 33, 0.55);
-  margin-left: 2px;
-}
-.stories__toggle:hover { color: var(--ink); }
-.stories__toggle svg { width: 10px; height: 10px; }
-.stories__toggle .i-play { display: none; }
-.stories__toggle[aria-pressed="true"] .i-play { display: block; }
-.stories__toggle[aria-pressed="true"] .i-pause { display: none; }
-
-@keyframes stories-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.stories__dot:hover::before { background: rgba(33, 33, 33, 0.4); }
+.stories__dot.is-current::before { width: 8px; height: 8px; background: var(--ink); }
+.stories__dot:focus-visible { outline: 2px solid var(--ink); outline-offset: -1px; }
 
 /* Reduced motion: no push-in, no sliding, no autoplay (stories.js); crossfades stay short. */
 @media (prefers-reduced-motion: reduce) {
   .stories__scene img, .stories__scene.is-current img { transform: none; transition: none; }
   .stories.is-live .story-card { transition: opacity 200ms linear; }
   .stories__scene { transition: opacity 300ms linear; }
-  .stories__dot::after { display: none; }
-  .stories__toggle { display: none; }
 }
 
 /* Tablet */
 @media (max-width: 1100px) {
-  .stories { --card-w: 84%; }
-  .story-card__quote { font-size: 15px; }
+  .stories-page .showcase__page { grid-template-columns: minmax(0, 1fr) 44%; }
+  .stories { --card-w: 78%; --gap: 12px; }
+  .story-card { padding: 20px 20px 16px; gap: 16px; }
+  .story-card__quote { font-size: 15px; line-height: 1.5; }
 }
 
 /* Mobile: the panel becomes a card under the form, tall enough for a quote. */
 @media (max-width: 860px) {
-  .stories { --card-w: 86%; --gap: 12px; height: 560px; }
+  .stories-page .showcase__page { grid-template-columns: 1fr; }
+  .stories { --card-w: 84%; --gap: 12px; height: 580px; }
   .stories__rail { bottom: 60px; }
-  .stories__dots { bottom: 18px; }
-  .story-card { padding: 20px 20px 16px; gap: 14px; border-radius: 18px; }
+  .stories__dots { bottom: 20px; }
+  .story-card { padding: 20px 20px 16px; gap: 14px; }
   .story-card__quote { font-size: 14.5px; line-height: 1.5; }
   .story-card__author { padding-top: 14px; }
-  .story-card__logo { height: 22px; }
+  .story-card__logo { height: 20px; max-width: 24%; }
 }

@@ -8,13 +8,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/stories/cambridge.jpg">
-  <link rel="stylesheet" href="styles/tokens.css?v=19">
-  <link rel="stylesheet" href="styles/components.css?v=19">
-  <link rel="stylesheet" href="styles/split.css?v=19">
-  <link rel="stylesheet" href="styles/showcase.css?v=19">
-  <link rel="stylesheet" href="styles/stories.css?v=19">
+  <link rel="stylesheet" href="styles/tokens.css?v=20">
+  <link rel="stylesheet" href="styles/components.css?v=20">
+  <link rel="stylesheet" href="styles/split.css?v=20">
+  <link rel="stylesheet" href="styles/showcase.css?v=20">
+  <link rel="stylesheet" href="styles/stories.css?v=20">
 </head>
-<body class="split showcase">
+<body class="split showcase stories-page">
   <!-- Concept: university stories (sketch + carousel reference, built on Figma 10108:441830's layout).
        Testimonials are the website ones, marked "confirm before use" in Figma.
        Campus photos are placeholders; see assets/stories/CREDITS.md. -->
@@ -28,19 +28,14 @@
     <aside class="showcase__panel stories" data-stories aria-roledescription="carousel" aria-label="Student stories">
       <div class="stories__scenes" aria-hidden="true"></div>
       <div class="stories__blur" aria-hidden="true"></div>
-      <div class="stories__tint" aria-hidden="true"></div>
+      <div class="stories__wash" aria-hidden="true"></div>
       <p class="stories__credit"></p>
       <div class="stories__rail" aria-live="polite"></div>
-      <div class="stories__dots">
-        <button class="stories__toggle" type="button" aria-pressed="false" aria-label="Pause stories">
-          <svg class="i-pause" viewBox="0 0 10 10" aria-hidden="true"><rect x="1.5" y="1" width="2.4" height="8" rx="0.8" fill="currentColor"/><rect x="6.1" y="1" width="2.4" height="8" rx="0.8" fill="currentColor"/></svg>
-          <svg class="i-play" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.2 1.3v7.4c0 .5.6.8 1 .5l5.6-3.7a.6.6 0 0 0 0-1L3.2.8c-.4-.3-1 0-1 .5z" fill="currentColor"/></svg>
-        </button>
-      </div>
+      <div class="stories__dots" role="group" aria-label="Choose a story"></div>
     </aside>
   </main>
 
-  <script type="module" src="scripts/signup-form.js?v=19"></script>
-  <script type="module" src="scripts/stories.js?v=19"></script>
+  <script type="module" src="scripts/signup-form.js?v=20"></script>
+  <script type="module" src="scripts/stories.js?v=20"></script>
 </body>
 </html>
