@@ -18,7 +18,7 @@ const icons = {
 export const logoMarkup = (wordOnly = false) => `
   <a class="logo${wordOnly ? " logo--word-only" : ""}" href="#" aria-label="Ambitio home">
     ${wordOnly ? "" : '<span class="logo__mark"><img src="assets/ambitio-a.svg" alt=""></span>'}
-    <img class="logo__word" src="assets/ambitio-wordmark.svg" alt="Ambitio">
+    <img class="logo__word" src="assets/${wordOnly ? "ambitio-wordmark-dot.svg" : "ambitio-wordmark.svg"}" alt="Ambitio">
   </a>`;
 
 const segments = () =>
