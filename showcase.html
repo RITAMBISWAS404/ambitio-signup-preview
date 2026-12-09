@@ -7,11 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" href="assets/dashboard-shortlist-builder@3x.png?v=16">
-  <link rel="stylesheet" href="styles/tokens.css?v=16">
-  <link rel="stylesheet" href="styles/components.css?v=16">
-  <link rel="stylesheet" href="styles/split.css?v=16">
-  <link rel="stylesheet" href="styles/showcase.css?v=16">
+  <link rel="preload" as="image" href="assets/dashboard-shortlist-builder@3x.png?v=17">
+  <script>document.documentElement.classList.add("js")</script>
+  <link rel="stylesheet" href="styles/tokens.css?v=17">
+  <link rel="stylesheet" href="styles/components.css?v=17">
+  <link rel="stylesheet" href="styles/split.css?v=17">
+  <link rel="stylesheet" href="styles/showcase.css?v=17">
 </head>
 <body class="split showcase">
   <!-- Figma 10105:430997 · Onboarding Exploration 10 | Testimonial + Dashboard -->
@@ -24,9 +25,10 @@
 
     <aside class="showcase__panel" data-showcase>
       <div class="showcase__stage" aria-hidden="true">
-        <div class="showcase__glow"><img src="assets/showcase-glow.svg?v=16" alt=""></div>
-        <img class="showcase__dashboard" src="assets/dashboard-shortlist-builder@3x.png?v=16" alt="" width="2891" height="1756" decoding="async">
-        <div class="showcase__fade"></div>
+        <div class="showcase__field" data-lava="showcase">
+          <div class="showcase__glow"><img src="assets/showcase-glow.svg?v=17" alt=""></div>
+        </div>
+        <div class="showcase__dashboard"><img class="showcase__shot" src="assets/dashboard-shortlist-builder@3x.png?v=17" alt="" width="2852" height="1717"></div>
       </div>
       <div class="showcase__content">
         <p class="showcase__pill">Feature spotlight</p>
@@ -41,7 +43,8 @@
     </aside>
   </main>
 
-  <script type="module" src="scripts/signup-form.js?v=16"></script>
-  <script type="module" src="scripts/showcase.js?v=16"></script>
+  <script type="module" src="scripts/signup-form.js?v=17"></script>
+  <script type="module" src="scripts/lava.js?v=17"></script>
+  <script type="module" src="scripts/showcase.js?v=17"></script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 /* Exploration 10 · Dashboard showcase (Figma 10105:430997). Builds on split.css.
    Form on the left, a showcase panel on the right with the Shortlist Builder dashboard
-   bleeding off the right edge, a warm glow behind it and a feature caption on a soft fade.
+   bleeding off the right edge. Behind it, the same interactive fluid as the split variants
+   lives in the top band and melts into white; the feature caption sits on a short white fade.
    Panel geometry is in container units so the composition scales with the panel:
    1cqw = 1% of the panel width (704px in the frame). */
 
@@ -17,7 +18,7 @@
   margin: 16px 16px 16px 0;
   border-radius: var(--radius-panel);
   border: 1px solid #efe7e4;
-  background: linear-gradient(175deg, #fffbf9 0%, #ffffff 55%);
+  background: #fff;
   overflow: hidden;
   isolation: isolate;
   container-type: inline-size;
@@ -25,42 +26,60 @@
 }
 .showcase__stage { position: absolute; inset: 0; z-index: 0; }
 
+/* Fluid band (scripts/lava.js, preset "showcase"). Full colour across the top, then a long,
+   eased mask so it dissolves into the white panel well before the caption. */
+.showcase__field {
+  position: absolute; left: 0; right: 0; top: 0; height: 64%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 28%, rgba(0, 0, 0, 0.55) 58%, rgba(0, 0, 0, 0.15) 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 28%, rgba(0, 0, 0, 0.55) 58%, rgba(0, 0, 0, 0.15) 82%, transparent 100%);
+}
+/* Static fallback (no JS or no WebGL): the Figma glow, flipped as in the frame. */
 .showcase__glow {
-  /* Figma flips this glow vertically and parks it across the top edge of the panel. */
   position: absolute;
   left: -23.42cqw; top: -46.92cqw; width: 146.9cqw;
   pointer-events: none;
-  transform: translate3d(var(--gx, 0px), var(--gy, 0px), 0);
-  transform-origin: 50% 70%;
-  animation: showcase-breathe 14s ease-in-out infinite alternate;
 }
 .showcase__glow img { display: block; width: 100%; height: auto; max-width: none; transform: scaleY(-1); }
+.showcase__field:has(canvas) .showcase__glow { display: none; }
 
 .showcase__dashboard {
+  /* Frame 950.4 x 572 at (60, 103) in the 704px panel, radius 19.8, with Figma's 6.6px outside
+     stroke in white at 70%. The bezel is this wrapper's padding, so it is a frosted rim that lets
+     the fluid tint through (outer radius 19.8 + 6.6). */
   position: absolute;
-  /* The export includes the 6.6px bezel rim, so it starts 6.6px up and left of the frame. */
-  left: 7.585cqw; top: 13.69cqw; width: 136.88cqw; height: auto;
-  max-width: none;
+  left: 7.585cqw; top: 13.69cqw; width: 136.875cqw;
+  padding: 0.9375cqw;
   border-radius: 3.75cqw;
-  filter: drop-shadow(0 0.3cqw 1.25cqw rgba(74, 15, 13, 0.08)) drop-shadow(0 4.7cqw 7.8cqw rgba(74, 15, 13, 0.12));
+  background: rgba(255, 255, 255, 0.7);
+  /* box-shadow, not filter: drop-shadow. The bezel is a plain rounded rect so the result is the
+     same, and a filter here makes Chromium intermittently skip painting the downscaled image. */
+  box-shadow: 0 0.3125cqw 1.25cqw rgba(74, 15, 13, 0.08), 0 4.6875cqw 9.375cqw rgba(74, 15, 13, 0.16);
   transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0);
-  animation: showcase-rise 1100ms var(--ease) both;
-  will-change: transform;
 }
-
-/* Soft fade that settles the dashboard into the caption area. */
-.showcase__fade {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 40.4%;
-  background: linear-gradient(to bottom, rgba(245, 245, 245, 0) 26%, #f5f5f5 51%);
-  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 22%);
-}
+/* The entrance waits for the PNG to decode (showcase.js adds .is-ready); animating while it is
+   still decoding can leave Chromium holding an empty tile. Without JS it simply shows. */
+.js .showcase__dashboard:not(.is-ready) { opacity: 0; }
+.showcase__dashboard.is-ready { animation: showcase-rise 1100ms var(--ease) both; }
+.showcase__shot { display: block; width: 100%; height: auto; max-width: none; border-radius: 2.8125cqw; }
 
 .showcase__content {
-  position: absolute; left: 40px; right: 40px; bottom: 40px; z-index: 1;
+  --inset: 40px;
+  --ramp: 64px;  /* how far the fade reaches above the pill */
+  position: absolute; left: var(--inset); right: var(--inset); bottom: var(--inset); z-index: 1;
   display: flex; flex-direction: column; align-items: flex-start; gap: 12px;
-  animation: showcase-fade-up 900ms 240ms var(--ease) both;
+}
+.showcase__content > * { animation: showcase-fade-up 900ms 240ms var(--ease) both; }
+/* The fade is sized by the caption itself: a short ramp above the pill, solid white under the
+   text, so the type always reads and the dashboard stays visible above it. */
+.showcase__content::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  left: calc(var(--inset) * -1); right: calc(var(--inset) * -1);
+  bottom: calc(var(--inset) * -1); top: calc(var(--ramp) * -1);
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0) 0, rgba(255, 255, 255, 0.86) calc(var(--ramp) * 0.7), #fff calc(var(--ramp) + 8px));
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--ramp));
+  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--ramp));
 }
 .showcase__pill {
   margin: 0;
@@ -93,16 +112,12 @@
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: none; }
 }
-@keyframes showcase-breathe {
-  from { opacity: 0.9; scale: 1; }
-  to { opacity: 1; scale: 1.04; }
-}
 
 /* Tablet: keep both columns, let the panel breathe a little narrower. */
 @media (max-width: 1100px) {
   .showcase__page { grid-template-columns: 1fr 1fr; }
   .showcase__title { font-size: 21px; }
-  .showcase__content { left: 28px; right: 28px; bottom: 28px; }
+  .showcase__content { --inset: 28px; }
 }
 
 /* Mobile: account first, the showcase becomes a card below it. */
@@ -112,8 +127,8 @@
   .showcase__logo { top: 24px; left: 20px; }
   .showcase__panel { margin: 0 12px 12px; min-height: 0; height: 440px; border-radius: 20px; }
   .showcase__dashboard { top: 8cqw; }
-  .showcase__fade { height: 52%; }
-  .showcase__content { left: 20px; right: 20px; bottom: 20px; }
+  .showcase__field { height: 70%; }
+  .showcase__content { --inset: 20px; --ramp: 48px; }
   .showcase__title { font-size: 19px; }
   .showcase__desc { font-size: 14px; }
   .showcase__dots { display: none; }

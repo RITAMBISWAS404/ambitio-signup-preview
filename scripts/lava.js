@@ -46,6 +46,20 @@ const PRESETS = {
       [0.78, 0.24, 0.11, "#ebe2ec", 0.05, 0.8],
     ],
   },
+  // Exploration 10, Figma 10105:431036: the amber-to-brand-red glow behind the dashboard,
+  // softened by a white core. Lives in the top band of the panel; CSS masks it into white.
+  showcase: {
+    base: ["#fcefea", "#fff9f6"], blur: 34, push: 0.6,
+    blobs: [
+      [0.16, 0.30, 0.20, "#f2a7a3", 0.06, 0.0],
+      [0.40, 0.22, 0.18, "#f6bf9c", 0.06, 1.5],
+      [0.64, 0.30, 0.19, "#f4aaa6", 0.06, 2.9],
+      [0.88, 0.24, 0.18, "#fad3a6", 0.06, 4.2],
+      [0.30, 0.48, 0.14, "#fbe0cc", 0.05, 2.2],
+      [0.74, 0.50, 0.14, "#f9d7d2", 0.05, 5.0],
+      [0.52, 0.42, 0.13, "#fff6f1", 0.04, 3.6],
+    ],
+  },
   // Figma 10108:438803: a ring of wax around a pale core, with honey and butter-yellow.
   lava: {
     base: ["#fbf7f6", "#fbf7f6"], blur: 36, push: 0.6,
