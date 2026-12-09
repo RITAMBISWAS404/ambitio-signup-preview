@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ambitio signup · Dashboard showcase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="assets/dashboard-shortlist-builder@3x.png?v=16">
+  <link rel="stylesheet" href="styles/tokens.css?v=16">
+  <link rel="stylesheet" href="styles/components.css?v=16">
+  <link rel="stylesheet" href="styles/split.css?v=16">
+  <link rel="stylesheet" href="styles/showcase.css?v=16">
+</head>
+<body class="split showcase">
+  <!-- Figma 10105:430997 · Onboarding Exploration 10 | Testimonial + Dashboard -->
+  <main class="split__page showcase__page">
+    <section class="split__main showcase__main">
+      <a class="logo logo--word-only showcase__logo" href="#" aria-label="Ambitio home"><img class="logo__word" src="assets/ambitio-wordmark-dot.svg" alt="Ambitio"></a>
+      <div class="split__form" data-signup-form data-align="start" data-progress="text"></div>
+      <p class="signup__legal split__legal">By continuing, you agree to Ambitio’s <a class="link link--muted" href="#">Terms</a> and <a class="link link--muted" href="#">Privacy Policy</a>.</p>
+    </section>
+
+    <aside class="showcase__panel" data-showcase>
+      <div class="showcase__stage" aria-hidden="true">
+        <div class="showcase__glow"><img src="assets/showcase-glow.svg?v=16" alt=""></div>
+        <img class="showcase__dashboard" src="assets/dashboard-shortlist-builder@3x.png?v=16" alt="" width="2891" height="1756" decoding="async">
+        <div class="showcase__fade"></div>
+      </div>
+      <div class="showcase__content">
+        <p class="showcase__pill">Feature spotlight</p>
+        <div class="showcase__row">
+          <div class="showcase__text">
+            <h2 class="showcase__title">Your entire study abroad journey, in one place.</h2>
+            <p class="showcase__desc">See programs matched to your profile and build your shortlist as you go.</p>
+          </div>
+          <div class="showcase__dots" aria-hidden="true"><span class="is-current"></span><span></span><span></span><span></span><span></span></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script type="module" src="scripts/signup-form.js?v=16"></script>
+  <script type="module" src="scripts/showcase.js?v=16"></script>
+</body>
+</html>

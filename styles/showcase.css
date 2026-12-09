@@ -1,0 +1,120 @@
+/* Exploration 10 · Dashboard showcase (Figma 10105:430997). Builds on split.css.
+   Form on the left, a showcase panel on the right with the Shortlist Builder dashboard
+   bleeding off the right edge, a warm glow behind it and a feature caption on a soft fade.
+   Panel geometry is in container units so the composition scales with the panel:
+   1cqw = 1% of the panel width (704px in the frame). */
+
+.showcase__page { grid-template-columns: 1fr 1fr; }
+
+/* ---------- Left: account ---------- */
+.showcase__main { padding-top: 96px; }
+.showcase__logo { position: absolute; top: 48px; left: 48px; z-index: 2; }
+.showcase__logo .logo__word { height: 24px; }
+
+/* ---------- Right: showcase panel ---------- */
+.showcase__panel {
+  position: relative;
+  margin: 16px 16px 16px 0;
+  border-radius: var(--radius-panel);
+  border: 1px solid #efe7e4;
+  background: linear-gradient(175deg, #fffbf9 0%, #ffffff 55%);
+  overflow: hidden;
+  isolation: isolate;
+  container-type: inline-size;
+  min-height: 560px;
+}
+.showcase__stage { position: absolute; inset: 0; z-index: 0; }
+
+.showcase__glow {
+  /* Figma flips this glow vertically and parks it across the top edge of the panel. */
+  position: absolute;
+  left: -23.42cqw; top: -46.92cqw; width: 146.9cqw;
+  pointer-events: none;
+  transform: translate3d(var(--gx, 0px), var(--gy, 0px), 0);
+  transform-origin: 50% 70%;
+  animation: showcase-breathe 14s ease-in-out infinite alternate;
+}
+.showcase__glow img { display: block; width: 100%; height: auto; max-width: none; transform: scaleY(-1); }
+
+.showcase__dashboard {
+  position: absolute;
+  /* The export includes the 6.6px bezel rim, so it starts 6.6px up and left of the frame. */
+  left: 7.585cqw; top: 13.69cqw; width: 136.88cqw; height: auto;
+  max-width: none;
+  border-radius: 3.75cqw;
+  filter: drop-shadow(0 0.3cqw 1.25cqw rgba(74, 15, 13, 0.08)) drop-shadow(0 4.7cqw 7.8cqw rgba(74, 15, 13, 0.12));
+  transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0);
+  animation: showcase-rise 1100ms var(--ease) both;
+  will-change: transform;
+}
+
+/* Soft fade that settles the dashboard into the caption area. */
+.showcase__fade {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 40.4%;
+  background: linear-gradient(to bottom, rgba(245, 245, 245, 0) 26%, #f5f5f5 51%);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 22%);
+}
+
+.showcase__content {
+  position: absolute; left: 40px; right: 40px; bottom: 40px; z-index: 1;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 12px;
+  animation: showcase-fade-up 900ms 240ms var(--ease) both;
+}
+.showcase__pill {
+  margin: 0;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid #fff;
+  font-size: 11px; line-height: 1.3; font-weight: 500; letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+.showcase__row { display: flex; align-items: flex-end; gap: 24px; width: 100%; }
+.showcase__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.showcase__title {
+  margin: 0;
+  font-size: 24px; line-height: 1.3; font-weight: 500; letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.showcase__desc { margin: 0; font-size: 15px; line-height: 1.5; color: var(--grey-600); }
+
+.showcase__dots { display: flex; align-items: center; gap: 6px; flex-shrink: 0; padding-bottom: 8px; }
+.showcase__dots span { width: 6px; height: 6px; border-radius: 3px; background: rgba(33, 33, 33, 0.15); }
+.showcase__dots .is-current { width: 20px; background: var(--brand-gradient); }
+
+@keyframes showcase-rise {
+  from { opacity: 0; translate: 0 3cqw; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes showcase-fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes showcase-breathe {
+  from { opacity: 0.9; scale: 1; }
+  to { opacity: 1; scale: 1.04; }
+}
+
+/* Tablet: keep both columns, let the panel breathe a little narrower. */
+@media (max-width: 1100px) {
+  .showcase__page { grid-template-columns: 1fr 1fr; }
+  .showcase__title { font-size: 21px; }
+  .showcase__content { left: 28px; right: 28px; bottom: 28px; }
+}
+
+/* Mobile: account first, the showcase becomes a card below it. */
+@media (max-width: 860px) {
+  .showcase__page { grid-template-columns: 1fr; grid-template-rows: auto auto; }
+  .showcase__main { padding-top: 88px; }
+  .showcase__logo { top: 24px; left: 20px; }
+  .showcase__panel { margin: 0 12px 12px; min-height: 0; height: 440px; border-radius: 20px; }
+  .showcase__dashboard { top: 8cqw; }
+  .showcase__fade { height: 52%; }
+  .showcase__content { left: 20px; right: 20px; bottom: 20px; }
+  .showcase__title { font-size: 19px; }
+  .showcase__desc { font-size: 14px; }
+  .showcase__dots { display: none; }
+}
