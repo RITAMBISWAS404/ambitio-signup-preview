@@ -1,0 +1,75 @@
+/* Refined 04 · Landscape showcase (Figma 10108:441830). Builds on split.css + showcase.css.
+   The Shortlist Builder rises from behind a golden-hour hill: sky photo at the back, a grey wash
+   over the sky, the dashboard, a soft white fade over its lower edge, then the hill and walker
+   (a cut-out of the same photo) in front.
+   All geometry is in container units of the 704 x 778 Figma panel: 1cqw = 7.04px there. */
+
+.landscape__panel {
+  background: #f5f5f5;               /* matches the wash, so spare space on tall screens is seamless */
+  border-color: rgba(0, 0, 0, 0.05);
+}
+
+/* The stage keeps the frame's 704:778 proportions. On tall panels it sits on the bottom edge
+   (extra room is plain wash above); on short ones it pins to the top and the grass crops. */
+.landscape__stage {
+  position: absolute; left: 0; width: 100%;
+  height: 110.511cqw;
+  top: max(0px, calc(100% - 110.511cqw));
+}
+.landscape__stage > * { position: absolute; max-width: none; pointer-events: none; }
+
+/* Sky: 1162 x 653 at (0, 125). A 3% overscan lets the parallax drift without exposing an edge. */
+.landscape__sky {
+  left: 0; top: 17.756cqw; width: 165.057cqw; height: 92.756cqw;
+  object-fit: cover;
+  transform: translate3d(var(--px, 0px), 0, 0) scale(1.03);
+  transform-origin: 50% 100%;
+}
+
+/* Wash: #f5f5f5 solid to 51%, clear by 586px, so the dashboard's top sits on calm grey. */
+.landscape__wash {
+  left: 0; right: 0; top: 0; height: 83.239cqw;
+  background: linear-gradient(to bottom, #f5f5f5 51.44%, rgba(245, 245, 245, 0) 100%);
+}
+
+/* Dashboard: frame 1080 x 650 at (80, 80), radius 22.5, 7.5px outside stroke in white at 70%
+   (drawn as this wrapper's padding, outer radius 30). Shadows from the frame. */
+.landscape__dashboard {
+  left: 10.298cqw; top: 10.298cqw; width: 155.540cqw;
+  padding: 1.0653cqw;
+  border-radius: 4.261cqw;
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 0.355cqw 1.42cqw rgba(74, 15, 13, 0.08), 0 5.327cqw 10.653cqw -1.776cqw rgba(74, 15, 13, 0.16);
+  transform: translate3d(var(--px, 0px), var(--py, 0px), 0);
+}
+.landscape__dashboard img { display: block; width: 100%; height: auto; border-radius: 3.196cqw; }
+/* It rises from behind the hill, like it is coming over the horizon. */
+.landscape__dashboard.is-ready { animation: landscape-rise 1300ms var(--ease) both; }
+
+/* Fade: 225px band from y 474, clear to white, with a 4px backdrop blur that ramps in so it
+   never draws a hard line across the dashboard. */
+.landscape__fade {
+  left: 0; right: 0; top: 67.330cqw; height: 31.960cqw;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0) 0%, #fff 100%);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 35%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 35%);
+}
+
+/* Hill: the bottom 302px band of the cut-out, placed where it sits in the photo (y 568 to 778).
+   It is the nearest layer, so it drifts the most. */
+.landscape__hill {
+  left: 0; top: 80.696cqw; width: 165.057cqw; height: auto;
+  transform: translate3d(var(--px, 0px), 0, 0) scale(1.03);
+  transform-origin: 50% 100%;
+}
+
+@keyframes landscape-rise {
+  from { opacity: 0; translate: 0 7cqw; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+/* Mobile: the panel keeps the frame's proportions instead of the fixed showcase card height. */
+@media (max-width: 860px) {
+  .landscape__panel { height: auto; aspect-ratio: 704 / 778; }
+}

@@ -55,11 +55,11 @@
   /* box-shadow, not filter: drop-shadow. The bezel is a plain rounded rect so the result is the
      same, and a filter here makes Chromium intermittently skip painting the downscaled image. */
   box-shadow: 0 0.3125cqw 1.25cqw rgba(74, 15, 13, 0.08), 0 4.6875cqw 9.375cqw rgba(74, 15, 13, 0.16);
-  transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0);
+  transform: translate3d(var(--px, 0px), var(--py, 0px), 0);
 }
 /* The entrance waits for the PNG to decode (showcase.js adds .is-ready); animating while it is
    still decoding can leave Chromium holding an empty tile. Without JS it simply shows. */
-.js .showcase__dashboard:not(.is-ready) { opacity: 0; }
+.js [data-reveal]:not(.is-ready) { opacity: 0; }
 .showcase__dashboard.is-ready { animation: showcase-rise 1100ms var(--ease) both; }
 .showcase__shot { display: block; width: 100%; height: auto; max-width: none; border-radius: 2.8125cqw; }
 

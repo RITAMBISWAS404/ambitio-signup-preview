@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ambitio signup · Landscape showcase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="assets/landscape-sky.jpg?v=18">
+  <link rel="preload" as="image" href="assets/dashboard-shortlist-builder@3x.png?v=18">
+  <script>document.documentElement.classList.add("js")</script>
+  <link rel="stylesheet" href="styles/tokens.css?v=18">
+  <link rel="stylesheet" href="styles/components.css?v=18">
+  <link rel="stylesheet" href="styles/split.css?v=18">
+  <link rel="stylesheet" href="styles/showcase.css?v=18">
+  <link rel="stylesheet" href="styles/landscape.css?v=18">
+</head>
+<body class="split showcase landscape">
+  <!-- Figma 10108:441830 · Refined 04 | Dashboard Showcase -->
+  <main class="split__page showcase__page">
+    <section class="split__main showcase__main">
+      <a class="logo logo--word-only showcase__logo" href="#" aria-label="Ambitio home"><img class="logo__word" src="assets/ambitio-wordmark-dot.svg" alt="Ambitio"></a>
+      <div class="split__form" data-signup-form data-align="start" data-progress="text"></div>
+      <p class="signup__legal split__legal">By continuing, you agree to Ambitio’s <a class="link link--muted" href="#">Terms</a> and <a class="link link--muted" href="#">Privacy Policy</a>.</p>
+    </section>
+
+    <aside class="showcase__panel landscape__panel" data-showcase aria-hidden="true">
+      <div class="landscape__stage">
+        <img class="landscape__sky" src="assets/landscape-sky.jpg?v=18" alt="" width="1672" height="941" data-depth="0.35" data-depth-y="0">
+        <div class="landscape__wash"></div>
+        <div class="landscape__dashboard" data-depth="1" data-reveal><img src="assets/dashboard-shortlist-builder@3x.png?v=18" alt="" width="2852" height="1717"></div>
+        <div class="landscape__fade"></div>
+        <img class="landscape__hill" src="assets/landscape-hill.webp?v=18" alt="" width="1672" height="302" data-depth="1.8" data-depth-y="0">
+      </div>
+    </aside>
+  </main>
+
+  <script type="module" src="scripts/signup-form.js?v=18"></script>
+  <script type="module" src="scripts/showcase.js?v=18"></script>
+</body>
+</html>
