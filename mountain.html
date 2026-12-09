@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ambitio signup · Centered mountain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="assets/mountain-land.webp?v=25">
+  <link rel="stylesheet" href="styles/tokens.css?v=25">
+  <link rel="stylesheet" href="styles/components.css?v=25">
+  <link rel="stylesheet" href="styles/centered.css?v=25">
+  <link rel="stylesheet" href="styles/mountain.css?v=25">
+</head>
+<body class="centered mountain">
+  <!-- Figma 10105:429440 · Onboarding Exploration 09 | Centered Mountain Layout.
+       Same nav, step bar and form as centered.html; only the scene behind it differs. -->
+  <main class="centered__page">
+    <!-- Bottom to top: landscape > white top veil (keeps the nav readable) > foreground cutout
+         (hill + 3D mark, redrawn above the veil so only the sky is softened). Both images share
+         one box, so they stay registered at every size. -->
+    <div class="mountain__scene" aria-hidden="true">
+      <div class="mountain__frame">
+        <img class="mountain__img" src="assets/mountain-land.webp?v=25" alt="" width="1672" height="941">
+      </div>
+      <div class="mountain__veil"></div>
+      <div class="mountain__frame">
+        <img class="mountain__img" src="assets/mountain-foreground.webp?v=25" alt="" width="1672" height="941" decoding="async">
+      </div>
+    </div>
+
+    <nav class="centered__nav" aria-label="Signup navigation">
+      <a class="btn btn--secondary" href="index.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+        <span>Back</span>
+      </a>
+      <div class="stepbar" role="progressbar" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1" aria-valuetext="Step 1 of 5, Account">
+        <span class="stepbar__label">Step 1 of 5</span>
+        <span class="stepbar__track"><span class="stepbar__fill" style="width: 20%"></span></span>
+      </div>
+      <a class="btn btn--secondary" href="#">Skip</a>
+    </nav>
+
+    <div class="centered__content" data-signup-form data-align="center" data-logo="plain" data-legal="true"></div>
+  </main>
+
+  <script type="module" src="scripts/signup-form.js?v=25"></script>
+</body>
+</html>

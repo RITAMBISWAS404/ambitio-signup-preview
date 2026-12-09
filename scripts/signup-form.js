@@ -15,10 +15,11 @@ const icons = {
     '<svg viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" fill="#fff"/><rect width="20" height="4.67" fill="#FF9933"/><rect y="9.33" width="20" height="4.67" fill="#138808"/><circle cx="10" cy="7" r="1.7" fill="none" stroke="#000080" stroke-width="0.45"/><circle cx="10" cy="7" r="0.35" fill="#000080"/></svg>',
 };
 
-export const logoMarkup = (wordOnly = false) => `
+// wordOnly: the wordmark without the "a" mark. plain: no trailing dot (e.g. Figma 10105:429440).
+export const logoMarkup = (wordOnly = false, plain = false) => `
   <a class="logo${wordOnly ? " logo--word-only" : ""}" href="#" aria-label="Ambitio home">
     ${wordOnly ? "" : '<span class="logo__mark"><img src="assets/ambitio-a.svg" alt=""></span>'}
-    <img class="logo__word" src="assets/${wordOnly ? "ambitio-wordmark-dot.svg" : "ambitio-wordmark.svg"}" alt="Ambitio">
+    <img class="logo__word" src="assets/${wordOnly && !plain ? "ambitio-wordmark-dot.svg" : "ambitio-wordmark.svg"}" alt="Ambitio">
   </a>`;
 
 const segments = () =>
@@ -28,7 +29,7 @@ const segments = () =>
 
 const formMarkup = ({ align, logo, progress, legal }) => `
   <form class="signup signup--${align}" novalidate>
-    ${logo ? `<div class="signup__logo">${logoMarkup(true)}</div>` : ""}
+    ${logo ? `<div class="signup__logo">${logoMarkup(true, logo === "plain")}</div>` : ""}
     ${progress === "segments" ? `<div class="signup__progress">${segments()}</div>` : ""}
     ${progress === "text" ? `<p class="signup__step">Step ${STEP} of ${STEPS}</p>` : ""}
     <h1 class="signup__title">Create your account</h1>
@@ -103,7 +104,7 @@ function wire(form) {
 document.querySelectorAll("[data-signup-form]").forEach((host) => {
   host.innerHTML = formMarkup({
     align: host.dataset.align || "start",
-    logo: host.dataset.logo === "true",
+    logo: host.dataset.logo === "plain" ? "plain" : host.dataset.logo === "true", // "plain": wordmark without the dot
     progress: host.dataset.progress || "none",
     legal: host.dataset.legal === "true",
   });

@@ -1,0 +1,65 @@
+/* Exploration 09 · Centered mountain layout (Figma 10105:429440). Builds on centered.css, which
+   supplies the page grid, nav, step bar and form; this file only swaps the scene behind them.
+   Frame: 1440 × 810. Both images sit in a 1517 × 854 box, right-aligned and vertically centred
+   (so 77px bleeds off the left and 22px off the top and bottom). */
+
+.mountain .centered__page { background: #f6eeea; }
+
+.mountain__scene { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+
+/* The shared box. Both images use the same box and the same cover/position, so the foreground
+   cutout always lands exactly on the landscape beneath it. */
+.mountain__frame {
+  position: absolute;
+  top: -2.716%; bottom: -2.716%;      /* 22 / 810 */
+  left: -5.347%; right: 0;            /* 77 / 1440 */
+}
+.mountain__img {
+  display: block; width: 100%; height: 100%; max-width: none;
+  object-fit: cover;
+  object-position: 10% 100%;          /* on narrow screens, keep the 3D mark in view */
+}
+
+/* "Top veil (keeps nav readable)": white to clear over the top 609 / 810 of the frame. */
+.mountain__veil {
+  position: absolute; left: 0; right: 0; top: 0; height: 75.19%;
+  background: linear-gradient(to bottom, #fff 0%, rgba(255, 255, 255, 0) 100%);
+}
+
+/* Figma centres the form on the frame (its centre sits at 405 / 810); centered.css pads the page
+   unevenly for the other variants, so even it out here. Logo: plain wordmark, 16px tall. */
+@media (min-width: 601px) {
+  .mountain .centered__page { padding-top: 116px; padding-bottom: 116px; }
+}
+.mountain .signup__logo .logo__word { height: 16px; }
+
+/* The soft white glow behind the form (448 × 446, blur 100). It sits inside the form's own
+   stacking context, so it always centres on the form whatever the viewport. */
+.mountain .centered__content::before {
+  content: "";
+  position: absolute; left: 50%; top: 50%; z-index: -1;
+  width: 448px; height: 446px;
+  translate: -50% -50%;
+  background: #fff;
+  filter: blur(100px);
+  pointer-events: none;
+}
+
+/* Tablet: the frame grows taller than wide, so cover crops the sides. Anchoring left keeps the
+   mark; the glow widens a little to keep the form legible over the hills. */
+@media (max-width: 900px) {
+  .mountain .centered__content::before { width: 520px; height: 520px; }
+}
+
+/* Mobile: the form takes most of the height, so the scene drops into the lower part of the
+   screen with its sky feathered into the page, and the mark sits under the form, not behind it. */
+@media (max-width: 600px) {
+  .mountain__frame {
+    top: auto; bottom: 0; left: 0; right: 0; height: 52%;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 30%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 30%);
+  }
+  .mountain__img { object-position: 8% 100%; }
+  .mountain__veil { height: 60%; }
+  .mountain .centered__content::before { width: 100%; height: 110%; filter: blur(60px); }
+}
