@@ -74,9 +74,15 @@ const FLAGS = {
 };
 
 const DURATION = 7000;   // ms per story
-const PULSE = 2800;      // ms between pulses across the current country
-const WAVE = 0.62;       // share of each pulse the wave spends travelling
-const DRIFT = 0.07;      // how far the map drifts in while a story is on screen
+// Motion. Arrival is one exponential curve: the flight comes in fast and hands its speed to a
+// settle that keeps zooming in, slower and slower, for as long as the story is on screen.
+const SETTLE_FAST = 1000;  // ms: time constant of the quick part of the settle (absorbs the flight's speed)
+const SETTLE_SLOW = 7000;  // ms: time constant of the long, slow part
+const SETTLE_ZOOM = 0.18;  // how much closer (log scale) the slow part takes the map
+// The breath: a soft wave of light that leaves the city and crosses the country, calmly.
+const PULSE_START = 2600;  // ms after landing: the flag and its label are fully in by then
+const PULSE = 6000;        // ms from one breath to the next
+const WAVE = 0.62;         // share of each breath the wave spends travelling
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 
 // ---------- geo ----------
@@ -176,13 +182,15 @@ const flight = (p0, p1, rho = 1.3) => {
   };
 };
 
-const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+// Flight timing: starts from rest, ends still moving (slope 1), so the settle can take over.
+const arrive = (t) => t * t * (2 - t);
+const easeSine = (t) => 0.5 - 0.5 * Math.cos(Math.PI * t);
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 
 // Neutral grey land; the brand red is kept for the student's country only.
 const LAND = "#bdbdbd";
-const LAND_RGB = [189, 189, 189], RED = [177, 6, 15], RED_EDGE = [206, 52, 46], GLOW = [240, 96, 84];
+const LAND_RGB = [189, 189, 189], RED = [177, 6, 15], RED_EDGE = [206, 52, 46], GLOW = [238, 112, 98];
 const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
 
 const el = (tag, cls, attrs = {}) => {
@@ -278,7 +286,8 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
   let view = null;            // [cx, cy, width] in map units
   let fly = null;             // { f, t0, dur }
   let story = -1, prev = -1, shownAt = 0, prevAt = 0;
-  let rest = null, landedAt = 0;  // the landed view, and when we landed (for the drift and the pulse)
+  let rest = null, landedAt = 0;  // the landed view, and when we landed (for the settle and the breath)
+  let settle = { a: 0 };          // the quick part of the settle, sized from the flight's last speed
   let raf = 0;
 
   // The view for a story: its country fills the map area with air around it, nudged towards
@@ -311,15 +320,24 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     if (!view || !W) return;
     if (fly) {
       const t = clamp01((now - fly.t0) / fly.dur);
-      view = fly.f.at(easeInOut(t));
-      if (t >= 1) { fly = null; landedAt = now; root.classList.add("is-landed"); }
+      view = fly.f.at(arrive(t));
+      if (t >= 1) {
+        // Hand the flight's zoom speed (log width per ms) to the settle, so there is no still frame.
+        const e = 0.002, a = fly.f.at(arrive(1 - e))[2], b = fly.f.at(1)[2];
+        const speed = Math.max(0, Math.log(a / b) / (e * fly.dur)) - SETTLE_ZOOM / SETTLE_SLOW;
+        settle = { a: Math.min(0.22, Math.max(0, speed * SETTLE_FAST)) };
+        fly = null; landedAt = now; root.classList.add("is-landed");
+      }
     }
     const live = !reduce.matches;
-    // While a story is on screen the map keeps drifting in, very slowly, towards the city.
+    // The settle: zoom in towards the city on two decaying exponentials, a quick one carrying the
+    // flight's speed and a long one that is still (just) moving when the progress bar fills.
     if (!fly && rest && live) {
-      const s = 1 - DRIFT * easeOut(clamp01((now - landedAt) / (DURATION + 1500)));
+      const t = now - landedAt;
+      const g = settle.a * (1 - Math.exp(-t / SETTLE_FAST)) + SETTLE_ZOOM * (1 - Math.exp(-t / SETTLE_SLOW));
+      const sc = Math.exp(-g);
       const [cx, cy] = SHAPES[story].city;
-      view = [cx + (rest[0] - cx) * s, cy + (rest[1] - cy) * s, rest[2] * s];
+      view = [cx + (rest[0] - cx) * sc, cy + (rest[1] - cy) * sc, rest[2] * sc];
     }
     const v = view, k = area.w / v[2];
     const px = (x) => area.cx + (x - v[0]) * k, py = (y) => area.cy + (y - v[1]) * k;
@@ -333,9 +351,9 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     const leaveK = prev >= 0 ? 1 - easeOut(clamp01((now - prevAt) / 500)) : 0;
     const since = now - shownAt;
     let rippling = false;
-    // The pulse: every PULSE ms (once the country has filled) a wave leaves the city and runs
-    // across the country, swelling each dot as it passes. The pin's halo breathes with it.
-    const sincePulse = !fly && live && story >= 0 ? now - landedAt - 900 : -1;
+    // The breath: every PULSE ms (once the flag is in) a soft wave of light leaves the city and
+    // crosses the country; dots warm a little and swell only slightly as it passes.
+    const sincePulse = !fly && live && story >= 0 ? now - landedAt - PULSE_START : -1;
     const phase = sincePulse >= 0 ? (sincePulse % PULSE) / PULSE : -1;
 
     LEVELS.forEach((L, li) => {
@@ -377,17 +395,17 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
       // The current country fills in red, rippling out from the city as the map lands.
       if (act) {
         const run = phase >= 0 && phase < WAVE ? phase / WAVE : -1;   // 0..1 while the wave travels
-        const front = run >= 0 ? easeOut(run) * (act.far * k + spacing * 4) : -1e9;
-        const band = Math.max(10, spacing * 2.2);
-        const fade = run >= 0 ? 1 - run * 0.55 : 0;
+        const front = run >= 0 ? easeSine(run) * (act.far * k + spacing * 8) : -1e9;
+        const band = Math.max(26, spacing * 6);
+        const fade = run >= 0 ? Math.sin(Math.PI * Math.min(1, run * 1.15)) : 0;  // eases in and out
         act.ids.forEach((i, j) => {
           const d = act.dist[j];
-          const t = easeOut(clamp01((since - d * 700) / 520));
+          const t = easeOut(clamp01((since - d * 900) / 750));
           if (t < 1) rippling = true;
           const b = run >= 0 ? Math.exp(-(((act.raw[j] * k - front) / band) ** 2)) * fade : 0;
           const base = mix(RED, RED_EDGE, d * 0.8);
-          ctx.fillStyle = `rgb(${mix(LAND_RGB, b > 0.02 ? mix(base, GLOW, b * 0.7) : base, t)})`;
-          ctx.beginPath(); dot(L.X[i], L.Y[i], r * (1 + 0.45 * Math.sin(Math.PI * t) + 0.6 * b)); ctx.fill();
+          ctx.fillStyle = `rgb(${mix(LAND_RGB, b > 0.02 ? mix(base, GLOW, b * 0.6) : base, t)})`;
+          ctx.beginPath(); dot(L.X[i], L.Y[i], r * (1 + 0.22 * Math.sin(Math.PI * t) + 0.14 * b)); ctx.fill();
         });
       }
     });
@@ -395,17 +413,17 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
 
     if (story >= 0) {
       const grp = pinGroups[story];
-      const hs = phase >= 0 ? phase / (WAVE + 0.15) : 1;
+      const hs = phase >= 0 ? phase / (WAVE + 0.2) : 1;
       SHAPES[story].pins.forEach(([x, y], j) => {
         const sx = px(x);
         grp.pins[j].style.transform = `translate(${sx}px, ${py(y)}px)`;
         // Keep the city label inside the panel.
         const lab = grp.labels[j], lw = lab.offsetWidth;
-        const l0 = lab.classList.contains("mapstories__label--left") ? sx - 20 - lw : lab.classList.contains("mapstories__label--right") ? sx + 20 : sx - lw / 2;
+        const l0 = lab.classList.contains("mapstories__label--left") ? sx - 24 - lw : lab.classList.contains("mapstories__label--right") ? sx + 24 : sx - lw / 2;
         const shift = Math.min(0, W - 10 - (l0 + lw)) + Math.max(0, 10 - l0);
         lab.style.translate = `${Math.round(shift)}px 0`;
-        grp.halos[j].style.transform = `scale(${1 + 2.6 * easeOut(Math.min(1, hs))})`;
-        grp.halos[j].style.opacity = hs < 1 ? (1 - hs).toFixed(3) : "0";
+        grp.halos[j].style.transform = `scale(${1 + 1.5 * easeOut(Math.min(1, hs))})`;
+        grp.halos[j].style.opacity = hs < 1 ? (0.9 * Math.sin(Math.PI * Math.min(1, hs * 1.6 + 0.1)) * (1 - hs)).toFixed(3) : "0";
       });
     }
 
@@ -422,14 +440,14 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     pinGroups.forEach((p, j) => p.g.classList.toggle("is-current", j === i));
     root.classList.remove("is-landed");
     if (!view || reduce.matches) {
-      view = target; fly = null;
+      view = target; fly = null; settle = { a: 0 };
       shownAt = landedAt = performance.now();
       root.classList.add("is-landed");
     } else {
       const f = flight(view, target);
       const dur = Math.min(2600, Math.max(1100, Math.abs(f.S) * 1000 * 0.95));
       fly = { f, t0: performance.now(), dur };
-      shownAt = fly.t0 + dur * 0.82;  // the red starts to fill just before touchdown
+      shownAt = fly.t0 + dur * 0.78;  // the red starts to fill just before touchdown
     }
     cancelAnimationFrame(raf); raf = 0;
     draw(performance.now());
