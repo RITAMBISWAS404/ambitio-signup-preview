@@ -28,8 +28,14 @@
 
 /* ---------- City pins: a round flag in a white ring, a soft halo, the city under it ---------- */
 .mapstories__pins { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-.mapstories__group { position: absolute; inset: 0; opacity: 0; transition: opacity 240ms var(--ease); }
-.mapstories.is-landed .mapstories__group.is-current { opacity: 1; transition: opacity 600ms var(--ease) 200ms; }
+/* The group only shows or hides; its pieces fade on their own. (Fading the group itself would
+   cut off the collar's and label's backdrop blur until the fade ended.) */
+.mapstories__group { position: absolute; inset: 0; visibility: hidden; transition: visibility 0s linear 500ms; }
+.mapstories.is-landed .mapstories__group.is-current { visibility: visible; transition: none; }
+/* Leaving: everything fades out quickly and together, before the group hides. */
+.mapstories__group:not(.is-current) :is(.mapstories__flag, .mapstories__collar, .mapstories__label) {
+  transition-duration: 240ms; transition-delay: 0s;
+}
 .mapstories__pin { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 .mapstories__flag, .mapstories__halo {
   position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border-radius: 50%;
@@ -52,12 +58,12 @@
 /* Frosted collar: a disc of blurred, lightened map behind the flag, so the pin lifts off the
    red dots instead of sitting on a flat translucent ring. */
 .mapstories__collar {
-  position: absolute; left: -20px; top: -20px; width: 40px; height: 40px; border-radius: 50%;
-  background: rgba(255, 255, 255, 0.28);
+  position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
   -webkit-backdrop-filter: blur(5px) saturate(1.5); backdrop-filter: blur(5px) saturate(1.5);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), 0 6px 18px rgba(0, 0, 0, 0.08);
-  opacity: 0; transform: scale(0.7);
-  transition: transform 900ms cubic-bezier(0.22, 1.2, 0.36, 1) 250ms, opacity 500ms var(--ease) 250ms;
+  opacity: 0; transform: scale(0.6);
+  transition: transform 900ms cubic-bezier(0.22, 1.2, 0.36, 1) 300ms, opacity 500ms var(--ease) 300ms;
 }
 .mapstories.is-landed .is-current .mapstories__collar { transform: scale(1); opacity: 1; }
 /* The halo is driven by map-stories.js, in step with the pulse that runs through the country. */
@@ -73,9 +79,10 @@
   border: 1px solid #fff;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 6px 16px rgba(0, 0, 0, 0.08);
   font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink);
-  transition: transform 700ms var(--ease) 650ms;
+  opacity: 0;
+  transition: transform 700ms var(--ease) 650ms, opacity 500ms var(--ease) 650ms;
 }
-.mapstories.is-landed .is-current .mapstories__label { transform: translate(-50%, 0); }
+.mapstories.is-landed .is-current .mapstories__label { transform: translate(-50%, 0); opacity: 1; }
 .mapstories__label--left, .mapstories__label--right { top: 0; transform: translate(0, -50%); }
 .mapstories__label--left { left: auto; right: 24px; }
 .mapstories__label--right { left: 24px; }
@@ -97,7 +104,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .mapstories .stories__dot.is-current::before { animation: none; clip-path: none; }
-  .mapstories__flag, .mapstories__label { transition: none; }
+  .mapstories__flag, .mapstories__collar, .mapstories__label { transition: none; }
 }
 
 @media (max-width: 860px) {

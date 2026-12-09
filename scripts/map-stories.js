@@ -134,8 +134,9 @@ const level = (f) => {
   us.forEach((u, i) => { xs.push((u + 0.5) * STEP); ys.push(vs[i] * STEP); });
   return { f, X: Float32Array.from(xs), Y: Float32Array.from(ys), U: Float32Array.from(us), V: Float32Array.from(vs), N: xs.length };
 };
-// One level: the source density. (A 2x level read as busy; level(2) is kept for reference.)
-const LEVELS = [level(1)];
+// The source grid for the world view, and a 1.5x grid that fades in as the map comes close:
+// between the sparse source (too coarse up close) and 2x (which read as busy).
+const LEVELS = [level(1), level(1.5)];
 
 // The source cells of a place's country: nearest heat dot to the city, then a flood fill over
 // neighbours in the same heat bin.
@@ -355,8 +356,8 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     ctx.clearRect(0, 0, W, H);
 
     // Fine dots fade in over the source ones as the map comes in close.
-    const fineSpacing = (STEP / 2) * k;
-    const fineK = LEVELS[1] ? clamp01((fineSpacing - 2.6) / 1.4) : 0;
+    const fineSpacing = LEVELS[1] ? (STEP / LEVELS[1].f) * k : 0;
+    const fineK = LEVELS[1] ? clamp01((fineSpacing - 3) / 1.6) : 0;
     const leaveK = prev >= 0 ? 1 - easeOut(clamp01((now - prevAt) / 500)) : 0;
     const since = now - shownAt;
     let rippling = false;
