@@ -20,6 +20,7 @@
 .signup__logo { margin-bottom: 32px; display: flex; }
 .signup--center .signup__logo { justify-content: center; }
 .signup__progress { margin-bottom: 20px; }
+.signup__step { margin: 0 0 12px; font-size: 14px; color: var(--grey-500); }
 
 .signup__title {
   margin: 0;
