@@ -77,8 +77,14 @@ const DURATION = 8000;   // ms per story
 // The pin's journey: the flag closes back into a dot (COLLAPSE), the dot zips along a string to
 // the next city as the map flies, lands, the country fills out from it, and OPEN_AT ms after
 // landing the dot opens into the flag again.
-const COLLAPSE = 420;
-const OPEN_AT = 1000;
+// The dot itself is always drawn on the canvas, as the map dot it is. Only at a handover size
+// (HAND px radius, well above the map's dots) does a DOM disc take over, cover it exactly and
+// carry on into the flag's white ring; closing, the disc shrinks back to that size and hands
+// the dot back to the canvas, which shrinks it onto its grid.
+const COLLAPSE = 560;      // ms the map holds while the pin closes
+const SHRINK_AT = 380;     // ms into that when the DOM disc has handed back
+const OPEN_AT = 1000;      // ms after landing when the dot starts to grow
+const GROW = 200;          // ms for the canvas dot to grow to the handover size
 // Motion. Arrival is one exponential curve: the flight comes in fast and hands its speed to a
 // settle that keeps zooming in, slower and slower, for as long as the story is on screen.
 const SETTLE_FAST = 650;   // ms: time constant of the quick part of the settle (absorbs the flight's speed)
@@ -243,7 +249,8 @@ const SHAPES = STORIES.map((s) => {
     });
     const near = ids.map((i) => Math.min(...snapped.map(([qx, qy]) => Math.hypot(L.X[i] - qx, L.Y[i] - qy))));
     const far = Math.max(1e-6, ...near);
-    return { ids, dist: Float32Array.from(near, (d) => d / far), raw: Float32Array.from(near), far, set: new Set(ids), pins: snapped };
+    const pinSet = new Set(snapped.map(([qx, qy]) => ids.find((i) => L.X[i] === qx && L.Y[i] === qy)).filter((i) => i !== undefined));
+    return { ids, dist: Float32Array.from(near, (d) => d / far), raw: Float32Array.from(near), far, set: new Set(ids), pins: snapped, pinSet };
   });
   const L = LEVELS[0], ids = levels[0].ids;
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
@@ -318,7 +325,8 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
   let settle = { a: 0 };          // the quick part of the settle, sized from the flight's last speed
   let arc = null;                 // the string the dot travels along: { a, b, c } in map units
   let leaving = -1;               // the story whose pin is closing back into a dot
-  let lastDot = "";               // the pin dot's scale, as last set
+  let lastDot = "";               // the handover disc's scale, as last set
+  let leftAt = 0;                 // when the leaving pin started to close
   let raf = 0;
 
   // The view for a story: its country fills the map area with air around it, nudged towards
@@ -383,8 +391,9 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     const fineK = fineKAt(k);
     // The pin dot matches the map's dots: same place, same size.
     const rVis = dotR(0, k) * (1 - fineK) + (LEVELS[1] ? dotR(1, k) * fineK : 0);
-    const dotS = ((rVis * 2) / 34).toFixed(4);
-    if (dotS !== lastDot) { root.style.setProperty("--dot", dotS); lastDot = dotS; }
+    const HAND = Math.max(7, rVis + 2.5);
+    const handS = ((HAND * 2) / 34).toFixed(4);
+    if (handS !== lastDot) { root.style.setProperty("--hand", handS); lastDot = handS; }
     const leaveK = prev >= 0 ? 1 - easeOut(clamp01((now - prevAt) / 500)) : 0;
     const since = now - shownAt;
     let rippling = false;
@@ -424,7 +433,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
       if (old) {
         ctx.fillStyle = `rgb(${mix(LAND_RGB, RED, leaveK)})`;
         ctx.beginPath();
-        old.ids.forEach((i) => { if (!act || !act.set.has(i)) dot(L.X[i], L.Y[i], r); });
+        old.ids.forEach((i) => { if ((!act || !act.set.has(i)) && !(prev === leaving && old.pinSet.has(i))) dot(L.X[i], L.Y[i], r); });
         ctx.fill();
       }
 
@@ -436,6 +445,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
         const ringK = run >= 0 ? Math.pow(1 - run, 1.6) : 0;                      // and fades as it grows
         const life = sincePulse >= 0 ? clamp01(sincePulse / 1200) : 0;            // twinkle fades up
         act.ids.forEach((i, j) => {
+          if (act.pinSet.has(i)) return;   // the city dot is drawn on its own, below
           const d = act.dist[j];
           const t = easeOut(clamp01((since - d * 900) / 750));
           if (t < 1) rippling = true;
@@ -452,6 +462,49 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
       }
     });
     ctx.globalAlpha = 1;
+
+    // The city dots. g = 0: each grid's own dot, in place, at that grid's size and fade. g = 1:
+    // one dot at the pin, HAND px, fully opaque, where the DOM disc takes over.
+    const pinDot = (sh, j, col, g, bounce) => {
+      const P = pinsAt(sh, fineK)[j];
+      LEVELS.forEach((L, li) => {
+        const a = li === 0 ? 1 - fineK : fineK;
+        const al = a + (1 - a) * g;
+        if (al <= 0.01) return;
+        const q = sh.levels[li].pins[j];
+        const x = px(q[0] + (P[0] - q[0]) * g), y = py(q[1] + (P[1] - q[1]) * g);
+        const rl = dotR(li, k) * bounce, rr = rl + (HAND - rl) * g;
+        ctx.globalAlpha = al; ctx.fillStyle = col; ctx.beginPath();
+        if (rr > 0.8) ctx.arc(x, y, rr, 0, 6.2832); else ctx.rect(x - rr, y - rr, rr * 2, rr * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+    };
+    // The pin we are leaving: held at the handover size while the disc closes, then shrinking
+    // back onto the grid, then fading to grey with its country.
+    if (leaving >= 0) {
+      const hold = fly && now < fly.t0;
+      if (hold || leaveK > 0) {
+        const tl = now - leftAt;
+        const g = hold ? (tl < SHRINK_AT ? 1 : 1 - easeOut(clamp01((tl - SHRINK_AT) / (COLLAPSE - SHRINK_AT)))) : 0;
+        const col = hold ? "#B1060F" : `rgb(${mix(LAND_RGB, RED, leaveK)})`;
+        // (Not while the collar is still fading: its blur would pick up the red under the disc.)
+        if (!hold || tl >= 240) SHAPES[leaving].pins.forEach((_, j) => pinDot(SHAPES[leaving], j, col, g, 1));
+      }
+    }
+    // The pin we are on: grey until the dot lands on it, then red with the same little bounce as
+    // its neighbours, then growing to the handover size.
+    if (story >= 0) {
+      const sh = SHAPES[story];
+      const tl = !fly ? now - landedAt : -1;
+      const g = tl < 0 ? 0 : live ? easeOut(clamp01((tl - OPEN_AT) / GROW)) : 1;
+      const bounce = tl < 0 || !live ? 1 : 1 + 0.18 * Math.sin(Math.PI * easeOut(clamp01(tl / 750)));
+      const col = tl < 0 ? LAND : "#B1060F";
+      // Once the disc has covered it, the dot steps aside, so the collar's blur stays clean.
+      const covered = tl >= 0 && (!live || tl > OPEN_AT + GROW + 60);
+      if (!covered) sh.pins.forEach((_, j) => pinDot(sh, j, col, g, bounce));
+      if (tl >= 0 && tl < OPEN_AT + GROW) rippling = true;
+    }
 
     // The string: the dot zips from the last city to the next along a lifted arc, its trail
     // fading behind it; on landing the trail runs into the city and the pin takes the dot over.
@@ -494,7 +547,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
 
     if (story >= 0) {
       const grp = pinGroups[story];
-      const open = !fly && (!live || now - landedAt >= OPEN_AT);
+      const open = !fly && (!live || now - landedAt >= OPEN_AT + GROW);
       if (grp.g.classList.contains("is-open") !== open) grp.g.classList.toggle("is-open", open);
       const hs = phase >= 0 && open ? Math.min(1, phase / WAVE) : 1;
       pinsAt(SHAPES[story], fineK).forEach(([x, y], j) => {
@@ -537,6 +590,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
       arc = { a, b, c: [(a[0] + b[0]) / 2 + (nx / len) * bd * 0.28, (a[1] + b[1]) / 2 + (ny / len) * bd * 0.28] };
     }
     leaving = settled ? story : -1;
+    leftAt = now;
     prev = story;
     story = i;
     pinGroups.forEach((p, j) => {
