@@ -1,0 +1,88 @@
+/* Concept · Map stories lab. Builds on map-stories.css; the canvas draws the map, the arcs and
+   the magnified map inside each glass bead. This file styles the bead's rim and flag, the city
+   label and the caption. Easing: Emil Kowalski's strong ease-out. */
+
+.maplab { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --bead: 28px; }
+
+/* ---------- Caption: index and country, top left ---------- */
+.maplab__caption {
+  position: absolute; left: 24px; top: 20px; z-index: 2; height: 20px; pointer-events: none;
+}
+.maplab__cap {
+  position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 10px; white-space: nowrap;
+  font-size: 13px; line-height: 20px; color: #6b6b6b;
+  opacity: 0; transform: translateY(6px); filter: blur(2px);
+  transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out), filter 220ms var(--ease-out);
+}
+.maplab__cap b { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.maplab__cap i { width: 16px; height: 1px; background: #cfcfcf; }
+.maplab__cap.is-current {
+  opacity: 1; transform: none; filter: none;
+  transition-duration: 420ms; transition-delay: 160ms;
+}
+
+/* ---------- Pins ---------- */
+.maplab__group { position: absolute; inset: 0; visibility: hidden; transition: visibility 0s linear 300ms; }
+.maplab.is-landed .maplab__group.is-current { visibility: visible; transition: none; }
+.maplab__pin { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+
+/* The bead: the canvas draws the magnified map inside it; this is the glass on top (a specular
+   top edge, a soft inner shade, a hairline and a lift shadow) and the flag in the middle. JS
+   drives its scale and opacity on a spring. */
+.maplab__bead {
+  position: absolute; left: calc(var(--bead) * -1); top: calc(var(--bead) * -1);
+  width: calc(var(--bead) * 2); height: calc(var(--bead) * 2);
+  opacity: 0; transform: scale(0.86);
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+}
+.maplab.is-landed .is-current .maplab__bead { transition: none; }
+.maplab__rim {
+  position: absolute; inset: 0; border-radius: 50%;
+  background:
+    radial-gradient(120% 70% at 50% -8%, rgba(255, 255, 255, 0.85) 0 30%, rgba(255, 255, 255, 0) 56%),
+    radial-gradient(closest-side, rgba(255, 255, 255, 0) 72%, rgba(0, 0, 0, 0.05) 100%);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.95),
+    inset 0 -1.5px 3px rgba(0, 0, 0, 0.06),
+    0 0 0 0.5px rgba(0, 0, 0, 0.1),
+    0 10px 24px -6px rgba(0, 0, 0, 0.22),
+    0 2px 5px rgba(0, 0, 0, 0.08),
+    0 0 0 calc(var(--glow, 0) * 7px) rgba(177, 6, 15, calc(var(--glow, 0) * 0.07));
+}
+.maplab__flag {
+  position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px;
+  border-radius: 50%; overflow: hidden; background: #fff;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 2.5px rgba(0, 0, 0, 0.08), 0 3px 8px rgba(0, 0, 0, 0.22);
+}
+.maplab__flag svg { display: block; width: 100%; height: 100%; }
+
+/* The city label: the city in ink, the country in grey, kept 10px clear of the bead. */
+.maplab__label {
+  position: absolute; left: 0; top: calc(var(--bead) + 10px);
+  white-space: nowrap; padding: 5px 11px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4);
+  border: 1px solid #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 6px 16px rgba(0, 0, 0, 0.08);
+  font-size: 13px; line-height: 18px; color: #6b6b6b;
+  opacity: 0; transform: translate(-50%, 4px); filter: blur(2px);
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out), filter 180ms var(--ease-out);
+}
+.maplab__label b { font-weight: 600; color: var(--ink); }
+.maplab.is-landed .is-current .maplab__label {
+  opacity: 1; transform: translate(-50%, 0); filter: none;
+  transition-duration: 500ms; transition-delay: 380ms;
+}
+.maplab__label--left, .maplab__label--right { top: 0; transform: translate(0, calc(-50% + 4px)); }
+.maplab.is-landed .is-current :is(.maplab__label--left, .maplab__label--right) { transform: translate(0, -50%); }
+.maplab__label--left { left: auto; right: calc(var(--bead) + 10px); }
+.maplab__label--right { left: calc(var(--bead) + 10px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .maplab__cap, .maplab__label { transform: none !important; filter: none !important; }
+}
+@media (max-width: 860px) {
+  .maplab__caption { left: 18px; top: 16px; }
+  .maplab__label { font-size: 12px; padding: 4px 9px; }
+  .maplab__flag { width: 20px; height: 20px; margin: -10px 0 0 -10px; }
+}

@@ -434,7 +434,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
         grp.pins[j].style.transform = `translate(${sx}px, ${py(y)}px)`;
         // Keep the city label inside the panel.
         const lab = grp.labels[j], lw = lab.offsetWidth;
-        const l0 = lab.classList.contains("mapstories__label--left") ? sx - 24 - lw : lab.classList.contains("mapstories__label--right") ? sx + 24 : sx - lw / 2;
+        const l0 = lab.classList.contains("mapstories__label--left") ? sx - 32 - lw : lab.classList.contains("mapstories__label--right") ? sx + 32 : sx - lw / 2;
         const shift = Math.min(0, W - 10 - (l0 + lw)) + Math.max(0, 10 - l0);
         lab.style.translate = `${Math.round(shift)}px 0`;
         grp.halos[j].style.transform = `scale(${1 + 2.2 * expoOut(hs)})`;
