@@ -36,6 +36,23 @@ const STORIES = [
     places: [{ at: [8.77, 50.81], label: "Marburg, Germany", flag: "de" }],
   },
   {
+    name: "Aishwarya", uni: "University of Essex",
+    quote: "PhD applications are rigorous and technical, and I wasn’t sure how to approach them alone. Ambitio helped me identify my scholarship potential and guided me through supervisor outreach and proposal strategy, leading to my PhD admit.",
+    avatar: "assets/stories/aishwarya.jpg",
+    logos: [{ src: "assets/stories/logo-essex.png", alt: "University of Essex" }],
+    places: [{ at: [0.947, 51.877], label: "Colchester, United Kingdom", flag: "gb" }],
+  },
+  {
+    name: "Aadrit Aggarwal", uni: "Purdue University and NYU",
+    quote: "Applying late while working full-time felt overwhelming. Ambitio personalised every SOP and application based on each university’s requirements, not templates. Even after admits, they supported me with loans and visa steps. Truly student-first guidance throughout.",
+    avatar: "assets/stories/aadrit.jpg",
+    logos: [{ src: "assets/stories/logo-purdue.png", alt: "Purdue University" }, { src: "assets/stories/logo-nyu.png", alt: "New York University" }],
+    places: [
+      { at: [-86.921, 40.424], label: "West Lafayette, United States", flag: "us" },
+      { at: [-73.997, 40.73], label: "New York, United States", flag: "us" },
+    ],
+  },
+  {
     name: "Raunak Gupta", uni: "ETH Zürich and TU Delft",
     quote: "For a niche field like Environmental Science, Ambitio’s personalised shortlisting and application guidance made all the difference. I received admits from almost every university I applied to, even while managing college and a startup.",
     avatar: "assets/stories/raunak.jpg",
@@ -49,7 +66,7 @@ const STORIES = [
 
 // Round flags for the city pins (drawn square, the pin crops them to a circle).
 const FLAGS = {
-  gb: '<svg viewBox="15 0 30 30"><clipPath id="uj-t"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" clip-path="url(#uj-t)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg>',
+  gb: '<svg viewBox="15 0 30 30"><clipPath id="uj-ID"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" clip-path="url(#uj-ID)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg>',
   us: '<svg viewBox="0 0 26 26"><rect width="26" height="26" fill="#fff"/>' + [0, 2, 4, 6, 8, 10, 12].map((i) => `<rect y="${i * 2}" width="26" height="2" fill="#B22234"/>`).join("") + '<rect width="12" height="14" fill="#3C3B6E"/>' + [[3, 3], [7, 3], [5, 6], [3, 9], [7, 9], [5, 12]].map(([x, y]) => `<circle cx="${x + 0.5}" cy="${y - 0.5}" r="0.9" fill="#fff"/>`).join("") + "</svg>",
   de: '<svg viewBox="0 0 30 30"><rect width="30" height="10"/><rect y="10" width="30" height="10" fill="#DD0000"/><rect y="20" width="30" height="10" fill="#FFCE00"/></svg>',
   nl: '<svg viewBox="0 0 30 30"><rect width="30" height="10" fill="#AE1C28"/><rect y="10" width="30" height="10" fill="#fff"/><rect y="20" width="30" height="10" fill="#21468B"/></svg>',
@@ -57,6 +74,9 @@ const FLAGS = {
 };
 
 const DURATION = 7000;   // ms per story
+const PULSE = 2800;      // ms between pulses across the current country
+const WAVE = 0.62;       // share of each pulse the wave spends travelling
+const DRIFT = 0.07;      // how far the map drifts in while a story is on screen
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 
 // ---------- geo ----------
@@ -162,7 +182,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
 
 // Neutral grey land; the brand red is kept for the student's country only.
 const LAND = "#bdbdbd";
-const LAND_RGB = [189, 189, 189], RED = [177, 6, 15], RED_EDGE = [206, 52, 46];
+const LAND_RGB = [189, 189, 189], RED = [177, 6, 15], RED_EDGE = [206, 52, 46], GLOW = [240, 96, 84];
 const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
 
 const el = (tag, cls, attrs = {}) => {
@@ -187,7 +207,7 @@ const SHAPES = STORIES.map((s) => {
     }
     const near = ids.map((i) => Math.min(...pins.map(([px, py]) => Math.hypot(L.X[i] - px, L.Y[i] - py))));
     const far = Math.max(1e-6, ...near);
-    return { ids, dist: Float32Array.from(near, (d) => d / far), set: new Set(ids) };
+    return { ids, dist: Float32Array.from(near, (d) => d / far), raw: Float32Array.from(near), far, set: new Set(ids) };
   });
   const L = LEVELS[0], ids = levels[0].ids;
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
@@ -205,18 +225,22 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
   const n = STORIES.length;
 
   // City pins: a round flag in a white ring, a soft halo, the city under it. One group per story.
-  const pinGroups = STORIES.map((s) => {
+  const pinGroups = STORIES.map((s, si) => {
     const g = el("div", "mapstories__group");
-    const pins = s.places.map((p) => {
+    const pins = s.places.map((p, pi) => {
       const pin = el("div", "mapstories__pin");
-      pin.innerHTML = `<i class="mapstories__halo"></i><b class="mapstories__flag">${FLAGS[p.flag] || ""}</b>`;
-      const label = el("span", "mapstories__label"); label.textContent = p.label;
+      pin.innerHTML = `<i class="mapstories__halo"></i><b class="mapstories__flag">${(FLAGS[p.flag] || "").replaceAll("ID", `${si}-${pi}`)}</b>`;
+      // One city: the label sits under the pin. Two cities: each label goes on its outer side
+      // (west pin to the left, east pin to the right), so the pair never overlaps.
+      const west = Math.min(...s.places.map((q) => q.at[0]));
+      const side = s.places.length < 2 ? "" : p.at[0] === west ? " mapstories__label--left" : " mapstories__label--right";
+      const label = el("span", `mapstories__label${side}`); label.textContent = p.label;
       pin.append(label);
       g.append(pin);
       return pin;
     });
     pinLayer.append(g);
-    return { g, pins };
+    return { g, pins, halos: pins.map((pin) => pin.querySelector(".mapstories__halo")), labels: pins.map((pin) => pin.querySelector(".mapstories__label")) };
   });
 
   // ---------- Cards and dots (same rail behaviour as University stories) ----------
@@ -254,6 +278,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
   let view = null;            // [cx, cy, width] in map units
   let fly = null;             // { f, t0, dur }
   let story = -1, prev = -1, shownAt = 0, prevAt = 0;
+  let rest = null, landedAt = 0;  // the landed view, and when we landed (for the drift and the pulse)
   let raf = 0;
 
   // The view for a story: its country fills the map area with air around it, nudged towards
@@ -262,9 +287,9 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     const sh = SHAPES[i];
     const [x0, y0, x1, y1] = sh.box;
     const aspect = area.w / Math.max(1, area.h);
-    // Closest zoom: fine dots about 5.5px apart, whatever the panel width.
-    const minW = Math.min(0.19, (area.w * STEP) / 2 / 5.5);
-    const w = Math.min(0.55, Math.max(minW, (x1 - x0 + STEP) * 2.3, (y1 - y0 + STEP) * 2.3 * aspect));
+    // Closest zoom: fine dots about 7.5px apart, whatever the panel width.
+    const minW = Math.min(0.14, (area.w * STEP) / 2 / 7.5);
+    const w = Math.min(0.5, Math.max(minW, (x1 - x0 + STEP) * 1.8, (y1 - y0 + STEP) * 1.8 * aspect));
     return [(x0 + x1) / 2 * 0.7 + sh.city[0] * 0.3, (y0 + y1) / 2 * 0.7 + sh.city[1] * 0.3, w];
   };
 
@@ -278,7 +303,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     const top = 20, bottom = railTop - 20;   // the space above the cards
     area = { cx: W / 2, cy: (top + bottom) / 2, w: W, h: Math.max(80, bottom - top) };
     root.style.setProperty("--map-fade", `${Math.round(((railTop - 4) / H) * 100)}%`);
-    if (story >= 0) { view = viewFor(story); fly = null; }
+    if (story >= 0) { view = rest = viewFor(story); fly = null; }
     draw(performance.now());
   };
 
@@ -287,7 +312,14 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     if (fly) {
       const t = clamp01((now - fly.t0) / fly.dur);
       view = fly.f.at(easeInOut(t));
-      if (t >= 1) { fly = null; root.classList.add("is-landed"); }
+      if (t >= 1) { fly = null; landedAt = now; root.classList.add("is-landed"); }
+    }
+    const live = !reduce.matches;
+    // While a story is on screen the map keeps drifting in, very slowly, towards the city.
+    if (!fly && rest && live) {
+      const s = 1 - DRIFT * easeOut(clamp01((now - landedAt) / (DURATION + 1500)));
+      const [cx, cy] = SHAPES[story].city;
+      view = [cx + (rest[0] - cx) * s, cy + (rest[1] - cy) * s, rest[2] * s];
     }
     const v = view, k = area.w / v[2];
     const px = (x) => area.cx + (x - v[0]) * k, py = (y) => area.cy + (y - v[1]) * k;
@@ -301,6 +333,10 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     const leaveK = prev >= 0 ? 1 - easeOut(clamp01((now - prevAt) / 500)) : 0;
     const since = now - shownAt;
     let rippling = false;
+    // The pulse: every PULSE ms (once the country has filled) a wave leaves the city and runs
+    // across the country, swelling each dot as it passes. The pin's halo breathes with it.
+    const sincePulse = !fly && live && story >= 0 ? now - landedAt - 900 : -1;
+    const phase = sincePulse >= 0 ? (sincePulse % PULSE) / PULSE : -1;
 
     LEVELS.forEach((L, li) => {
       const alpha = li === 0 ? 1 - fineK : fineK;
@@ -340,37 +376,54 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
 
       // The current country fills in red, rippling out from the city as the map lands.
       if (act) {
+        const run = phase >= 0 && phase < WAVE ? phase / WAVE : -1;   // 0..1 while the wave travels
+        const front = run >= 0 ? easeOut(run) * (act.far * k + spacing * 4) : -1e9;
+        const band = Math.max(10, spacing * 2.2);
+        const fade = run >= 0 ? 1 - run * 0.55 : 0;
         act.ids.forEach((i, j) => {
           const d = act.dist[j];
           const t = easeOut(clamp01((since - d * 700) / 520));
           if (t < 1) rippling = true;
-          ctx.fillStyle = `rgb(${mix(LAND_RGB, mix(RED, RED_EDGE, d * 0.8), t)})`;
-          ctx.beginPath(); dot(L.X[i], L.Y[i], r * (1 + 0.45 * Math.sin(Math.PI * t))); ctx.fill();
+          const b = run >= 0 ? Math.exp(-(((act.raw[j] * k - front) / band) ** 2)) * fade : 0;
+          const base = mix(RED, RED_EDGE, d * 0.8);
+          ctx.fillStyle = `rgb(${mix(LAND_RGB, b > 0.02 ? mix(base, GLOW, b * 0.7) : base, t)})`;
+          ctx.beginPath(); dot(L.X[i], L.Y[i], r * (1 + 0.45 * Math.sin(Math.PI * t) + 0.6 * b)); ctx.fill();
         });
       }
     });
     ctx.globalAlpha = 1;
 
     if (story >= 0) {
+      const grp = pinGroups[story];
+      const hs = phase >= 0 ? phase / (WAVE + 0.15) : 1;
       SHAPES[story].pins.forEach(([x, y], j) => {
-        pinGroups[story].pins[j].style.transform = `translate(${px(x)}px, ${py(y)}px)`;
+        const sx = px(x);
+        grp.pins[j].style.transform = `translate(${sx}px, ${py(y)}px)`;
+        // Keep the city label inside the panel.
+        const lab = grp.labels[j], lw = lab.offsetWidth;
+        const l0 = lab.classList.contains("mapstories__label--left") ? sx - 20 - lw : lab.classList.contains("mapstories__label--right") ? sx + 20 : sx - lw / 2;
+        const shift = Math.min(0, W - 10 - (l0 + lw)) + Math.max(0, 10 - l0);
+        lab.style.translate = `${Math.round(shift)}px 0`;
+        grp.halos[j].style.transform = `scale(${1 + 2.6 * easeOut(Math.min(1, hs))})`;
+        grp.halos[j].style.opacity = hs < 1 ? (1 - hs).toFixed(3) : "0";
       });
     }
 
-    if ((fly || rippling || leaveK > 0) && !raf) raf = requestAnimationFrame(tick);
+    const breathing = live && !fly && story >= 0 && !document.hidden;
+    if ((fly || rippling || leaveK > 0 || breathing) && !raf) raf = requestAnimationFrame(tick);
   };
   const tick = (now) => { raf = 0; draw(now); };
 
   const showStory = (i) => {
     if (i === story) return;
-    const target = viewFor(i);
+    const target = rest = viewFor(i);
     prev = story; prevAt = performance.now();
     story = i;
     pinGroups.forEach((p, j) => p.g.classList.toggle("is-current", j === i));
     root.classList.remove("is-landed");
     if (!view || reduce.matches) {
       view = target; fly = null;
-      shownAt = performance.now();
+      shownAt = landedAt = performance.now();
       root.classList.add("is-landed");
     } else {
       const f = flight(view, target);
@@ -403,7 +456,13 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
       c.inert = o !== 0;
       c.setAttribute("aria-hidden", o !== 0 ? "true" : "false");
     });
-    dotEls.forEach((d, i) => { d.classList.toggle("is-current", i === si); d.setAttribute("aria-current", i === si ? "true" : "false"); });
+    dotEls.forEach((d, i) => {
+      d.classList.toggle("is-current", i === si);
+      d.setAttribute("aria-current", i === si ? "true" : "false");
+      d.classList.remove("is-running");
+    });
+    void dots.offsetWidth;   // restart the progress fill
+    dotEls[si].classList.add("is-running");
     showStory(si);
   };
 
@@ -452,6 +511,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1), true);
   });
 
+  root.style.setProperty("--dur", `${DURATION}ms`);
   new ResizeObserver(() => layout()).observe(root);
   layout();
   render();
