@@ -1,0 +1,78 @@
+/* Refined 01 · Ambient split layout */
+
+.split__page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: clamp(360px, 42.2%, 680px) 1fr;
+  background: var(--white);
+}
+
+/* Left: inset visual panel */
+.split__visual {
+  position: relative;
+  margin: 16px 0 16px 16px;
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+  background: #fbf8f7;
+  box-shadow: inset 0 0 0 1px rgba(33, 33, 33, 0.04);
+}
+.split__ambient { position: absolute; inset: 0; }
+.split__ambient .ambient__blobs { opacity: 0.7; }
+.split__ambient { --glow: #e98a93; --glow-size: 44%; --glow-blur: 60px; }
+.split__b1 { left: -8%; top: 30%; width: 80%; height: 48%; background: #efa9a4; }
+.split__b2 { left: 30%; top: 60%; width: 70%; height: 38%; background: #f7d5c4; }
+.split__b3 { left: 6%; top: 42%; width: 46%; height: 34%; background: #d9545c; opacity: 0.38; }
+.split__b4 { right: -6%; top: 14%; width: 46%; height: 30%; background: #dcd6e6; opacity: 0.7; }
+.split__b5 { left: 26%; top: 48%; width: 40%; height: 24%; background: #fff3ec; opacity: 0.9; }
+
+.split__logo { position: absolute; z-index: 2; top: 24px; left: 32px; }
+
+.split__proof {
+  position: absolute; z-index: 2; left: 32px; bottom: 32px;
+  margin: 0;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 16px 10px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  font-size: 13px; font-weight: 500; color: var(--ink);
+}
+.split__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--brand); }
+
+/* Right: form column */
+.split__main {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 64px 40px 96px;
+}
+.split__form { width: min(var(--form-w), 100%); }
+.split__legal {
+  position: absolute; left: 0; right: 0; bottom: 40px;
+  padding: 0 24px;
+  margin: 0;
+}
+
+/* Tablet: narrower panel */
+@media (max-width: 1100px) {
+  .split__page { grid-template-columns: 38% 1fr; }
+}
+
+/* Mobile: panel becomes a short band above the form */
+@media (max-width: 860px) {
+  .split__page { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .split__visual { margin: 12px 12px 0; height: 168px; border-radius: 20px; }
+  .split__logo { top: 20px; left: 20px; }
+  .split__proof { left: 20px; bottom: 16px; padding: 8px 12px; font-size: 12px; }
+  .split__main { place-items: start center; padding: 32px 20px 32px; }
+  .split__legal { position: static; margin-top: 32px; padding: 0; }
+  .split__main { display: flex; flex-direction: column; align-items: center; }
+}
+
+/* Tablet portrait: keep the form optically centred in the space below the band */
+@media (min-width: 600px) and (max-width: 860px) {
+  .split__main { justify-content: center; padding-bottom: 72px; }
+}

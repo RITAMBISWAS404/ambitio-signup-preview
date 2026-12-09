@@ -1,0 +1,20 @@
+/* Lava split (Figma 10108:438803). Builds on split.css. */
+.lava .split__visual { background: var(--lava-base); --lava-base: #fbf7f6; box-shadow: inset 0 0 0 1px rgba(33, 33, 33, 0.05); }
+
+.lava__field { position: absolute; inset: 0; overflow: hidden; z-index: 0; --lava-base: #fbf7f6; }
+/* No-WebGL fallback: a static CSS approximation of the frame. */
+.lava--fallback {
+  background:
+    radial-gradient(30% 22% at 52% 52%, #f8e3df 0%, transparent 70%),
+    radial-gradient(34% 26% at 30% 52%, #de7f84 0%, transparent 72%),
+    radial-gradient(36% 26% at 68% 64%, #f0bba6 0%, transparent 72%),
+    radial-gradient(30% 22% at 66% 36%, #e2dde8 0%, transparent 72%),
+    #fbf7f6;
+  filter: blur(20px);
+}
+
+.lava .split__logo .logo__word { height: 22px; }
+.lava .split__logo { top: 32px; left: 32px; }
+.lava .split__proof { background: rgba(255, 255, 255, 0.72); border-color: rgba(255, 255, 255, 0.9); }
+
+.signup__step { margin: 0 0 12px; font-size: 14px; color: var(--grey-500); }

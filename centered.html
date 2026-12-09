@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ambitio signup · Centered</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/tokens.css?v=11">
+  <link rel="stylesheet" href="styles/components.css?v=11">
+  <link rel="stylesheet" href="styles/centered.css?v=11">
+</head>
+<body class="centered">
+  <main class="centered__page">
+    <!-- Ambient visual: rises from the bottom and fades into white -->
+    <div class="ambient centered__ambient" aria-hidden="true" data-lava="centered">
+      <div class="ambient__flutes"></div>
+      <div class="centered__fade"></div>
+      <div class="centered__wash"></div>
+    </div>
+
+    <nav class="centered__nav" aria-label="Signup navigation">
+      <a class="btn btn--secondary" href="index.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+        <span>Back</span>
+      </a>
+      <div class="stepbar" role="progressbar" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1" aria-valuetext="Step 1 of 5, Account">
+        <span class="stepbar__label">Step 1 of 5</span>
+        <span class="stepbar__track"><span class="stepbar__fill" style="width: 20%"></span></span>
+      </div>
+      <a class="btn btn--secondary" href="#">Skip</a>
+    </nav>
+
+    <div class="centered__content" data-signup-form data-align="center" data-logo="true" data-legal="true"></div>
+  </main>
+
+  <script type="module" src="scripts/signup-form.js?v=11"></script>
+  <script type="module" src="scripts/lava.js?v=11"></script>
+</body>
+</html>
