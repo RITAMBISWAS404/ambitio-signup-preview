@@ -46,19 +46,6 @@ const PRESETS = {
       [0.78, 0.24, 0.11, "#ebe2ec", 0.05, 0.8],
     ],
   },
-  // Fabric-style sweep, no glass: one deep, flowing body that runs crimson into gold.
-  liquid: {
-    base: ["#fdfbfa", "#fdfbfa"], blur: 44, push: 0.6,
-    blobs: [
-      [0.62, 0.48, 0.17, "#e2767f", 0.06, 0.0],
-      [0.78, 0.62, 0.16, "#f19c8e", 0.06, 1.3],
-      [0.84, 0.82, 0.15, "#f9c690", 0.06, 2.7],
-      [0.48, 0.34, 0.12, "#f1b8bd", 0.05, 3.9],
-      [0.92, 0.38, 0.12, "#fcdcb4", 0.05, 5.0],
-      [0.70, 0.98, 0.14, "#fde3b8", 0.05, 0.6],
-      [0.40, 0.60, 0.10, "#f8d6d8", 0.05, 4.4],
-    ],
-  },
   // Figma 10108:438803: a ring of wax around a pale core, with honey and butter-yellow.
   lava: {
     base: ["#fbf7f6", "#fbf7f6"], blur: 36, push: 0.6,
@@ -87,7 +74,7 @@ const FLUID = {
   relax: 0.032,        // how quickly the dye settles back into the composition (per 60 fps frame)
   idleForce: 30000,    // ambient currents while the cursor rests: just enough to keep the wax alive
   idleRadius: 0.03,     // broad currents: the whole body sways, nothing flicks
-  idleRelax: 0.009,    // while idle, currents linger longer before settling
+  idleRelax: 0.012,    // while idle, currents linger longer before settling
   idleCurl: 3,         // almost no curl while idle: long, smooth rolls instead of tight eddies
 };
 
@@ -136,12 +123,19 @@ const FS = {
       vec2 coord = vUv - dt * texture2D(uVelocity, vUv).xy * texelSize;
       gl_FragColor = texture2D(uSource, coord) / (1.0 + dissipation * dt);
     }`,
-  // Advect the dye, then relax it towards the composition.
+  // Advect the dye, then relax it towards the composition. The pull is magnetic: colour that has
+  // strayed far from the composition is drawn home faster than colour that has barely moved, and
+  // the pull firms up towards the frame edge, so the liquid can be pushed out but always returns.
   dye: `${HEAD}
     uniform sampler2D uVelocity, uSource, uTarget; uniform vec2 texelSize; uniform float dt, relax;
     void main(){
       vec2 coord = vUv - dt * texture2D(uVelocity, vUv).xy * texelSize;
-      gl_FragColor = mix(texture2D(uSource, coord), texture2D(uTarget, vUv), relax);
+      vec4 src = texture2D(uSource, coord), tgt = texture2D(uTarget, vUv);
+      float stray = length(src.rgb - tgt.rgb);
+      vec2 e = min(vUv, 1.0 - vUv);
+      float edge = 1.0 - smoothstep(0.04, 0.2, min(e.x, e.y));
+      float k = relax * (1.0 + stray * 5.0 + edge * 3.0);
+      gl_FragColor = mix(src, tgt, clamp(k, 0.0, 1.0));
     }`,
   divergence: `${HEAD}
     uniform sampler2D uVelocity;
@@ -180,6 +174,11 @@ const FS = {
       float L = texture2D(uPressure, vL).x, R = texture2D(uPressure, vR).x;
       float T = texture2D(uPressure, vT).x, B = texture2D(uPressure, vB).x;
       vec2 v = texture2D(uVelocity, vUv).xy - vec2(R - L, T - B);
+      // Soft walls just outside the visible frame: flow towards an edge slows to a stop there,
+      // so currents turn back inside rather than carrying the colour out of the panel.
+      vec2 e = min(vUv, 1.0 - vUv);
+      v.x *= smoothstep(0.0, 0.14, e.x);
+      v.y *= smoothstep(0.0, 0.14, e.y);
       gl_FragColor = vec4(v, 0.0, 1.0);
     }`,
   scale: `${HEAD}
@@ -196,9 +195,9 @@ const FS = {
 
 // Idle stirrers (uv, y down): amplitude, angular speed (rad/s), phase per axis.
 const STIRRERS = [
-  { ax: 0.32, ay: 0.26, fx: 0.07, fy: 0.05, px: 0.0, py: 1.3 },
-  { ax: 0.28, ay: 0.32, fx: 0.045, fy: 0.08, px: 2.1, py: 4.0 },
-  { ax: 0.36, ay: 0.22, fx: 0.06, fy: 0.038, px: 4.4, py: 2.6 },
+  { ax: 0.24, ay: 0.2, fx: 0.07, fy: 0.05, px: 0.0, py: 1.3 },
+  { ax: 0.2, ay: 0.24, fx: 0.045, fy: 0.08, px: 2.1, py: 4.0 },
+  { ax: 0.26, ay: 0.18, fx: 0.06, fy: 0.038, px: 4.4, py: 2.6 },
 ];
 
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
@@ -371,10 +370,16 @@ function init(root) {
         b.sv += (1 + fall * ptr.energy * 0.08 - b.s) * 0.02;
       } else b.sv += (1 - b.s) * 0.02;
 
+      // Soft containment: past the safe box a spring draws the blob back in, firmer the further out.
+      const lox = Math.min(b.hx, 0.14), hix = Math.max(b.hx, 0.86);
+      const loy = Math.min(b.hy, 0.14), hiy = Math.max(b.hy, 0.86);
+      if (b.x < lox) fx += (lox - b.x) * 0.006; else if (b.x > hix) fx -= (b.x - hix) * 0.006;
+      if (b.y < loy) fy += (loy - b.y) * 0.006; else if (b.y > hiy) fy -= (b.y - hiy) * 0.006;
+
       const damp = Math.pow(0.95, dt);
       b.vx = (b.vx + fx * dt) * damp; b.vy = (b.vy + fy * dt) * damp;
       b.x += b.vx * dt; b.y += b.vy * dt;
-      b.x = Math.max(-0.15, Math.min(1.15, b.x)); b.y = Math.max(-0.15, Math.min(1.2, b.y));
+      b.x = Math.max(lox - 0.1, Math.min(hix + 0.1, b.x)); b.y = Math.max(loy - 0.1, Math.min(hiy + 0.1, b.y));
       b.sv *= 0.86; b.s += b.sv;
       const breathe = 1 + Math.sin(t * 0.11 + b.ph * 3) * 0.05;
       // Blob positions in target pixels; the canvas overscans the root by 8% on each side.
