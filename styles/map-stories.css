@@ -28,46 +28,70 @@
 
 /* ---------- City pins: a round flag in a white ring, a soft halo, the city under it ---------- */
 .mapstories__pins { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-/* The group only shows or hides; its pieces fade on their own. (Fading the group itself would
-   cut off the collar's and label's backdrop blur until the fade ended.) */
-.mapstories__group { position: absolute; inset: 0; visibility: hidden; transition: visibility 0s linear 500ms; }
-.mapstories.is-landed .mapstories__group.is-current { visibility: visible; transition: none; }
-/* Leaving: everything fades out quickly and together, before the group hides. */
-.mapstories__group:not(.is-current) :is(.mapstories__flag, .mapstories__collar, .mapstories__label) {
-  transition-duration: 240ms; transition-delay: 0s;
-}
+/* One pin lives through four beats, all CSS transitions on classes map-stories.js sets:
+   1. Landed (.is-landed .is-current): the travelling dot settles on the city as an 8px red dot,
+      and the country fills outwards from it.
+   2. Open (.is-open, once the fill is under way): the dot grows into a white disc, the flag
+      opens from its centre (a growing circular clip), the frosted collar spreads out behind
+      it, then the city label arrives.
+   3. Leaving (.is-leaving): the same in reverse and quicker: label, collar, flag close, and
+      the disc shrinks back into a red dot.
+   4. The dot hands over to the canvas, which zips it along a string to the next city.
+   (Nothing here fades a whole group: an ancestor with opacity below 1 cuts off the collar's
+   and label's backdrop blur.) */
+.mapstories { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --dot: 0.235; }  /* 8px of the 34px disc */
+.mapstories__group { position: absolute; inset: 0; visibility: hidden; }
+.mapstories.is-landed .mapstories__group.is-current, .mapstories__group.is-leaving { visibility: visible; }
 .mapstories__pin { position: absolute; left: 0; top: 0; width: 0; height: 0; }
-.mapstories__flag, .mapstories__halo {
-  position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border-radius: 50%;
+.mapstories__core, .mapstories__flag, .mapstories__collar, .mapstories__halo { position: absolute; border-radius: 50%; }
+.mapstories__halo { left: -14px; top: -14px; width: 28px; height: 28px; }
+
+/* The disc: a red map dot that grows into the flag's white ring. */
+.mapstories__core {
+  left: -17px; top: -17px; width: 34px; height: 34px;
+  background: #B1060F;
+  box-shadow: 0 0 0 0 rgba(0, 0, 0, 0), 0 0 0 0 rgba(0, 0, 0, 0);
+  opacity: 0; transform: scale(var(--dot));
 }
-/* The flag sits on a white ring, a hairline and a soft frosted collar, so it reads clearly
-   against the red dots underneath. It eases in with a slight settle once the map has landed. */
+.mapstories.is-landed .is-current .mapstories__core { opacity: 1; transition: opacity 160ms linear; }
+.mapstories.is-landed .is-current.is-open .mapstories__core {
+  transform: scale(1); background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 8px 22px rgba(0, 0, 0, 0.22);
+  transition: transform 560ms cubic-bezier(0.34, 1.32, 0.64, 1), background-color 240ms ease 60ms, box-shadow 500ms var(--ease-out) 60ms;
+}
+.mapstories__group.is-leaving .mapstories__core {
+  opacity: 0; transform: scale(var(--dot)); background: #B1060F;
+  transition: transform 300ms var(--ease-out) 120ms, background-color 180ms ease 200ms, box-shadow 220ms ease 100ms, opacity 0s linear 420ms;
+}
+
+/* The flag opens from the centre of the disc. */
 .mapstories__flag {
-  overflow: hidden;
-  background: #fff;
-  box-shadow:
-    0 0 0 3px #fff,
-    0 0 0 4px rgba(0, 0, 0, 0.08),
-    0 8px 22px rgba(0, 0, 0, 0.22);
-  opacity: 0;
-  transform: scale(0.6);
-  transition: transform 900ms cubic-bezier(0.22, 1.2, 0.36, 1) 300ms, opacity 500ms var(--ease) 300ms;
+  left: -14px; top: -14px; width: 28px; height: 28px;
+  overflow: hidden; background: #fff;
+  clip-path: circle(0% at 50% 50%);
 }
 .mapstories__flag svg { display: block; width: 100%; height: 100%; }
-.mapstories.is-landed .is-current .mapstories__flag { transform: scale(1); opacity: 1; }
+.mapstories.is-landed .is-current.is-open .mapstories__flag { clip-path: circle(50% at 50% 50%); transition: clip-path 480ms var(--ease-out) 160ms; }
+.mapstories__group.is-leaving .mapstories__flag { clip-path: circle(0% at 50% 50%); transition: clip-path 240ms var(--ease-out) 60ms; }
+
 /* Frosted collar: a disc of blurred, lightened map behind the flag, so the pin lifts off the
-   red dots instead of sitting on a flat translucent ring. */
+   red dots. It spreads out from the disc as the flag opens. */
 .mapstories__collar {
-  position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%;
+  left: -22px; top: -22px; width: 44px; height: 44px;
   background: rgba(255, 255, 255, 0.3);
   -webkit-backdrop-filter: blur(5px) saturate(1.5); backdrop-filter: blur(5px) saturate(1.5);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), 0 6px 18px rgba(0, 0, 0, 0.08);
-  opacity: 0; transform: scale(0.6);
-  transition: transform 900ms cubic-bezier(0.22, 1.2, 0.36, 1) 300ms, opacity 500ms var(--ease) 300ms;
+  opacity: 0; transform: scale(0.4);
 }
-.mapstories.is-landed .is-current .mapstories__collar { transform: scale(1); opacity: 1; }
+.mapstories.is-landed .is-current.is-open .mapstories__collar {
+  opacity: 1; transform: scale(1);
+  transition: transform 760ms cubic-bezier(0.22, 1.2, 0.36, 1) 220ms, opacity 400ms ease 220ms;
+}
+.mapstories__group.is-leaving .mapstories__collar { transition: transform 260ms var(--ease-out), opacity 200ms ease; }
+
 /* The halo is driven by map-stories.js, in step with the pulse that runs through the country. */
 .mapstories__halo { background: radial-gradient(closest-side, rgba(238, 112, 98, 0.32), rgba(238, 112, 98, 0)); opacity: 0; }
+
 .mapstories__label {
   position: absolute; left: 0; top: 32px;
   transform: translate(-50%, -6px);
@@ -80,14 +104,17 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 6px 16px rgba(0, 0, 0, 0.08);
   font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink);
   opacity: 0;
-  transition: transform 700ms var(--ease) 650ms, opacity 500ms var(--ease) 650ms;
 }
-.mapstories.is-landed .is-current .mapstories__label { transform: translate(-50%, 0); opacity: 1; }
+.mapstories.is-landed .is-current.is-open .mapstories__label {
+  transform: translate(-50%, 0); opacity: 1;
+  transition: transform 600ms var(--ease-out) 560ms, opacity 400ms ease 560ms;
+}
+.mapstories__group.is-leaving .mapstories__label { transition: transform 140ms ease, opacity 140ms ease; }
 .mapstories__label--left, .mapstories__label--right { top: 0; transform: translate(0, -50%); }
 .mapstories__label--left { left: auto; right: 32px; }
 .mapstories__label--right { left: 32px; }
-.mapstories.is-landed .is-current .mapstories__label--left,
-.mapstories.is-landed .is-current .mapstories__label--right { transform: translate(0, -50%); }
+.mapstories.is-landed .is-current.is-open .mapstories__label--left,
+.mapstories.is-landed .is-current.is-open .mapstories__label--right { transform: translate(0, -50%); }
 
 /* ---------- Pager as progress: the current dot stretches into a grey track and fills with the
    brand gradient over the story's time on screen; it holds while the panel is paused (hover,
@@ -104,7 +131,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .mapstories .stories__dot.is-current::before { animation: none; clip-path: none; }
-  .mapstories__flag, .mapstories__collar, .mapstories__label { transition: none; }
+  .mapstories__core, .mapstories__flag, .mapstories__collar, .mapstories__label { transition: none !important; }
 }
 
 @media (max-width: 860px) {

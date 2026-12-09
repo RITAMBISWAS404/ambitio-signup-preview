@@ -73,7 +73,12 @@ const FLAGS = {
   ch: '<svg viewBox="0 0 32 32"><rect width="32" height="32" fill="#DA291C"/><rect x="13" y="6" width="6" height="20" fill="#fff"/><rect x="6" y="13" width="20" height="6" fill="#fff"/></svg>',
 };
 
-const DURATION = 7000;   // ms per story
+const DURATION = 8000;   // ms per story
+// The pin's journey: the flag closes back into a dot (COLLAPSE), the dot zips along a string to
+// the next city as the map flies, lands, the country fills out from it, and OPEN_AT ms after
+// landing the dot opens into the flag again.
+const COLLAPSE = 420;
+const OPEN_AT = 1000;
 // Motion. Arrival is one exponential curve: the flight comes in fast and hands its speed to a
 // settle that keeps zooming in, slower and slower, for as long as the story is on screen.
 const SETTLE_FAST = 650;   // ms: time constant of the quick part of the settle (absorbs the flight's speed)
@@ -245,7 +250,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     const g = el("div", "mapstories__group");
     const pins = s.places.map((p, pi) => {
       const pin = el("div", "mapstories__pin");
-      pin.innerHTML = `<i class="mapstories__halo"></i><i class="mapstories__collar"></i><b class="mapstories__flag">${(FLAGS[p.flag] || "").replaceAll("ID", `${si}-${pi}`)}</b>`;
+      pin.innerHTML = `<i class="mapstories__halo"></i><i class="mapstories__collar"></i><i class="mapstories__core"></i><b class="mapstories__flag">${(FLAGS[p.flag] || "").replaceAll("ID", `${si}-${pi}`)}</b>`;
       // One city: the label sits under the pin. Two cities: each label goes on its outer side
       // (west pin to the left, east pin to the right), so the pair never overlaps.
       const west = Math.min(...s.places.map((q) => q.at[0]));
@@ -296,6 +301,8 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
   let story = -1, prev = -1, shownAt = 0, prevAt = 0;
   let rest = null, landedAt = 0;  // the landed view, and when we landed (for the settle and the breath)
   let settle = { a: 0 };          // the quick part of the settle, sized from the flight's last speed
+  let arc = null;                 // the string the dot travels along: { a, b, c } in map units
+  let leaving = -1;               // the story whose pin is closing back into a dot
   let raf = 0;
 
   // The view for a story: its country fills the map area with air around it, nudged towards
@@ -328,7 +335,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
 
   const draw = (now) => {
     if (!view || !W) return;
-    if (fly) {
+    if (fly && now >= fly.t0) {   // (before t0 the map holds while the flag closes)
       const t = clamp01((now - fly.t0) / fly.dur);
       view = fly.f.at(arrive(t));
       if (t >= 1) {
@@ -336,7 +343,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
         const e = 0.002, a = fly.f.at(arrive(1 - e))[2], b = fly.f.at(1)[2];
         const speed = Math.max(0, Math.log(a / b) / (e * fly.dur)) - SETTLE_ZOOM / SETTLE_SLOW;
         settle = { a: Math.min(0.1, Math.max(0, speed * SETTLE_FAST)) };
-        fly = null; landedAt = now; root.classList.add("is-landed");
+        fly = null; landedAt = shownAt = now; root.classList.add("is-landed");
       }
     }
     const live = !reduce.matches;
@@ -426,9 +433,49 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     });
     ctx.globalAlpha = 1;
 
+    // The string: the dot zips from the last city to the next along a lifted arc, its trail
+    // fading behind it; on landing the trail runs into the city and the pin takes the dot over.
+    if (arc && live) {
+      const flying = fly && now >= fly.t0;
+      const ft = flying ? clamp01((now - fly.t0) / fly.dur) : 1;
+      const head = flying ? arrive(ft) : 1;
+      const tail = fly ? (flying ? Math.max(0, head - 0.45) : 0) : 0.55 + 0.45 * easeOut(clamp01((now - landedAt) / 380));
+      if (fly && !flying) { /* holding: nothing yet */ }
+      else if (tail < 1) {
+        const N = 36, pts = [];
+        for (let s2 = 0; s2 <= N; s2++) {
+          const u = tail + ((head - tail) * s2) / N, w = 1 - u;
+          pts.push([px(w * w * arc.a[0] + 2 * w * u * arc.c[0] + u * u * arc.b[0]), py(w * w * arc.a[1] + 2 * w * u * arc.c[1] + u * u * arc.b[1])]);
+        }
+        ctx.lineCap = "round"; ctx.lineWidth = 1.6;
+        for (let s2 = 1; s2 <= N; s2++) {
+          ctx.strokeStyle = `rgba(177, 6, 15, ${(0.8 * (s2 / N) ** 1.5).toFixed(3)})`;
+          ctx.beginPath(); ctx.moveTo(pts[s2 - 1][0], pts[s2 - 1][1]); ctx.lineTo(pts[s2][0], pts[s2][1]); ctx.stroke();
+        }
+        if (flying) {
+          const [hx, hy] = pts[N];
+          const glow = ctx.createRadialGradient(hx, hy, 0, hx, hy, 11);
+          glow.addColorStop(0, "rgba(206, 52, 46, 0.4)"); glow.addColorStop(1, "rgba(206, 52, 46, 0)");
+          ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(hx, hy, 11, 0, 6.2832); ctx.fill();
+          ctx.fillStyle = "#B1060F"; ctx.beginPath(); ctx.arc(hx, hy, 4, 0, 6.2832); ctx.fill();
+        }
+        rippling = true;
+      } else arc = null;
+    }
+
+    // The closing pin keeps following the map until it has become a dot.
+    if (leaving >= 0) {
+      SHAPES[leaving].pins.forEach(([x, y], j) => {
+        pinGroups[leaving].pins[j].style.transform = `translate(${px(x)}px, ${py(y)}px)`;
+        pinGroups[leaving].halos[j].style.opacity = "0";
+      });
+    }
+
     if (story >= 0) {
       const grp = pinGroups[story];
-      const hs = phase >= 0 ? Math.min(1, phase / WAVE) : 1;
+      const open = !fly && (!live || now - landedAt >= OPEN_AT);
+      if (grp.g.classList.contains("is-open") !== open) grp.g.classList.toggle("is-open", open);
+      const hs = phase >= 0 && open ? Math.min(1, phase / WAVE) : 1;
       SHAPES[story].pins.forEach(([x, y], j) => {
         const sx = px(x);
         grp.pins[j].style.transform = `translate(${sx}px, ${py(y)}px)`;
@@ -442,27 +489,49 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
       });
     }
 
-    const breathing = live && !fly && story >= 0 && !document.hidden;
+    const breathing = live && story >= 0 && !document.hidden;
     if ((fly || rippling || leaveK > 0 || breathing) && !raf) raf = requestAnimationFrame(tick);
   };
   const tick = (now) => { raf = 0; draw(now); };
 
   const showStory = (i) => {
     if (i === story) return;
+    const now = performance.now();
     const target = rest = viewFor(i);
-    prev = story; prevAt = performance.now();
+    // Only a pin that has landed closes into a dot and travels; an interrupted flight just turns.
+    const settled = story >= 0 && !fly && !reduce.matches;
+    arc = null;
+    if (settled) {
+      // The string runs between the nearest pair of pins, lifted towards the north.
+      let best = null, bd = Infinity;
+      SHAPES[story].pins.forEach((a) => SHAPES[i].pins.forEach((b) => {
+        const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d < bd) { bd = d; best = [a, b]; }
+      }));
+      const [a, b] = best;
+      let nx = -(b[1] - a[1]), ny = b[0] - a[0];
+      if (ny > 0) { nx = -nx; ny = -ny; }
+      const len = Math.hypot(nx, ny) || 1;
+      arc = { a, b, c: [(a[0] + b[0]) / 2 + (nx / len) * bd * 0.28, (a[1] + b[1]) / 2 + (ny / len) * bd * 0.28] };
+    }
+    leaving = settled ? story : -1;
+    prev = story;
     story = i;
-    pinGroups.forEach((p, j) => p.g.classList.toggle("is-current", j === i));
-    root.classList.remove("is-landed");
+    pinGroups.forEach((p, j) => {
+      p.g.classList.toggle("is-current", j === i);
+      p.g.classList.toggle("is-leaving", j === leaving);
+      if (j !== i) p.g.classList.remove("is-open");
+    });
+    root.classList.remove("is-landed");   // the closing pin runs on .is-leaving, not on this
     if (!view || reduce.matches) {
       view = target; fly = null; settle = { a: 0 };
-      shownAt = landedAt = performance.now();
+      shownAt = landedAt = prevAt = now;
       root.classList.add("is-landed");
     } else {
       const f = flight(view, target);
       const dur = Math.min(2200, Math.max(950, Math.abs(f.S) * 1000 * 0.8));
-      fly = { f, t0: performance.now(), dur };
-      shownAt = fly.t0 + dur * 0.8;  // the red starts to fill just before touchdown
+      fly = { f, t0: now + (settled ? COLLAPSE : 0), dur };
+      prevAt = fly.t0;          // the old country stays red while its flag closes
+      shownAt = Infinity;       // the new one fills from the dot once it lands
     }
     cancelAnimationFrame(raf); raf = 0;
     draw(performance.now());
