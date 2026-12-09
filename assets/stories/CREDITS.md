@@ -1,14 +1,11 @@
 # University stories: image sources
 
-## Campus photos (placeholders until final photography is supplied)
+## Campus images
 
-Resized and cropped for the prototype. All from Wikimedia Commons.
-
-| File | Source | Author | Licence |
-| --- | --- | --- | --- |
-| cambridge.jpg | [King's College Chapel, Cambridge, over the Backs](https://commons.wikimedia.org/wiki/File:King%27s_College_Chapel,_Cambridge_-_Over_the_Backs_-_geograph.org.uk_-_3999954.jpg) | Sandra Humphrey | CC BY-SA 2.0 |
-| max-planck.jpg | [Max Planck Marburg](https://commons.wikimedia.org/wiki/File:Max_Planck_Marburg.JPG) | Aram M | Public domain |
-| essex.jpg | [Essex Business School, University of Essex](https://commons.wikimedia.org/wiki/File:Essex_Business_School_University_of_Essex.jpg) | John Ben Hall | CC BY-SA 4.0 |
+`cambridge.webp`, `max-planck.webp` and `essex.webp` are Ambitio's own generated images, made
+from the brief in `IMAGE-BRIEF.md`. They are illustrative, not photographs of the real buildings.
+The Essex image has generated signage on the facade (garbled lettering); it sits behind the
+testimonial card at current sizes, but regenerate or retouch it before this ships.
 
 ## Testimonials, avatars and logos
 

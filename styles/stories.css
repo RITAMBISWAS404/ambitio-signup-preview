@@ -25,11 +25,11 @@
 .stories__scene.is-current.is-decoded { opacity: 1; }
 .stories__scene img {
   width: 100%; height: 100%; object-fit: cover; display: block;
-  transform: scale(1.06);
+  transform: scale(calc(var(--zoom, 1) * 1.06));  /* --zoom: per-image framing, set by stories.js */
   transition: transform 9000ms cubic-bezier(0.2, 0, 0, 1);
 }
 /* A slow push-in while a campus is on screen. */
-.stories__scene.is-current img { transform: scale(1); }
+.stories__scene.is-current img { transform: scale(var(--zoom, 1)); }
 
 /* Soft edges: the photo blurs out towards the frame and through the lower half, where the
    cards sit, so the campus stays sharp in the middle. */
@@ -49,13 +49,6 @@
     linear-gradient(to bottom, transparent 34%, rgba(252, 239, 234, 0.5) 56%, rgba(252, 239, 234, 0.92) 78%, #fbe6de 100%);
 }
 
-/* Placeholder photo credit, quiet in the top corner. */
-.stories__credit {
-  position: absolute; top: 14px; right: 16px; z-index: 2; margin: 0;
-  font-size: 10px; line-height: 1.3; color: rgba(255, 255, 255, 0.85);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-  max-width: 60%; text-align: right;
-}
 
 /* ---------- Card rail ----------
    Every card shares one grid cell and stretches to it, so all cards are the same size (the
@@ -164,7 +157,7 @@
 
 /* Reduced motion: no push-in, no sliding, no autoplay (stories.js); crossfades stay short. */
 @media (prefers-reduced-motion: reduce) {
-  .stories__scene img, .stories__scene.is-current img { transform: none; transition: none; }
+  .stories__scene img, .stories__scene.is-current img { transform: scale(var(--zoom, 1)); transition: none; }
   .stories.is-live .story-card { transition: opacity 200ms linear; }
   .stories__scene { transition: opacity 300ms linear; }
 }
@@ -180,7 +173,14 @@
 /* Mobile: the panel becomes a card under the form, tall enough for a quote. */
 @media (max-width: 860px) {
   .stories-page .showcase__page { grid-template-columns: 1fr; }
-  .stories { --card-w: 84%; --gap: 12px; --edge: 100%; height: 580px; }
+  .stories { --card-w: 84%; --gap: 12px; --edge: 100%; height: 680px; }
+  /* The card takes most of a phone-sized panel, so the campus gets its own band at the top,
+     feathered into the wash, and the building clears the card. */
+  .stories__scenes {
+    bottom: 38%;
+    -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+  }
   .stories__rail { bottom: 60px; }
   .stories__dots { bottom: 20px; }
   .story-card { padding: 20px 20px 16px; gap: 14px; }

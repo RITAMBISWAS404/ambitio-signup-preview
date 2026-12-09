@@ -5,8 +5,10 @@
 // Content: testimonials, names, photos and logos are the live website testimonials (Figma
 // "Website" page, cards marked "confirm before use"). Only students whose card names a single
 // university are included, so the background is never a guess.
-// Campus photos are PLACEHOLDERS from Wikimedia Commons (credits in assets/stories/CREDITS.md)
-// until final photography is supplied: swap `photo`, `focus` and `credit` per story.
+// Campus images are Ambitio's own generated images in the brand palette (brief in
+// assets/stories/IMAGE-BRIEF.md). The card covers the lower half of the panel, so each image is
+// framed to lift its building above the card: `focus` is the object-position and `zoom` scales
+// the image from `origin` (bottom-anchored, which pushes the building up and trims the lawn).
 
 const STORIES = [
   {
@@ -16,9 +18,10 @@ const STORIES = [
     avatar: "assets/stories/ritvik.jpg",
     logo: "assets/stories/logo-cambridge-judge.png",
     logoAlt: "University of Cambridge Judge Business School",
-    photo: "assets/stories/cambridge.jpg",
-    focus: "50% 45%",
-    credit: "Placeholder photo: Sandra Humphrey, CC BY-SA 2.0",
+    photo: "assets/stories/cambridge.webp",
+    focus: "50% 50%",
+    zoom: 1.12,
+    origin: "50% 100%",
   },
   {
     name: "Ankita Sarda",
@@ -27,9 +30,10 @@ const STORIES = [
     avatar: "assets/stories/ankita.jpg",
     logo: "assets/stories/logo-max-planck.png",
     logoAlt: "Max Planck Institute for Terrestrial Microbiology",
-    photo: "assets/stories/max-planck.jpg",
-    focus: "88% 30%",
-    credit: "Placeholder photo: Aram M, public domain",
+    photo: "assets/stories/max-planck.webp",
+    focus: "40% 50%",
+    zoom: 1.24,
+    origin: "40% 100%",
   },
   {
     name: "Aishwarya",
@@ -38,9 +42,10 @@ const STORIES = [
     avatar: "assets/stories/aishwarya.jpg",
     logo: "assets/stories/logo-essex.png",
     logoAlt: "University of Essex",
-    photo: "assets/stories/essex.jpg",
-    focus: "55% 50%",
-    credit: "Placeholder photo: John Ben Hall, CC BY-SA 4.0",
+    photo: "assets/stories/essex.webp",
+    focus: "62% 50%",
+    zoom: 1.28,
+    origin: "62% 100%",
   },
 ];
 
@@ -58,7 +63,6 @@ document.querySelectorAll("[data-stories]").forEach((root) => {
   const scenes = root.querySelector(".stories__scenes");
   const rail = root.querySelector(".stories__rail");
   const dots = root.querySelector(".stories__dots");
-  const credit = root.querySelector(".stories__credit");
   const n = STORIES.length;
 
   // Campus scenes, one per story.
@@ -66,6 +70,8 @@ document.querySelectorAll("[data-stories]").forEach((root) => {
     const wrap = el("div", "stories__scene");
     const img = el("img", "", { src: s.photo, alt: "", decoding: "async" });
     img.style.objectPosition = s.focus;
+    img.style.setProperty("--zoom", s.zoom || 1);
+    img.style.transformOrigin = s.origin || "50% 50%";
     if (i > 0) img.fetchPriority = "low"; // load every campus up front so a crossfade never lands on a blank frame
     wrap.append(img);
     scenes.append(wrap);
@@ -130,7 +136,6 @@ document.querySelectorAll("[data-stories]").forEach((root) => {
     });
     sceneEls.forEach((s, i) => s.classList.toggle("is-current", i === si));
     dotEls.forEach((d, i) => { d.classList.toggle("is-current", i === si); d.setAttribute("aria-current", i === si ? "true" : "false"); });
-    credit.textContent = STORIES[si].credit;
   };
 
   // ---------- autoplay (paused on hover, focus, a hidden tab, or reduced motion) ----------
