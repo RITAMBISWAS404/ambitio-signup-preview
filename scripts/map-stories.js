@@ -200,6 +200,15 @@ const flight = (p0, p1, rho = 1.3) => {
 const arrive = (t) => 3 * t * t - 2 * t * t * t + 0.35 * (t * t * t - t * t);
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
+// How far the fine dots have faded in at a given map scale (px per map unit), and a dot's radius.
+const fineKAt = (k) => (LEVELS[1] ? clamp01(((STEP / LEVELS[1].f) * k - 3) / 1.6) : 0);
+const dotR = (li, k) => Math.max(0.55, Math.min(5.2, (STEP / LEVELS[li].f) * k * 0.34));
+// A story's pins at a level blend: on the visible dots, gliding between the two grids as they
+// crossfade (at either end exactly on a dot).
+const pinsAt = (sh, fk) => sh.levels[0].pins.map((a, j) => {
+  const b = sh.levels[LEVELS[1] ? 1 : 0].pins[j];
+  return [a[0] + (b[0] - a[0]) * fk, a[1] + (b[1] - a[1]) * fk];
+});
 
 // Neutral grey land; the brand red is kept for the student's country only.
 const LAND = "#bdbdbd";
@@ -226,9 +235,15 @@ const SHAPES = STORIES.map((s) => {
       const ok = L.f === 1 ? cells.has(key(L.U[i], L.V[i])) : sample(inCountry, L.U[i], L.V[i]) > 0.5;
       if (ok) ids.push(i);
     }
-    const near = ids.map((i) => Math.min(...pins.map(([px, py]) => Math.hypot(L.X[i] - px, L.Y[i] - py))));
+    // Each pin sits on a real dot of this level: the country's dot nearest the city.
+    const snapped = pins.map(([qx, qy]) => {
+      let best = [qx, qy], bd = Infinity;
+      ids.forEach((i) => { const d = Math.hypot(L.X[i] - qx, L.Y[i] - qy); if (d < bd) { bd = d; best = [L.X[i], L.Y[i]]; } });
+      return best;
+    });
+    const near = ids.map((i) => Math.min(...snapped.map(([qx, qy]) => Math.hypot(L.X[i] - qx, L.Y[i] - qy))));
     const far = Math.max(1e-6, ...near);
-    return { ids, dist: Float32Array.from(near, (d) => d / far), raw: Float32Array.from(near), far, set: new Set(ids) };
+    return { ids, dist: Float32Array.from(near, (d) => d / far), raw: Float32Array.from(near), far, set: new Set(ids), pins: snapped };
   });
   const L = LEVELS[0], ids = levels[0].ids;
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
@@ -303,6 +318,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
   let settle = { a: 0 };          // the quick part of the settle, sized from the flight's last speed
   let arc = null;                 // the string the dot travels along: { a, b, c } in map units
   let leaving = -1;               // the story whose pin is closing back into a dot
+  let lastDot = "";               // the pin dot's scale, as last set
   let raf = 0;
 
   // The view for a story: its country fills the map area with air around it, nudged towards
@@ -364,7 +380,11 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
 
     // Fine dots fade in over the source ones as the map comes in close.
     const fineSpacing = LEVELS[1] ? (STEP / LEVELS[1].f) * k : 0;
-    const fineK = LEVELS[1] ? clamp01((fineSpacing - 3) / 1.6) : 0;
+    const fineK = fineKAt(k);
+    // The pin dot matches the map's dots: same place, same size.
+    const rVis = dotR(0, k) * (1 - fineK) + (LEVELS[1] ? dotR(1, k) * fineK : 0);
+    const dotS = ((rVis * 2) / 34).toFixed(4);
+    if (dotS !== lastDot) { root.style.setProperty("--dot", dotS); lastDot = dotS; }
     const leaveK = prev >= 0 ? 1 - easeOut(clamp01((now - prevAt) / 500)) : 0;
     const since = now - shownAt;
     let rippling = false;
@@ -454,10 +474,11 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
         }
         if (flying) {
           const [hx, hy] = pts[N];
-          const glow = ctx.createRadialGradient(hx, hy, 0, hx, hy, 11);
+          const gr = Math.max(8, rVis * 3);
+          const glow = ctx.createRadialGradient(hx, hy, 0, hx, hy, gr);
           glow.addColorStop(0, "rgba(206, 52, 46, 0.4)"); glow.addColorStop(1, "rgba(206, 52, 46, 0)");
-          ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(hx, hy, 11, 0, 6.2832); ctx.fill();
-          ctx.fillStyle = "#B1060F"; ctx.beginPath(); ctx.arc(hx, hy, 4, 0, 6.2832); ctx.fill();
+          ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(hx, hy, gr, 0, 6.2832); ctx.fill();
+          ctx.fillStyle = "#B1060F"; ctx.beginPath(); ctx.arc(hx, hy, Math.max(1.5, rVis), 0, 6.2832); ctx.fill();
         }
         rippling = true;
       } else arc = null;
@@ -465,7 +486,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
 
     // The closing pin keeps following the map until it has become a dot.
     if (leaving >= 0) {
-      SHAPES[leaving].pins.forEach(([x, y], j) => {
+      pinsAt(SHAPES[leaving], fineK).forEach(([x, y], j) => {
         pinGroups[leaving].pins[j].style.transform = `translate(${px(x)}px, ${py(y)}px)`;
         pinGroups[leaving].halos[j].style.opacity = "0";
       });
@@ -476,7 +497,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
       const open = !fly && (!live || now - landedAt >= OPEN_AT);
       if (grp.g.classList.contains("is-open") !== open) grp.g.classList.toggle("is-open", open);
       const hs = phase >= 0 && open ? Math.min(1, phase / WAVE) : 1;
-      SHAPES[story].pins.forEach(([x, y], j) => {
+      pinsAt(SHAPES[story], fineK).forEach(([x, y], j) => {
         const sx = px(x);
         grp.pins[j].style.transform = `translate(${sx}px, ${py(y)}px)`;
         // Keep the city label inside the panel.
@@ -504,7 +525,9 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     if (settled) {
       // The string runs between the nearest pair of pins, lifted towards the north.
       let best = null, bd = Infinity;
-      SHAPES[story].pins.forEach((a) => SHAPES[i].pins.forEach((b) => {
+      const fromPins = pinsAt(SHAPES[story], fineKAt(area.w / view[2]));
+      const toPins = pinsAt(SHAPES[i], fineKAt(area.w / target[2]));
+      fromPins.forEach((a) => toPins.forEach((b) => {
         const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d < bd) { bd = d; best = [a, b]; }
       }));
       const [a, b] = best;
