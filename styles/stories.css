@@ -8,10 +8,11 @@
    line, university logo. */
 
 /* A slightly narrower panel than the other showcases, so the form keeps the room. */
-.stories-page .showcase__page { grid-template-columns: minmax(0, 1fr) clamp(440px, 41%, 620px); }
+.stories-page .showcase__page { grid-template-columns: minmax(0, 1fr) clamp(460px, 45%, 680px); }
 
 .stories {
   --card-w: min(80%, 460px);
+  --edge: 58px;             /* width of the blur strip at each side */
   --gap: 16px;
   --side: 0.9;              /* side cards are drawn at 90% of the centre card */
   background: #fcefea;
@@ -112,7 +113,7 @@
    mask on the wrapper: that would make it a backdrop root and the blur would see nothing). */
 .stories__edge {
   position: absolute; top: -28px; bottom: -28px; z-index: 1;
-  width: calc((100% - var(--card-w)) / 2);
+  width: min(var(--edge), calc((100% - var(--card-w)) / 2)); /* never reaches the centre card */
   pointer-events: none;
 }
 .stories__edge--l { left: 0; --dir: to left; }
@@ -130,27 +131,36 @@
 .stories__edge i:nth-child(3) { --b: 14px; --from: 60%; --to: 100%; }
 
 /* ---------- Dots ----------
-   Plain dots in a frosted pill; the current one is larger and filled. */
+   The pager from the Dashboard showcase caption (Figma 10105:430997, .showcase__dots): 6px dots
+   in 18% ink, the current one a 20px pill in the brand gradient. Held in a small frosted pill so
+   it reads on any photo. Each dot has a larger invisible hit area. */
 .stories__dots {
   position: absolute; left: 50%; bottom: 24px; z-index: 2; transform: translateX(-50%);
-  display: flex; align-items: center;
-  padding: 3px 6px;
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 10px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.6);
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 1px 2px rgba(74, 15, 13, 0.06), 0 6px 16px rgba(74, 15, 13, 0.08);
 }
 .stories__dot {
-  width: 16px; height: 16px; padding: 0; border: 0; background: none; cursor: pointer;
-  display: grid; place-items: center; border-radius: 50%;
+  position: relative; display: block; flex-shrink: 0;
+  width: 6px; height: 6px; padding: 0; border: 0; border-radius: 3px;
+  background: rgba(33, 33, 33, 0.18);
+  cursor: pointer;
+  transition: width 450ms var(--ease), background-color 300ms var(--ease);
 }
-.stories__dot::before {
-  content: ""; width: 6px; height: 6px; border-radius: 50%; background: rgba(33, 33, 33, 0.22);
-  transition: width 300ms var(--ease), height 300ms var(--ease), background 300ms var(--ease);
+.stories__dot::before {           /* brand fill, faded in so the colour change is smooth */
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: var(--brand-gradient); opacity: 0;
+  transition: opacity 300ms var(--ease);
 }
-.stories__dot:hover::before { background: rgba(33, 33, 33, 0.4); }
-.stories__dot.is-current::before { width: 8px; height: 8px; background: var(--ink); }
-.stories__dot:focus-visible { outline: 2px solid var(--ink); outline-offset: -1px; }
+.stories__dot::after { content: ""; position: absolute; inset: -9px -3px; }  /* hit area */
+.stories__dot:hover { background: rgba(33, 33, 33, 0.32); }
+.stories__dot.is-current { width: 20px; cursor: default; }
+.stories__dot.is-current::before { opacity: 1; }
+.stories__dot:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
 /* Reduced motion: no push-in, no sliding, no autoplay (stories.js); crossfades stay short. */
 @media (prefers-reduced-motion: reduce) {
@@ -161,8 +171,8 @@
 
 /* Tablet */
 @media (max-width: 1100px) {
-  .stories-page .showcase__page { grid-template-columns: minmax(0, 1fr) 44%; }
-  .stories { --card-w: 78%; --gap: 12px; }
+  .stories-page .showcase__page { grid-template-columns: minmax(0, 1fr) 47%; }
+  .stories { --card-w: min(78%, 340px); --gap: 12px; --edge: 48px; }
   .story-card { padding: 20px 20px 16px; gap: 16px; }
   .story-card__quote { font-size: 15px; line-height: 1.5; }
 }
@@ -170,7 +180,7 @@
 /* Mobile: the panel becomes a card under the form, tall enough for a quote. */
 @media (max-width: 860px) {
   .stories-page .showcase__page { grid-template-columns: 1fr; }
-  .stories { --card-w: 84%; --gap: 12px; height: 580px; }
+  .stories { --card-w: 84%; --gap: 12px; --edge: 100%; height: 580px; }
   .stories__rail { bottom: 60px; }
   .stories__dots { bottom: 20px; }
   .story-card { padding: 20px 20px 16px; gap: 14px; }
