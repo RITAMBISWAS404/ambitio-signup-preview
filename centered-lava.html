@@ -7,18 +7,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/tokens.css?v=50">
-  <link rel="stylesheet" href="styles/components.css?v=50">
-  <link rel="stylesheet" href="styles/centered.css?v=50">
-  <link rel="stylesheet" href="styles/centered-lava.css?v=50">
+  <link rel="stylesheet" href="styles/tokens.css?v=51">
+  <link rel="stylesheet" href="styles/components.css?v=51">
+  <link rel="stylesheet" href="styles/centered.css?v=51">
+  <link rel="stylesheet" href="styles/centered-lava.css?v=51">
 </head>
 <body class="centered centered-lava">
   <main class="centered__page">
     <!-- Ambient visual: rises from the bottom and fades into white -->
-    <!-- Interactive wax (lava.js, preset centeredLava) behind a soft white field for the UI -->
+    <!-- Interactive wax (lava.js, preset centeredLava). It flows around the form (data-lava-avoid). -->
     <div class="centered__ambient" aria-hidden="true">
-      <div class="centered-lava__field" data-lava="centeredLava"></div>
-      <div class="centered-lava__halo"></div>
+      <div class="centered-lava__field" data-lava="centeredLava" data-lava-avoid=".centered__content" data-lava-avoid-pad="48"></div>
     </div>
 
     <nav class="centered__nav" aria-label="Signup navigation">
@@ -36,7 +35,7 @@
     <div class="centered__content" data-signup-form data-align="center" data-logo="true" data-legal="true"></div>
   </main>
 
-  <script type="module" src="scripts/signup-form.js?v=50"></script>
-  <script type="module" src="scripts/lava.js?v=50"></script>
+  <script type="module" src="scripts/signup-form.js?v=51"></script>
+  <script type="module" src="scripts/lava.js?v=51"></script>
 </body>
 </html>

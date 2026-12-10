@@ -13,6 +13,13 @@
 //     swirls the wax like a real liquid and it then settles home.
 // Falls back to the composition alone when float render targets are unavailable.
 // Reduced motion draws one still frame; rendering pauses off-screen and in hidden tabs.
+//
+// Keep-out zone (optional): data-lava-avoid="<selector>" on the field names an element the wax
+// must flow around (the form, on the centred pages). A rounded rectangle around it, padded by
+// data-lava-avoid-pad px (default 40), acts as a soft wall in three places: the composition
+// treats it as a repelling metaball, so wax edges bend away as they approach instead of being
+// painted over; the blob physics pushes blobs back out; and dye swirled into it by the cursor
+// drains back out quickly. No overlay is drawn on top.
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const MAX = 24;
@@ -42,30 +49,30 @@ const PRESETS = {
     base: ["#fbf7f6", "#fbf7f6"], blur: 34, push: 0.6,
     blobs: [
       // rose wave: high on the left edge, sweeping down to the bottom
-      [0.00, 0.56, 0.17, "#d59093", 0.02, 0.0],
-      [0.09, 0.66, 0.16, "#d59093", 0.02, 0.7],
-      [0.18, 0.77, 0.15, "#d8989a", 0.02, 1.4],
-      [0.28, 0.88, 0.15, "#dfa39a", 0.02, 2.1],
-      [0.38, 0.98, 0.14, "#dfa39a", 0.02, 2.8],
+      [0.00, 0.61, 0.17, "#d59093", 0.02, 0.0],
+      [0.09, 0.71, 0.16, "#d59093", 0.02, 0.7],
+      [0.18, 0.82, 0.15, "#d8989a", 0.02, 1.4],
+      [0.28, 0.93, 0.15, "#dfa39a", 0.02, 2.1],
+      [0.38, 1.03, 0.14, "#dfa39a", 0.02, 2.8],
       // honey wave: the mirror on the right
-      [1.00, 0.56, 0.17, "#e9c19c", 0.02, 3.1],
-      [0.91, 0.66, 0.16, "#e9c19c", 0.02, 3.8],
-      [0.82, 0.77, 0.15, "#edcaa6", 0.02, 4.5],
-      [0.72, 0.88, 0.15, "#f1dab8", 0.02, 5.2],
-      [0.62, 0.98, 0.14, "#f1dab8", 0.02, 5.9],
+      [1.00, 0.61, 0.17, "#e9c19c", 0.02, 3.1],
+      [0.91, 0.71, 0.16, "#e9c19c", 0.02, 3.8],
+      [0.82, 0.82, 0.15, "#edcaa6", 0.02, 4.5],
+      [0.72, 0.93, 0.15, "#f1dab8", 0.02, 5.2],
+      [0.62, 1.03, 0.14, "#f1dab8", 0.02, 5.9],
       // white ribbons running under each crest
-      [0.00, 0.80, 0.07, "#ffffff", 0.015, 0.4],
-      [0.08, 0.88, 0.07, "#ffffff", 0.015, 1.3],
-      [0.16, 0.96, 0.07, "#ffffff", 0.015, 2.2],
-      [0.24, 1.04, 0.07, "#ffffff", 0.015, 3.1],
-      [1.00, 0.80, 0.07, "#ffffff", 0.015, 4.0],
-      [0.92, 0.88, 0.07, "#ffffff", 0.015, 4.9],
-      [0.84, 0.96, 0.07, "#ffffff", 0.015, 5.8],
-      [0.76, 1.04, 0.07, "#ffffff", 0.015, 6.7],
+      [0.00, 0.85, 0.07, "#ffffff", 0.015, 0.4],
+      [0.08, 0.93, 0.07, "#ffffff", 0.015, 1.3],
+      [0.16, 1.01, 0.07, "#ffffff", 0.015, 2.2],
+      [0.24, 1.09, 0.07, "#ffffff", 0.015, 3.1],
+      [1.00, 0.85, 0.07, "#ffffff", 0.015, 4.0],
+      [0.92, 0.93, 0.07, "#ffffff", 0.015, 4.9],
+      [0.84, 1.01, 0.07, "#ffffff", 0.015, 5.8],
+      [0.76, 1.09, 0.07, "#ffffff", 0.015, 6.7],
       // a paler wave underneath, and blush where the two meet
-      [0.06, 1.08, 0.15, "#ecc8c6", 0.02, 2.2],
-      [0.94, 1.08, 0.15, "#f6e6cd", 0.02, 5.6],
-      [0.50, 1.02, 0.16, "#ecc8c6", 0.02, 1.0],
+      [0.06, 1.13, 0.15, "#ecc8c6", 0.02, 2.2],
+      [0.94, 1.13, 0.15, "#f6e6cd", 0.02, 5.6],
+      [0.50, 1.07, 0.16, "#ecc8c6", 0.02, 1.0],
     ],
   },
   // Centered flow: a low band of colour along the bottom edge of a quiet page, like a slow
@@ -75,15 +82,15 @@ const PRESETS = {
     base: ["#f7f6f5", "#f7f6f5"], blur: 46, push: 0.7,
     blobs: [
       // a hump on the left, a dip through the middle, a hump on the right
-      [0.00, 1.06, 0.21, "#d9545c", 0.03, 0.0],
-      [0.13, 1.02, 0.20, "#de5f60", 0.03, 0.9],
-      [0.26, 1.07, 0.18, "#e47571", 0.03, 1.8],
-      [0.38, 1.15, 0.17, "#e8837f", 0.03, 2.7],
-      [0.50, 1.15, 0.17, "#ec9c8a", 0.03, 3.6],
-      [0.62, 1.07, 0.19, "#f0b089", 0.03, 4.5],
-      [0.75, 1.01, 0.21, "#f4bf86", 0.03, 5.4],
-      [0.88, 1.04, 0.20, "#f6c98e", 0.03, 0.4],
-      [1.00, 1.09, 0.20, "#f8d7a4", 0.03, 2.2],
+      [0.00, 1.11, 0.21, "#d9545c", 0.03, 0.0],
+      [0.13, 1.07, 0.20, "#de5f60", 0.03, 0.9],
+      [0.26, 1.12, 0.18, "#e47571", 0.03, 1.8],
+      [0.38, 1.20, 0.17, "#e8837f", 0.03, 2.7],
+      [0.50, 1.20, 0.17, "#ec9c8a", 0.03, 3.6],
+      [0.62, 1.12, 0.19, "#f0b089", 0.03, 4.5],
+      [0.75, 1.06, 0.21, "#f4bf86", 0.03, 5.4],
+      [0.88, 1.09, 0.20, "#f6c98e", 0.03, 0.4],
+      [1.00, 1.14, 0.20, "#f8d7a4", 0.03, 2.2],
     ],
   },
   // Refined 01 under flutes: blush body with apricot and butter-yellow running through it.
@@ -160,10 +167,19 @@ void main(){
 
 const HEAD = `precision highp float; precision highp sampler2D; varying vec2 vUv, vL, vR, vT, vB;`;
 
+// Rounded-rectangle distance for the keep-out zone, in canvas uv: q < 1 inside, 1 on the wall.
+// uKeep = (centre x, centre y, half width, half height); a zero half width disables it.
+const KEEP = `float keepQ(vec2 uv){
+      if (uKeep.z <= 0.0) return 100.0;
+      vec2 d = abs(uv - uKeep.xy) / uKeep.zw;
+      return pow(pow(d.x, 4.0) + pow(d.y, 4.0), 0.25);
+    }`;
+
 const FS = {
   metaball: `${HEAD}
     uniform vec2 uRes; uniform vec3 uBlob[${MAX}]; uniform vec3 uCol[${MAX}]; uniform int uCount;
-    uniform vec3 uBaseTop, uBaseBottom;
+    uniform vec3 uBaseTop, uBaseBottom; uniform vec4 uKeep;
+    ${KEEP}
     void main(){
       vec2 p = vec2(vUv.x * uRes.x, (1.0 - vUv.y) * uRes.y);
       float field = 0.0; vec3 acc = vec3(0.0);
@@ -174,7 +190,11 @@ const FS = {
         w *= w; field += w; acc += uCol[i] * w;
       }
       vec3 wax = acc / max(field, 1e-4);
-      float a = smoothstep(0.03, 1.5, field); a = a * a * (3.0 - 2.0 * a);
+      // The keep-out zone is a negative metaball: strong inside, falling off outside, so the wax
+      // contour bends around it rather than being cut.
+      float q = keepQ(vUv);
+      field -= 3.2 / (1.0 + pow(q, 6.0));
+      float a = smoothstep(0.03, 1.5, max(field, 0.0)); a = a * a * (3.0 - 2.0 * a);
       vec3 base = mix(uBaseTop, uBaseBottom, 1.0 - vUv.y);
       gl_FragColor = vec4(mix(base, wax, a), 1.0);
     }`,
@@ -194,14 +214,16 @@ const FS = {
   // strayed far from the composition is drawn home faster than colour that has barely moved, and
   // the pull firms up towards the frame edge, so the liquid can be pushed out but always returns.
   dye: `${HEAD}
-    uniform sampler2D uVelocity, uSource, uTarget; uniform vec2 texelSize; uniform float dt, relax;
+    uniform sampler2D uVelocity, uSource, uTarget; uniform vec2 texelSize; uniform float dt, relax; uniform vec4 uKeep;
+    ${KEEP}
     void main(){
       vec2 coord = vUv - dt * texture2D(uVelocity, vUv).xy * texelSize;
       vec4 src = texture2D(uSource, coord), tgt = texture2D(uTarget, vUv);
       float stray = length(src.rgb - tgt.rgb);
       vec2 e = min(vUv, 1.0 - vUv);
       float edge = 1.0 - smoothstep(0.04, 0.2, min(e.x, e.y));
-      float k = relax * (1.0 + stray * 5.0 + edge * 3.0);
+      float inside = 1.0 - smoothstep(0.85, 1.25, keepQ(vUv));
+      float k = relax * (1.0 + stray * 5.0 + edge * 3.0) + inside * 0.18;
       gl_FragColor = mix(src, tgt, clamp(k, 0.0, 1.0));
     }`,
   divergence: `${HEAD}
@@ -368,9 +390,11 @@ function init(root) {
   const SCALE = 0.4;
   const rgba8 = { internal: gl.RGBA, format: gl.RGBA, type: gl.UNSIGNED_BYTE };
   let W = 2, H = 2, target, dye, velocity, pressure, divergence, curlFBO, fluid = false, seeded = false;
+  let keepTick = 0;
   let rect = root.getBoundingClientRect();
   const resize = () => {
     rect = root.getBoundingClientRect();
+    keepTick = 0;
     W = Math.max(2, Math.round(rect.width * 1.16 * SCALE));
     H = Math.max(2, Math.round(rect.height * 1.16 * SCALE));
     canvas.width = W; canvas.height = H;
@@ -406,7 +430,26 @@ function init(root) {
   const data = new Float32Array(MAX * 3);
   const clampV = (v) => Math.max(-0.03, Math.min(0.03, v));
 
+  // Keep-out zone, measured from the DOM (root-relative units, y down).
+  const avoidEl = root.dataset.lavaAvoid ? document.querySelector(root.dataset.lavaAvoid) : null;
+  const avoidPad = Number(root.dataset.lavaAvoidPad || 40);
+  const keep = { x: 0, y: 0, rx: 0, ry: 0 };
+  const measureKeep = () => {
+    if (!avoidEl) return;
+    const r = avoidEl.getBoundingClientRect(), R = root.getBoundingClientRect();
+    if (!R.width || !R.height) return;
+    keep.x = (r.left + r.width / 2 - R.left) / R.width;
+    keep.y = (r.top + r.height / 2 - R.top) / R.height;
+    keep.rx = (r.width / 2 + avoidPad) / R.width;
+    keep.ry = (r.height / 2 + avoidPad) / R.height;
+  };
+  const keepQ = (x, y, grow = 0, asp = 1) => {
+    const dx = Math.abs(x - keep.x) / (keep.rx + grow / asp), dy = Math.abs(y - keep.y) / (keep.ry + grow);
+    return Math.pow(dx ** 4 + dy ** 4, 0.25);
+  };
+
   const physics = (t, dt) => {
+    if (avoidEl && keepTick-- <= 0) { measureKeep(); keepTick = 20; }
     const asp = W / H;
     const pvx = clampV(ptr.x - ptr.px), pvy = clampV(ptr.y - ptr.py);
     ptr.px = ptr.x; ptr.py = ptr.y;
@@ -436,6 +479,16 @@ function init(root) {
         fy += (dy / d) * part + ptr.vy * fall * 0.045 * preset.push + (dx / d / asp) * part * 0.4;
         b.sv += (1 + fall * ptr.energy * 0.08 - b.s) * 0.02;
       } else b.sv += (1 - b.s) * 0.02;
+
+      // Keep-out zone: a blob whose body reaches into it is pushed straight back out.
+      if (keep.rx > 0) {
+        const q = keepQ(b.x, b.y, b.r * 0.55, asp);
+        if (q < 1.1) {
+          const dx = (b.x - keep.x) * asp, dy = b.y - keep.y, d = Math.hypot(dx, dy) + 1e-4;
+          const k = (1.1 - q) * 0.004;
+          fx += (dx / d / asp) * k; fy += (dy / d) * k;
+        }
+      }
 
       // Soft containment: past the safe box a spring draws the blob back in, firmer the further out.
       const lox = Math.min(b.hx, 0.14), hix = Math.max(b.hx, 0.86);
@@ -468,6 +521,8 @@ function init(root) {
     let u = P.metaball.use();
     gl.uniform2f(u.uRes, W, H);
     gl.uniform3fv(u.uBlob, data);
+    const kv = keep.rx > 0 ? [(keep.x + 0.08) / 1.16, 1 - (keep.y + 0.08) / 1.16, keep.rx / 1.16, keep.ry / 1.16] : [0, 0, 0, 0];
+    gl.uniform4f(u.uKeep, kv[0], kv[1], kv[2], kv[3]);
     blit(target);
 
     if (!fluid) {
@@ -559,6 +614,7 @@ function init(root) {
     gl.uniform1i(u.uVelocity, velocity.read.attach(0));
     gl.uniform1i(u.uSource, dye.read.attach(1));
     gl.uniform1i(u.uTarget, target.attach(2));
+    gl.uniform4f(u.uKeep, kv[0], kv[1], kv[2], kv[3]);
     gl.uniform1f(u.dt, dt);
     // While idle the dye holds currents longer, so the gentle drift actually reads on screen.
     const relaxRate = FLUID.relax + (FLUID.idleRelax - FLUID.relax) * idle;
