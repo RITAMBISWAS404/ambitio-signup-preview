@@ -15,7 +15,7 @@
 // Reduced motion draws one still frame; rendering pauses off-screen and in hidden tabs.
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-const MAX = 10;
+const MAX = 24;
 
 // x, y (0..1, y down), radius (fraction of height), colour, wander, phase
 const PRESETS = {
@@ -33,21 +33,39 @@ const PRESETS = {
       [0.83, 0.98, 0.20, "#ffd28e", 0.05, 0.6],
     ],
   },
-  // Centered lava: the Lava split wax spread around a full-page centred form. Rose on the left,
-  // honey and butter on the right (like Exploration 09), lavender and blush accents. Colours are
-  // the Lava split palette at 75% saturation. CSS keeps a soft white field behind the UI.
+  // Centered lava: the Lava split wax laid out as a wave that frames a full-page centred form.
+  // Each wave is a chain of overlapping blobs along a crest that rises at the screen edges and
+  // dips low in the middle: rose on the left, honey on the right, meeting in blush at the
+  // bottom. Small white blobs ride inside the bands as white ripples. Colours are the Lava split
+  // palette at 75% saturation. CSS keeps a soft white field behind the UI.
   centeredLava: {
-    base: ["#fbf7f6", "#fbf7f6"], blur: 40, push: 0.6,
+    base: ["#fbf7f6", "#fbf7f6"], blur: 34, push: 0.6,
     blobs: [
-      [0.12, 0.58, 0.18, "#d59093", 0.05, 0.0],
-      [0.18, 0.30, 0.13, "#ecc8c6", 0.05, 2.3],
-      [0.26, 0.84, 0.15, "#dfa39a", 0.05, 1.7],
-      [0.88, 0.58, 0.18, "#e9c19c", 0.05, 3.1],
-      [0.82, 0.30, 0.13, "#e5e0e8", 0.05, 4.4],
-      [0.74, 0.84, 0.15, "#f1dab8", 0.05, 5.2],
-      [0.50, 0.96, 0.13, "#f6e6cd", 0.04, 3.7],
-      [0.38, 0.92, 0.11, "#dfa39a", 0.04, 0.9],
-      [0.62, 0.92, 0.11, "#e9c19c", 0.04, 2.6],
+      // rose wave: high on the left edge, sweeping down to the bottom
+      [0.00, 0.56, 0.17, "#d59093", 0.02, 0.0],
+      [0.09, 0.66, 0.16, "#d59093", 0.02, 0.7],
+      [0.18, 0.77, 0.15, "#d8989a", 0.02, 1.4],
+      [0.28, 0.88, 0.15, "#dfa39a", 0.02, 2.1],
+      [0.38, 0.98, 0.14, "#dfa39a", 0.02, 2.8],
+      // honey wave: the mirror on the right
+      [1.00, 0.56, 0.17, "#e9c19c", 0.02, 3.1],
+      [0.91, 0.66, 0.16, "#e9c19c", 0.02, 3.8],
+      [0.82, 0.77, 0.15, "#edcaa6", 0.02, 4.5],
+      [0.72, 0.88, 0.15, "#f1dab8", 0.02, 5.2],
+      [0.62, 0.98, 0.14, "#f1dab8", 0.02, 5.9],
+      // white ribbons running under each crest
+      [0.00, 0.80, 0.07, "#ffffff", 0.015, 0.4],
+      [0.08, 0.88, 0.07, "#ffffff", 0.015, 1.3],
+      [0.16, 0.96, 0.07, "#ffffff", 0.015, 2.2],
+      [0.24, 1.04, 0.07, "#ffffff", 0.015, 3.1],
+      [1.00, 0.80, 0.07, "#ffffff", 0.015, 4.0],
+      [0.92, 0.88, 0.07, "#ffffff", 0.015, 4.9],
+      [0.84, 0.96, 0.07, "#ffffff", 0.015, 5.8],
+      [0.76, 1.04, 0.07, "#ffffff", 0.015, 6.7],
+      // a paler wave underneath, and blush where the two meet
+      [0.06, 1.08, 0.15, "#ecc8c6", 0.02, 2.2],
+      [0.94, 1.08, 0.15, "#f6e6cd", 0.02, 5.6],
+      [0.50, 1.02, 0.16, "#ecc8c6", 0.02, 1.0],
     ],
   },
   // Refined 01 under flutes: blush body with apricot and butter-yellow running through it.

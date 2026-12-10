@@ -1,5 +1,5 @@
 /* Centered lava: Exploration 09 with the Lava split's interactive wax in place of the glass
-   flutes. Builds on centered.css. The wax lives around the edges; a soft white field (a wide
+   flutes. Builds on centered.css. The wax runs as a wave along the bottom, rising at the sides; a soft white field (a wide
    radial halo plus a band along the top) sits behind the nav and the form, so the colour never
    runs under the UI and fades out gently towards the sides. */
 
@@ -10,9 +10,9 @@
 .centered-lava__halo {
   position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background:
-    /* the form */
-    radial-gradient(ellipse 30% 44% at 50% 50%,
-      #fff 0%, #fff 34%, rgba(255, 255, 255, 0.78) 56%, rgba(255, 255, 255, 0.3) 78%, rgba(255, 255, 255, 0) 96%),
+    /* one even white column behind the whole form, logo to legal line */
+    radial-gradient(ellipse 30% 50% at 50% 44%,
+      #fff 0%, #fff 64%, rgba(255, 255, 255, 0.8) 76%, rgba(255, 255, 255, 0.35) 88%, rgba(255, 255, 255, 0) 100%),
     /* the nav: a band along the top that thins out towards the sides */
     linear-gradient(to bottom, #fff 0, rgba(255, 255, 255, 0.9) 72px, rgba(255, 255, 255, 0.4) 140px, rgba(255, 255, 255, 0) 220px);
 }
@@ -31,8 +31,8 @@
 @media (max-width: 600px) {
   .centered-lava__halo {
     background:
-      radial-gradient(ellipse 80% 42% at 50% 42%,
-        #fff 0%, #fff 40%, rgba(255, 255, 255, 0.82) 60%, rgba(255, 255, 255, 0.4) 82%, rgba(255, 255, 255, 0) 100%),
+      radial-gradient(ellipse 85% 48% at 50% 40%,
+        #fff 0%, #fff 52%, rgba(255, 255, 255, 0.82) 60%, rgba(255, 255, 255, 0.4) 82%, rgba(255, 255, 255, 0) 100%),
       linear-gradient(to bottom, #fff 0, rgba(255, 255, 255, 0.9) 56px, rgba(255, 255, 255, 0) 180px);
   }
 }
