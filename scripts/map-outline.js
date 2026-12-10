@@ -1,0 +1,666 @@
+// Map stories, outline version: the same story panel as map-stories.js, on a real map. Each
+// card is a student's testimonial; the map flies to the country they went to (van Wijk & Nuij
+// smooth zoom, then a slow exponential settle), the city's red dot lands, the country floods red
+// outwards from it, and the dot opens into a round flag pin. When the story ends the pin closes
+// back into the dot, the red drains back into it, and the dot zips along a string to the next
+// city as the map flies there.
+//
+// Map data: Natural Earth 1:50m country outlines (public domain), scripts/world-outline.js,
+// drawn as grey land with the panel showing through as hairline borders.
+// Testimonials, photos and logos: the live website testimonial cards (Figma "Website" page,
+// marked "confirm before use"), one country each.
+
+import { OUTLINE } from "./world-outline.js";
+
+const STORIES = [
+  {
+    name: "Ritvik Foujdar", uni: "University of Cambridge",
+    quote: "For an admit as competitive as Cambridge MBA, the margin for error is extremely small. Ambitio helped me position my profile with clear strategy, strong narrative, and sharp execution. Every decision felt deliberate, data backed, and aligned with the school’s expectations.",
+    avatar: "assets/stories/ritvik.jpg",
+    logos: [{ src: "assets/stories/logo-cambridge-judge.png", alt: "University of Cambridge Judge Business School" }],
+    places: [{ at: [0.119, 52.205], label: "Cambridge, United Kingdom", flag: "gb" }],
+  },
+  {
+    name: "Hiranmai Mohan", uni: "Stanford University",
+    quote: "The Ambitio team is very helpful in terms of preparation for exams (GRE/TOEFL) and provides content on a daily basis. In terms of counselling services also, they follow up regularly and give a plan of action for each scenario/timeline for university applications and clear doubts effectively.",
+    avatar: "assets/stories/hiranmai.jpg",
+    logos: [{ src: "assets/stories/logo-stanford.png", alt: "Stanford University" }],
+    places: [{ at: [-122.17, 37.427], label: "Stanford, United States", flag: "us" }],
+  },
+  {
+    name: "Ankita Sarda", uni: "Max Planck Institute for Terrestrial Microbiology",
+    quote: "Applying for a PhD felt overwhelming after a previous unsuccessful attempt. Ambitio supported me with supervisor shortlisting, proposal refinement, and strategic outreach, turning a complex research application into a structured process. That clarity and depth of guidance helped me secure my PhD admit.",
+    avatar: "assets/stories/ankita.jpg",
+    logos: [{ src: "assets/stories/logo-max-planck.png", alt: "Max Planck Institute for Terrestrial Microbiology" }],
+    places: [{ at: [8.77, 50.81], label: "Marburg, Germany", flag: "de" }],
+  },
+  {
+    name: "Aishwarya", uni: "University of Essex",
+    quote: "PhD applications are rigorous and technical, and I wasn’t sure how to approach them alone. Ambitio helped me identify my scholarship potential and guided me through supervisor outreach and proposal strategy, leading to my PhD admit.",
+    avatar: "assets/stories/aishwarya.jpg",
+    logos: [{ src: "assets/stories/logo-essex.png", alt: "University of Essex" }],
+    places: [{ at: [0.947, 51.877], label: "Colchester, United Kingdom", flag: "gb" }],
+  },
+  {
+    name: "Aadrit Aggarwal", uni: "Purdue University and NYU",
+    quote: "Applying late while working full-time felt overwhelming. Ambitio personalised every SOP and application based on each university’s requirements, not templates. Even after admits, they supported me with loans and visa steps. Truly student-first guidance throughout.",
+    avatar: "assets/stories/aadrit.jpg",
+    logos: [{ src: "assets/stories/logo-purdue.png", alt: "Purdue University" }, { src: "assets/stories/logo-nyu.png", alt: "New York University" }],
+    places: [
+      { at: [-86.921, 40.424], label: "West Lafayette, United States", flag: "us" },
+      { at: [-73.997, 40.73], label: "New York, United States", flag: "us" },
+    ],
+  },
+  {
+    name: "Raunak Gupta", uni: "ETH Zürich and TU Delft",
+    quote: "For a niche field like Environmental Science, Ambitio’s personalised shortlisting and application guidance made all the difference. I received admits from almost every university I applied to, even while managing college and a startup.",
+    avatar: "assets/stories/raunak.jpg",
+    logos: [{ src: "assets/stories/logo-eth-zurich.png", alt: "ETH Zürich" }, { src: "assets/stories/logo-tu-delft.png", alt: "TU Delft" }],
+    places: [
+      { at: [8.548, 47.376], label: "Zürich, Switzerland", flag: "ch", clip: (lon) => lon < 10.4 }, // Austria shares the bin
+      { at: [4.373, 52.0], label: "Delft, Netherlands", flag: "nl" },
+    ],
+  },
+];
+
+// Round flags for the city pins (drawn square, the pin crops them to a circle).
+const FLAGS = {
+  gb: '<svg viewBox="15 0 30 30"><clipPath id="uj-ID"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" clip-path="url(#uj-ID)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg>',
+  us: '<svg viewBox="0 0 26 26"><rect width="26" height="26" fill="#fff"/>' + [0, 2, 4, 6, 8, 10, 12].map((i) => `<rect y="${i * 2}" width="26" height="2" fill="#B22234"/>`).join("") + '<rect width="12" height="14" fill="#3C3B6E"/>' + [[3, 3], [7, 3], [5, 6], [3, 9], [7, 9], [5, 12]].map(([x, y]) => `<circle cx="${x + 0.5}" cy="${y - 0.5}" r="0.9" fill="#fff"/>`).join("") + "</svg>",
+  de: '<svg viewBox="0 0 30 30"><rect width="30" height="10"/><rect y="10" width="30" height="10" fill="#DD0000"/><rect y="20" width="30" height="10" fill="#FFCE00"/></svg>',
+  nl: '<svg viewBox="0 0 30 30"><rect width="30" height="10" fill="#AE1C28"/><rect y="10" width="30" height="10" fill="#fff"/><rect y="20" width="30" height="10" fill="#21468B"/></svg>',
+  ch: '<svg viewBox="0 0 32 32"><rect width="32" height="32" fill="#DA291C"/><rect x="13" y="6" width="6" height="20" fill="#fff"/><rect x="6" y="13" width="20" height="6" fill="#fff"/></svg>',
+};
+
+const DURATION = 8000;   // ms per story
+// The pin's journey: the flag closes back into a dot (COLLAPSE), the dot zips along a string to
+// the next city as the map flies, lands, the country fills out from it, and OPEN_AT ms after
+// landing the dot opens into the flag again.
+// The dot itself is always drawn on the canvas, as the map dot it is. Only at a handover size
+// (HAND px radius, well above the map's dots) does a DOM disc take over, cover it exactly and
+// carry on into the flag's white ring; closing, the disc shrinks back to that size and hands
+// the dot back to the canvas, which shrinks it onto its grid.
+const COLLAPSE = 560;      // ms the map holds while the pin closes
+const SHRINK_AT = 380;     // ms into that when the DOM disc has handed back
+const OPEN_AT = 1000;      // ms after landing when the dot starts to grow
+const GROW = 200;          // ms for the canvas dot to grow to the handover size
+// Motion. Arrival is one exponential curve: the flight comes in fast and hands its speed to a
+// settle that keeps zooming in, slower and slower, for as long as the story is on screen.
+const SETTLE_FAST = 650;   // ms: time constant of the quick part of the settle (absorbs the flight's speed)
+const SETTLE_SLOW = 7000;  // ms: time constant of the long, slow part
+const SETTLE_ZOOM = 0.12;  // how much closer (log scale) the slow part takes the map
+// Life in the country, after Stripe's and GitHub's dot globes and Apple-style location pulses:
+//  - a twinkle: every red dot slowly shifts in brightness on its own phase and tempo (colour only);
+//  - a ring of light: from the city, fast then slowing (exponential ease-out), widening and
+//    fading as it goes (opacity falls as the ring grows), with the pin's halo in step.
+const PULSE_START = 2400;  // ms after landing: the flag and its label are fully in by then
+const PULSE = 5200;        // ms from one ring to the next
+const WAVE = 0.68;         // share of each cycle the ring spends travelling
+const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const expoOut = (t) => (1 - Math.exp(-3.4 * t)) / (1 - Math.exp(-3.4));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+
+// ---------- geo ----------
+const geoY = (lat) => (1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2;
+const toMap = ([lon, lat]) => [(lon + 180) / 360, geoY(lat) - OUTLINE.y0];
+
+// Country outlines (scripts/world-outline.js), decoded once into Path2D shapes in map units.
+const COUNTRIES = (() => {
+  const bytes = Uint8Array.from(atob(OUTLINE.data), (c) => c.charCodeAt(0));
+  const Q = OUTLINE.q;
+  let p = 0;
+  const read = () => {
+    let n = 0, s = 0, b;
+    do { b = bytes[p++]; n |= (b & 0x7f) << s; s += 7; } while (b & 0x80);
+    return (n >>> 1) ^ -(n & 1);
+  };
+  return OUTLINE.countries.map((c) => {
+    const path = new Path2D(), rings = [];
+    c.r.forEach((len) => {
+      const pts = new Float64Array(len * 2);
+      let x = 0, y = 0;
+      for (let i = 0; i < len; i++) {
+        x += read(); y += read();
+        pts[i * 2] = x / Q; pts[i * 2 + 1] = y / Q;
+        if (i) path.lineTo(pts[i * 2], pts[i * 2 + 1]); else path.moveTo(pts[0], pts[1]);
+      }
+      path.closePath();
+      rings.push(pts);
+    });
+    return { name: c.name, path, rings };
+  });
+})();
+const LAND_PATH = new Path2D();
+COUNTRIES.forEach((c) => LAND_PATH.addPath(c.path));
+const BY_NAME = new Map(COUNTRIES.map((c) => [c.name, c]));
+const COUNTRY_OF = { gb: "United Kingdom", us: "United States of America", de: "Germany", nl: "Netherlands", ch: "Switzerland" };
+
+const inRing = (pts, x, y) => {
+  let inside = false;
+  for (let i = 0, j = pts.length - 2; i < pts.length; j = i, i += 2) {
+    const xi = pts[i], yi = pts[i + 1], xj = pts[j], yj = pts[j + 1];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+};
+const ringBox = (pts) => {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (let i = 0; i < pts.length; i += 2) {
+    x0 = Math.min(x0, pts[i]); x1 = Math.max(x1, pts[i]); y0 = Math.min(y0, pts[i + 1]); y1 = Math.max(y1, pts[i + 1]);
+  }
+  return [x0, y0, x1, y1];
+};
+
+// Smooth zoom between two views [cx, cy, width] (van Wijk & Nuij 2003, as in d3-interpolate):
+// a long hop pulls out to show the world on the way, a short one barely leaves the ground.
+const flight = (p0, p1, rho = 1.3) => {
+  const [ux0, uy0, w0] = p0, [ux1, uy1, w1] = p1;
+  const dx = ux1 - ux0, dy = uy1 - uy0, d2 = dx * dx + dy * dy, rho2 = rho * rho;
+  if (d2 < 1e-12) {
+    const S = Math.log(w1 / w0) / rho;
+    return { S, at: (t) => [ux0 + t * dx, uy0 + t * dy, w0 * Math.exp(rho * t * S)] };
+  }
+  const d1 = Math.sqrt(d2);
+  const b0 = (w1 * w1 - w0 * w0 + rho2 * rho2 * d2) / (2 * w0 * rho2 * d1);
+  const b1 = (w1 * w1 - w0 * w0 - rho2 * rho2 * d2) / (2 * w1 * rho2 * d1);
+  const r0 = Math.log(Math.sqrt(b0 * b0 + 1) - b0), r1 = Math.log(Math.sqrt(b1 * b1 + 1) - b1);
+  const S = (r1 - r0) / rho;
+  return {
+    S,
+    at: (t) => {
+      const s = t * S, u = (w0 / (rho2 * d1)) * (Math.cosh(r0) * Math.tanh(rho * s + r0) - Math.sinh(r0));
+      return [ux0 + u * dx, uy0 + u * dy, (w0 * Math.cosh(r0)) / Math.cosh(rho * s + r0)];
+    },
+  };
+};
+
+// Flight timing: a firm ease-in-out that still lands moving a little (end slope 0.35), so the
+// settle picks up without a still frame.
+const arrive = (t) => 3 * t * t - 2 * t * t * t + 0.35 * (t * t * t - t * t);
+const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+
+// Neutral grey land with the panel showing through as hairline borders; the brand red is kept
+// for the student's country only.
+const BG = "#f5f5f5", LAND = "#dcdcdc";
+const RED = [177, 6, 15], RED_EDGE = [206, 52, 46], GLOW = [238, 112, 98];
+const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+const rgba = (c, a) => `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${a.toFixed(3)})`;
+// The city dot: the size of a dot on the dotted map, so the journey reads the same.
+const DOT = 4.5;
+const REVEAL = 1300;       // ms for the red to spread from the city across the country
+const DRAIN = 820;         // ms for it to drain back into the city when the story ends
+
+const el = (tag, cls, attrs = {}) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  return n;
+};
+
+// Per story: its country (or countries) as one shape, the cities, the box that frames the part
+// of each country that holds its city (so Alaska or an overseas island never widens the view),
+// and how far the red has to spread from the nearest city to reach the far edge.
+const SHAPES = STORIES.map((s) => {
+  const pins = s.places.map((p) => toMap(p.at));
+  const path = new Path2D();
+  const seen = new Set();
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, far = 0;
+  s.places.forEach((p, j) => {
+    const c = BY_NAME.get(p.country || COUNTRY_OF[p.flag]);
+    if (!c) return;
+    if (!seen.has(c)) { seen.add(c); path.addPath(c.path); }
+    const [qx, qy] = pins[j];
+    let ring = c.rings.find((r) => inRing(r, qx, qy));
+    if (!ring) {   // a coastal city just off the simplified shore: the nearest ring
+      let bd = Infinity;
+      c.rings.forEach((r) => { const b = ringBox(r), d = Math.hypot((b[0] + b[2]) / 2 - qx, (b[1] + b[3]) / 2 - qy); if (d < bd) { bd = d; ring = r; } });
+    }
+    const b = ringBox(ring);
+    x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[2]); y1 = Math.max(y1, b[3]);
+    for (let i = 0; i < ring.length; i += 2) far = Math.max(far, Math.min(...pins.map(([px, py]) => Math.hypot(ring[i] - px, ring[i + 1] - py))));
+  });
+  const cx = pins.reduce((a, p) => a + p[0], 0) / pins.length, cy = pins.reduce((a, p) => a + p[1], 0) / pins.length;
+  return { path, pins, box: [x0, y0, x1, y1], city: [cx, cy], far };
+});
+
+document.querySelectorAll("[data-map-stories]").forEach((root) => {
+  const canvas = root.querySelector(".mapstories__map");
+  const ctx = canvas.getContext("2d");
+  const pinLayer = root.querySelector(".mapstories__pins");
+  const rail = root.querySelector(".stories__rail");
+  const dots = root.querySelector(".stories__dots");
+  const n = STORIES.length;
+
+  // City pins: a round flag in a white ring, a soft halo, the city under it. One group per story.
+  const pinGroups = STORIES.map((s, si) => {
+    const g = el("div", "mapstories__group");
+    const pins = s.places.map((p, pi) => {
+      const pin = el("div", "mapstories__pin");
+      pin.innerHTML = `<i class="mapstories__halo"></i><i class="mapstories__collar"></i><i class="mapstories__core"></i><b class="mapstories__flag">${(FLAGS[p.flag] || "").replaceAll("ID", `${si}-${pi}`)}</b>`;
+      // One city: the label sits under the pin. Two cities: each label goes on its outer side
+      // (west pin to the left, east pin to the right), so the pair never overlaps.
+      const west = Math.min(...s.places.map((q) => q.at[0]));
+      const side = s.places.length < 2 ? "" : p.at[0] === west ? " mapstories__label--left" : " mapstories__label--right";
+      const label = el("span", `mapstories__label${side}`); label.textContent = p.label;
+      pin.append(label);
+      g.append(pin);
+      return pin;
+    });
+    pinLayer.append(g);
+    return { g, pins, halos: pins.map((pin) => pin.querySelector(".mapstories__halo")), labels: pins.map((pin) => pin.querySelector(".mapstories__label")) };
+  });
+
+  // ---------- Cards and dots (same rail behaviour as University stories) ----------
+  const slots = [];
+  while (slots.length < Math.max(5, n)) slots.push(...STORIES.map((s, i) => i));
+  const m = slots.length;
+  const cards = slots.map((si, k) => {
+    const s = STORIES[si];
+    const card = el("figure", "story-card", { role: "group", "aria-roledescription": "slide", "aria-label": `${si + 1} of ${n}` });
+    const quote = el("blockquote", "story-card__quote");
+    quote.textContent = `“${s.quote}”`;
+    const author = el("figcaption", "story-card__author");
+    const avatar = el("img", "story-card__avatar", { src: s.avatar, alt: "", width: "40", height: "40" });
+    const who = el("span", "story-card__who");
+    const name = el("span", "story-card__name"); name.textContent = s.name;
+    const uni = el("span", "story-card__uni"); uni.textContent = s.uni;
+    who.append(name, uni);
+    const logos = el("span", `story-card__logos${s.logos.length > 1 ? " story-card__logos--pair" : ""}`);
+    s.logos.forEach((l) => logos.append(el("img", "story-card__logo", { src: l.src, alt: l.alt })));
+    author.append(avatar, who, logos);
+    card.append(quote, author);
+    card.addEventListener("click", () => { const o = offsetOf(k); if (o) go(cur + o, true); });
+    rail.append(card);
+    return card;
+  });
+  const dotEls = STORIES.map((s, i) => {
+    const b = el("button", "stories__dot", { type: "button", "aria-label": `Show story ${i + 1} of ${n}: ${s.name}, ${s.places.map((p) => p.label).join(" and ")}` });
+    b.addEventListener("click", () => goToStory(i, true));
+    dots.append(b);
+    return b;
+  });
+
+  // ---------- Map view ----------
+  let W = 0, H = 0, dpr = 1, area = { cx: 0, cy: 0, w: 0, h: 0 };
+  let view = null;            // [cx, cy, width] in map units
+  let fly = null;             // { f, t0, dur }
+  let story = -1, prev = -1, shownAt = 0, prevAt = 0;
+  let rest = null, landedAt = 0;  // the landed view, and when we landed (for the settle and the breath)
+  let settle = { a: 0 };          // the quick part of the settle, sized from the flight's last speed
+  let arc = null;                 // the string the dot travels along: { a, b, c } in map units
+  let leaving = -1;               // the story whose pin is closing back into a dot
+  let lastDot = "";               // the handover disc's scale, as last set
+  let leftAt = 0;                 // when the leaving pin started to close
+  let raf = 0;
+
+  // The view for a story: its country fills the map area with air around it, nudged towards
+  // the city; never closer than a region, so a small country keeps its neighbours.
+  const viewFor = (i) => {
+    const sh = SHAPES[i];
+    const [x0, y0, x1, y1] = sh.box;
+    const aspect = area.w / Math.max(1, area.h);
+    // Never closer than a region (about 16 degrees across), so a small country keeps its
+    // neighbours around it.
+    const w = Math.min(0.5, Math.max(0.05, (x1 - x0) * 2.1, (y1 - y0) * 2.1 * aspect));
+    return [(x0 + x1) / 2 * 0.7 + sh.city[0] * 0.3, (y0 + y1) / 2 * 0.7 + sh.city[1] * 0.3, w];
+  };
+
+  const layout = () => {
+    const r = root.getBoundingClientRect();
+    const railTop = rail.getBoundingClientRect().top - r.top;
+    W = r.width; H = Math.max(160, railTop + 56);
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.style.height = `${H}px`;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    const top = 20, bottom = railTop - 20;   // the space above the cards
+    area = { cx: W / 2, cy: (top + bottom) / 2, w: W, h: Math.max(80, bottom - top) };
+    root.style.setProperty("--map-fade", `${Math.round(((railTop - 4) / H) * 100)}%`);
+    if (story >= 0) { view = rest = viewFor(story); fly = null; }
+    draw(performance.now());
+  };
+
+  const draw = (now) => {
+    if (!view || !W) return;
+    if (fly && now >= fly.t0) {   // (before t0 the map holds while the flag closes)
+      const t = clamp01((now - fly.t0) / fly.dur);
+      view = fly.f.at(arrive(t));
+      if (t >= 1) {
+        // Hand the flight's zoom speed (log width per ms) to the settle, so there is no still frame.
+        const e = 0.002, a = fly.f.at(arrive(1 - e))[2], b = fly.f.at(1)[2];
+        const speed = Math.max(0, Math.log(a / b) / (e * fly.dur)) - SETTLE_ZOOM / SETTLE_SLOW;
+        settle = { a: Math.min(0.1, Math.max(0, speed * SETTLE_FAST)) };
+        fly = null; landedAt = shownAt = now; root.classList.add("is-landed");
+      }
+    }
+    const live = !reduce.matches;
+    // The settle: zoom in towards the city on two decaying exponentials, a quick one carrying the
+    // flight's speed and a long one that is still (just) moving when the progress bar fills.
+    if (!fly && rest && live) {
+      const t = now - landedAt;
+      const g = settle.a * (1 - Math.exp(-t / SETTLE_FAST)) + SETTLE_ZOOM * (1 - Math.exp(-t / SETTLE_SLOW));
+      const sc = Math.exp(-g);
+      const [cx, cy] = SHAPES[story].city;
+      view = [cx + (rest[0] - cx) * sc, cy + (rest[1] - cy) * sc, rest[2] * sc];
+    }
+    const v = view, k = area.w / v[2];
+    const px = (x) => area.cx + (x - v[0]) * k, py = (y) => area.cy + (y - v[1]) * k;
+    const toPx = () => ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const toMapT = () => ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * (area.cx - v[0] * k), dpr * (area.cy - v[1] * k));
+
+    toPx();
+    ctx.clearRect(0, 0, W, H);
+
+    const HAND = Math.max(7, DOT + 2.5);
+    const handS = ((HAND * 2) / 34).toFixed(4);
+    if (handS !== lastDot) { root.style.setProperty("--hand", handS); lastDot = handS; }
+    const leaveK = prev >= 0 ? 1 - easeOut(clamp01((now - prevAt) / 500)) : 0;
+    const since = now - shownAt;
+    let rippling = false;
+    const sincePulse = !fly && live && story >= 0 ? now - landedAt - PULSE_START : -1;
+    const phase = sincePulse >= 0 ? (sincePulse % PULSE) / PULSE : -1;
+
+    // Land.
+    toMapT();
+    ctx.fillStyle = LAND;
+    ctx.fill(LAND_PATH);
+
+    // Red inside a country, spreading from (or draining into) its cities: a disc of radius R px
+    // around each city, clipped to the country, with a bright, soft leading edge while it moves.
+    const flood = (sh, R, rim, alpha = 1) => {
+      const Rmax = sh.far * k + 24;
+      ctx.save();
+      toMapT(); ctx.clip(sh.path);
+      toPx();
+      ctx.globalAlpha = alpha;
+      if (R >= Rmax) {
+        // Settled: the whole country, a touch lighter towards its far edge.
+        sh.pins.forEach(([x, y], j) => {
+          if (j) return;
+          const g = ctx.createRadialGradient(px(x), py(y), 0, px(x), py(y), Rmax);
+          g.addColorStop(0, rgba(RED, 1)); g.addColorStop(1, rgba(mix(RED, RED_EDGE, 0.8), 1));
+          ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        });
+      } else if (R > 0) {
+        const f = Math.max(18, Math.min(60, R * 0.35));   // the soft front
+        sh.pins.forEach(([x, y]) => {
+          const cx = px(x), cy = py(y), r1 = R + f;
+          const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r1);
+          const inner = mix(RED, RED_EDGE, 0.8 * Math.min(1, R / Rmax));
+          g.addColorStop(0, rgba(RED, 1));
+          g.addColorStop(Math.max(0, (R - f) / r1), rgba(inner, 1));
+          g.addColorStop(R / r1, rim ? rgba(GLOW, 0.9) : rgba(inner, 0.9));
+          g.addColorStop(1, rgba(rim ? GLOW : inner, 0));
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r1, 0, 6.2832); ctx.fill();
+        });
+      }
+      ctx.restore();
+      return Rmax;
+    };
+
+    // The country we are leaving: its red drains back into the city while the pin closes into
+    // the dot (an interrupted flight just fades it).
+    if (prev >= 0) {
+      const sh = SHAPES[prev], Rmax = sh.far * k + 24;
+      if (prev === leaving && live) {
+        const dt = clamp01((now - leftAt) / DRAIN);
+        if (dt < 1) { flood(sh, Rmax * (1 - easeInOut(dt)), false); rippling = true; }
+      } else if (leaveK > 0) flood(sh, Infinity, false, leaveK);
+    }
+
+    // The current country: red floods out from the city once the dot lands, then rests with a
+    // ring of light passing through it every few seconds and a slow breath.
+    if (story >= 0 && since >= 0) {
+      const sh = SHAPES[story], Rmax = sh.far * k + 24;
+      const t = live ? easeOut(clamp01(since / REVEAL)) : 1;
+      if (t < 1) rippling = true;
+      flood(sh, t >= 1 ? Infinity : t * Rmax, true);
+      if (t >= 1 && sincePulse >= 0) {
+        const life = clamp01(sincePulse / 1200);
+        ctx.save(); toMapT(); ctx.clip(sh.path); toPx();
+        // the breath: a slow, faint lift across the country
+        const br = (0.5 + 0.5 * Math.sin((now - landedAt) / 1400)) * 0.07 * life;
+        if (br > 0.003) { ctx.fillStyle = rgba(GLOW, br); ctx.fillRect(0, 0, W, H); }
+        // the ring: fast then slowing, widening and fading as it goes
+        const run = phase < WAVE ? phase / WAVE : -1;
+        if (run >= 0) {
+          const front = expoOut(run) * (Rmax + 40), band = 22 * (1 + 1.6 * run), ringK = Math.pow(1 - run, 1.6) * life;
+          sh.pins.forEach(([x, y]) => {
+            const cx = px(x), cy = py(y), r0 = Math.max(0, front - band), r1 = front + band;
+            const g = ctx.createRadialGradient(cx, cy, r0, cx, cy, r1);
+            g.addColorStop(0, rgba(GLOW, 0)); g.addColorStop(0.5, rgba(GLOW, 0.55 * ringK)); g.addColorStop(1, rgba(GLOW, 0));
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r1, 0, 6.2832); ctx.fill();
+          });
+        }
+        ctx.restore();
+      }
+    }
+
+    // Borders and coasts: the panel colour, a hairline at any zoom.
+    toMapT();
+    ctx.strokeStyle = BG; ctx.lineWidth = 1 / k; ctx.lineJoin = "round";
+    ctx.stroke(LAND_PATH);
+    toPx();
+
+    // The city dot: DOT px on the map, growing to the handover size (HAND) where the DOM disc
+    // takes over; closing, the disc hands back at HAND and the dot shrinks to DOT.
+    const cityDot = (sh, col, g, bounce) => {
+      const r0 = DOT * bounce, rr = r0 + (HAND - r0) * g;
+      ctx.fillStyle = col;
+      sh.pins.forEach(([x, y]) => { ctx.beginPath(); ctx.arc(px(x), py(y), rr, 0, 6.2832); ctx.fill(); });
+    };
+    if (leaving >= 0) {
+      const hold = fly && now < fly.t0;
+      if (hold) {
+        const tl = now - leftAt;
+        const g = tl < SHRINK_AT ? 1 : 1 - easeOut(clamp01((tl - SHRINK_AT) / (COLLAPSE - SHRINK_AT)));
+        // (Not while the collar is still fading: its blur would pick up the red under the disc.)
+        if (tl >= 240) cityDot(SHAPES[leaving], "#B1060F", g, 1);
+      }
+    }
+    if (story >= 0) {
+      const sh = SHAPES[story];
+      const tl = !fly ? now - landedAt : -1;
+      if (tl >= 0) {
+        const g = live ? easeOut(clamp01((tl - OPEN_AT) / GROW)) : 1;
+        const bounce = !live ? 1 : 1 + 0.22 * Math.sin(Math.PI * easeOut(clamp01(tl / 750)));
+        // Once the disc has covered it, the dot steps aside, so the collar's blur stays clean.
+        const covered = !live || tl > OPEN_AT + GROW + 60;
+        if (!covered) cityDot(sh, "#B1060F", g, bounce);
+        if (tl < OPEN_AT + GROW) rippling = true;
+      }
+    }
+
+    // The string: the dot zips from the last city to the next along a lifted arc, its trail
+    // fading behind it; on landing the trail runs into the city and the pin takes the dot over.
+    if (arc && live) {
+      const flying = fly && now >= fly.t0;
+      const ft = flying ? clamp01((now - fly.t0) / fly.dur) : 1;
+      const head = flying ? arrive(ft) : 1;
+      const tail = fly ? (flying ? Math.max(0, head - 0.45) : 0) : 0.55 + 0.45 * easeOut(clamp01((now - landedAt) / 380));
+      if (fly && !flying) { /* holding: nothing yet */ }
+      else if (tail < 1) {
+        const N = 36, pts = [];
+        for (let s2 = 0; s2 <= N; s2++) {
+          const u = tail + ((head - tail) * s2) / N, w = 1 - u;
+          pts.push([px(w * w * arc.a[0] + 2 * w * u * arc.c[0] + u * u * arc.b[0]), py(w * w * arc.a[1] + 2 * w * u * arc.c[1] + u * u * arc.b[1])]);
+        }
+        ctx.lineCap = "round"; ctx.lineWidth = 1.6;
+        for (let s2 = 1; s2 <= N; s2++) {
+          ctx.strokeStyle = `rgba(177, 6, 15, ${(0.8 * (s2 / N) ** 1.5).toFixed(3)})`;
+          ctx.beginPath(); ctx.moveTo(pts[s2 - 1][0], pts[s2 - 1][1]); ctx.lineTo(pts[s2][0], pts[s2][1]); ctx.stroke();
+        }
+        if (flying) {
+          const [hx, hy] = pts[N];
+          const gr = DOT * 3;
+          const glow = ctx.createRadialGradient(hx, hy, 0, hx, hy, gr);
+          glow.addColorStop(0, "rgba(206, 52, 46, 0.4)"); glow.addColorStop(1, "rgba(206, 52, 46, 0)");
+          ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(hx, hy, gr, 0, 6.2832); ctx.fill();
+          ctx.fillStyle = "#B1060F"; ctx.beginPath(); ctx.arc(hx, hy, DOT, 0, 6.2832); ctx.fill();
+        }
+        rippling = true;
+      } else arc = null;
+    }
+
+    // The closing pin keeps following the map until it has become a dot.
+    if (leaving >= 0) {
+      SHAPES[leaving].pins.forEach(([x, y], j) => {
+        pinGroups[leaving].pins[j].style.transform = `translate(${px(x)}px, ${py(y)}px)`;
+        pinGroups[leaving].halos[j].style.opacity = "0";
+      });
+    }
+
+    if (story >= 0) {
+      const grp = pinGroups[story];
+      const open = !fly && (!live || now - landedAt >= OPEN_AT + GROW);
+      if (grp.g.classList.contains("is-open") !== open) grp.g.classList.toggle("is-open", open);
+      const hs = phase >= 0 && open ? Math.min(1, phase / WAVE) : 1;
+      SHAPES[story].pins.forEach(([x, y], j) => {
+        const sx = px(x);
+        grp.pins[j].style.transform = `translate(${sx}px, ${py(y)}px)`;
+        // Keep the city label inside the panel.
+        const lab = grp.labels[j], lw = lab.offsetWidth;
+        const l0 = lab.classList.contains("mapstories__label--left") ? sx - 32 - lw : lab.classList.contains("mapstories__label--right") ? sx + 32 : sx - lw / 2;
+        const shift = Math.min(0, W - 10 - (l0 + lw)) + Math.max(0, 10 - l0);
+        lab.style.translate = `${Math.round(shift)}px 0`;
+        grp.halos[j].style.transform = `scale(${1 + 2.2 * expoOut(hs)})`;
+        grp.halos[j].style.opacity = hs < 1 ? (0.8 * Math.pow(1 - hs, 1.6) * Math.min(1, hs * 12)).toFixed(3) : "0";
+      });
+    }
+
+    const breathing = live && story >= 0 && !document.hidden;
+    if ((fly || rippling || leaveK > 0 || breathing) && !raf) raf = requestAnimationFrame(tick);
+  };
+  const tick = (now) => { raf = 0; draw(now); };
+
+  const showStory = (i) => {
+    if (i === story) return;
+    const now = performance.now();
+    const target = rest = viewFor(i);
+    // Only a pin that has landed closes into a dot and travels; an interrupted flight just turns.
+    const settled = story >= 0 && !fly && !reduce.matches;
+    arc = null;
+    if (settled) {
+      // The string runs between the nearest pair of pins, lifted towards the north.
+      let best = null, bd = Infinity;
+      const fromPins = SHAPES[story].pins;
+      const toPins = SHAPES[i].pins;
+      fromPins.forEach((a) => toPins.forEach((b) => {
+        const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d < bd) { bd = d; best = [a, b]; }
+      }));
+      const [a, b] = best;
+      let nx = -(b[1] - a[1]), ny = b[0] - a[0];
+      if (ny > 0) { nx = -nx; ny = -ny; }
+      const len = Math.hypot(nx, ny) || 1;
+      arc = { a, b, c: [(a[0] + b[0]) / 2 + (nx / len) * bd * 0.28, (a[1] + b[1]) / 2 + (ny / len) * bd * 0.28] };
+    }
+    leaving = settled ? story : -1;
+    leftAt = now;
+    prev = story;
+    story = i;
+    pinGroups.forEach((p, j) => {
+      p.g.classList.toggle("is-current", j === i);
+      p.g.classList.toggle("is-leaving", j === leaving);
+      if (j !== i) p.g.classList.remove("is-open");
+    });
+    root.classList.remove("is-landed");   // the closing pin runs on .is-leaving, not on this
+    if (!view || reduce.matches) {
+      view = target; fly = null; settle = { a: 0 };
+      shownAt = landedAt = prevAt = now;
+      root.classList.add("is-landed");
+    } else {
+      const f = flight(view, target);
+      const dur = Math.min(2200, Math.max(950, Math.abs(f.S) * 1000 * 0.8));
+      fly = { f, t0: now + (settled ? COLLAPSE : 0), dur };
+      prevAt = fly.t0;          // the old country stays red while its flag closes
+      shownAt = Infinity;       // the new one fills from the dot once it lands
+    }
+    cancelAnimationFrame(raf); raf = 0;
+    draw(performance.now());
+    if (fly || !reduce.matches) raf = requestAnimationFrame(tick);
+  };
+
+  // ---------- Carousel ----------
+  let cur = 0;
+  let timer = 0, started = 0, left = DURATION, hold = false;
+  const storyOf = (slot) => slots[((slot % m) + m) % m];
+  const offsetOf = (k) => {
+    const half = Math.floor(m / 2);
+    return ((k - cur + m + half) % m) - half;
+  };
+
+  const render = () => {
+    const si = storyOf(cur);
+    cards.forEach((c, k) => {
+      const o = offsetOf(k);
+      c.style.setProperty("--o", o);
+      c.classList.toggle("is-current", o === 0);
+      c.classList.toggle("is-side", Math.abs(o) === 1);
+      c.classList.toggle("is-away", Math.abs(o) > 1);
+      c.inert = o !== 0;
+      c.setAttribute("aria-hidden", o !== 0 ? "true" : "false");
+    });
+    dotEls.forEach((d, i) => {
+      d.classList.toggle("is-current", i === si);
+      d.setAttribute("aria-current", i === si ? "true" : "false");
+      d.classList.remove("is-running");
+    });
+    void dots.offsetWidth;   // restart the progress fill
+    dotEls[si].classList.add("is-running");
+    showStory(si);
+  };
+
+  const schedule = () => {
+    clearTimeout(timer);
+    const stop = hold || document.hidden || reduce.matches;
+    root.classList.toggle("is-paused", stop);
+    if (stop) return;
+    started = performance.now();
+    timer = setTimeout(() => { left = DURATION; go(cur + 1); }, left);
+  };
+  const freeze = () => {
+    if (!root.classList.contains("is-paused")) left = Math.max(400, left - (performance.now() - started));
+    clearTimeout(timer);
+  };
+  const go = (slot, user = false) => {
+    cur = ((slot % m) + m) % m;
+    render();
+    left = DURATION;
+    if (user) root.classList.add("was-touched");
+    schedule();
+  };
+  const goToStory = (i, user) => {
+    let best = cur, bestD = Infinity;
+    slots.forEach((si, k) => { if (si === i) { const d = Math.abs(offsetOf(k)); if (d < bestD) { bestD = d; best = k; } } });
+    go(best, user);
+  };
+
+  const setHold = (v) => { if (hold === v) return; if (v) freeze(); hold = v; schedule(); };
+  root.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") setHold(true); });
+  root.addEventListener("pointerleave", () => setHold(root.contains(document.activeElement)));
+  root.addEventListener("focusin", () => setHold(true));
+  root.addEventListener("focusout", () => setTimeout(() => setHold(root.matches(":hover") || root.contains(document.activeElement)), 0));
+  document.addEventListener("visibilitychange", () => { if (document.hidden) freeze(); schedule(); });
+  reduce.addEventListener?.("change", schedule);
+
+  root.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") { e.preventDefault(); go(cur + 1, true); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); go(cur - 1, true); }
+  });
+  let sx = null, sy = 0;
+  rail.addEventListener("pointerdown", (e) => { sx = e.clientX; sy = e.clientY; });
+  rail.addEventListener("pointerup", (e) => {
+    if (sx === null) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1), true);
+  });
+
+  root.style.setProperty("--dur", `${DURATION}ms`);
+  new ResizeObserver(() => layout()).observe(root);
+  layout();
+  render();
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add("is-live")));
+  setTimeout(() => root.classList.add("is-live"), 300);
+  schedule();
+});
