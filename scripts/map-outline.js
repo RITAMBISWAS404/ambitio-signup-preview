@@ -11,6 +11,7 @@
 // marked "confirm before use"), one country each.
 
 import { OUTLINE } from "./world-outline.js";
+import { GLOBE_DOTS } from "./world-globe-dots.js";
 
 const STORIES = [
   {
@@ -334,206 +335,172 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
   };
 
   // ---------- Map styles ----------
-  // One controller, several looks: data-map-style on the panel picks how land, the student's
-  // country, its fill and its pulse are drawn. The flight, the pin, the string and the cards are
-  // the same in every style.
-  //   outline    grey land, hairline borders; the red spreads as a crisp front with a lit edge
-  //   blueprint  wireframe: graticule, outlined land; the country hatches in red, a radar pulse
-  //   scanline   land as horizontal lines (relief-map style); the country's lines turn red
-  //   hex        land sampled onto a hex grid like a display; tiles flip red outward from the city
-  const STYLE = root.dataset.mapStyle || "outline";
-  const discs = (sh, R, m) => { ctx.beginPath(); sh.pins.forEach(([x, y]) => { ctx.moveTo(m.px(x) + R, m.py(y)); ctx.arc(m.px(x), m.py(y), R, 0, 6.2832); }); };
-  const rings = (sh, r0, r1, m) => {   // an annulus around each city, for an even-odd clip
-    ctx.beginPath();
-    sh.pins.forEach(([x, y]) => {
-      const cx = m.px(x), cy = m.py(y);
-      ctx.moveTo(cx + r1, cy); ctx.arc(cx, cy, r1, 0, 6.2832);
-      if (r0 > 0) { ctx.moveTo(cx + r0, cy); ctx.arc(cx, cy, r0, 0, 6.2832, true); }
-    });
-  };
+  // One controller, two looks, picked by data-map-style on the panel. The flight, the pin, the
+  // string and the cards are the same in both.
+  //   globe     a dark dotted globe; the student's country lights up dot by dot in red
+  //   redprint  an editorial blueprint on the brand red: grid, outlined land, the country
+  //             hatched in white, with small region and coordinate notes
+  const STYLE = root.dataset.mapStyle || "redprint";
+  const discs = (sh, R, m) => { ctx.beginPath(); sh.pins.forEach(([x, y]) => { const [a, b] = m.P(x, y); ctx.moveTo(a + R, b); ctx.arc(a, b, R, 0, 6.2832); }); };
   const clipCountry = (sh, m) => { m.toMapT(); ctx.clip(sh.path); m.toPx(); };
-  const graticule = (m, step, alpha) => {
-    ctx.lineWidth = 1;
-    for (let pass = 0; pass < 2; pass++) {
-      ctx.strokeStyle = `rgba(0, 0, 0, ${pass ? alpha * 2 : alpha})`;
-      ctx.beginPath();
-      for (let lon = -180; lon <= 180; lon += step) {
-        if ((lon % (step * 3) === 0) !== !!pass) continue;
-        const x = Math.round(m.px((lon + 180) / 360)) + 0.5;
-        if (x < 0 || x > W) continue;
-        ctx.moveTo(x, 0); ctx.lineTo(x, H);
-      }
-      for (let lat = -80; lat <= 80; lat += step) {
-        if ((lat % (step * 3) === 0) !== !!pass) continue;
-        const y = Math.round(m.py(geoY(lat) - OUTLINE.y0)) + 0.5;
-        if (y < 0 || y > H) continue;
-        ctx.moveTo(0, y); ctx.lineTo(W, y);
-      }
-      ctx.stroke();
+  const graticule = (m, step, color) => {
+    ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.beginPath();
+    for (let lon = -180; lon <= 180; lon += step) {
+      const x = Math.round(m.px((lon + 180) / 360)) + 0.5;
+      if (x > 0 && x < W) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
     }
-  };
-  const hlines = (m, gap, width, color) => {
-    const o = ((m.py(0) % gap) + gap) % gap;
-    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath();
-    for (let y = o; y < H; y += gap) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+    for (let lat = -80; lat <= 80; lat += step) {
+      const y = Math.round(m.py(geoY(lat) - OUTLINE.y0)) + 0.5;
+      if (y > 0 && y < H) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+    }
     ctx.stroke();
   };
-  const fillTone = (sh, Rmax, m) => {   // red, a touch lighter towards the far edge
-    const [x, y] = sh.pins[0];
-    const g = ctx.createRadialGradient(m.px(x), m.py(y), 0, m.px(x), m.py(y), Rmax);
-    g.addColorStop(0, rgba(RED, 1)); g.addColorStop(1, rgba(mix(RED, RED_EDGE, 0.8), 1));
-    return g;
-  };
 
-  // Hex display: a fixed hex grid over the panel; a cell lights when its centre is on land.
-  const HEX = 11, HEX_R = (HEX / Math.sqrt(3)) * 0.9;
-  const hexPath = new Path2D();
-  for (let i = 0; i < 6; i++) { const a = (Math.PI / 3) * i + Math.PI / 6; hexPath[i ? "lineTo" : "moveTo"](Math.cos(a) * HEX_R, Math.sin(a) * HEX_R); }
-  hexPath.closePath();
-  const off = STYLE === "hex" ? document.createElement("canvas") : null;
-  const octx = off ? off.getContext("2d", { willReadFrequently: true }) : null;
-  const mask = (path, m) => {   // which hex centres fall inside a shape, this frame
-    const s = 0.5, w = Math.ceil(W * s), h = Math.ceil(H * s);
-    if (off.width !== w || off.height !== h) { off.width = w; off.height = h; }
-    octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, w, h);
-    octx.setTransform(m.k * s, 0, 0, m.k * s, (area.cx - m.v[0] * m.k) * s, (area.cy - m.v[1] * m.k) * s);
-    octx.fill(path);
-    const d = octx.getImageData(0, 0, w, h).data, out = [];
-    for (let r = 0, y = HEX / 2; y < H + HEX; r++, y += HEX * 0.866) {
-      for (let x = (r & 1 ? HEX : HEX / 2); x < W + HEX; x += HEX) {
-        const ix = Math.min(w - 1, (x * s) | 0), iy = Math.min(h - 1, (y * s) | 0);
-        if (d[(iy * w + ix) * 4 + 3] > 127) out.push(x, y);
-      }
+  // Globe dots: unit vectors for projecting, and for each story the dots of its country (only the
+  // part near the cities, as in SHAPES).
+  let GD = null;
+  if (STYLE === "globe") {
+    const bin = atob(GLOBE_DOTS.data), n = GLOBE_DOTS.n, dv = new DataView(new ArrayBuffer(bin.length));
+    for (let i = 0; i < bin.length; i++) dv.setUint8(i, bin.charCodeAt(i));
+    const X = new Float32Array(n), Y = new Float32Array(n), Z = new Float32Array(n), C = new Uint8Array(n);
+    const MX = new Float32Array(n), MY = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const lon = dv.getInt16(i * 5, true) / 100, lat = dv.getInt16(i * 5 + 2, true) / 100;
+      const l = (lon * Math.PI) / 180, p = (lat * Math.PI) / 180;
+      X[i] = Math.cos(p) * Math.cos(l); Y[i] = Math.cos(p) * Math.sin(l); Z[i] = Math.sin(p); C[i] = dv.getUint8(i * 5 + 4);
+      [MX[i], MY[i]] = toMap([lon, lat]);
     }
-    return out;
+    const test = document.createElement("canvas").getContext("2d");
+    const own = STORIES.map((s, si) => {
+      const ids = new Set(s.places.map((p) => COUNTRIES.indexOf(BY_NAME.get(p.country || COUNTRY_OF[p.flag]))));
+      const out = [];
+      for (let i = 0; i < n; i++) if (ids.has(C[i]) && test.isPointInPath(SHAPES[si].path, MX[i], MY[i])) out.push(i);
+      return Int32Array.from(out);
+    });
+    GD = { n, X, Y, Z, own, SX: new Float32Array(n), SY: new Float32Array(n), D: new Float32Array(n) };
+  }
+  // The orthographic view for a map view: centred on the view's centre; the radius matches the
+  // flat map's scale there, capped so it always reads as a globe.
+  const globeView = (v, k) => {
+    const l0 = v[0] * 2 * Math.PI - Math.PI, p0 = Math.atan(Math.sinh(Math.PI * (1 - 2 * (v[1] + OUTLINE.y0))));
+    const R = Math.min(k / (2 * Math.PI * Math.cos(p0)), Math.max(area.w, area.h) * 0.82);
+    const cl = Math.cos(l0), sl = Math.sin(l0), cp = Math.cos(p0), sp = Math.sin(p0), cx = area.cx, cy = area.cy;
+    const proj = (x, y, z) => {
+      const x1 = x * cl + y * sl, y1 = -x * sl + y * cl;
+      return [cx + R * y1, cy - R * (cp * z - sp * x1), sp * z + cp * x1];
+    };
+    const P = (mx, my) => {
+      const l = mx * 2 * Math.PI - Math.PI, p = Math.atan(Math.sinh(Math.PI * (1 - 2 * (my + OUTLINE.y0))));
+      return proj(Math.cos(p) * Math.cos(l), Math.cos(p) * Math.sin(l), Math.sin(p));
+    };
+    return { R, cx, cy, proj, P };
   };
-  const hexAt = (x, y, sc, color) => {
-    ctx.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * x, dpr * y);
-    ctx.fillStyle = color; ctx.fill(hexPath);
-  };
-  const cellsOf = new WeakMap();   // the country's lit cells this frame, for its pulse
 
   const STYLES = {
-    outline: {
-      land(m) { m.toMapT(); ctx.fillStyle = LAND; ctx.fill(LAND_PATH); m.toPx(); },
-      country(m, sh, R, Rmax, moving, alpha) {
-        ctx.save(); clipCountry(sh, m); ctx.globalAlpha = alpha;
-        if (R >= Rmax) { ctx.fillStyle = fillTone(sh, Rmax, m); ctx.fillRect(0, 0, W, H); }
-        else if (R > 0) {
-          ctx.fillStyle = fillTone(sh, Rmax, m); discs(sh, R, m); ctx.fill();
-          if (moving) {
-            // the front: a lit edge with a soft glow running ahead of it
-            sh.pins.forEach(([x, y]) => {
-              const cx = m.px(x), cy = m.py(y), g = ctx.createRadialGradient(cx, cy, R, cx, cy, R + 16);
-              g.addColorStop(0, rgba(GLOW, 0.45)); g.addColorStop(1, rgba(GLOW, 0));
-              ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R + 16, 0, 6.2832); ctx.fill();
-            });
-            ctx.strokeStyle = rgba(GLOW, 0.95); ctx.lineWidth = 1.5; discs(sh, R, m); ctx.stroke();
-          }
+    globe: {
+      globe: true, ink: [177, 6, 15],
+      land(m) {
+        const { R, cx, cy, proj } = m.G, g = GD;
+        // the sphere: near-black, lit softly from the upper right
+        const sh = ctx.createRadialGradient(cx + R * 0.45, cy - R * 0.5, 0, cx, cy, R);
+        sh.addColorStop(0, "#2b2b2b"); sh.addColorStop(0.55, "#191919"); sh.addColorStop(1, "#111");
+        ctx.fillStyle = sh; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.2832); ctx.fill();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.07)"; ctx.lineWidth = 1; ctx.stroke();
+        // the dots, fading towards the limb (four batches by brightness)
+        const r = Math.max(0.8, Math.min(1.25, R * 0.0016));
+        const paths = [new Path2D(), new Path2D(), new Path2D(), new Path2D()];
+        for (let i = 0; i < g.n; i++) {
+          const [sx, sy, d] = proj(g.X[i], g.Y[i], g.Z[i]);
+          g.SX[i] = sx; g.SY[i] = sy; g.D[i] = d;
+          if (d < 0.04 || sx < -4 || sy < -4 || sx > W + 4 || sy > H + 4) continue;
+          const b = d > 0.6 ? 3 : d > 0.35 ? 2 : d > 0.15 ? 1 : 0;
+          paths[b].moveTo(sx + r, sy); paths[b].arc(sx, sy, r, 0, 6.2832);
         }
-        ctx.restore();
+        [0.22, 0.42, 0.62, 0.8].forEach((a, b) => { ctx.fillStyle = `rgba(255, 255, 255, ${a})`; ctx.fill(paths[b]); });
       },
-      pulse(m, sh, run, ringK, Rmax) {
-        const front = expoOut(run) * (Rmax + 40);
-        ctx.save(); clipCountry(sh, m);
-        ctx.fillStyle = `rgba(255, 255, 255, ${(0.07 * ringK).toFixed(3)})`; discs(sh, front, m); ctx.fill();
-        ctx.strokeStyle = rgba(GLOW, 0.9 * ringK); ctx.lineWidth = 1.5; discs(sh, front, m); ctx.stroke();
-        ctx.strokeStyle = rgba(GLOW, 0.35 * ringK); ctx.lineWidth = 1; discs(sh, front * 0.62, m); ctx.stroke();
-        ctx.restore();
+      country(m, sh, R, Rmax, moving, alpha) {
+        const g = GD, ids = g.own[SHAPES.indexOf(sh)], P = sh.pins.map(([x, y]) => m.P(x, y));
+        const r0 = Math.max(0.8, Math.min(1.25, m.G.R * 0.0016));
+        let far = 1;
+        for (const i of ids) far = Math.max(far, Math.min(...P.map(([a, b]) => Math.hypot(g.SX[i] - a, g.SY[i] - b))));
+        const reach = R >= Rmax ? Infinity : (R / Rmax) * (far + 30);
+        ctx.globalAlpha = alpha;
+        for (const i of ids) {
+          if (g.D[i] < 0.04) continue;
+          const d = Math.min(...P.map(([a, b]) => Math.hypot(g.SX[i] - a, g.SY[i] - b)));
+          const f = reach === Infinity ? 1 : clamp01((reach - d) / 26);
+          if (f <= 0) continue;
+          const c = mix(mix([255, 255, 255], GLOW, 0.6), mix(RED, RED_EDGE, 0.7 * (d / far)), easeOut(f));
+          const rr = (r0 + 0.5) * (moving ? 1 + 0.9 * Math.sin(Math.PI * f) : 1);
+          ctx.fillStyle = `rgb(${c})`; ctx.beginPath(); ctx.arc(g.SX[i], g.SY[i], rr, 0, 6.2832); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        sh._far = far;
       },
-      over(m) { m.toMapT(); ctx.strokeStyle = BG; ctx.lineWidth = 1 / m.k; ctx.lineJoin = "round"; ctx.stroke(LAND_PATH); m.toPx(); },
+      pulse(m, sh, run, ringK) {
+        const g = GD, ids = g.own[SHAPES.indexOf(sh)], P = sh.pins.map(([x, y]) => m.P(x, y));
+        const r0 = Math.max(0.8, Math.min(1.25, m.G.R * 0.0016));
+        const front = expoOut(run) * ((sh._far || 100) + 30), band = 10 + 18 * run;
+        for (const i of ids) {
+          if (g.D[i] < 0.04) continue;
+          const d = Math.min(...P.map(([a, b]) => Math.hypot(g.SX[i] - a, g.SY[i] - b)));
+          const b = Math.exp(-(((d - front) / band) ** 2)) * ringK;
+          if (b < 0.04) continue;
+          ctx.fillStyle = rgba(GLOW, b); ctx.beginPath(); ctx.arc(g.SX[i], g.SY[i], (r0 + 0.5) * (1 + 0.8 * b), 0, 6.2832); ctx.fill();
+        }
+      },
+      over() {},
     },
 
-    blueprint: {
+    redprint: {
+      ink: [255, 255, 255],
       land(m) {
-        graticule(m, 5, 0.045);
+        graticule(m, 10, "rgba(255, 255, 255, 0.09)");
         m.toMapT();
-        ctx.fillStyle = "rgba(0, 0, 0, 0.03)"; ctx.fill(LAND_PATH);
-        ctx.strokeStyle = "#b3b3b3"; ctx.lineWidth = 0.9 / m.k; ctx.lineJoin = "round"; ctx.stroke(LAND_PATH);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.1)"; ctx.fill(LAND_PATH);
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.34)"; ctx.lineWidth = 0.8 / m.k; ctx.lineJoin = "round"; ctx.stroke(LAND_PATH);
         m.toPx();
       },
       country(m, sh, R, Rmax, moving, alpha) {
         const t = R >= Rmax ? 1 : Math.max(0, R / Rmax);
         ctx.save(); clipCountry(sh, m); ctx.globalAlpha = alpha;
         if (R < Rmax) { discs(sh, Math.max(0, R), m); ctx.clip(); }
-        ctx.fillStyle = rgba(RED, 0.08); ctx.fillRect(0, 0, W, H);
-        // hatching at 45 degrees, fixed to the map so it travels with it
-        const gap = 6, o = ((m.px(0) + m.py(0)) % gap + gap) % gap;
-        ctx.strokeStyle = rgba(RED, 0.8); ctx.lineWidth = 1; ctx.beginPath();
+        ctx.fillStyle = "rgba(255, 255, 255, 0.16)"; ctx.fillRect(0, 0, W, H);
+        const gap = 5, o = ((m.px(0) + m.py(0)) % gap + gap) % gap;   // hatching, fixed to the map
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.85)"; ctx.lineWidth = 1; ctx.beginPath();
         for (let s = o - H; s < W; s += gap) { ctx.moveTo(s, 0); ctx.lineTo(s + H, H); }
         ctx.stroke();
         ctx.restore();
-        // the outline draws in with the fill
         ctx.save(); ctx.globalAlpha = alpha * Math.min(1, t * 1.4);
-        m.toMapT(); ctx.strokeStyle = rgba(RED, 1); ctx.lineWidth = 1.4 / m.k; ctx.lineJoin = "round"; ctx.stroke(sh.path);
+        m.toMapT(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.3 / m.k; ctx.lineJoin = "round"; ctx.stroke(sh.path);
         ctx.restore(); m.toPx();
-        if (moving && R > 0) { ctx.strokeStyle = rgba(RED, 0.7); ctx.lineWidth = 1; ctx.setLineDash([3, 3]); discs(sh, R, m); ctx.stroke(); ctx.setLineDash([]); }
+        if (moving && R > 0) { ctx.strokeStyle = "rgba(255, 255, 255, 0.55)"; ctx.lineWidth = 1; discs(sh, R, m); ctx.stroke(); }
       },
       pulse(m, sh, run, ringK, Rmax) {
-        // radar: a thin ring with a dashed echo, over the map rather than clipped to the country
-        const front = expoOut(run) * (Rmax + 60);
-        ctx.strokeStyle = rgba(RED, 0.6 * ringK); ctx.lineWidth = 1; discs(sh, front, m); ctx.stroke();
-        ctx.setLineDash([2, 4]); ctx.strokeStyle = rgba(RED, 0.35 * ringK); discs(sh, front * 0.6, m); ctx.stroke(); ctx.setLineDash([]);
+        const front = expoOut(run) * (Rmax + 50);
+        ctx.strokeStyle = `rgba(255, 255, 255, ${(0.5 * ringK).toFixed(3)})`; ctx.lineWidth = 1; discs(sh, front, m); ctx.stroke();
       },
-      over() {},
-    },
-
-    scanline: {
-      land(m) { ctx.save(); clipCountry({ path: LAND_PATH }, m); hlines(m, 5, 1.6, "#c3c3c3"); ctx.restore(); },
-      country(m, sh, R, Rmax, moving, alpha) {
-        ctx.save(); clipCountry(sh, m); ctx.globalAlpha = alpha;
-        if (R < Rmax) { discs(sh, Math.max(0, R), m); ctx.clip(); }
-        hlines(m, 5, 2.4, rgba(RED, 1));
-        ctx.restore();
-        if (moving && R > 0) {
-          ctx.save(); clipCountry(sh, m); rings(sh, Math.max(0, R - 14), R, m); ctx.clip("evenodd");
-          hlines(m, 5, 3, rgba(GLOW, 1)); ctx.restore();
-        }
+      over(m) {
+        // Editorial notes, like a printed atlas: the region top left, the place and its
+        // coordinates top right.
+        if (story < 0) return;
+        const s = STORIES[story], a = 0.72 * (fly ? 0.35 : 1);
+        const names = [...new Set(s.places.map((p) => p.label.split(", ").pop()))].join(", ");
+        const [lon, lat] = s.places[0].at;
+        const coord = `${Math.abs(lat).toFixed(2)}° ${lat >= 0 ? "N" : "S"}   ${Math.abs(lon).toFixed(2)}° ${lon >= 0 ? "E" : "W"}`;
+        const x0 = Math.round(W * 0.2), x1 = Math.round(W * 0.8), y = Math.round(H * 0.2);
+        ctx.font = '500 11px "Host Grotesk", sans-serif'; ctx.textBaseline = "top";
+        ctx.fillStyle = `rgba(255, 255, 255, ${a})`;
+        ctx.textAlign = "left"; ctx.fillText("Region", x0, y);
+        ctx.textAlign = "right"; ctx.fillText(names, x1, y);
+        ctx.fillStyle = `rgba(255, 255, 255, ${a * 0.7})`; ctx.fillText(coord, x1, y + 16);
+        ctx.fillStyle = `rgba(255, 255, 255, ${a * 0.5})`; ctx.fillRect(x0, y + 22, 24, 1);
+        ctx.textAlign = "left";
       },
-      pulse(m, sh, run, ringK, Rmax) {
-        const front = expoOut(run) * (Rmax + 40), band = 14 * (1 + run);
-        ctx.save(); clipCountry(sh, m); rings(sh, Math.max(0, front - band), front + band, m); ctx.clip("evenodd");
-        hlines(m, 5, 3.2, rgba(GLOW, 0.85 * ringK)); ctx.restore();
-      },
-      over() {},
-    },
-
-    hex: {
-      land(m) {
-        const cells = mask(LAND_PATH, m);
-        ctx.fillStyle = "#d3d3d3";
-        for (let i = 0; i < cells.length; i += 2) { ctx.setTransform(dpr, 0, 0, dpr, dpr * cells[i], dpr * cells[i + 1]); ctx.fill(hexPath); }
-        m.toPx();
-      },
-      country(m, sh, R, Rmax, moving, alpha) {
-        const cells = mask(sh.path, m), lit = [];
-        const P = sh.pins.map(([x, y]) => [m.px(x), m.py(y)]);
-        ctx.globalAlpha = alpha;
-        for (let i = 0; i < cells.length; i += 2) {
-          const x = cells[i], y = cells[i + 1];
-          const d = Math.min(...P.map(([a, b]) => Math.hypot(x - a, y - b)));
-          // each tile flips as the front passes it, with a small pop, like the dots did
-          const f = R >= Rmax ? 1 : clamp01((R - d) / 36);
-          if (f <= 0) continue;
-          const c = mix([211, 211, 211], mix(RED, RED_EDGE, 0.8 * Math.min(1, d / Rmax)), easeOut(f));
-          hexAt(x, y, moving ? 1 + 0.28 * Math.sin(Math.PI * f) : 1, `rgb(${c})`);
-          lit.push(x, y, d);
-        }
-        ctx.globalAlpha = 1; m.toPx();
-        cellsOf.set(sh, lit);
-      },
-      pulse(m, sh, run, ringK, Rmax) {
-        const lit = cellsOf.get(sh) || [], front = expoOut(run) * (Rmax + 40), band = 16 * (1 + 1.4 * run);
-        for (let i = 0; i < lit.length; i += 3) {
-          const b = Math.exp(-(((lit[i + 2] - front) / band) ** 2)) * ringK;
-          if (b > 0.03) hexAt(lit[i], lit[i + 1], 1 + 0.18 * b, rgba(GLOW, 0.85 * b));
-        }
-        m.toPx();
-      },
-      over() {},
     },
   };
-  const ST = STYLES[STYLE] || STYLES.outline;
+  const ST = STYLES[STYLE] || STYLES.redprint;
+  const INK = ST.ink || [177, 6, 15], INKS = `rgb(${INK})`;
 
   const draw = (now) => {
     if (!view || !W) return;
@@ -575,7 +542,9 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     const sincePulse = !fly && live && story >= 0 ? now - landedAt - PULSE_START : -1;
     const phase = sincePulse >= 0 ? (sincePulse % PULSE) / PULSE : -1;
 
-    const m = { k, v, px, py, toPx, toMapT };
+    const G = ST.globe ? globeView(v, k) : null;
+    const P = G ? G.P : (x, y) => [px(x), py(y), 1];
+    const m = { k, v, px, py, P, G, toPx, toMapT };
     ST.land(m);
 
     // The country we are leaving: its red drains back into the city while the pin closes into
@@ -609,7 +578,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     const cityDot = (sh, col, g, bounce) => {
       const r0 = DOT * bounce, rr = r0 + (HAND - r0) * g;
       ctx.fillStyle = col;
-      sh.pins.forEach(([x, y]) => { ctx.beginPath(); ctx.arc(px(x), py(y), rr, 0, 6.2832); ctx.fill(); });
+      sh.pins.forEach(([x, y]) => { const [a, b] = P(x, y); ctx.beginPath(); ctx.arc(a, b, rr, 0, 6.2832); ctx.fill(); });
     };
     if (leaving >= 0) {
       const hold = fly && now < fly.t0;
@@ -617,7 +586,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
         const tl = now - leftAt;
         const g = tl < SHRINK_AT ? 1 : 1 - easeOut(clamp01((tl - SHRINK_AT) / (COLLAPSE - SHRINK_AT)));
         // (Not while the collar is still fading: its blur would pick up the red under the disc.)
-        if (tl >= 240) cityDot(SHAPES[leaving], "#B1060F", g, 1);
+        if (tl >= 240) cityDot(SHAPES[leaving], INKS, g, 1);
       }
     }
     if (story >= 0) {
@@ -628,7 +597,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
         const bounce = !live ? 1 : 1 + 0.22 * Math.sin(Math.PI * easeOut(clamp01(tl / 750)));
         // Once the disc has covered it, the dot steps aside, so the collar's blur stays clean.
         const covered = !live || tl > OPEN_AT + GROW + 60;
-        if (!covered) cityDot(sh, "#B1060F", g, bounce);
+        if (!covered) cityDot(sh, INKS, g, bounce);
         if (tl < OPEN_AT + GROW) rippling = true;
       }
     }
@@ -645,20 +614,20 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
         const N = 36, pts = [];
         for (let s2 = 0; s2 <= N; s2++) {
           const u = tail + ((head - tail) * s2) / N, w = 1 - u;
-          pts.push([px(w * w * arc.a[0] + 2 * w * u * arc.c[0] + u * u * arc.b[0]), py(w * w * arc.a[1] + 2 * w * u * arc.c[1] + u * u * arc.b[1])]);
+          pts.push(P(w * w * arc.a[0] + 2 * w * u * arc.c[0] + u * u * arc.b[0], w * w * arc.a[1] + 2 * w * u * arc.c[1] + u * u * arc.b[1]));
         }
         ctx.lineCap = "round"; ctx.lineWidth = 1.6;
         for (let s2 = 1; s2 <= N; s2++) {
-          ctx.strokeStyle = `rgba(177, 6, 15, ${(0.8 * (s2 / N) ** 1.5).toFixed(3)})`;
+          ctx.strokeStyle = rgba(INK, 0.8 * (s2 / N) ** 1.5);
           ctx.beginPath(); ctx.moveTo(pts[s2 - 1][0], pts[s2 - 1][1]); ctx.lineTo(pts[s2][0], pts[s2][1]); ctx.stroke();
         }
         if (flying) {
           const [hx, hy] = pts[N];
           const gr = DOT * 3;
           const glow = ctx.createRadialGradient(hx, hy, 0, hx, hy, gr);
-          glow.addColorStop(0, "rgba(206, 52, 46, 0.4)"); glow.addColorStop(1, "rgba(206, 52, 46, 0)");
+          glow.addColorStop(0, rgba(INK, 0.4)); glow.addColorStop(1, rgba(INK, 0));
           ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(hx, hy, gr, 0, 6.2832); ctx.fill();
-          ctx.fillStyle = "#B1060F"; ctx.beginPath(); ctx.arc(hx, hy, DOT, 0, 6.2832); ctx.fill();
+          ctx.fillStyle = INKS; ctx.beginPath(); ctx.arc(hx, hy, DOT, 0, 6.2832); ctx.fill();
         }
         rippling = true;
       } else arc = null;
@@ -667,7 +636,8 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     // The closing pin keeps following the map until it has become a dot.
     if (leaving >= 0) {
       SHAPES[leaving].pins.forEach(([x, y], j) => {
-        pinGroups[leaving].pins[j].style.transform = `translate(${px(x)}px, ${py(y)}px)`;
+        const [a, b] = P(x, y);
+        pinGroups[leaving].pins[j].style.transform = `translate(${a}px, ${b}px)`;
         pinGroups[leaving].halos[j].style.opacity = "0";
       });
     }
@@ -678,8 +648,8 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
       if (grp.g.classList.contains("is-open") !== open) grp.g.classList.toggle("is-open", open);
       const hs = phase >= 0 && open ? Math.min(1, phase / WAVE) : 1;
       SHAPES[story].pins.forEach(([x, y], j) => {
-        const sx = px(x);
-        grp.pins[j].style.transform = `translate(${sx}px, ${py(y)}px)`;
+        const [sx, sy] = P(x, y);
+        grp.pins[j].style.transform = `translate(${sx}px, ${sy}px)`;
         // Keep the city label inside the panel.
         const lab = grp.labels[j], lw = lab.offsetWidth;
         const l0 = lab.classList.contains("mapstories__label--left") ? sx - 32 - lw : lab.classList.contains("mapstories__label--right") ? sx + 32 : sx - lw / 2;
