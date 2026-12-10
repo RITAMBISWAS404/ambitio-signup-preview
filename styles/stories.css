@@ -7,8 +7,8 @@
    stroke, Host Grotesk quote, dashed divider, 40px round avatar, Medium name, grey secondary
    line, university logo. */
 
-/* A slightly narrower panel than the other showcases, so the form keeps the room. */
-.stories-page .showcase__page { grid-template-columns: minmax(0, 1fr) clamp(460px, 45%, 680px); }
+/* 50/50, like the other split layouts. */
+.stories-page .showcase__page { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 
 .stories {
   --card-w: min(80%, 460px);
@@ -164,7 +164,6 @@
 
 /* Tablet */
 @media (max-width: 1100px) {
-  .stories-page .showcase__page { grid-template-columns: minmax(0, 1fr) 47%; }
   .stories { --card-w: min(78%, 340px); --gap: 12px; --edge: 48px; }
   .story-card { padding: 20px 20px 16px; gap: 16px; }
   .story-card__quote { font-size: 15px; line-height: 1.5; }

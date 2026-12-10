@@ -4,7 +4,7 @@
   min-height: 100vh;
   min-height: 100dvh;
   display: grid;
-  grid-template-columns: clamp(360px, 42.2%, 680px) 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);   /* 50/50 */
   background: var(--white);
 }
 
@@ -74,10 +74,6 @@
   margin: 0;
 }
 
-/* Tablet: narrower panel */
-@media (max-width: 1100px) {
-  .split__page { grid-template-columns: 38% 1fr; }
-}
 
 /* Mobile: panel becomes a short band above the form */
 @media (max-width: 860px) {
