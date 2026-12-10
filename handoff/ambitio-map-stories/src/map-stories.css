@@ -1,0 +1,289 @@
+/* Ambitio map stories. Everything is scoped under .ams, so it can drop into any page.
+   Sizing: the component fills its box. Give it a height (--ams-height) or place it in a sized
+   container; the map uses the space above the cards. Typeface: Host Grotesk (load it on the
+   page; see index.html), falling back to the system UI font.
+
+   Contents
+   1. Tokens and frame
+   2. Map canvas
+   3. City pins (dot -> flag -> dot)
+   4. Card rail, cards, edge blur
+   5. Progress pager
+   6. Reduced motion, compact (phone) layout */
+
+/* ---------- 1. Tokens and frame ---------- */
+.ams {
+  --ams-height: 640px;          /* desktop height; phones use --ams-height-compact */
+  --ams-height-compact: 780px;  /* the quotes run long on a narrow card */
+  --ams-radius: 24px;
+  --ams-bg: #f5f5f5;
+  --ams-border: #ececec;
+  --ink: #212121;
+  --grey-500: #7a7a7a;
+  --brand: #b1060f;
+  --brand-deep: #4b0306;
+  --brand-gradient: linear-gradient(90deg, var(--brand), var(--brand-deep));
+  --radius-card: 16px;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --hand: 0.41;                 /* the dot -> disc handover size, set by map-stories.js */
+  --card-w: min(80%, 460px);
+  --edge: 58px;                 /* width of the blur strip at each side of the rail */
+  --gap: 16px;
+  --side: 0.9;                  /* side cards are drawn at 90% of the centre card */
+
+  position: relative;
+  display: block;
+  height: var(--ams-height);
+  min-height: 520px;
+  border-radius: var(--ams-radius);
+  border: 1px solid var(--ams-border);
+  background: var(--ams-bg);
+  overflow: hidden;
+  isolation: isolate;
+  container-type: inline-size;
+  font-family: "Host Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+.ams *, .ams *::before, .ams *::after { box-sizing: border-box; }
+
+/* ---------- 2. Map canvas ----------
+   The canvas covers the space above the cards; its edges fade into the panel so the map never
+   shows a hard frame (--map-fade is set by the script to where the cards begin). */
+.ams__map {
+  position: absolute; left: 0; top: 0; width: 100%; height: 60%;
+  display: block; pointer-events: none;
+  --fade-x: linear-gradient(to right, transparent 0%, #000 16%, #000 84%, transparent 100%);
+  --fade-y: linear-gradient(to bottom, transparent 0%, #000 14%, #000 calc(var(--map-fade, 80%) - 18%), transparent 100%);
+  -webkit-mask-image: var(--fade-x), var(--fade-y); mask-image: var(--fade-x), var(--fade-y);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+
+/* ---------- 3. City pins ---------- */
+.ams__pins { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+/* One pin lives through four beats, all CSS transitions on classes map-stories.js sets:
+   1. Landed (.is-landed .is-current): the travelling dot settles on the city's own map dot,
+      and the country fills outwards from it. (The canvas draws the dot; see map-stories.js.)
+   2. Open (.is-open, once the fill is under way): the canvas has grown the dot to the handover
+      size; the disc appears over it at exactly that size and grows into the white ring, the flag
+      opens from its centre (a growing circular clip), the frosted collar spreads out behind
+      it, then the city label arrives.
+   3. Leaving (.is-leaving): the same in reverse and quicker: label, collar, flag close, and
+      the disc shrinks back into a red dot.
+   4. The dot hands over to the canvas, which zips it along a string to the next city.
+   (Nothing here fades a whole group: an ancestor with opacity below 1 cuts off the collar's
+   and label's backdrop blur.) */
+.ams__group { position: absolute; inset: 0; visibility: hidden; }
+.ams.is-landed .ams__group.is-current, .ams__group.is-leaving { visibility: visible; }
+.ams__pin { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.ams__core, .ams__flag, .ams__collar, .ams__halo { position: absolute; border-radius: 50%; }
+.ams__halo { left: -14px; top: -14px; width: 28px; height: 28px; }
+
+/* The disc: a red map dot that grows into the flag's white ring. */
+.ams__core {
+  left: -17px; top: -17px; width: 34px; height: 34px;
+  background: #B1060F;
+  box-shadow: 0 0 0 0 rgba(0, 0, 0, 0), 0 0 0 0 rgba(0, 0, 0, 0);
+  opacity: 0; transform: scale(var(--hand));
+}
+.ams.is-landed .is-current.is-open .ams__core {
+  opacity: 1; transform: scale(1); background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 8px 22px rgba(0, 0, 0, 0.22);
+  transition: opacity 0s, transform 560ms cubic-bezier(0.34, 1.32, 0.64, 1), background-color 240ms ease 60ms, box-shadow 500ms var(--ease-out) 60ms;
+}
+.ams__group.is-leaving .ams__core {
+  opacity: 0; transform: scale(var(--hand)); background: #B1060F; box-shadow: 0 0 0 0 rgba(0, 0, 0, 0), 0 0 0 0 rgba(0, 0, 0, 0);
+  transition: transform 290ms var(--ease-out) 90ms, background-color 160ms ease 180ms, box-shadow 200ms ease 60ms, opacity 0s linear 380ms;
+}
+
+/* The flag opens from the centre of the disc. */
+.ams__flag {
+  left: -14px; top: -14px; width: 28px; height: 28px;
+  overflow: hidden; background: #fff;
+  clip-path: circle(0% at 50% 50%);
+}
+.ams__flag svg { display: block; width: 100%; height: 100%; }
+.ams.is-landed .is-current.is-open .ams__flag { clip-path: circle(50% at 50% 50%); transition: clip-path 480ms var(--ease-out) 160ms; }
+.ams__group.is-leaving .ams__flag { clip-path: circle(0% at 50% 50%); transition: clip-path 240ms var(--ease-out) 60ms; }
+
+/* Frosted collar: a disc of blurred, lightened map behind the flag, so the pin lifts off the
+   red dots. It spreads out from the disc as the flag opens. */
+.ams__collar {
+  left: -22px; top: -22px; width: 44px; height: 44px;
+  background: rgba(255, 255, 255, 0.3);
+  -webkit-backdrop-filter: blur(5px) saturate(1.5); backdrop-filter: blur(5px) saturate(1.5);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), 0 6px 18px rgba(0, 0, 0, 0.08);
+  opacity: 0; transform: scale(0.4);
+}
+.ams.is-landed .is-current.is-open .ams__collar {
+  opacity: 1; transform: scale(1);
+  transition: transform 760ms cubic-bezier(0.22, 1.2, 0.36, 1) 220ms, opacity 400ms ease 220ms;
+}
+.ams__group.is-leaving .ams__collar { transition: transform 260ms var(--ease-out), opacity 200ms ease; }
+
+/* The halo is driven by map-stories.js, in step with the pulse that runs through the country. */
+.ams__halo { background: radial-gradient(closest-side, rgba(238, 112, 98, 0.32), rgba(238, 112, 98, 0)); opacity: 0; }
+
+.ams__label {
+  position: absolute; left: 0; top: 32px;
+  transform: translate(-50%, -6px);
+  white-space: nowrap;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4);
+  border: 1px solid #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 6px 16px rgba(0, 0, 0, 0.08);
+  font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink);
+  opacity: 0;
+}
+.ams.is-landed .is-current.is-open .ams__label {
+  transform: translate(-50%, 0); opacity: 1;
+  transition: transform 600ms var(--ease-out) 560ms, opacity 400ms ease 560ms;
+}
+.ams__group.is-leaving .ams__label { transition: transform 140ms ease, opacity 140ms ease; }
+.ams__label--left, .ams__label--right { top: 0; transform: translate(0, -50%); }
+.ams__label--left { left: auto; right: 32px; }
+.ams__label--right { left: 32px; }
+.ams.is-landed .is-current.is-open .ams__label--left,
+.ams.is-landed .is-current.is-open .ams__label--right { transform: translate(0, -50%); }
+
+
+/* ---------- 4. Card rail ----------
+   Every card shares one grid cell and stretches to it, so all cards are the same height (as
+   tall as the longest quote) and the side cards line up with the centre one. */
+.ams__rail {
+  position: absolute; left: 0; right: 0; bottom: 68px; z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  touch-action: pan-y;
+}
+.ams-card {
+  grid-area: 1 / 1; align-self: stretch; justify-self: center;
+  width: var(--card-w);
+  margin: 0;
+  padding: 24px 24px 20px;
+  border-radius: var(--radius-card);
+  background: #fff;
+  border: 1px solid #ececec;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px rgba(0, 0, 0, 0.07);
+  display: flex; flex-direction: column; gap: 20px;
+  transform-origin: 50% 50%;
+  /* Neighbours sit one card-width (at their own scale) plus a gap away. */
+  transform: translateX(calc(var(--o, 0) * (50% + 50% * var(--side) + var(--gap)))) scale(var(--s, 1));
+  cursor: default;
+}
+.ams.is-live .ams-card { transition: transform 900ms var(--ease), opacity 600ms var(--ease), box-shadow 600ms var(--ease); }
+.ams-card > * { transition: opacity 600ms var(--ease); }
+.ams-card.is-side { --s: var(--side); cursor: pointer; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 8px 20px rgba(0, 0, 0, 0.05); }
+.ams-card.is-side > * { opacity: 0.6; }
+.ams-card.is-away { --s: var(--side); opacity: 0; }
+
+.ams-card__quote { margin: 0; font-size: 16px; line-height: 1.55; font-weight: 400; color: var(--ink); text-wrap: pretty; }
+.ams-card__author {
+  display: flex; align-items: center; gap: 12px;
+  margin-top: auto;           /* pinned to the bottom, so short quotes leave air above it */
+  padding-top: 16px;
+  border-top: 1px dashed #e6e6e6;
+}
+.ams-card__avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex-shrink: 0; box-shadow: 0 0 0 1px #f3f3f3; }
+.ams-card__who { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.ams-card__name { font-size: 15px; line-height: 1.4; font-weight: 500; color: var(--ink); }
+.ams-card__uni { font-size: 13px; line-height: 1.4; color: var(--grey-500); text-wrap: pretty; }
+/* University logos in a light grey, just enough to sign the card. */
+.ams-card__logos { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-shrink: 0; max-width: 38%; }
+.ams-card__logo { height: 26px; width: auto; max-width: 100%; object-fit: contain; flex-shrink: 0; filter: grayscale(1); opacity: 0.38; }
+.ams-card__logos--pair .ams-card__logo { height: 18px; max-width: calc(50% - 5px); }
+
+/* Edge blur: a progressive blur over the outer strip of the rail, so the peeking side cards
+   melt away at the panel edge. Three stacked layers, each blurrier and closer to the edge.
+   Each layer carries its own masks (a mask on the wrapper would make it a backdrop root and
+   the blur would see nothing). */
+.ams__edge {
+  position: absolute; top: -28px; bottom: -28px; z-index: 1;
+  width: min(var(--edge), calc((100% - var(--card-w)) / 2));
+  pointer-events: none;
+}
+.ams__edge--l { left: 0; --dir: to left; }
+.ams__edge--r { right: 0; --dir: to right; }
+.ams__edge i {
+  position: absolute; inset: 0;
+  --feather: linear-gradient(to bottom, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+  -webkit-backdrop-filter: blur(var(--b)); backdrop-filter: blur(var(--b));
+  -webkit-mask-image: linear-gradient(var(--dir), transparent var(--from), #000 var(--to)), var(--feather);
+  mask-image: linear-gradient(var(--dir), transparent var(--from), #000 var(--to)), var(--feather);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+.ams__edge i:nth-child(1) { --b: 2px;  --from: 0%;  --to: 45%; }
+.ams__edge i:nth-child(2) { --b: 6px;  --from: 30%; --to: 75%; }
+.ams__edge i:nth-child(3) { --b: 14px; --from: 60%; --to: 100%; }
+
+/* ---------- 5. Progress pager ----------
+   6px dots in a small frosted pill; the current one stretches into a grey track and fills
+   with the brand gradient over the story's time on screen. It holds while the panel is
+   paused (hover, focus, hidden tab). */
+.ams__dots {
+  position: absolute; left: 50%; bottom: 24px; z-index: 2; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 6px 16px rgba(0, 0, 0, 0.07);
+}
+.ams__dot {
+  position: relative; display: block; flex-shrink: 0;
+  width: 6px; height: 6px; padding: 0; border: 0; border-radius: 3px;
+  background: rgba(33, 33, 33, 0.18);
+  cursor: pointer;
+  transition: width 450ms var(--ease), background-color 300ms var(--ease);
+}
+.ams__dot::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: var(--brand-gradient); opacity: 0;
+  clip-path: inset(0 100% 0 0 round 3px);
+  transition: opacity 300ms var(--ease);
+}
+.ams__dot::after { content: ""; position: absolute; inset: -9px -3px; }  /* larger hit area */
+.ams__dot:hover { background: rgba(33, 33, 33, 0.32); }
+.ams__dot.is-current { width: 32px; cursor: default; background: rgba(33, 33, 33, 0.14); }
+.ams__dot.is-current::before { opacity: 1; }
+.ams__dot.is-running::before { animation: ams-progress var(--dur, 8000ms) linear forwards; }
+.ams.is-paused .ams__dot.is-running::before { animation-play-state: paused; }
+.ams__dot:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+@keyframes ams-progress {
+  from { clip-path: inset(0 100% 0 0 round 3px); }
+  to { clip-path: inset(0 0 0 0 round 3px); }
+}
+
+/* ---------- 6. Reduced motion, compact layout ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .ams.is-live .ams-card { transition: opacity 200ms linear; }
+  .ams__dot.is-current::before { animation: none; clip-path: none; }
+  .ams__core, .ams__flag, .ams__collar, .ams__label { transition: none !important; }
+}
+
+/* Tablet-width component */
+@container (max-width: 560px) {
+  .ams__rail { --card-w: min(78%, 340px); --gap: 12px; --edge: 48px; }
+  .ams-card { padding: 20px 20px 16px; gap: 16px; }
+  .ams-card__quote { font-size: 15px; line-height: 1.5; }
+}
+/* Phone-width component */
+@container (max-width: 440px) {
+  .ams__rail { --card-w: 84%; --gap: 12px; --edge: 100%; bottom: 60px; }
+  .ams__dots { bottom: 20px; }
+  .ams-card { padding: 20px 20px 16px; gap: 14px; }
+  .ams-card__quote { font-size: 14.5px; line-height: 1.5; }
+  .ams-card__author { padding-top: 14px; }
+  .ams-card__logos { max-width: 30%; }
+  .ams-card__logo { height: 20px; }
+  .ams-card__logos--pair .ams-card__logo { height: 14px; }
+  .ams__label { font-size: 12px; padding: 4px 9px; }
+}
+/* A component on a phone needs more height for the long quotes. */
+@media (max-width: 600px) {
+  .ams { height: var(--ams-height-compact); }
+}
