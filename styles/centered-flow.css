@@ -1,0 +1,30 @@
+/* Centered flow: Exploration 09 on a quiet warm-white page, with a low band of interactive
+   colour along the bottom edge (lava.js, preset centeredFlow), like a slow audio visualiser.
+   The band stays below the form, so the UI always sits on plain background. */
+
+.centered-flow .centered__page { background: #f7f6f5; }
+
+.centered-flow__field { position: absolute; inset: 0; overflow: hidden; z-index: 0; }
+
+/* Keep the band clear of the form on short screens: a soft fade from the page colour. */
+.centered-flow__field::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(to bottom, #f7f6f5 0%, #f7f6f5 55%, rgba(247, 246, 245, 0) 78%);
+}
+
+/* No-WebGL fallback: a static band. */
+.centered-flow__field.lava--fallback {
+  background:
+    radial-gradient(28% 26% at 6% 100%, #d9545c 0%, transparent 72%),
+    radial-gradient(28% 24% at 32% 104%, #e88d86 0%, transparent 72%),
+    radial-gradient(28% 26% at 62% 100%, #f1b393 0%, transparent 72%),
+    radial-gradient(28% 26% at 92% 100%, #f8d7a4 0%, transparent 72%),
+    #f7f6f5;
+  filter: blur(24px);
+}
+
+@media (max-width: 600px) {
+  .centered-flow__field::after {
+    background: linear-gradient(to bottom, #f7f6f5 0%, #f7f6f5 68%, rgba(247, 246, 245, 0) 86%);
+  }
+}

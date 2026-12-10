@@ -68,6 +68,24 @@ const PRESETS = {
       [0.50, 1.02, 0.16, "#ecc8c6", 0.02, 1.0],
     ],
   },
+  // Centered flow: a low band of colour along the bottom edge of a quiet page, like a slow
+  // audio visualiser. Brand red on the left, through rose and peach, to honey on the right. The
+  // crest rolls gently: a hump on each side and a dip in the middle.
+  centeredFlow: {
+    base: ["#f7f6f5", "#f7f6f5"], blur: 46, push: 0.7,
+    blobs: [
+      // a hump on the left, a dip through the middle, a hump on the right
+      [0.00, 1.06, 0.21, "#d9545c", 0.03, 0.0],
+      [0.13, 1.02, 0.20, "#de5f60", 0.03, 0.9],
+      [0.26, 1.07, 0.18, "#e47571", 0.03, 1.8],
+      [0.38, 1.15, 0.17, "#e8837f", 0.03, 2.7],
+      [0.50, 1.15, 0.17, "#ec9c8a", 0.03, 3.6],
+      [0.62, 1.07, 0.19, "#f0b089", 0.03, 4.5],
+      [0.75, 1.01, 0.21, "#f4bf86", 0.03, 5.4],
+      [0.88, 1.04, 0.20, "#f6c98e", 0.03, 0.4],
+      [1.00, 1.09, 0.20, "#f8d7a4", 0.03, 2.2],
+    ],
+  },
   // Refined 01 under flutes: blush body with apricot and butter-yellow running through it.
   split: {
     base: ["#fbf8f6", "#fbf8f6"], blur: 38, push: 0.6,
