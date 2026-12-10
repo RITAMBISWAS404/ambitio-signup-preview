@@ -202,16 +202,29 @@ const el = (tag, cls, attrs = {}) => {
 // Per story: its country (or countries) as one shape, the cities, the box that frames the part
 // of each country that holds its city (so Alaska or an overseas island never widens the view),
 // and how far the red has to spread from the nearest city to reach the far edge.
+const NEAR = 0.09;   // map units (about 32 degrees): parts of a country further from every city stay grey
 const SHAPES = STORIES.map((s) => {
   const pins = s.places.map((p) => toMap(p.at));
   const path = new Path2D();
-  const seen = new Set();
+  const used = new Set();
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, far = 0;
   s.places.forEach((p, j) => {
     const c = BY_NAME.get(p.country || COUNTRY_OF[p.flag]);
     if (!c) return;
-    if (!seen.has(c)) { seen.add(c); path.addPath(c.path); }
     const [qx, qy] = pins[j];
+    // Only the rings near the story's cities turn red (no overseas territories on another
+    // continent), and the view frames the ring that holds this city.
+    c.rings.forEach((r) => {
+      if (used.has(r)) return;
+      const b = ringBox(r), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+      const near = inRing(r, qx, qy) || pins.some(([px, py]) => Math.hypot(cx - px, cy - py) < NEAR);
+      if (!near) return;
+      used.add(r);
+      path.moveTo(r[0], r[1]);
+      for (let i = 2; i < r.length; i += 2) path.lineTo(r[i], r[i + 1]);
+      path.closePath();
+      for (let i = 0; i < r.length; i += 2) far = Math.max(far, Math.min(...pins.map(([px, py]) => Math.hypot(r[i] - px, r[i + 1] - py))));
+    });
     let ring = c.rings.find((r) => inRing(r, qx, qy));
     if (!ring) {   // a coastal city just off the simplified shore: the nearest ring
       let bd = Infinity;
@@ -219,7 +232,6 @@ const SHAPES = STORIES.map((s) => {
     }
     const b = ringBox(ring);
     x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[2]); y1 = Math.max(y1, b[3]);
-    for (let i = 0; i < ring.length; i += 2) far = Math.max(far, Math.min(...pins.map(([px, py]) => Math.hypot(ring[i] - px, ring[i + 1] - py))));
   });
   const cx = pins.reduce((a, p) => a + p[0], 0) / pins.length, cy = pins.reduce((a, p) => a + p[1], 0) / pins.length;
   return { path, pins, box: [x0, y0, x1, y1], city: [cx, cy], far };
@@ -321,6 +333,208 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     draw(performance.now());
   };
 
+  // ---------- Map styles ----------
+  // One controller, several looks: data-map-style on the panel picks how land, the student's
+  // country, its fill and its pulse are drawn. The flight, the pin, the string and the cards are
+  // the same in every style.
+  //   outline    grey land, hairline borders; the red spreads as a crisp front with a lit edge
+  //   blueprint  wireframe: graticule, outlined land; the country hatches in red, a radar pulse
+  //   scanline   land as horizontal lines (relief-map style); the country's lines turn red
+  //   hex        land sampled onto a hex grid like a display; tiles flip red outward from the city
+  const STYLE = root.dataset.mapStyle || "outline";
+  const discs = (sh, R, m) => { ctx.beginPath(); sh.pins.forEach(([x, y]) => { ctx.moveTo(m.px(x) + R, m.py(y)); ctx.arc(m.px(x), m.py(y), R, 0, 6.2832); }); };
+  const rings = (sh, r0, r1, m) => {   // an annulus around each city, for an even-odd clip
+    ctx.beginPath();
+    sh.pins.forEach(([x, y]) => {
+      const cx = m.px(x), cy = m.py(y);
+      ctx.moveTo(cx + r1, cy); ctx.arc(cx, cy, r1, 0, 6.2832);
+      if (r0 > 0) { ctx.moveTo(cx + r0, cy); ctx.arc(cx, cy, r0, 0, 6.2832, true); }
+    });
+  };
+  const clipCountry = (sh, m) => { m.toMapT(); ctx.clip(sh.path); m.toPx(); };
+  const graticule = (m, step, alpha) => {
+    ctx.lineWidth = 1;
+    for (let pass = 0; pass < 2; pass++) {
+      ctx.strokeStyle = `rgba(0, 0, 0, ${pass ? alpha * 2 : alpha})`;
+      ctx.beginPath();
+      for (let lon = -180; lon <= 180; lon += step) {
+        if ((lon % (step * 3) === 0) !== !!pass) continue;
+        const x = Math.round(m.px((lon + 180) / 360)) + 0.5;
+        if (x < 0 || x > W) continue;
+        ctx.moveTo(x, 0); ctx.lineTo(x, H);
+      }
+      for (let lat = -80; lat <= 80; lat += step) {
+        if ((lat % (step * 3) === 0) !== !!pass) continue;
+        const y = Math.round(m.py(geoY(lat) - OUTLINE.y0)) + 0.5;
+        if (y < 0 || y > H) continue;
+        ctx.moveTo(0, y); ctx.lineTo(W, y);
+      }
+      ctx.stroke();
+    }
+  };
+  const hlines = (m, gap, width, color) => {
+    const o = ((m.py(0) % gap) + gap) % gap;
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath();
+    for (let y = o; y < H; y += gap) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+    ctx.stroke();
+  };
+  const fillTone = (sh, Rmax, m) => {   // red, a touch lighter towards the far edge
+    const [x, y] = sh.pins[0];
+    const g = ctx.createRadialGradient(m.px(x), m.py(y), 0, m.px(x), m.py(y), Rmax);
+    g.addColorStop(0, rgba(RED, 1)); g.addColorStop(1, rgba(mix(RED, RED_EDGE, 0.8), 1));
+    return g;
+  };
+
+  // Hex display: a fixed hex grid over the panel; a cell lights when its centre is on land.
+  const HEX = 11, HEX_R = (HEX / Math.sqrt(3)) * 0.9;
+  const hexPath = new Path2D();
+  for (let i = 0; i < 6; i++) { const a = (Math.PI / 3) * i + Math.PI / 6; hexPath[i ? "lineTo" : "moveTo"](Math.cos(a) * HEX_R, Math.sin(a) * HEX_R); }
+  hexPath.closePath();
+  const off = STYLE === "hex" ? document.createElement("canvas") : null;
+  const octx = off ? off.getContext("2d", { willReadFrequently: true }) : null;
+  const mask = (path, m) => {   // which hex centres fall inside a shape, this frame
+    const s = 0.5, w = Math.ceil(W * s), h = Math.ceil(H * s);
+    if (off.width !== w || off.height !== h) { off.width = w; off.height = h; }
+    octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, w, h);
+    octx.setTransform(m.k * s, 0, 0, m.k * s, (area.cx - m.v[0] * m.k) * s, (area.cy - m.v[1] * m.k) * s);
+    octx.fill(path);
+    const d = octx.getImageData(0, 0, w, h).data, out = [];
+    for (let r = 0, y = HEX / 2; y < H + HEX; r++, y += HEX * 0.866) {
+      for (let x = (r & 1 ? HEX : HEX / 2); x < W + HEX; x += HEX) {
+        const ix = Math.min(w - 1, (x * s) | 0), iy = Math.min(h - 1, (y * s) | 0);
+        if (d[(iy * w + ix) * 4 + 3] > 127) out.push(x, y);
+      }
+    }
+    return out;
+  };
+  const hexAt = (x, y, sc, color) => {
+    ctx.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * x, dpr * y);
+    ctx.fillStyle = color; ctx.fill(hexPath);
+  };
+  const cellsOf = new WeakMap();   // the country's lit cells this frame, for its pulse
+
+  const STYLES = {
+    outline: {
+      land(m) { m.toMapT(); ctx.fillStyle = LAND; ctx.fill(LAND_PATH); m.toPx(); },
+      country(m, sh, R, Rmax, moving, alpha) {
+        ctx.save(); clipCountry(sh, m); ctx.globalAlpha = alpha;
+        if (R >= Rmax) { ctx.fillStyle = fillTone(sh, Rmax, m); ctx.fillRect(0, 0, W, H); }
+        else if (R > 0) {
+          ctx.fillStyle = fillTone(sh, Rmax, m); discs(sh, R, m); ctx.fill();
+          if (moving) {
+            // the front: a lit edge with a soft glow running ahead of it
+            sh.pins.forEach(([x, y]) => {
+              const cx = m.px(x), cy = m.py(y), g = ctx.createRadialGradient(cx, cy, R, cx, cy, R + 16);
+              g.addColorStop(0, rgba(GLOW, 0.45)); g.addColorStop(1, rgba(GLOW, 0));
+              ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R + 16, 0, 6.2832); ctx.fill();
+            });
+            ctx.strokeStyle = rgba(GLOW, 0.95); ctx.lineWidth = 1.5; discs(sh, R, m); ctx.stroke();
+          }
+        }
+        ctx.restore();
+      },
+      pulse(m, sh, run, ringK, Rmax) {
+        const front = expoOut(run) * (Rmax + 40);
+        ctx.save(); clipCountry(sh, m);
+        ctx.fillStyle = `rgba(255, 255, 255, ${(0.07 * ringK).toFixed(3)})`; discs(sh, front, m); ctx.fill();
+        ctx.strokeStyle = rgba(GLOW, 0.9 * ringK); ctx.lineWidth = 1.5; discs(sh, front, m); ctx.stroke();
+        ctx.strokeStyle = rgba(GLOW, 0.35 * ringK); ctx.lineWidth = 1; discs(sh, front * 0.62, m); ctx.stroke();
+        ctx.restore();
+      },
+      over(m) { m.toMapT(); ctx.strokeStyle = BG; ctx.lineWidth = 1 / m.k; ctx.lineJoin = "round"; ctx.stroke(LAND_PATH); m.toPx(); },
+    },
+
+    blueprint: {
+      land(m) {
+        graticule(m, 5, 0.045);
+        m.toMapT();
+        ctx.fillStyle = "rgba(0, 0, 0, 0.03)"; ctx.fill(LAND_PATH);
+        ctx.strokeStyle = "#b3b3b3"; ctx.lineWidth = 0.9 / m.k; ctx.lineJoin = "round"; ctx.stroke(LAND_PATH);
+        m.toPx();
+      },
+      country(m, sh, R, Rmax, moving, alpha) {
+        const t = R >= Rmax ? 1 : Math.max(0, R / Rmax);
+        ctx.save(); clipCountry(sh, m); ctx.globalAlpha = alpha;
+        if (R < Rmax) { discs(sh, Math.max(0, R), m); ctx.clip(); }
+        ctx.fillStyle = rgba(RED, 0.08); ctx.fillRect(0, 0, W, H);
+        // hatching at 45 degrees, fixed to the map so it travels with it
+        const gap = 6, o = ((m.px(0) + m.py(0)) % gap + gap) % gap;
+        ctx.strokeStyle = rgba(RED, 0.8); ctx.lineWidth = 1; ctx.beginPath();
+        for (let s = o - H; s < W; s += gap) { ctx.moveTo(s, 0); ctx.lineTo(s + H, H); }
+        ctx.stroke();
+        ctx.restore();
+        // the outline draws in with the fill
+        ctx.save(); ctx.globalAlpha = alpha * Math.min(1, t * 1.4);
+        m.toMapT(); ctx.strokeStyle = rgba(RED, 1); ctx.lineWidth = 1.4 / m.k; ctx.lineJoin = "round"; ctx.stroke(sh.path);
+        ctx.restore(); m.toPx();
+        if (moving && R > 0) { ctx.strokeStyle = rgba(RED, 0.7); ctx.lineWidth = 1; ctx.setLineDash([3, 3]); discs(sh, R, m); ctx.stroke(); ctx.setLineDash([]); }
+      },
+      pulse(m, sh, run, ringK, Rmax) {
+        // radar: a thin ring with a dashed echo, over the map rather than clipped to the country
+        const front = expoOut(run) * (Rmax + 60);
+        ctx.strokeStyle = rgba(RED, 0.6 * ringK); ctx.lineWidth = 1; discs(sh, front, m); ctx.stroke();
+        ctx.setLineDash([2, 4]); ctx.strokeStyle = rgba(RED, 0.35 * ringK); discs(sh, front * 0.6, m); ctx.stroke(); ctx.setLineDash([]);
+      },
+      over() {},
+    },
+
+    scanline: {
+      land(m) { ctx.save(); clipCountry({ path: LAND_PATH }, m); hlines(m, 5, 1.6, "#c3c3c3"); ctx.restore(); },
+      country(m, sh, R, Rmax, moving, alpha) {
+        ctx.save(); clipCountry(sh, m); ctx.globalAlpha = alpha;
+        if (R < Rmax) { discs(sh, Math.max(0, R), m); ctx.clip(); }
+        hlines(m, 5, 2.4, rgba(RED, 1));
+        ctx.restore();
+        if (moving && R > 0) {
+          ctx.save(); clipCountry(sh, m); rings(sh, Math.max(0, R - 14), R, m); ctx.clip("evenodd");
+          hlines(m, 5, 3, rgba(GLOW, 1)); ctx.restore();
+        }
+      },
+      pulse(m, sh, run, ringK, Rmax) {
+        const front = expoOut(run) * (Rmax + 40), band = 14 * (1 + run);
+        ctx.save(); clipCountry(sh, m); rings(sh, Math.max(0, front - band), front + band, m); ctx.clip("evenodd");
+        hlines(m, 5, 3.2, rgba(GLOW, 0.85 * ringK)); ctx.restore();
+      },
+      over() {},
+    },
+
+    hex: {
+      land(m) {
+        const cells = mask(LAND_PATH, m);
+        ctx.fillStyle = "#d3d3d3";
+        for (let i = 0; i < cells.length; i += 2) { ctx.setTransform(dpr, 0, 0, dpr, dpr * cells[i], dpr * cells[i + 1]); ctx.fill(hexPath); }
+        m.toPx();
+      },
+      country(m, sh, R, Rmax, moving, alpha) {
+        const cells = mask(sh.path, m), lit = [];
+        const P = sh.pins.map(([x, y]) => [m.px(x), m.py(y)]);
+        ctx.globalAlpha = alpha;
+        for (let i = 0; i < cells.length; i += 2) {
+          const x = cells[i], y = cells[i + 1];
+          const d = Math.min(...P.map(([a, b]) => Math.hypot(x - a, y - b)));
+          // each tile flips as the front passes it, with a small pop, like the dots did
+          const f = R >= Rmax ? 1 : clamp01((R - d) / 36);
+          if (f <= 0) continue;
+          const c = mix([211, 211, 211], mix(RED, RED_EDGE, 0.8 * Math.min(1, d / Rmax)), easeOut(f));
+          hexAt(x, y, moving ? 1 + 0.28 * Math.sin(Math.PI * f) : 1, `rgb(${c})`);
+          lit.push(x, y, d);
+        }
+        ctx.globalAlpha = 1; m.toPx();
+        cellsOf.set(sh, lit);
+      },
+      pulse(m, sh, run, ringK, Rmax) {
+        const lit = cellsOf.get(sh) || [], front = expoOut(run) * (Rmax + 40), band = 16 * (1 + 1.4 * run);
+        for (let i = 0; i < lit.length; i += 3) {
+          const b = Math.exp(-(((lit[i + 2] - front) / band) ** 2)) * ringK;
+          if (b > 0.03) hexAt(lit[i], lit[i + 1], 1 + 0.18 * b, rgba(GLOW, 0.85 * b));
+        }
+        m.toPx();
+      },
+      over() {},
+    },
+  };
+  const ST = STYLES[STYLE] || STYLES.outline;
+
   const draw = (now) => {
     if (!view || !W) return;
     if (fly && now >= fly.t0) {   // (before t0 the map holds while the flag closes)
@@ -361,43 +575,8 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     const sincePulse = !fly && live && story >= 0 ? now - landedAt - PULSE_START : -1;
     const phase = sincePulse >= 0 ? (sincePulse % PULSE) / PULSE : -1;
 
-    // Land.
-    toMapT();
-    ctx.fillStyle = LAND;
-    ctx.fill(LAND_PATH);
-
-    // Red inside a country, spreading from (or draining into) its cities: a disc of radius R px
-    // around each city, clipped to the country, with a bright, soft leading edge while it moves.
-    const flood = (sh, R, rim, alpha = 1) => {
-      const Rmax = sh.far * k + 24;
-      ctx.save();
-      toMapT(); ctx.clip(sh.path);
-      toPx();
-      ctx.globalAlpha = alpha;
-      if (R >= Rmax) {
-        // Settled: the whole country, a touch lighter towards its far edge.
-        sh.pins.forEach(([x, y], j) => {
-          if (j) return;
-          const g = ctx.createRadialGradient(px(x), py(y), 0, px(x), py(y), Rmax);
-          g.addColorStop(0, rgba(RED, 1)); g.addColorStop(1, rgba(mix(RED, RED_EDGE, 0.8), 1));
-          ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-        });
-      } else if (R > 0) {
-        const f = Math.max(18, Math.min(60, R * 0.35));   // the soft front
-        sh.pins.forEach(([x, y]) => {
-          const cx = px(x), cy = py(y), r1 = R + f;
-          const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r1);
-          const inner = mix(RED, RED_EDGE, 0.8 * Math.min(1, R / Rmax));
-          g.addColorStop(0, rgba(RED, 1));
-          g.addColorStop(Math.max(0, (R - f) / r1), rgba(inner, 1));
-          g.addColorStop(R / r1, rim ? rgba(GLOW, 0.9) : rgba(inner, 0.9));
-          g.addColorStop(1, rgba(rim ? GLOW : inner, 0));
-          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r1, 0, 6.2832); ctx.fill();
-        });
-      }
-      ctx.restore();
-      return Rmax;
-    };
+    const m = { k, v, px, py, toPx, toMapT };
+    ST.land(m);
 
     // The country we are leaving: its red drains back into the city while the pin closes into
     // the dot (an interrupted flight just fades it).
@@ -405,42 +584,24 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
       const sh = SHAPES[prev], Rmax = sh.far * k + 24;
       if (prev === leaving && live) {
         const dt = clamp01((now - leftAt) / DRAIN);
-        if (dt < 1) { flood(sh, Rmax * (1 - easeInOut(dt)), false); rippling = true; }
-      } else if (leaveK > 0) flood(sh, Infinity, false, leaveK);
+        if (dt < 1) { ST.country(m, sh, Rmax * (1 - easeInOut(dt)), Rmax, false, 1); rippling = true; }
+      } else if (leaveK > 0) ST.country(m, sh, Infinity, Rmax, false, leaveK);
     }
 
-    // The current country: red floods out from the city once the dot lands, then rests with a
-    // ring of light passing through it every few seconds and a slow breath.
+    // The current country: the red spreads out from the city once the dot lands, then rests,
+    // with a pulse leaving the city every few seconds.
     if (story >= 0 && since >= 0) {
       const sh = SHAPES[story], Rmax = sh.far * k + 24;
       const t = live ? easeOut(clamp01(since / REVEAL)) : 1;
       if (t < 1) rippling = true;
-      flood(sh, t >= 1 ? Infinity : t * Rmax, true);
-      if (t >= 1 && sincePulse >= 0) {
-        const life = clamp01(sincePulse / 1200);
-        ctx.save(); toMapT(); ctx.clip(sh.path); toPx();
-        // the breath: a slow, faint lift across the country
-        const br = (0.5 + 0.5 * Math.sin((now - landedAt) / 1400)) * 0.07 * life;
-        if (br > 0.003) { ctx.fillStyle = rgba(GLOW, br); ctx.fillRect(0, 0, W, H); }
-        // the ring: fast then slowing, widening and fading as it goes
-        const run = phase < WAVE ? phase / WAVE : -1;
-        if (run >= 0) {
-          const front = expoOut(run) * (Rmax + 40), band = 22 * (1 + 1.6 * run), ringK = Math.pow(1 - run, 1.6) * life;
-          sh.pins.forEach(([x, y]) => {
-            const cx = px(x), cy = py(y), r0 = Math.max(0, front - band), r1 = front + band;
-            const g = ctx.createRadialGradient(cx, cy, r0, cx, cy, r1);
-            g.addColorStop(0, rgba(GLOW, 0)); g.addColorStop(0.5, rgba(GLOW, 0.55 * ringK)); g.addColorStop(1, rgba(GLOW, 0));
-            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r1, 0, 6.2832); ctx.fill();
-          });
-        }
-        ctx.restore();
+      ST.country(m, sh, t >= 1 ? Infinity : t * Rmax, Rmax, t < 1, 1);
+      if (t >= 1 && sincePulse >= 0 && phase < WAVE) {
+        const run = phase / WAVE, life = clamp01(sincePulse / 1200);
+        ST.pulse(m, sh, run, Math.pow(1 - run, 1.6) * life, Rmax);
       }
     }
 
-    // Borders and coasts: the panel colour, a hairline at any zoom.
-    toMapT();
-    ctx.strokeStyle = BG; ctx.lineWidth = 1 / k; ctx.lineJoin = "round";
-    ctx.stroke(LAND_PATH);
+    ST.over(m);
     toPx();
 
     // The city dot: DOT px on the map, growing to the handover size (HAND) where the DOM disc

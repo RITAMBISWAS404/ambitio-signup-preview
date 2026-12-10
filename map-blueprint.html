@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ambitio signup · Map stories (blueprint grid)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/tokens.css?v=54">
+  <link rel="stylesheet" href="styles/components.css?v=54">
+  <link rel="stylesheet" href="styles/split.css?v=54">
+  <link rel="stylesheet" href="styles/showcase.css?v=54">
+  <link rel="stylesheet" href="styles/stories.css?v=54">
+  <link rel="stylesheet" href="styles/map-stories.css?v=54">
+</head>
+<body class="split showcase stories-page map-stories-page map-outline-page map-blueprint-page">
+  <!-- Concept: map stories. University stories' layout and rail, with the dotted world map from the
+       success page "dots-to-map" prototype in place of the campus. Testimonials are the website ones,
+       marked "confirm before use" in Figma. -->
+  <main class="split__page showcase__page">
+    <section class="split__main showcase__main">
+      <a class="logo logo--word-only showcase__logo" href="#" aria-label="Ambitio home"><img class="logo__word" src="assets/ambitio-wordmark-dot.svg" alt="Ambitio"></a>
+      <div class="split__form" data-signup-form data-align="start" data-progress="text"></div>
+      <p class="signup__legal split__legal">By continuing, you agree to Ambitio’s <a class="link link--muted" href="#">Terms</a> and <a class="link link--muted" href="#">Privacy Policy</a>.</p>
+    </section>
+
+    <aside class="showcase__panel stories mapstories" data-map-stories data-map-style="blueprint" aria-roledescription="carousel" aria-label="Where our students went">
+      <canvas class="mapstories__map" aria-hidden="true"></canvas>
+      <div class="mapstories__pins" aria-hidden="true"></div>
+      <div class="stories__rail" aria-live="polite"><div class="stories__edge stories__edge--l" aria-hidden="true"><i></i><i></i><i></i></div><div class="stories__edge stories__edge--r" aria-hidden="true"><i></i><i></i><i></i></div></div>
+      <div class="stories__dots" role="group" aria-label="Choose a story"></div>
+    </aside>
+  </main>
+
+  <script type="module" src="scripts/signup-form.js?v=54"></script>
+  <script type="module" src="scripts/map-outline.js?v=54"></script>
+</body>
+</html>
