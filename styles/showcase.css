@@ -132,3 +132,11 @@
   .showcase__desc { font-size: 14px; }
   .showcase__dots { display: none; }
 }
+
+/* Dashboard showcase only: the panel sits on a barely-there grey, so the white caption pill and
+   pager read against it (as in the product), instead of melting into a white panel. */
+.dashboard-showcase .showcase__panel { background: #f6f6f5; border-color: #ecebea; }
+.dashboard-showcase .showcase__content::before {
+  background: linear-gradient(to bottom, rgba(246, 246, 245, 0) 0, rgba(246, 246, 245, 0.86) calc(var(--ramp) * 0.7), #f6f6f5 calc(var(--ramp) + 8px));
+}
+.dashboard-showcase .showcase__pill { background: #fff; border-color: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04); }
