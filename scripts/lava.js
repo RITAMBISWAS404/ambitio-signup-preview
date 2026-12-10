@@ -33,6 +33,23 @@ const PRESETS = {
       [0.83, 0.98, 0.20, "#ffd28e", 0.05, 0.6],
     ],
   },
+  // Centered lava: the Lava split wax spread around a full-page centred form. Rose on the left,
+  // honey and butter on the right (like Exploration 09), lavender and blush accents. Colours are
+  // the Lava split palette at 75% saturation. CSS keeps a soft white field behind the UI.
+  centeredLava: {
+    base: ["#fbf7f6", "#fbf7f6"], blur: 40, push: 0.6,
+    blobs: [
+      [0.12, 0.58, 0.18, "#d59093", 0.05, 0.0],
+      [0.18, 0.30, 0.13, "#ecc8c6", 0.05, 2.3],
+      [0.26, 0.84, 0.15, "#dfa39a", 0.05, 1.7],
+      [0.88, 0.58, 0.18, "#e9c19c", 0.05, 3.1],
+      [0.82, 0.30, 0.13, "#e5e0e8", 0.05, 4.4],
+      [0.74, 0.84, 0.15, "#f1dab8", 0.05, 5.2],
+      [0.50, 0.96, 0.13, "#f6e6cd", 0.04, 3.7],
+      [0.38, 0.92, 0.11, "#dfa39a", 0.04, 0.9],
+      [0.62, 0.92, 0.11, "#e9c19c", 0.04, 2.6],
+    ],
+  },
   // Refined 01 under flutes: blush body with apricot and butter-yellow running through it.
   split: {
     base: ["#fbf8f6", "#fbf8f6"], blur: 38, push: 0.6,
