@@ -36,13 +36,6 @@ const STORIES = [
     places: [{ at: [8.77, 50.81], label: "Marburg, Germany", flag: "de" }],
   },
   {
-    name: "Aishwarya", uni: "University of Essex",
-    quote: "PhD applications are rigorous and technical, and I wasn’t sure how to approach them alone. Ambitio helped me identify my scholarship potential and guided me through supervisor outreach and proposal strategy, leading to my PhD admit.",
-    avatar: "assets/stories/aishwarya.jpg",
-    logos: [{ src: "assets/stories/logo-essex.png", alt: "University of Essex" }],
-    places: [{ at: [0.947, 51.877], label: "Colchester, United Kingdom", flag: "gb" }],
-  },
-  {
     name: "Aadrit Aggarwal", uni: "Purdue University and NYU",
     quote: "Applying late while working full-time felt overwhelming. Ambitio personalised every SOP and application based on each university’s requirements, not templates. Even after admits, they supported me with loans and visa steps. Truly student-first guidance throughout.",
     avatar: "assets/stories/aadrit.jpg",
@@ -51,6 +44,13 @@ const STORIES = [
       { at: [-86.921, 40.424], label: "West Lafayette, United States", flag: "us" },
       { at: [-73.997, 40.73], label: "New York, United States", flag: "us" },
     ],
+  },
+  {
+    name: "Aishwarya", uni: "University of Essex",
+    quote: "PhD applications are rigorous and technical, and I wasn’t sure how to approach them alone. Ambitio helped me identify my scholarship potential and guided me through supervisor outreach and proposal strategy, leading to my PhD admit.",
+    avatar: "assets/stories/aishwarya.jpg",
+    logos: [{ src: "assets/stories/logo-essex.png", alt: "University of Essex" }],
+    places: [{ at: [0.947, 51.877], label: "Colchester, United Kingdom", flag: "gb" }],
   },
   {
     name: "Raunak Gupta", uni: "ETH Zürich and TU Delft",
@@ -171,6 +171,25 @@ const flight = (p0, p1, rho = 1.3) => {
     at: (t) => {
       const s = t * S, u = (w0 / (rho2 * d1)) * (Math.cosh(r0) * Math.tanh(rho * s + r0) - Math.sinh(r0));
       return [ux0 + u * dx, uy0 + u * dy, (w0 * Math.cosh(r0)) / Math.cosh(rho * s + r0)];
+    },
+  };
+};
+
+// No small hops: when the next story is close to this one (another city in Europe, say), the
+// camera does not just slide over. It pulls right out over the ocean and comes back in, so every
+// change of story is a real journey. Log zoom bulges out to WIDE on a sine; the centre swings out
+// to sea and back while it travels.
+const HOP_NEAR = 0.16, HOP_WIDE = 0.62, HOP_SWING = 0.11;
+const journey = (p0, p1) => {
+  const [x0, y0, w0] = p0, [x1, y1, w1] = p1;
+  if (Math.hypot(x1 - x0, y1 - y0) >= HOP_NEAR) return flight(p0, p1);
+  const lw0 = Math.log(w0), lw1 = Math.log(w1), H = Math.max(0, Math.log(HOP_WIDE / Math.max(w0, w1)));
+  const sx = ((x0 + x1) / 2 > 0.5 ? -1 : 1) * HOP_SWING;   // out to sea: west of Europe, east of the Americas
+  return {
+    S: 2.7,
+    at: (t) => {
+      const e = t * t * t * (t * (6 * t - 15) + 10), b = Math.sin(Math.PI * t);
+      return [x0 + (x1 - x0) * e + sx * b, y0 + (y1 - y0) * e + 0.02 * b, Math.exp(lw0 + (lw1 - lw0) * t + H * b)];
     },
   };
 };
@@ -381,9 +400,11 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
   }
   // The orthographic view for a map view: centred on the view's centre; the radius matches the
   // flat map's scale there, capped so it always reads as a globe.
+  // Dot size follows the zoom: about 30% of the dot spacing, so a close-up stays a clear dot grid.
+  const globeDot = (R) => Math.max(1.1, Math.min(3.4, R * 0.0026));
   const globeView = (v, k) => {
     const l0 = v[0] * 2 * Math.PI - Math.PI, p0 = Math.atan(Math.sinh(Math.PI * (1 - 2 * (v[1] + OUTLINE.y0))));
-    const R = Math.min(k / (2 * Math.PI * Math.cos(p0)), Math.max(area.w, area.h) * 0.82);
+    const R = Math.min(k / (2 * Math.PI * Math.cos(p0)), Math.max(area.w, area.h) * 2.2);
     const cl = Math.cos(l0), sl = Math.sin(l0), cp = Math.cos(p0), sp = Math.sin(p0), cx = area.cx, cy = area.cy;
     const proj = (x, y, z) => {
       const x1 = x * cl + y * sl, y1 = -x * sl + y * cl;
@@ -407,7 +428,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
         ctx.fillStyle = sh; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.2832); ctx.fill();
         ctx.strokeStyle = "rgba(0, 0, 0, 0.09)"; ctx.lineWidth = 1; ctx.stroke();
         // the dots, fading towards the limb (four batches by brightness)
-        const r = Math.max(0.8, Math.min(1.25, R * 0.0016));
+        const r = globeDot(R);
         const paths = [new Path2D(), new Path2D(), new Path2D(), new Path2D()];
         for (let i = 0; i < g.n; i++) {
           const [sx, sy, d] = proj(g.X[i], g.Y[i], g.Z[i]);
@@ -420,7 +441,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
       },
       country(m, sh, R, Rmax, moving, alpha) {
         const g = GD, ids = g.own[SHAPES.indexOf(sh)], P = sh.pins.map(([x, y]) => m.P(x, y));
-        const r0 = Math.max(0.8, Math.min(1.25, m.G.R * 0.0016));
+        const r0 = globeDot(m.G.R);
         let far = 1;
         for (const i of ids) far = Math.max(far, Math.min(...P.map(([a, b]) => Math.hypot(g.SX[i] - a, g.SY[i] - b))));
         const reach = R >= Rmax ? Infinity : (R / Rmax) * (far + 30);
@@ -431,7 +452,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
           const f = reach === Infinity ? 1 : clamp01((reach - d) / 26);
           if (f <= 0) continue;
           const c = mix(GLOW, mix(RED, RED_EDGE, 0.7 * (d / far)), easeOut(f));
-          const rr = (r0 + 0.8) * (moving ? 1 + 0.9 * Math.sin(Math.PI * f) : 1);
+          const rr = r0 * 1.3 * (moving ? 1 + 0.9 * Math.sin(Math.PI * f) : 1);
           ctx.fillStyle = `rgb(${c})`; ctx.beginPath(); ctx.arc(g.SX[i], g.SY[i], rr, 0, 6.2832); ctx.fill();
         }
         ctx.globalAlpha = 1;
@@ -439,14 +460,14 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
       },
       pulse(m, sh, run, ringK) {
         const g = GD, ids = g.own[SHAPES.indexOf(sh)], P = sh.pins.map(([x, y]) => m.P(x, y));
-        const r0 = Math.max(0.8, Math.min(1.25, m.G.R * 0.0016));
+        const r0 = globeDot(m.G.R);
         const front = expoOut(run) * ((sh._far || 100) + 30), band = 10 + 18 * run;
         for (const i of ids) {
           if (g.D[i] < 0.04) continue;
           const d = Math.min(...P.map(([a, b]) => Math.hypot(g.SX[i] - a, g.SY[i] - b)));
           const b = Math.exp(-(((d - front) / band) ** 2)) * ringK;
           if (b < 0.04) continue;
-          ctx.fillStyle = rgba(GLOW, 0.9 * b); ctx.beginPath(); ctx.arc(g.SX[i], g.SY[i], (r0 + 0.5) * (1 + 0.8 * b), 0, 6.2832); ctx.fill();
+          ctx.fillStyle = rgba(GLOW, 0.9 * b); ctx.beginPath(); ctx.arc(g.SX[i], g.SY[i], r0 * 1.3 * (1 + 0.6 * b), 0, 6.2832); ctx.fill();
         }
       },
       over() {},
@@ -479,26 +500,24 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
         const front = expoOut(run) * (Rmax + 50);
         ctx.strokeStyle = rgba(RED, 0.45 * ringK); ctx.lineWidth = 1; discs(sh, front, m); ctx.stroke();
       },
-      over(m) {
-        // Editorial notes, like a printed atlas: the region top left, the place and its
-        // coordinates top right.
-        if (story < 0) return;
-        const s = STORIES[story], a = 0.7 * (fly ? 0.35 : 1);
-        const names = [...new Set(s.places.map((p) => p.label.split(", ").pop()))].join(", ");
-        const [lon, lat] = s.places[0].at;
-        const coord = `${Math.abs(lat).toFixed(2)}° ${lat >= 0 ? "N" : "S"}   ${Math.abs(lon).toFixed(2)}° ${lon >= 0 ? "E" : "W"}`;
-        const x0 = Math.round(W * 0.2), x1 = Math.round(W * 0.8), y = Math.round(H * 0.2);
-        ctx.font = '500 11px "Host Grotesk", sans-serif'; ctx.textBaseline = "top";
-        ctx.fillStyle = `rgba(33, 33, 33, ${a})`;
-        ctx.textAlign = "left"; ctx.fillText("Region", x0, y);
-        ctx.textAlign = "right"; ctx.fillText(names, x1, y);
-        ctx.fillStyle = `rgba(33, 33, 33, ${a * 0.6})`; ctx.fillText(coord, x1, y + 16);
-        ctx.fillStyle = `rgba(33, 33, 33, ${a * 0.35})`; ctx.fillRect(x0, y + 22, 24, 1);
-        ctx.textAlign = "left";
-      },
+      over() {},
     },
   };
   const ST = STYLES[STYLE] || STYLES.redprint;
+  // Blueprint: the place and its coordinates, set small in the top left corner like a printed atlas.
+  const meta = STYLE === "redprint" ? root.appendChild(el("div", "mapstories__meta")) : null;
+  let metaFor = -1;
+  const setMeta = (i, visible) => {
+    if (!meta) return;
+    if (i !== metaFor && i >= 0) {
+      metaFor = i;
+      const s = STORIES[i];
+      const names = [...new Set(s.places.map((p) => p.label.split(", ").pop()))].join(", ");
+      const fmt = ([lon, lat]) => `${Math.abs(lat).toFixed(2)}° ${lat >= 0 ? "N" : "S"}, ${Math.abs(lon).toFixed(2)}° ${lon >= 0 ? "E" : "W"}`;
+      meta.innerHTML = `<b>${names}</b>${s.places.map((p) => `<span>${fmt(p.at)}</span>`).join("")}`;
+    }
+    meta.classList.toggle("is-on", visible);
+  };
   const INK = ST.ink || [177, 6, 15], INKS = `rgb(${INK})`;
 
   const draw = (now) => {
@@ -570,6 +589,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     }
 
     ST.over(m);
+    setMeta(story, story >= 0 && !fly);
     toPx();
 
     // The city dot: DOT px on the map, growing to the handover size (HAND) where the DOM disc
@@ -700,7 +720,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
       shownAt = landedAt = prevAt = now;
       root.classList.add("is-landed");
     } else {
-      const f = flight(view, target);
+      const f = journey(view, target);
       const dur = Math.min(2200, Math.max(950, Math.abs(f.S) * 1000 * 0.8));
       fly = { f, t0: now + (settled ? COLLAPSE : 0), dur };
       prevAt = fly.t0;          // the old country stays red while its flag closes

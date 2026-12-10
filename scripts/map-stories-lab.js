@@ -39,13 +39,6 @@ const STORIES = [
     places: [{ at: [8.77, 50.81], label: "Marburg, Germany", flag: "de" }],
   },
   {
-    name: "Aishwarya", uni: "University of Essex",
-    quote: "PhD applications are rigorous and technical, and I wasn’t sure how to approach them alone. Ambitio helped me identify my scholarship potential and guided me through supervisor outreach and proposal strategy, leading to my PhD admit.",
-    avatar: "assets/stories/aishwarya.jpg",
-    logos: [{ src: "assets/stories/logo-essex.png", alt: "University of Essex" }],
-    places: [{ at: [0.947, 51.877], label: "Colchester, United Kingdom", flag: "gb" }],
-  },
-  {
     name: "Aadrit Aggarwal", uni: "Purdue University and NYU",
     quote: "Applying late while working full-time felt overwhelming. Ambitio personalised every SOP and application based on each university’s requirements, not templates. Even after admits, they supported me with loans and visa steps. Truly student-first guidance throughout.",
     avatar: "assets/stories/aadrit.jpg",
@@ -54,6 +47,13 @@ const STORIES = [
       { at: [-86.921, 40.424], label: "West Lafayette, United States", flag: "us" },
       { at: [-73.997, 40.73], label: "New York, United States", flag: "us" },
     ],
+  },
+  {
+    name: "Aishwarya", uni: "University of Essex",
+    quote: "PhD applications are rigorous and technical, and I wasn’t sure how to approach them alone. Ambitio helped me identify my scholarship potential and guided me through supervisor outreach and proposal strategy, leading to my PhD admit.",
+    avatar: "assets/stories/aishwarya.jpg",
+    logos: [{ src: "assets/stories/logo-essex.png", alt: "University of Essex" }],
+    places: [{ at: [0.947, 51.877], label: "Colchester, United Kingdom", flag: "gb" }],
   },
   {
     name: "Raunak Gupta", uni: "ETH Zürich and TU Delft",
@@ -188,6 +188,25 @@ const flight = (p0, p1, rho = 1.3) => {
     at: (t) => {
       const s = t * S, u = (w0 / (rho2 * d1)) * (Math.cosh(r0) * Math.tanh(rho * s + r0) - Math.sinh(r0));
       return [ux0 + u * dx, uy0 + u * dy, (w0 * Math.cosh(r0)) / Math.cosh(rho * s + r0)];
+    },
+  };
+};
+
+// No small hops: when the next story is close to this one (another city in Europe, say), the
+// camera does not just slide over. It pulls right out over the ocean and comes back in, so every
+// change of story is a real journey. Log zoom bulges out to WIDE on a sine; the centre swings out
+// to sea and back while it travels.
+const HOP_NEAR = 0.16, HOP_WIDE = 0.62, HOP_SWING = 0.11;
+const journey = (p0, p1) => {
+  const [x0, y0, w0] = p0, [x1, y1, w1] = p1;
+  if (Math.hypot(x1 - x0, y1 - y0) >= HOP_NEAR) return flight(p0, p1);
+  const lw0 = Math.log(w0), lw1 = Math.log(w1), H = Math.max(0, Math.log(HOP_WIDE / Math.max(w0, w1)));
+  const sx = ((x0 + x1) / 2 > 0.5 ? -1 : 1) * HOP_SWING;   // out to sea: west of Europe, east of the Americas
+  return {
+    S: 2.7,
+    at: (t) => {
+      const e = t * t * t * (t * (6 * t - 15) + 10), b = Math.sin(Math.PI * t);
+      return [x0 + (x1 - x0) * e + sx * b, y0 + (y1 - y0) * e + 0.02 * b, Math.exp(lw0 + (lw1 - lw0) * t + H * b)];
     },
   };
 };
@@ -597,7 +616,7 @@ document.querySelectorAll("[data-map-lab]").forEach((root) => {
       shownAt = landedAt = performance.now();
       root.classList.add("is-landed");
     } else {
-      const f = flight(view, target);
+      const f = journey(view, target);
       const dur = Math.min(2200, Math.max(950, Math.abs(f.S) * 1000 * 0.8));
       fly = { f, t0: performance.now(), dur };
       shownAt = fly.t0 + dur * 0.8;
