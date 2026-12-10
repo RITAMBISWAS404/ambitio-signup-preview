@@ -1,24 +1,9 @@
-/* Map stories, two alternative maps (scripts/map-outline.js): the panel colours for each. */
+/* Map stories, two alternative maps (scripts/map-outline.js), both on the light panel of your
+   version (map-stories.css): grey linework, the student's country in the brand red as the one
+   accent. */
 
-/* Dark globe: a dotted globe on near-black, the country lit in the brand red. */
-.map-globe-page .mapstories { background: #161616; border-color: #222; }
-.map-globe-page .mapstories .stories__dot { background: rgba(255, 255, 255, 0.24); }
-.map-globe-page .mapstories .stories__dot:hover { background: rgba(255, 255, 255, 0.4); }
-.map-globe-page .mapstories .stories__dot.is-current { background: rgba(255, 255, 255, 0.16); }
-.map-globe-page .mapstories .story-card { border-color: #2a2a2a; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 12px 32px rgba(0, 0, 0, 0.35); }
+/* Light globe: a soft white sphere of grey dots. */
+.map-globe-page .mapstories { background: #f5f5f5; }
 
-/* Red blueprint: an atlas page on the brand red; white linework, the country hatched in white. */
-.map-redprint-page .mapstories { background: #B1060F; border-color: #a1050e; }
-.map-redprint-page .mapstories__core,
-.map-redprint-page .mapstories__group.is-leaving .mapstories__core { background: #fff; }
-.map-redprint-page .mapstories__halo { background: radial-gradient(closest-side, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0)); }
-.map-redprint-page .mapstories .stories__dot { background: rgba(255, 255, 255, 0.32); }
-.map-redprint-page .mapstories .stories__dot:hover { background: rgba(255, 255, 255, 0.5); }
-.map-redprint-page .mapstories .stories__dot.is-current { background: rgba(255, 255, 255, 0.22); }
-.map-redprint-page .mapstories .stories__dot::before { background: #fff; }
-.map-redprint-page .mapstories .story-card { border-color: rgba(255, 255, 255, 0.4); box-shadow: 0 1px 2px rgba(60, 0, 0, 0.15), 0 12px 32px rgba(60, 0, 0, 0.25); }
-
-/* Pager pill and side cards, tuned for the darker panels. */
-.map-globe-page .mapstories .stories__dots { background: rgba(28, 28, 28, 0.72); border-color: rgba(255, 255, 255, 0.08); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3); }
-.map-globe-page .mapstories .story-card.is-side { opacity: 0.45; }
-.map-redprint-page .mapstories .stories__dots { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.24); box-shadow: none; }
+/* Blueprint: an atlas page; faint grid, outlined land, the country hatched in red. */
+.map-redprint-page .mapstories { background: #f7f7f6; }

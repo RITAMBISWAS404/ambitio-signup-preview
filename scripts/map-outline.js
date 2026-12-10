@@ -337,9 +337,9 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
   // ---------- Map styles ----------
   // One controller, two looks, picked by data-map-style on the panel. The flight, the pin, the
   // string and the cards are the same in both.
-  //   globe     a dark dotted globe; the student's country lights up dot by dot in red
-  //   redprint  an editorial blueprint on the brand red: grid, outlined land, the country
-  //             hatched in white, with small region and coordinate notes
+  //   globe     a light dotted globe; the student's country lights up dot by dot in red
+  //   redprint  an editorial blueprint on light paper: grid, outlined land, the country
+  //             hatched in red, with small region and coordinate notes
   const STYLE = root.dataset.mapStyle || "redprint";
   const discs = (sh, R, m) => { ctx.beginPath(); sh.pins.forEach(([x, y]) => { const [a, b] = m.P(x, y); ctx.moveTo(a + R, b); ctx.arc(a, b, R, 0, 6.2832); }); };
   const clipCountry = (sh, m) => { m.toMapT(); ctx.clip(sh.path); m.toPx(); };
@@ -403,9 +403,9 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
         const { R, cx, cy, proj } = m.G, g = GD;
         // the sphere: near-black, lit softly from the upper right
         const sh = ctx.createRadialGradient(cx + R * 0.45, cy - R * 0.5, 0, cx, cy, R);
-        sh.addColorStop(0, "#2b2b2b"); sh.addColorStop(0.55, "#191919"); sh.addColorStop(1, "#111");
+        sh.addColorStop(0, "#ffffff"); sh.addColorStop(0.6, "#fbfbfb"); sh.addColorStop(1, "#eeeeee");
         ctx.fillStyle = sh; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.2832); ctx.fill();
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.07)"; ctx.lineWidth = 1; ctx.stroke();
+        ctx.strokeStyle = "rgba(0, 0, 0, 0.09)"; ctx.lineWidth = 1; ctx.stroke();
         // the dots, fading towards the limb (four batches by brightness)
         const r = Math.max(0.8, Math.min(1.25, R * 0.0016));
         const paths = [new Path2D(), new Path2D(), new Path2D(), new Path2D()];
@@ -416,7 +416,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
           const b = d > 0.6 ? 3 : d > 0.35 ? 2 : d > 0.15 ? 1 : 0;
           paths[b].moveTo(sx + r, sy); paths[b].arc(sx, sy, r, 0, 6.2832);
         }
-        [0.22, 0.42, 0.62, 0.8].forEach((a, b) => { ctx.fillStyle = `rgba(255, 255, 255, ${a})`; ctx.fill(paths[b]); });
+        [0.07, 0.13, 0.2, 0.26].forEach((a, b) => { ctx.fillStyle = `rgba(0, 0, 0, ${a})`; ctx.fill(paths[b]); });
       },
       country(m, sh, R, Rmax, moving, alpha) {
         const g = GD, ids = g.own[SHAPES.indexOf(sh)], P = sh.pins.map(([x, y]) => m.P(x, y));
@@ -430,8 +430,8 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
           const d = Math.min(...P.map(([a, b]) => Math.hypot(g.SX[i] - a, g.SY[i] - b)));
           const f = reach === Infinity ? 1 : clamp01((reach - d) / 26);
           if (f <= 0) continue;
-          const c = mix(mix([255, 255, 255], GLOW, 0.6), mix(RED, RED_EDGE, 0.7 * (d / far)), easeOut(f));
-          const rr = (r0 + 0.5) * (moving ? 1 + 0.9 * Math.sin(Math.PI * f) : 1);
+          const c = mix(GLOW, mix(RED, RED_EDGE, 0.7 * (d / far)), easeOut(f));
+          const rr = (r0 + 0.8) * (moving ? 1 + 0.9 * Math.sin(Math.PI * f) : 1);
           ctx.fillStyle = `rgb(${c})`; ctx.beginPath(); ctx.arc(g.SX[i], g.SY[i], rr, 0, 6.2832); ctx.fill();
         }
         ctx.globalAlpha = 1;
@@ -446,55 +446,54 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
           const d = Math.min(...P.map(([a, b]) => Math.hypot(g.SX[i] - a, g.SY[i] - b)));
           const b = Math.exp(-(((d - front) / band) ** 2)) * ringK;
           if (b < 0.04) continue;
-          ctx.fillStyle = rgba(GLOW, b); ctx.beginPath(); ctx.arc(g.SX[i], g.SY[i], (r0 + 0.5) * (1 + 0.8 * b), 0, 6.2832); ctx.fill();
+          ctx.fillStyle = rgba(GLOW, 0.9 * b); ctx.beginPath(); ctx.arc(g.SX[i], g.SY[i], (r0 + 0.5) * (1 + 0.8 * b), 0, 6.2832); ctx.fill();
         }
       },
       over() {},
     },
 
     redprint: {
-      ink: [255, 255, 255],
       land(m) {
-        graticule(m, 10, "rgba(255, 255, 255, 0.09)");
+        graticule(m, 10, "rgba(0, 0, 0, 0.05)");
         m.toMapT();
-        ctx.fillStyle = "rgba(255, 255, 255, 0.1)"; ctx.fill(LAND_PATH);
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.34)"; ctx.lineWidth = 0.8 / m.k; ctx.lineJoin = "round"; ctx.stroke(LAND_PATH);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.035)"; ctx.fill(LAND_PATH);
+        ctx.strokeStyle = "rgba(0, 0, 0, 0.2)"; ctx.lineWidth = 0.8 / m.k; ctx.lineJoin = "round"; ctx.stroke(LAND_PATH);
         m.toPx();
       },
       country(m, sh, R, Rmax, moving, alpha) {
         const t = R >= Rmax ? 1 : Math.max(0, R / Rmax);
         ctx.save(); clipCountry(sh, m); ctx.globalAlpha = alpha;
         if (R < Rmax) { discs(sh, Math.max(0, R), m); ctx.clip(); }
-        ctx.fillStyle = "rgba(255, 255, 255, 0.16)"; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = rgba(RED, 0.06); ctx.fillRect(0, 0, W, H);
         const gap = 5, o = ((m.px(0) + m.py(0)) % gap + gap) % gap;   // hatching, fixed to the map
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.85)"; ctx.lineWidth = 1; ctx.beginPath();
+        ctx.strokeStyle = rgba(RED, 0.75); ctx.lineWidth = 1; ctx.beginPath();
         for (let s = o - H; s < W; s += gap) { ctx.moveTo(s, 0); ctx.lineTo(s + H, H); }
         ctx.stroke();
         ctx.restore();
         ctx.save(); ctx.globalAlpha = alpha * Math.min(1, t * 1.4);
-        m.toMapT(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.3 / m.k; ctx.lineJoin = "round"; ctx.stroke(sh.path);
+        m.toMapT(); ctx.strokeStyle = rgba(RED, 1); ctx.lineWidth = 1.3 / m.k; ctx.lineJoin = "round"; ctx.stroke(sh.path);
         ctx.restore(); m.toPx();
-        if (moving && R > 0) { ctx.strokeStyle = "rgba(255, 255, 255, 0.55)"; ctx.lineWidth = 1; discs(sh, R, m); ctx.stroke(); }
+        if (moving && R > 0) { ctx.strokeStyle = rgba(RED, 0.45); ctx.lineWidth = 1; discs(sh, R, m); ctx.stroke(); }
       },
       pulse(m, sh, run, ringK, Rmax) {
         const front = expoOut(run) * (Rmax + 50);
-        ctx.strokeStyle = `rgba(255, 255, 255, ${(0.5 * ringK).toFixed(3)})`; ctx.lineWidth = 1; discs(sh, front, m); ctx.stroke();
+        ctx.strokeStyle = rgba(RED, 0.45 * ringK); ctx.lineWidth = 1; discs(sh, front, m); ctx.stroke();
       },
       over(m) {
         // Editorial notes, like a printed atlas: the region top left, the place and its
         // coordinates top right.
         if (story < 0) return;
-        const s = STORIES[story], a = 0.72 * (fly ? 0.35 : 1);
+        const s = STORIES[story], a = 0.7 * (fly ? 0.35 : 1);
         const names = [...new Set(s.places.map((p) => p.label.split(", ").pop()))].join(", ");
         const [lon, lat] = s.places[0].at;
         const coord = `${Math.abs(lat).toFixed(2)}° ${lat >= 0 ? "N" : "S"}   ${Math.abs(lon).toFixed(2)}° ${lon >= 0 ? "E" : "W"}`;
         const x0 = Math.round(W * 0.2), x1 = Math.round(W * 0.8), y = Math.round(H * 0.2);
         ctx.font = '500 11px "Host Grotesk", sans-serif'; ctx.textBaseline = "top";
-        ctx.fillStyle = `rgba(255, 255, 255, ${a})`;
+        ctx.fillStyle = `rgba(33, 33, 33, ${a})`;
         ctx.textAlign = "left"; ctx.fillText("Region", x0, y);
         ctx.textAlign = "right"; ctx.fillText(names, x1, y);
-        ctx.fillStyle = `rgba(255, 255, 255, ${a * 0.7})`; ctx.fillText(coord, x1, y + 16);
-        ctx.fillStyle = `rgba(255, 255, 255, ${a * 0.5})`; ctx.fillRect(x0, y + 22, 24, 1);
+        ctx.fillStyle = `rgba(33, 33, 33, ${a * 0.6})`; ctx.fillText(coord, x1, y + 16);
+        ctx.fillStyle = `rgba(33, 33, 33, ${a * 0.35})`; ctx.fillRect(x0, y + 22, 24, 1);
         ctx.textAlign = "left";
       },
     },
