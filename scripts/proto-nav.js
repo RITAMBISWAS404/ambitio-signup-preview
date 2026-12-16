@@ -62,6 +62,22 @@ const TRIES = [
   ["Name error", "digits or symbols"],
   ["Offline", "turn off the internet, then press Next"],
 ];
+// The same for the dashboard.
+const DASH_TRIES = [
+  ["Loading", "Dashboard data: Loading"],
+  ["Empty", "Dashboard data: Empty"],
+  ["Error, then retry", "Dashboard data: Error, then Try again"],
+  ["Ask AI, empty", "Send stays off until you type"],
+  ["Ask AI, sending", "pick a question, then send"],
+  ["Ask AI, offline", "turn off the internet, then send"],
+  ["Locked stage", "a stage in the journey with a badge"],
+];
+const DATA = [
+  ["ready", "Ready", "Every section shows its content."],
+  ["loading", "Loading", "Sections show their placeholders while data loads."],
+  ["empty", "Empty", "Sections have nothing to show yet, and say what to do next."],
+  ["error", "Error", "Sections couldn’t load; each offers Try again."],
+];
 const VIEWS = [
   ["ours", "Ours", "The live dashboard's structure on our design system."],
   ["live", "GitHub version", "The dashboard as the older GitHub code builds it."],
@@ -185,6 +201,7 @@ function build() {
         ${panel && mapNow === "atlas" ? seg("fill", "Country fill", FILLS, state.fill, "pset__sec--map") : ""}
         ${panel ? seg("logos", "University logos", LOGOS, state.logos, "pset__sec--map") : ""}
         ${onDash ? seg("view", "Dashboard", VIEWS, live ? "live" : "ours") : ""}
+        ${onDash && !live ? seg("data", "Dashboard data", DATA, DATA.some(([id]) => id === params.get("data")) ? params.get("data") : "ready") : ""}
         <section class="pset__sec">
           <h3 class="pset__label">Sample answers</h3>
           <div class="pset__steps">
@@ -195,9 +212,9 @@ function build() {
           </div>
           <p class="pset__tip">Fills the signup, so every screen has content.</p>
         </section>
-        ${flowPage ? `<section class="pset__sec">
+        ${flowPage || (onDash && !live) ? `<section class="pset__sec">
           <h3 class="pset__label">States to try</h3>
-          <dl class="pset__tries">${TRIES.map(([what, how]) => `<div><dt>${what}</dt><dd>${how}</dd></div>`).join("")}</dl>
+          <dl class="pset__tries">${(onDash ? DASH_TRIES : TRIES).map(([what, how]) => `<div><dt>${what}</dt><dd>${how}</dd></div>`).join("")}</dl>
         </section>` : ""}
         <a class="pset__all" href="index.html">All signup variants ${I.out}</a>
       </div>
@@ -239,7 +256,7 @@ function build() {
   document.addEventListener("pointerdown", (e) => { if (!root.contains(e.target)) open(false); });
 
   // Mark the chosen option and say what it does.
-  const LISTS = { layout: LAYOUTS, invite: INVITES, map: MAPS, fill: FILLS, logos: LOGOS, view: VIEWS, split: SPLITS, progress: PROGRESSES };
+  const LISTS = { layout: LAYOUTS, invite: INVITES, map: MAPS, fill: FILLS, logos: LOGOS, view: VIEWS, data: DATA, split: SPLITS, progress: PROGRESSES };
   const choose = (key, b) => {
     root.querySelectorAll(`[data-${key}]`).forEach((x) => x.setAttribute("aria-checked", String(x === b)));
     const tip = root.querySelector(`[data-tip="${key}"]`);
@@ -279,6 +296,11 @@ function build() {
       const u = new URL(location.href);
       if (d.view === "live") u.searchParams.set("view", "live"); else u.searchParams.delete("view");
       if (u.href !== location.href) location.replace(u);
+    } else if (d.data) {
+      // The dashboard redraws its sections in place.
+      choose("data", b);
+      if (d.data === "ready") { const u = new URL(location.href); u.searchParams.delete("data"); history.replaceState(history.state, "", u); } else setParam("data", d.data);
+      window.dispatchEvent(new CustomEvent("proto:data", { detail: d.data }));
     } else if (d.map) {
       store(MAP_KEY, d.map);
       const u = new URL(location.href); u.searchParams.set("map", d.map);

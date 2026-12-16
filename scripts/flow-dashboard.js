@@ -1,11 +1,14 @@
 // A new student's first dashboard, the end of the signup flow (flow.html). Two views:
-// - Ours (default): the live dashboard's structure (sidebar, a short banner, programs, supervisors
-//   or success stories, the journey, a guidance card) on the Ambitio design system, carried on
+// - Ours (default): the live dashboard's Home (sidebar, profile card, Ask me anything, programs,
+//   supervisors or success stories, the journey, a guidance card, the support button) on the
+//   Ambitio design system, with the live dashboard's own icons (scripts/dash-icons.js), carried on
 //   from the signup answers. Nothing is made up about the student: fit and numbers stay locked
 //   until the profile is complete; the success stories are real Ambitio students.
+//   Every data section has its loading, empty and error states (prototype panel: Dashboard data).
 // - Live today (?view=live): what a new student sees in the live dashboard now, rebuilt from its
 //   code (its own sizes, flat buttons and Title Case), with sample content, for comparison.
 // Reads the answers saved by the flow; opened directly, it uses sample answers.
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=86";
 
 const KEY = "ambitio-flow";
 const SAMPLE = { name: "Aarav", degree: "Master’s", countries: ["us", "gb", "de"], field: "Computer Science", intake: "Fall 2027" };
@@ -22,46 +25,20 @@ const isPhD = a.degree === "PhD";
 const first = (a.name || "there").trim().split(/\s+/)[0];
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-// ---------- Icons, drawn in Iconsax's Linear style (1.5 lines on a 24 grid) ----------
+// ---------- Icons: the live dashboard's own, plus the design system's button arrow ----------
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const turn = (icon, cls) => icon.replace("<svg ", `<svg class="${cls}" `);
 const I = {
-  home: svg('<path d="M9.02 2.84L3.63 7.04C2.73 7.74 2 9.23 2 10.36v7.41C2 20.09 3.89 22 6.21 22h11.58C20.11 22 22 20.09 22 17.78V10.5c0-1.21-.81-2.76-1.8-3.45l-6.18-4.33c-1.4-.98-3.65-.93-5 .12z"/><path d="M12 17.99v-3"/>'),
-  ai: svg('<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>'),
-  user: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>'),
-  course: svg('<path d="M22 16.74V4.67c0-1.2-.98-2.09-2.17-1.99h-.06c-2.1.18-5.29 1.25-7.07 2.37l-.17.11c-.29.18-.77.18-1.06 0l-.25-.15C9.44 3.9 6.26 2.84 4.16 2.67 2.97 2.57 2 3.47 2 4.66v12.08c0 .96.78 1.86 1.74 1.98l.29.04c2.17.29 5.52 1.39 7.44 2.44l.04.02c.27.15.7.15.96 0 1.92-1.06 5.28-2.17 7.46-2.46l.33-.04c.96-.12 1.74-1.02 1.74-1.98z"/><path d="M12 5.49v15"/>'),
-  medal: svg('<circle cx="12" cy="9" r="6"/><path d="M7.5 13.5L6.5 21l5.5-2.5 5.5 2.5-1-7.5"/>'),
-  list: svg('<path d="M11 19.5h10M11 12.5h10M11 5.5h10M3 5.5l1 1 3-3M3 12.5l1 1 3-3M3 19.5l1 1 3-3"/>'),
-  award: svg('<path d="M12 16v3M8 21h8M7 4h10v5a5 5 0 01-10 0z"/><path d="M7 6H4.5a1.5 1.5 0 000 3c1 0 1.8.5 2.5 1.5M17 6h2.5a1.5 1.5 0 010 3c-1 0-1.8.5-2.5 1.5"/>'),
-  clip: svg('<path d="M8 4H7a3 3 0 00-3 3v11a3 3 0 003 3h10a3 3 0 003-3V7a3 3 0 00-3-3h-1"/><path d="M9 3h6v3H9zM8 12h8M8 16h5"/>'),
-  folder: svg('<path d="M22 11v6c0 4-1 5-5 5H7c-4 0-5-1-5-5V7c0-4 1-5 5-5h1.5c1.5 0 1.83.44 2.4 1.2l1.5 2c.38.5.6.8 1.6.8h3c4 0 5 1 5 5z"/>'),
-  doc: svg('<path d="M21 7v10c0 3-1.5 5-5 5H8c-3.5 0-5-2-5-5V7c0-3 1.5-5 5-5h8c3.5 0 5 2 5 5z"/><path d="M14.5 4.5v2c0 1.1.9 2 2 2h2M8 13h4M8 17h8"/>'),
-  money: svg('<path d="M17 20.5H7c-3 0-5-1.5-5-5v-7c0-3.5 2-5 5-5h10c3 0 5 1.5 5 5v7c0 3.5-2 5-5 5z"/><circle cx="12" cy="12" r="3"/><path d="M5.5 9.5v5M18.5 9.5v5"/>'),
-  people: svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 2.9-6 6.5-6s6.5 2.5 6.5 6"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14c2.2.6 3.5 2.6 3.5 6"/>'),
-  search: svg('<circle cx="11" cy="11" r="8"/><path d="M22 22l-3-3"/>'),
-  bell: svg('<path d="M12 6.44v3.33M12.02 2C8.34 2 5.36 4.98 5.36 8.66v2.1c0 .68-.28 1.7-.63 2.28l-1.27 2.12c-.78 1.31-.24 2.77 1.2 3.25 4.78 1.59 9.94 1.59 14.72 0 1.35-.45 1.93-2.03 1.2-3.25l-1.27-2.12c-.35-.58-.63-1.61-.63-2.28v-2.1C18.68 5 15.68 2 12.02 2z"/><path d="M15.33 18.82a3.34 3.34 0 01-3.33 3.33c-.91 0-1.75-.38-2.35-.98a3.4 3.4 0 01-.98-2.35"/>'),
-  chevDown: svg('<path d="M6 9l6 6 6-6"/>'),
-  chevron: svg('<path d="M9 6l6 6-6 6"/>'),
-  arrow: svg('<path d="M4 12h16M14 6l6 6-6 6"/>'),
-  cap: svg('<path d="M10.05 2.53L4.03 6.46c-1.93 1.26-1.93 4.08 0 5.34l6.02 3.93c1.08.71 2.86.71 3.94 0l5.99-3.93c1.92-1.26 1.92-4.07 0-5.33l-5.99-3.93c-1.08-.72-2.86-.72-3.94-.01z"/><path d="M5.63 13.08l-.01 4.69c0 1.27.98 2.63 2.18 3.03l3.19 1.06c.55.18 1.46.18 2.02 0l3.19-1.06c1.2-.4 2.18-1.76 2.18-3.03v-4.64M21.4 15V9"/>'),
-  badge: svg('<path d="M10.75 2.45c.69-.59 1.82-.59 2.52 0l1.58 1.36c.3.26.86.47 1.26.47h1.7c1.06 0 1.93.87 1.93 1.93v1.7c0 .39.21.96.47 1.26l1.36 1.58c.59.69.59 1.82 0 2.52l-1.36 1.58c-.26.3-.47.86-.47 1.26v1.7c0 1.06-.87 1.93-1.93 1.93h-1.7c-.39 0-.96.21-1.26.47l-1.58 1.36c-.69.59-1.82.59-2.52 0l-1.58-1.36c-.3-.26-.86-.47-1.26-.47H6.18c-1.06 0-1.93-.87-1.93-1.93v-1.71c0-.39-.21-.95-.46-1.25l-1.35-1.59c-.58-.69-.58-1.81 0-2.5l1.35-1.59c.25-.3.46-.86.46-1.25V6.2c0-1.06.87-1.93 1.93-1.93h1.73c.39 0 .96-.21 1.26-.47z"/><path d="M8.38 12l2.41 2.42 4.83-4.84"/>'),
-  lock: svg('<path d="M6 10V8c0-3.31 1-6 6-6s6 2.69 6 6v2"/><path d="M17 22H7c-4 0-5-1-5-5v-2c0-4 1-5 5-5h10c4 0 5 1 5 5v2c0 4-1 5-5 5z"/><path d="M12 15.5v2"/>'),
+  ...ICONS,
+  arrow: svg('<path d="M4 12h16M14 6l6 6-6 6"/>'),           // the design system's hover arrow
   tick: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
-  crown: svg('<path d="M3.5 8l4 3.5L12 5l4.5 6.5 4-3.5-1.8 10.5H5.3z"/><path d="M6 21h12"/>'),
-  note: svg('<path d="M8 2v3M16 2v3M7 13h8M7 17h5M16 3.5c3.33.18 5 1.45 5 6.15v6.18c0 4.12-1 6.18-6 6.18H9c-5 0-6-2.06-6-6.18V9.65c0-4.7 1.67-5.96 5-6.15z"/>'),
-  profileTick: svg('<circle cx="10" cy="7" r="4"/><path d="M3 21c0-3.87 3.13-7 7-7 1.27 0 2.46.34 3.49.93M15.5 19.5l1.5 1.5 3.5-3.5"/>'),
-  searchStatus: svg('<circle cx="11" cy="11" r="8"/><path d="M22 22l-3-3M8 11h6M8 8h3"/>'),
-  taskSquare: svg('<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12.5 8.5H17M7 8.5l.8.8L10 7M12.5 15.5H17M7 15.5l.8.8L10 14"/>'),
-  shieldTick: svg('<path d="M10.49 2.23L5.5 4.11c-1.15.43-2.09 1.79-2.09 3.01v7.43c0 1.18.78 2.73 1.73 3.44l4.3 3.21c1.41 1.06 3.73 1.06 5.14 0l4.3-3.21c.95-.71 1.73-2.26 1.73-3.44V7.12c0-1.23-.94-2.59-2.09-3.02l-4.99-1.87c-.85-.31-2.21-.31-3.04 0z"/><path d="M9.05 11.87l1.61 1.61 4.3-4.3"/>'),
-  calendar: svg('<path d="M8 2v3M16 2v3M3.5 9.09h17M21 8.5V17c0 3-1.5 5-5 5H8c-3.5 0-5-2-5-5V8.5c0-3 1.5-5 5-5h8c3.5 0 5 2 5 5z"/>'),
-  sun: svg('<circle cx="12" cy="12" r="4.5"/><path d="M12 2v1.5M12 20.5V22M4.93 4.93L6 6M18 18l1.07 1.07M2 12h1.5M20.5 12H22M4.93 19.07L6 18M18 6l1.07-1.07"/>'),
-  leaf: svg('<path d="M5 19c8 0 14-5 14-15C10 4 5 9 5 15v4zM5 19l7-7"/>'),
-  headset: svg('<path d="M4 15v-3a8 8 0 0116 0v3"/><path d="M4 15a2 2 0 012-2h1v6H6a2 2 0 01-2-2zM20 15a2 2 0 00-2-2h-1v6h1a2 2 0 002-2z"/><path d="M17 19c0 1.1-1.8 2-4 2"/>'),
-  message: svg('<path d="M8.5 19H8c-4 0-6-1-6-6V8c0-4 2-6 6-6h8c4 0 6 2 6 6v5c0 4-2 6-6 6h-.5c-.31 0-.61.15-.8.4l-1.5 2c-.66.88-1.74.88-2.4 0l-1.5-2c-.16-.22-.53-.4-.8-.4z"/><path d="M7 8h10M7 13h6"/>'),
-  bookmark: svg('<path d="M16.82 2H7.18C5.05 2 3.32 3.74 3.32 5.86v14.09c0 1.8 1.29 2.56 2.87 1.69l4.88-2.71c.52-.29 1.36-.29 1.87 0l4.88 2.71c1.58.88 2.87.12 2.87-1.69V5.86C20.68 3.74 18.95 2 16.82 2z"/>'),
+  chevRight: turn(ICONS.chevLeft, "is-flip"),
+  arrowUp: turn(ICONS.arrowLeft, "is-up"),
 };
-// The Elite badge after an Ambitio student's name (live: EliteIconFilled)
-const ELITE = `<svg class="elite" viewBox="0 0 24 24" aria-label="Ambitio student" role="img"><path fill="url(#dash-red)" d="M10.75 2.45c.69-.59 1.82-.59 2.52 0l1.58 1.36c.3.26.86.47 1.26.47h1.7c1.06 0 1.93.87 1.93 1.93v1.7c0 .39.21.96.47 1.26l1.36 1.58c.59.69.59 1.82 0 2.52l-1.36 1.58c-.26.3-.47.86-.47 1.26v1.7c0 1.06-.87 1.93-1.93 1.93h-1.7c-.39 0-.96.21-1.26.47l-1.58 1.36c-.69.59-1.82.59-2.52 0l-1.58-1.36c-.3-.26-.86-.47-1.26-.47H6.18c-1.06 0-1.93-.87-1.93-1.93v-1.71c0-.39-.21-.95-.46-1.25l-1.35-1.59c-.58-.69-.58-1.81 0-2.5l1.35-1.59c.25-.3.46-.86.46-1.25V6.2c0-1.06.87-1.93 1.93-1.93h1.73c.39 0 .96-.21 1.26-.47z"/><path d="M8.38 12l2.41 2.42 4.83-4.84" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const DEFS = `<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><linearGradient id="dash-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b1060f"/><stop offset="1" stop-color="#4b0306"/></linearGradient></defs></svg>`;
+// The badge after an Ambitio student's name, and the plan a locked stage belongs to
+const ELITE = `<span class="elite" role="img" aria-label="Ambitio student">${I.eliteOn}</span>`;
+const TIER = isPhD ? { name: "Apex", icon: I.apexOn } : { name: "Elite", icon: I.eliteOn };
+document.body.insertAdjacentHTML("afterbegin", ICON_DEFS);
 
 // ---------- The answers, in words ----------
 const COUNTRY = { us: "USA", gb: "UK", ca: "Canada", au: "Australia", ie: "Ireland", de: "Germany", fr: "France", nl: "Netherlands", ch: "Switzerland", it: "Italy", se: "Sweden", nz: "New Zealand", sg: "Singapore" };
@@ -74,7 +51,6 @@ const where = countries.length ? ` in ${places}` : "";
 const degreeWord = a.degree || "study abroad";
 const intake = /\d/.test(a.intake || "") ? a.intake : "";
 const finder = isPhD ? "PhD Finder" : "Course Finder";
-
 
 // Real Ambitio students, from the success stories on the map.
 const STORIES = [
@@ -90,20 +66,29 @@ const logo = (k) => `assets/stories/logo-${k}.png`;
 const score = (x) => (countries.includes(x.country) ? 2 : 0) + (x.degree === a.degree ? 1 : 0);
 const stories = [...STORIES].sort((x, y) => score(y) - score(x)).slice(0, 4);
 
-// ---------- The menu, as in the live dashboard's sidebar ----------
-const TOP = [["Home", "home", true], ["Ask AI", "ai"], isPhD ? ["Research Profile Audit", "doc"] : ["Profile Builder", "user"]];
+// ---------- The menu, as in the live dashboard's sidebar (its items, order and icons) ----------
+// [name, icon at rest, icon when on, on now?, locked?]
+const TOP = [
+  ["Home", "home", "homeOn", true],
+  ["Ask AI", "ai", "aiOn"],
+  isPhD ? ["Research Profile Audit", "chart", "chartOn"] : ["Profile Builder", "chart", "chartOn"],
+];
 const GROUPS = [
   { label: "Explore", items: isPhD
-    ? [["PhD Finder", "course"], ["Supervisor Finder", "people"], ["Admit Finder", "medal"], ["Scholarship Finder", "award"]]
-    : [["Course Finder", "course"], ["Admit Finder", "medal"], ["Shortlist Builder", "list"], ["Scholarship Finder", "award"]] },
-  { label: "Applications", items: [["Manage Shortlist", "clip"], ["Manage Documents", "folder"], ["Manage Applications", "doc"]] },
-  { label: "Post Admit", items: [["Financing and Loans", "money"]] },
+    ? [["PhD Finder", "book", "bookOn"], ["Supervisor Finder", "people", "peopleOn"], ["Funding Finder", "award", "awardOn"], ["Funding Portfolio", "money", "money", false, true], ["Shortlist Builder", "puzzle", "puzzle"]]
+    : [["Course Finder", "book", "bookOn"], ["Admit Finder", "badge", "badgeOn"], ["Shortlist Builder", "puzzle", "puzzle"], ["Scholarship Finder", "award", "awardOn"]] },
+  { label: "Applications", items: [
+    ...(isPhD ? [["Manage Outreach", "send", "sendOn"]] : []),
+    ["Manage Shortlist", "task", "taskOn"], ["Manage Documents", "docText", "docTextOn"], ["Manage Applications", "note", "noteOn"],
+    ...(isPhD ? [["Interview Prep", "award", "awardOn"]] : []),
+  ] },
+  { label: "Post Admit", items: [["Financing and Loans", "moneyIn", "moneyIn"]] },
 ];
-const say = (t) => (LIVE ? t : t.split(" ").map((w, i) => (i === 0 || /^[A-Z]{2,}$|^PhD$/.test(w) ? w : w.toLowerCase())).join(" "));
+const say = (t) => (LIVE ? t : t.split(" ").map((w, i) => (i === 0 || /^[A-Z]{2,}$|^PhD$|^AI$/.test(w) ? w : w.toLowerCase())).join(" "));
 const soon = (name) => `data-toast="${esc(name)} isn’t part of this prototype yet."`;
-const navItem = ([name, ic, on]) => `
+const navItem = ([name, ic, icOn, on, locked]) => `
   <a class="side__item${on ? " is-on" : ""}" href="#" ${on ? 'aria-current="page"' : soon(name)}>
-    <span class="side__pill">${I[ic]}<span>${say(name)}</span></span>
+    <span class="side__pill">${I[on ? icOn : ic]}<span>${say(name)}</span>${locked ? `<span class="side__lock">${I.lock}<span class="visually-hidden">, locked</span></span>` : ""}</span>
   </a>`;
 
 document.querySelector("[data-side]").innerHTML = `
@@ -121,16 +106,14 @@ document.querySelector("[data-side]").innerHTML = `
   </div>
   <div class="side__foot">
     <div class="upsell">
-      <span class="upsell__glows" aria-hidden="true"><span class="upsell__glow upsell__glow--a"></span><span class="upsell__glow upsell__glow--b"></span></span>
-      <span class="upsell__icon">${I.crown}</span>
+      <span class="upsell__icon">${I.eliteOn}</span>
       <p class="upsell__title">${LIVE ? "Reach Your Dream School" : "Reach your dream school"}</p>
       <p class="upsell__text">${LIVE ? "Expert guidance that actually makes a difference." : "Work one to one with an Ambitio expert."}</p>
       ${LIVE
         ? `<button class="lv-btn lv-btn--line" type="button" ${soon("Elite")}>Upgrade to Elite</button>`
         : `<a class="ds-btn ds-btn--white ds-btn--36 ds-btn--block" href="#" ${soon("Elite")}><span class="ds-btn__face"><span class="ds-arrow-label">Upgrade to Elite${I.arrow}</span></span></a>`}
     </div>
-  </div>
-  ${DEFS}`;
+  </div>`;
 
 document.querySelectorAll(".side__head").forEach((b) => b.addEventListener("click", () => {
   const open = b.getAttribute("aria-expanded") !== "true";
@@ -138,10 +121,10 @@ document.querySelectorAll(".side__head").forEach((b) => b.addEventListener("clic
   document.getElementById(b.getAttribute("aria-controls")).hidden = !open;
 }));
 
-// Phones (ours only): the mobile app's tab bar
+// Phones (ours only): the app's tab bar
 if (!LIVE) {
-  document.querySelector("[data-tabs]").innerHTML = [["Home", "home", true], ["Explore", "course"], ["Ask AI", "ai"], ["Profile", "user"]]
-    .map(([nm, ic, on]) => `<a class="dash__tab${on ? " is-on" : ""}" href="#" ${on ? 'aria-current="page"' : soon(nm)}>${I[ic]}<span>${say(nm)}</span></a>`).join("");
+  document.querySelector("[data-tabs]").innerHTML = [["Home", "home", "homeOn", true], ["Explore", "book"], ["Ask AI", "ai"], ["Profile", "chart"]]
+    .map(([nm, ic, icOn, on]) => `<a class="dash__tab${on ? " is-on" : ""}" href="#" ${on ? 'aria-current="page"' : soon(nm)}>${I[on ? icOn : ic]}<span>${say(nm)}</span></a>`).join("");
 }
 
 // ---------- The header ----------
@@ -160,47 +143,62 @@ const header = `
   </header>`;
 
 // ---------- Ours ----------
-// The live dashboard's structure (a short banner, programs, supervisors or success stories, the
-// journey and a guidance card), on the Ambitio design system. One dark button on the screen: the
-// banner's. Nothing is made up about the student: what needs a complete profile stays locked.
+// One dark button on the screen: the profile card's. Nothing is made up about the student: what
+// needs a complete profile stays locked.
 let n = 0;
-const at = () => `style="animation-delay:${[0, 60, 100, 140, 170, 200][Math.min(n++, 5)]}ms"`;
+const at = () => `style="animation-delay:${[0, 60, 100, 140, 170, 200, 220][Math.min(n++, 6)]}ms"`;
 const locked = (what) => `<span class="locked"><i aria-hidden="true"></i>${I.lock}<em class="visually-hidden">${what} unlocks with your complete profile</em></span>`;
 const sectionHead = (ic, title, id, link) => `
   <div class="sec__head">
     <h2 class="sec__title" id="${id}">${I[ic]}<span>${title}</span></h2>
-    <a class="sec__all" href="#" ${soon(link)}>View all${I.chevron}</a>
+    <a class="sec__all" href="#" ${soon(link)}>View all${I.chevRight}</a>
   </div>`;
 
-// The banner: one line on what to do, one line on why, one button.
+// Phones: a greeting and the app's quick actions, where the desktop has its sidebar.
+const greet = `<p class="greet ds-enter" ${at()}>Hey, <span>${esc(first)}</span></p>`;
+const quick = `
+  <nav class="quick ds-enter" ${at()} aria-label="Quick actions">
+    ${[["Explore", "explore", finder], ["Shortlist", "shortlist", "Manage Shortlist"], ["Applications", "applications", "Manage Applications"]]
+      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=86" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
+  </nav>`;
+
+// The profile card: one line on what to do, one line on why, one button.
 const banner = `
   <section class="banner r16 ds-enter${focus ? " is-focus" : ""}" id="profile" ${at()} aria-labelledby="banner-title">
     <div class="banner__text">
+      <p class="banner__eyebrow">${I.capOn}<span>${isPhD ? "Research profile audit" : "Profile analysis"}</span></p>
       <h2 class="banner__title" id="banner-title"><span class="banner__accent">Complete your profile</span> to see where you stand for ${isPhD ? "funded PhD programs" : `${esc(degreeWord)} programs${esc(where)}`}</h2>
       <p class="banner__sub">Your signup answers already count. ${isPhD ? "The audit shows how your research profile reads to supervisors." : "Finish the rest to unlock your matches."}</p>
     </div>
     <a class="ds-btn ds-btn--dark banner__cta" href="#" data-toast="The ${isPhD ? "profile audit" : "profile builder"} comes next in this prototype."><span class="ds-btn__face"><span class="ds-arrow-label">${isPhD ? "Get profile audit" : "Complete profile"}${I.arrow}</span></span></a>
   </section>`;
 
-// Programs: sample listings for the chosen field; how well each fits stays locked.
+// Ask me anything: the live dashboard's AI card (its icon, glow, starter questions and message box).
+const ASK = isPhD
+  ? { text: "From research positioning to funding and admits. I’ll guide you step by step.", qs: ["What should I do first?", "Common PhD mistakes", "Choose the right PhD topic", "How funding works", "Improve funding chances"] }
+  : { text: "From shortlisting to scholarships and applications. I’ll guide you step by step.", qs: ["What should I do first?", "Common application mistakes", "Choose the right programs", "How scholarships work", "Improve my profile"] };
+const ask = `
+  <section class="ask ds-card ds-enter" ${at()} aria-labelledby="ask-title">
+    <span class="ask__icon r16" aria-hidden="true">${I.askAiOn}</span>
+    <h2 class="ask__title" id="ask-title">Ask me anything</h2>
+    <p class="ask__text">${ASK.text}</p>
+    <div class="ask__chips">${ASK.qs.map((q) => `<button class="ask__chip" type="button" data-ask-q>${q}</button>`).join("")}</div>
+    <form class="ask__box r12" data-ask novalidate>
+      <label class="visually-hidden" for="ask-input">Ask Ambitio AI</label>
+      <textarea id="ask-input" rows="1" maxlength="500" placeholder="How can I help today?" aria-describedby="ask-msg"></textarea>
+      <button class="ask__send r8" type="submit" aria-label="Send" disabled>${I.arrowUp}</button>
+    </form>
+    <p class="ask__msg" id="ask-msg" role="status" aria-live="polite"></p>
+  </section>`;
+
+// The data sections: each draws its content, its placeholders while loading, an empty note or an
+// error with Try again (prototype panel: Dashboard data).
 const subject = a.field || (isPhD ? "Life Sciences" : "Computer Science");
 const PROGRAMS = isPhD
   ? [[`PhD in ${subject}`, "max-planck", "Max Planck Institute", "Germany"], [`PhD in ${subject}`, "eth-zurich", "ETH Zürich", "Switzerland"], [`PhD in ${subject}`, "tu-delft", "TU Delft", "Netherlands"], [`PhD in ${subject}`, "essex", "University of Essex", "UK"]]
   : a.degree === "MBA"
     ? [["MBA", "cambridge-judge", "Cambridge Judge Business School", "UK"], ["MBA", "stanford", "Stanford University", "USA"], ["MBA", "nyu", "New York University", "USA"], ["MBA", "purdue", "Purdue University", "USA"]]
     : [[`MS in ${subject}`, "purdue", "Purdue University", "USA"], [`MSc in ${subject}`, "eth-zurich", "ETH Zürich", "Switzerland"], [`MS in ${subject}`, "nyu", "New York University", "USA"], [`MSc in ${subject}`, "tu-delft", "TU Delft", "Netherlands"]];
-const programs = `
-  <section class="sec ds-enter" ${at()} aria-labelledby="sec-programs">
-    ${sectionHead("course", "Programs that fit your profile", "sec-programs", finder)}
-    <div class="sec__grid">
-      ${PROGRAMS.map(([prog, k, uni, c]) => `
-        <a class="prog ds-card ds-card--tap" href="#" ${soon(finder)}>
-          <span class="prog__logo"><img src="${logo(k)}" alt=""></span>
-          <span class="prog__text"><b>${esc(prog)}</b><span>${esc(uni)}, ${esc(c)}</span></span>
-          <span class="prog__fit"><span>Your fit</span>${locked("Your fit")}</span>
-        </a>`).join("")}
-    </div>
-  </section>`;
 
 // PhD: supervisors whose research matches the field (made-up sample people). Their numbers and
 // the fit stay locked until the audit.
@@ -214,26 +212,7 @@ const FOCUS = {
 };
 const topics = FOCUS[subject] || [subject, subject, subject];
 const SUPERVISORS = [["Dr Lena Hoffmann", "Max Planck Institute"], ["Prof. Pieter de Vries", "TU Delft"], ["Dr Marco Rossi", "ETH Zürich"]];
-const supervisors = `
-  <section class="sec ds-enter" ${at()} aria-labelledby="sec-sup">
-    ${sectionHead("people", "Supervisors aligned to your research", "sec-sup", "Supervisor Finder")}
-    <div class="ds-card sup">
-      <table class="sup__table">
-        <thead><tr><th scope="col">Name</th><th scope="col">Research focus</th><th scope="col">H-index</th><th scope="col">Citations</th></tr></thead>
-        <tbody>
-          ${SUPERVISORS.map(([nm, uni], i) => `
-            <tr>
-              <td><span class="sup__who"><span class="initials" aria-hidden="true">${nm.replace(/^(Dr|Prof\.) /, "").split(" ").map((w) => w[0]).filter((c) => /[A-Z]/.test(c)).slice(0, 2).join("")}</span><span><b>${esc(nm)}</b><span>${esc(uni)}</span></span></span></td>
-              <td><span class="ds-pill ds-pill--grey">${esc(topics[i])}</span></td>
-              <td>${locked("H-index")}</td>
-              <td>${locked("Citations")}</td>
-            </tr>`).join("")}
-        </tbody>
-      </table>
-    </div>
-  </section>`;
 
-// Everyone else: real Ambitio students with a similar profile (the map's stories).
 const admitCard = (x) => `
   <a class="admit ds-card ds-card--tap" href="#" ${soon("Admit Finder")}>
     <div class="admit__top">
@@ -249,53 +228,138 @@ const admitCard = (x) => `
       <span class="admit__logos">${x.logos.map((k) => `<img src="${logo(k)}" alt="${esc(LOGO_ALT[k])}">`).join("")}</span>
     </div>
   </a>`;
-const success = `
-  <section class="sec ds-enter" ${at()} aria-labelledby="sec-stories">
-    ${sectionHead("badge", "Success stories from similar students", "sec-stories", "Admit Finder")}
-    <div class="sec__grid">${stories.slice(0, 2).map(admitCard).join("")}</div>
-  </section>`;
 
-// The journey, as in the live dashboard: where the student is, and the stages ahead.
+const sk = (w) => `<span class="sk" style="width:${w}"></span>`;
+const SECTIONS = {
+  programs: {
+    icon: "book", title: "Programs that fit your profile", link: finder, what: "programs",
+    ready: () => `<div class="sec__grid">${PROGRAMS.map(([prog, k, uni, c]) => `
+      <a class="prog ds-card ds-card--tap" href="#" ${soon(finder)}>
+        <span class="prog__logo"><img src="${logo(k)}" alt=""></span>
+        <span class="prog__text"><b>${esc(prog)}</b><span>${esc(uni)}, ${esc(c)}</span></span>
+        <span class="prog__fit"><span>Your fit</span>${locked("Your fit")}</span>
+      </a>`).join("")}</div>`,
+    loading: () => `<div class="sec__grid">${[0, 1, 2, 3].map(() => `<div class="prog ds-card"><span class="sk sk--tile"></span><span class="sk__lines">${sk("72%")}${sk("48%")}</span></div>`).join("")}</div>`,
+    empty: ["No programs to suggest yet", "Complete your profile to see programs that fit it.", `Open ${finder}`],
+  },
+  stories: {
+    icon: "badge", title: "Success stories from similar students", link: "Admit Finder", what: "success stories",
+    ready: () => `<div class="sec__grid">${stories.slice(0, 2).map(admitCard).join("")}</div>`,
+    loading: () => `<div class="sec__grid">${[0, 1].map(() => `<div class="admit ds-card"><div class="admit__top"><span class="sk sk--photo"></span><span class="sk__lines">${sk("56%")}${sk("80%")}</span></div><div class="admit__foot ds-dashed-t">${sk("40%")}</div></div>`).join("")}</div>`,
+    empty: ["No stories from similar students yet", "Stories from students with a profile like yours show up here.", "Open Admit Finder"],
+  },
+  supervisors: {
+    icon: "people", title: "Supervisors aligned to your research", link: "Supervisor Finder", what: "supervisors",
+    ready: () => `
+      <div class="ds-card sup">
+        <table class="sup__table">
+          <thead><tr><th scope="col">Name</th><th scope="col">Research focus</th><th scope="col">H-index</th><th scope="col">Citations</th></tr></thead>
+          <tbody>
+            ${SUPERVISORS.map(([nm, uni], i) => `
+              <tr>
+                <td><span class="sup__who"><span class="initials" aria-hidden="true">${nm.replace(/^(Dr|Prof\.) /, "").split(" ").map((w) => w[0]).filter((c) => /[A-Z]/.test(c)).slice(0, 2).join("")}</span><span><b>${esc(nm)}</b><span>${esc(uni)}</span></span></span></td>
+                <td><span class="ds-pill ds-pill--grey">${esc(topics[i])}</span></td>
+                <td>${locked("H-index")}</td>
+                <td>${locked("Citations")}</td>
+              </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>`,
+    loading: () => `<div class="ds-card sup sup--loading">${[0, 1, 2].map(() => `<div class="sup__sk"><span class="sk sk--photo"></span><span class="sk__lines">${sk("40%")}${sk("28%")}</span>${sk("18%")}</div>`).join("")}</div>`,
+    empty: ["No supervisors to suggest yet", "Complete your research profile audit to see supervisors who match your research.", "Open Supervisor Finder"],
+  },
+};
+const sectionBody = (key, state) => {
+  const s = SECTIONS[key];
+  if (state === "loading") return `<div aria-busy="true"><span class="visually-hidden">Loading ${s.what}</span><div aria-hidden="true">${s.loading()}</div></div>`;
+  if (state === "empty") {
+    const [title, text, cta] = s.empty;
+    return `<div class="sec__note">
+      <span class="sec__note-icon r10" aria-hidden="true">${I[s.icon]}</span>
+      <p class="sec__note-title">${title}</p>
+      <p class="sec__note-text">${text}</p>
+      <a class="ds-btn ds-btn--white ds-btn--32" href="#" ${soon(cta.replace("Open ", ""))}><span class="ds-btn__face">${cta}</span></a>
+    </div>`;
+  }
+  if (state === "error") return `<div class="sec__error r16" role="alert">
+      <span class="sec__error-icon" aria-hidden="true">${I.dangerOn}</span>
+      <p class="sec__error-text"><b>We couldn’t load your ${s.what}.</b><span>Check your connection, then try again.</span></p>
+      <button class="ds-btn ds-btn--white ds-btn--32" type="button" data-retry="${key}"><span class="ds-btn__face">Try again</span></button>
+    </div>`;
+  return s.ready();
+};
+const section = (key, state) => {
+  const s = SECTIONS[key];
+  return `
+  <section class="sec ds-enter" ${at()} aria-labelledby="sec-${key}" data-sec="${key}">
+    ${sectionHead(s.icon, s.title, `sec-${key}`, s.link)}
+    <div class="sec__body" data-body>${sectionBody(key, state)}</div>
+  </section>`;
+};
+
+// The journey, as in the live dashboard: where the student is, the stages ahead, and the ones
+// that come with a plan (they open the next-step card).
 const JOURNEY = isPhD
-  ? ["Onboarding and orientation", "Research positioning", "Program and faculty mapping", "Outreach and application strategy", "Application completion", "Interviews and decisions"]
-  : ["Onboarding and orientation", "Profile building", "University shortlisting", "Application preparation", "Application submission", "Visa and departure"];
+  ? [["Onboarding and orientation", "Set expectations and agree on a plan.", "profileTickOn"], ["Research positioning", "Define your research direction.", "taskGrey"], ["Program and faculty mapping", "Find where your research fits best.", "bookGrey"], ["Outreach and application strategy", "Contact faculty and plan applications.", "sendGrey", true], ["Application completion", "Prepare, review, refine and submit.", "noteGrey", true], ["Interviews and decisions", "Handle responses and compare offers.", "awardGrey", true]]
+  : [["Onboarding and orientation", "Set your goals and plan the way ahead.", "profileTickOn"], ["Profile building", "Make your profile stronger.", "taskGrey"], ["University shortlisting", "Find programs that fit your profile.", "bookGrey"], ["Application preparation", "Write essays and gather documents.", "noteGrey", true], ["Application submission", "Review, refine and submit each one.", "sendGrey", true], ["Visa and departure", "Pick your offer and plan the move.", "awardGrey", true]];
+const stage = ([t, d, ic, lock], i) => {
+  const inner = `<span class="jr__icon r10" aria-hidden="true">${I[ic]}</span>
+      <span class="jr__text"><b>${t}</b><span>${d}</span></span>
+      ${lock ? `<span class="jr__tier">${TIER.icon}<span class="visually-hidden">, comes with Ambitio ${TIER.name}</span></span>` : ""}`;
+  return `<li class="jr__step${i === 0 ? " is-now" : ""}${lock ? " is-locked" : ""}"${i === 0 ? ' aria-current="step"' : ""}>
+      ${lock ? `<button class="jr__row" type="button" data-nextstep>${inner}</button>` : `<div class="jr__row">${inner}${i === 0 ? '<span class="visually-hidden">, you’re here</span>' : ""}</div>`}
+    </li>`;
+};
 const journey = `
   <section class="ds-card jr ds-enter" ${at()} aria-labelledby="jr-title">
-    <h2 class="jr__title" id="jr-title">Your ${esc(isPhD ? "PhD" : degreeWord)} journey</h2>
-    <ol class="jr__steps">
-      ${JOURNEY.map((t, i) => `
-        <li class="jr__step${i === 0 ? " is-now" : ""}"${i === 0 ? ' aria-current="step"' : ""}>
-          <span class="jr__dot" aria-hidden="true">${i + 1}</span>
-          <span class="jr__text"><b>${t}</b>${i === 0 ? `<span>You’re here</span>` : ""}</span>
-        </li>`).join("")}
-    </ol>
+    <h2 class="jr__head" id="jr-title">${I.road}<span>Your ${esc(isPhD ? "PhD" : degreeWord)} journey</span></h2>
+    <ol class="jr__steps">${JOURNEY.map(stage).join("")}</ol>
   </section>`;
 
 const guidance = `
   <section class="ds-card help ds-enter" ${at()} aria-labelledby="help-title">
-    <span class="help__icon r10">${I.message}</span>
+    <span class="help__icon r8" aria-hidden="true">${TIER.icon}</span>
     <h2 class="help__title" id="help-title">Want personalised guidance?</h2>
-    <p class="help__text">Talk through your ${intake ? `${esc(intake)} ` : ""}plan and next steps with an Ambitio expert.</p>
-    <a class="ds-btn ds-btn--white ds-btn--block" href="#" ${soon("Booking")}><span class="ds-btn__face"><span class="ds-arrow-label">Speak to an expert${I.arrow}</span></span></a>
+    <p class="help__text">Talk through your ${intake ? `${esc(intake)} ` : ""}plan and next steps with an Ambitio admissions expert.</p>
+    <button class="ds-btn ds-btn--white ds-btn--block" type="button" data-nextstep><span class="ds-btn__face"><span class="ds-arrow-label">Speak to an expert${I.arrow}</span></span></button>
   </section>`;
 
-const ours = `
+// The next-step card (the live dashboard's TalkToExpertCard): the mountain, one line, one button.
+const nextStep = `
+  <dialog class="nx" data-nx aria-labelledby="nx-title">
+    <div class="nx__card">
+      <button class="nx__close r10" type="button" aria-label="Close" data-nx-close>${I.x}</button>
+      <h2 class="nx__title" id="nx-title">Take the next step towards <span class="nx__accent">your dream ${isPhD ? "PhD admit" : "university"}</span></h2>
+      <p class="nx__text">Get personalised guidance on your ${isPhD ? "research direction, shortlist and funding strategy" : "shortlist, applications and scholarships"}.</p>
+      <a class="ds-btn ds-btn--dark ds-btn--44 nx__cta" href="#" ${soon("Booking a call")}><span class="ds-btn__face"><span class="ds-arrow-label">Talk to our experts${I.arrow}</span></span></a>
+    </div>
+  </dialog>`;
+
+const DATA = ["loading", "empty", "error"];
+let data = DATA.includes(params.get("data")) ? params.get("data") : "ready";
+const dataKeys = ["programs", isPhD ? "supervisors" : "stories"];
+const ours = () => `
   <div class="home">
     <div class="home__main">
+      ${greet}
       ${banner}
-      ${programs}
-      ${isPhD ? supervisors : success}
+      ${quick}
+      ${ask}
+      ${dataKeys.map((k) => section(k, data)).join("")}
     </div>
     <aside class="home__side" aria-label="Your journey">${journey}${guidance}</aside>
   </div>
-  <a class="help-fab" href="#" aria-label="Talk to us" ${soon("Support chat")}>${I.headset}</a>`;
+  <a class="help-fab" href="#" aria-label="Help and support" ${soon("Support chat")}>${I.headphone}</a>
+  ${nextStep}`;
 
 // ---------- Live today: the live dashboard's free PG home, rebuilt from its code ----------
 // Sample content only (made-up students, sample programs), to compare the look.
 const term = (intake || "Fall 2027").split(" ")[0];
-const INTAKE_PILL = {
-  Fall: { text: "#5B53B6", border: "#DADFFB", from: "#EDF2FF", icon: "leaf" },
-  Spring: { text: "#AE577E", border: "#FBF1F4", from: "#FFF4F8", icon: "sun" },
+const INTAKE_PILL = {   // the live dashboard's intakeDetailsMap
+  Fall: { text: "#5B53B6", border: "#DADFFB", from: "#EDF2FF", icon: "wind" },
+  Winter: { text: "#5271A4", border: "#BACFE8", from: "#E0EFFF", icon: "snow" },
+  Summer: { text: "#BF8F36", border: "#F8EEDB", from: "#FFF9ED", icon: "sunFog" },
+  Spring: { text: "#AE577E", border: "#FBF1F4", from: "#FFF4F8", icon: "cloud" },
 };
 const pill = (t) => { const p = INTAKE_PILL[t.split(" ")[0]] || INTAKE_PILL.Fall; return `<span class="lv-intake" style="color:${p.text};border-color:${p.border};background:linear-gradient(to bottom, ${p.from}, #fff)">${I[p.icon]}${t}</span>`; };
 const field = a.field || "Computer Science";
@@ -314,7 +378,7 @@ const lvSection = (ic, title, body) => `
   <section class="lv-sec">
     <div class="lv-sec__head">
       <p class="lv-sec__title">${I[ic]}<span>${title}</span></p>
-      <button class="lv-sec__all" type="button" ${soon(title)}>View All${I.chevron}</button>
+      <button class="lv-sec__all" type="button" ${soon(title)}>View All${I.chevRight}</button>
     </div>
     <div class="lv-sec__grid">${body}</div>
   </section>`;
@@ -324,11 +388,11 @@ const year = Number((intake.match(/\d{4}/) || [2027])[0]);
 const start = (term === "Spring" ? 0 : 8) + year * 12;
 const m = (k) => `${MONTHS[(start + k) % 12]} ${Math.floor((start + k) / 12)}`;
 const LV_STEPS = [
-  ["profileTick", "Profile Building", `${m(-15)} - ${m(-13)}`],
-  ["searchStatus", "University Shortlisting", `${m(-13)} - ${m(-11)}`],
-  ["taskSquare", "Application Preparation", `${m(-11)} - ${m(-9)}`],
-  ["shieldTick", "Application Submission", `${m(-9)} - ${m(-6)}`],
-  ["doc", "Visa Process", `${m(-4)} - ${m(-1)}`],
+  ["profileTickOn", "Profile Building", `${m(-15)} - ${m(-13)}`],
+  ["searchStatusOn", "University Shortlisting", `${m(-13)} - ${m(-11)}`],
+  ["taskOn", "Application Preparation", `${m(-11)} - ${m(-9)}`],
+  ["shieldTickOn", "Application Submission", `${m(-9)} - ${m(-6)}`],
+  ["docTextOn", "Visa Process", `${m(-4)} - ${m(-1)}`],
 ];
 
 const live = `
@@ -338,7 +402,7 @@ const live = `
         <span class="hero__bg" aria-hidden="true"></span>
         <div class="lv-pb__row">
           <div>
-            <p class="lv-pb__title">${I.cap}<span>Discover Your Perfect University Match</span></p>
+            <p class="lv-pb__title">${I.capOn}<span>Discover Your Perfect University Match</span></p>
             <p class="lv-pb__text">Start your profile analysis to unlock personalized recommendations <br>and find programs that fit your goals</p>
           </div>
           <button class="lv-btn" type="button" ${soon("Profile Analysis")}>Profile Analysis</button>
@@ -353,7 +417,7 @@ const live = `
           </div>
           <div class="lv-admit__others"><p class="lv-grey">Other Applications:</p>${x.others.map((k) => `<img src="${logo(k)}" alt="">`).join("")}</div>
         </button>`).join(""))}
-      ${lvSection("course", "Programs Perfect For Your Profile", LV_PROGRAMS.map(([p, k, c]) => `
+      ${lvSection("book", "Programs Perfect For Your Profile", LV_PROGRAMS.map(([p, k, c]) => `
         <button class="lv-card lv-prog" type="button" ${soon(finder)}>
           <img src="${logo(k)}" alt="">
           <span><b>${esc(p)}</b><span class="lv-grey">${c}</span></span>
@@ -389,7 +453,7 @@ const live = `
     </aside>
   </div>`;
 
-document.querySelector("[data-panel]").innerHTML = header + `<div class="dash__body">${LIVE ? live : ours}</div>`;
+document.querySelector("[data-panel]").innerHTML = header + `<div class="dash__body">${LIVE ? live : ours()}</div>`;
 
 // The live dashboard hides itself on phones (MobileBlocker)
 if (LIVE) {
@@ -398,15 +462,8 @@ if (LIVE) {
   b.hidden = false;
 }
 
-// ---------- Jumps, and links that lead outside the prototype ----------
-const toProfile = (smooth) => {
-  const el = document.getElementById("profile");
-  if (!el) return;
-  el.scrollIntoView({ block: "center", behavior: smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto" });
-  el.classList.remove("is-focus"); void el.offsetWidth; el.classList.add("is-focus");
-};
-if (focus) toProfile(false);
-
+// ---------- A message for links that lead outside the prototype ----------
+const OFFLINE = "You’re offline. Check your connection, then try again.";
 function toast(msg) {
   let t = document.querySelector(".flow-toast");
   if (!t) {
@@ -420,6 +477,79 @@ function toast(msg) {
   clearTimeout(t._h);
   t._h = setTimeout(() => t.classList.remove("is-on"), 2600);
 }
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// ---------- Ours: what the sections and cards do ----------
+if (!LIVE) {
+  // Dashboard data, from the prototype panel: redraw each data section in place.
+  const setSection = (key, state) => {
+    const body = document.querySelector(`[data-sec="${key}"] [data-body]`);
+    if (body) body.innerHTML = sectionBody(key, state);
+  };
+  window.addEventListener("proto:data", (e) => { data = DATA.includes(e.detail) ? e.detail : "ready"; dataKeys.forEach((k) => setSection(k, data)); });
+
+  // Ask me anything: send stays off until there is a question; offline shows an error under the box.
+  const form = document.querySelector("[data-ask]");
+  const box = form.querySelector("textarea");
+  const send = form.querySelector(".ask__send");
+  const msg = document.querySelector("#ask-msg");
+  const sync = () => {
+    send.disabled = !box.value.trim() || form.classList.contains("is-sending");
+    box.style.height = "auto";
+    box.style.height = `${Math.min(box.scrollHeight, 120)}px`;
+  };
+  const note = (text, kind) => { msg.textContent = text; msg.className = `ask__msg${kind ? ` is-${kind}` : ""}`; form.classList.toggle("is-error", kind === "error"); };
+  box.addEventListener("input", () => { if (form.classList.contains("is-error")) note(""); sync(); });
+  box.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
+  document.querySelectorAll("[data-ask-q]").forEach((q) => q.addEventListener("click", () => {
+    box.value = q.textContent; note(""); sync(); box.focus();
+  }));
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const q = box.value.trim();
+    if (!q || form.classList.contains("is-sending")) return;
+    if (!navigator.onLine) { note(OFFLINE, "error"); return; }
+    form.classList.add("is-sending"); box.readOnly = true; sync();
+    await wait(800);
+    form.classList.remove("is-sending"); box.readOnly = false;
+    box.value = ""; sync();
+    note("");
+    toast("Ask AI isn’t part of this prototype yet.");
+  });
+
+  // Try again: the section loads, then shows its content (or stays put while offline).
+  document.addEventListener("click", async (e) => {
+    const retry = e.target.closest("[data-retry]");
+    if (!retry) return;
+    if (!navigator.onLine) { toast(OFFLINE); return; }
+    const key = retry.dataset.retry;
+    setSection(key, "loading");
+    await wait(900);
+    setSection(key, "ready");
+  });
+
+  // The next-step card: opens from a locked stage and from the guidance card.
+  const nx = document.querySelector("[data-nx]");
+  const closeNx = () => {
+    if (!nx.open || nx.classList.contains("is-closing")) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { nx.close(); return; }
+    nx.classList.add("is-closing");
+    setTimeout(() => { nx.classList.remove("is-closing"); nx.close(); }, 160);
+  };
+  document.addEventListener("click", (e) => { if (e.target.closest("[data-nextstep]")) nx.showModal(); });
+  nx.addEventListener("click", (e) => { if (e.target === nx || e.target.closest("[data-nx-close]")) closeNx(); });
+  nx.addEventListener("cancel", (e) => { e.preventDefault(); closeNx(); });
+}
+
+// ---------- Jumps, and links that lead outside the prototype ----------
+const toProfile = (smooth) => {
+  const el = document.getElementById("profile");
+  if (!el) return;
+  el.scrollIntoView({ block: "center", behavior: smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto" });
+  el.classList.remove("is-focus"); void el.offsetWidth; el.classList.add("is-focus");
+};
+if (focus) toProfile(false);
+
 document.addEventListener("click", (e) => {
   const jump = e.target.closest("[data-jump]");
   if (jump) { e.preventDefault(); toProfile(true); return; }
@@ -428,3 +558,4 @@ document.addEventListener("click", (e) => {
   e.preventDefault();
   toast(el.dataset.toast);
 });
+window.addEventListener("offline", () => toast(OFFLINE));

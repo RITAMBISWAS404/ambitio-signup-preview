@@ -7,17 +7,19 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/tokens.css?v=85">
-  <link rel="stylesheet" href="styles/ds.css?v=85">
-  <link rel="stylesheet" href="styles/flow-dashboard.css?v=85">
-  <link rel="stylesheet" href="styles/proto-nav.css?v=85">
+  <link rel="stylesheet" href="styles/tokens.css?v=86">
+  <link rel="stylesheet" href="styles/ds.css?v=86">
+  <link rel="stylesheet" href="styles/flow-dashboard.css?v=86">
+  <link rel="stylesheet" href="styles/proto-nav.css?v=86">
 </head>
 <body class="dash">
   <!-- A new student's first dashboard: the end of flow.html.
        Two views, switched in the prototype bar:
-       - Ours (default): the live student dashboard's layout and sections (sidebar, Home header,
-         profile card, success stories, programs, scholarships, timeline), built on the Ambitio
-         design system and carried on from the signup answers.
+       - Ours (default): the live student dashboard's Home (sidebar, Home header, profile card,
+         Ask me anything, programs, supervisors or success stories, the journey, guidance, the
+         support button and the next-step card) with its own icons, built on the Ambitio design
+         system and carried on from the signup answers. Loading, empty and error states sit in
+         the prototype panel under Dashboard data.
        - Live today (?view=live): what a new student sees in the live dashboard now, rebuilt
          from its code for side-by-side comparison, with sample content.
        It reads the answers from the flow; opened directly, it uses sample answers. -->
@@ -28,7 +30,7 @@
   <nav class="dash__tabs" aria-label="Main" data-tabs></nav>
   <div class="dash__blocker" data-blocker hidden></div>
 
-  <script type="module" src="scripts/proto-nav.js?v=85"></script>
-  <script type="module" src="scripts/flow-dashboard.js?v=85"></script>
+  <script type="module" src="scripts/proto-nav.js?v=86"></script>
+  <script type="module" src="scripts/flow-dashboard.js?v=86"></script>
 </body>
 </html>
