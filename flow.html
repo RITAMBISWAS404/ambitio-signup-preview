@@ -7,16 +7,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/tokens.css?v=63">
-  <link rel="stylesheet" href="styles/components.css?v=63">
-  <link rel="stylesheet" href="styles/split.css?v=63">
-  <link rel="stylesheet" href="styles/showcase.css?v=63">
-  <link rel="stylesheet" href="styles/stories.css?v=63">
-  <link rel="stylesheet" href="styles/map-stories.css?v=63">
-  <link rel="stylesheet" href="styles/map-styles.css?v=63">
-  <link rel="stylesheet" href="styles/flow.css?v=63">
+  <link rel="stylesheet" href="styles/tokens.css?v=64">
+  <link rel="stylesheet" href="styles/components.css?v=64">
+  <link rel="stylesheet" href="styles/split.css?v=64">
+  <link rel="stylesheet" href="styles/showcase.css?v=64">
+  <link rel="stylesheet" href="styles/stories.css?v=64">
+  <link rel="stylesheet" href="styles/map-stories.css?v=64">
+  <link rel="stylesheet" href="styles/map-styles.css?v=64">
+  <link rel="stylesheet" href="styles/flow.css?v=64">
+  <link rel="stylesheet" href="styles/proto-nav.css?v=64">
 </head>
-<body class="split showcase stories-page map-stories-page map-outline-page map-redprint-page flow-page">
+<body class="split showcase stories-page map-stories-page map-outline-page map-atlas-page flow-page">
   <!-- Full signup flow, from the blueprint map design: phone, code, the questions from the
        mobile app's onboarding (Figma "Mobile App Designs", Onboarding section), then the dashboard.
        The left column swaps one step at a time; the map stays. Every step has its own link (#otp, #degree...). -->
@@ -27,7 +28,7 @@
       <p class="signup__legal split__legal" data-flow-legal>By continuing, you agree to Ambitio’s <a class="link link--muted" href="#">Terms</a> and <a class="link link--muted" href="#">Privacy Policy</a>.</p>
     </section>
 
-    <aside class="showcase__panel stories mapstories" data-map-stories data-map-style="redprint" aria-roledescription="carousel" aria-label="Where our students went">
+    <aside class="showcase__panel stories mapstories" data-map-stories data-map-style="atlas" aria-roledescription="carousel" aria-label="Where our students went">
       <canvas class="mapstories__map" aria-hidden="true"></canvas>
       <div class="mapstories__pins" aria-hidden="true"></div>
       <div class="stories__rail" aria-live="polite"><div class="stories__edge stories__edge--l" aria-hidden="true"><i></i><i></i><i></i></div><div class="stories__edge stories__edge--r" aria-hidden="true"><i></i><i></i><i></i></div></div>
@@ -35,7 +36,8 @@
     </aside>
   </main>
 
-  <script type="module" src="scripts/flow.js?v=63"></script>
-  <script type="module" src="scripts/map-outline.js?v=63"></script>
+  <script type="module" src="scripts/proto-nav.js?v=64"></script>
+  <script type="module" src="scripts/flow.js?v=64"></script>
+  <script type="module" src="scripts/map-outline.js?v=64"></script>
 </body>
 </html>

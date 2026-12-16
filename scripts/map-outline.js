@@ -502,7 +502,58 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
       },
       over() {},
     },
+
+    // Atlas: the map from the success stories page. White land on a light grey ground with
+    // thin borders, the country tinted, and a red route from home (India) to the city.
+    atlas: {
+      land(m) {
+        m.toMapT();
+        ctx.fillStyle = "#ffffff"; ctx.fill(LAND_PATH);
+        ctx.strokeStyle = "rgba(0, 0, 0, 0.13)"; ctx.lineWidth = 0.7 / m.k; ctx.lineJoin = "round"; ctx.stroke(LAND_PATH);
+        m.toPx();
+      },
+      country(m, sh, R, Rmax, moving, alpha) {
+        ctx.save(); clipCountry(sh, m); ctx.globalAlpha = alpha;
+        if (R < Rmax) { discs(sh, Math.max(0, R), m); ctx.clip(); }
+        ctx.fillStyle = rgba(RED, 0.07); ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+        ctx.save(); ctx.globalAlpha = alpha * (R >= Rmax ? 1 : Math.max(0, R / Rmax));
+        m.toMapT(); ctx.strokeStyle = rgba(RED, 0.35); ctx.lineWidth = 0.9 / m.k; ctx.lineJoin = "round"; ctx.stroke(sh.path);
+        ctx.restore(); m.toPx();
+      },
+      pulse() {},
+      over(m, now) {
+        if (story < 0 || fly) return;
+        const t = reduce.matches ? 1 : easeOut(clamp01((now - landedAt - 250) / 1100));
+        if (t <= 0) return;
+        const [hx, hy] = m.P(HOME[0], HOME[1]);
+        SHAPES[story].pins.forEach(([x, y]) => {
+          const [bx, by] = m.P(x, y), d = Math.hypot(bx - hx, by - hy);
+          if (d < 30) return;
+          // lifted towards the north, drawn from the city back towards home
+          let nx = -(by - hy), ny = bx - hx; if (ny > 0) { nx = -nx; ny = -ny; }
+          const cx = (hx + bx) / 2 + (nx / d) * d * 0.18, cy = (hy + by) / 2 + (ny / d) * d * 0.18;
+          const g = ctx.createLinearGradient(bx, by, hx, hy);
+          g.addColorStop(0, rgba(RED, 0.9)); g.addColorStop(0.55, rgba(RED, 0.35)); g.addColorStop(1, rgba(RED, 0));
+          ctx.strokeStyle = g; ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.beginPath();
+          const N = 48;
+          for (let i = 0; i <= N * t; i++) {
+            const u = 1 - i / N, w = 1 - u;
+            const px = w * w * hx + 2 * w * u * cx + u * u * bx, py = w * w * hy + 2 * w * u * cy + u * u * by;
+            if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+          }
+          ctx.stroke();
+        });
+        // home: a small white ring in red, as on the success page
+        ctx.globalAlpha = t;
+        ctx.fillStyle = rgba(RED, 0.15); ctx.beginPath(); ctx.arc(hx, hy, 11, 0, 6.2832); ctx.fill();
+        ctx.fillStyle = "rgba(255, 255, 255, 0.92)"; ctx.strokeStyle = rgba(RED, 1); ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(hx, hy, 5, 0, 6.2832); ctx.fill(); ctx.stroke();
+        ctx.globalAlpha = 1;
+      },
+    },
   };
+  const HOME = toMap([77.21, 28.61]);   // New Delhi: where the routes start
   const ST = STYLES[STYLE] || STYLES.redprint;
   // Blueprint: the place and its coordinates, set small in the top left corner like a printed atlas.
   const meta = STYLE === "redprint" ? root.appendChild(el("div", "mapstories__meta")) : null;
@@ -588,7 +639,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
       }
     }
 
-    ST.over(m);
+    ST.over(m, now);
     setMeta(story, story >= 0 && !fly);
     toPx();
 

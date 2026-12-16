@@ -1,0 +1,123 @@
+// Prototype controls, for the team only: a floating bar to step through every screen of the flow,
+// try the maps and fill sample answers. Not part of the product. Hidden inside the preview cards.
+// Load it before map-outline.js: it picks the map style before the map starts.
+
+const MAP_KEY = "ambitio-proto-map";
+const FLOW_KEY = "ambitio-flow";
+const MAPS = [
+  ["atlas", "Atlas", "New, from the success page"],
+  ["redprint", "Blueprint", "Hatched country on a grid"],
+  ["globe", "Globe", "Dotted globe"],
+];
+const STEPS = [
+  ["phone", "Phone"], ["otp", "Code"], ["name", "Name"], ["email", "Email"], ["degree", "Degree"],
+  ["countries", "Countries"], ["field", "Field"], ["intake", "Intake"], ["matches", "All set"],
+  ["dash", "Dashboard"], ["dash-profile", "Dashboard, profile"],
+];
+const SAMPLES = {
+  masters: { phone: "9876543210", name: "Aarav", email: "aarav@example.com", degree: "Master’s", countries: ["us", "gb", "de"], field: "Computer Science", intake: "Fall 2027" },
+  phd: { phone: "9876543210", name: "Meera", email: "meera@example.com", degree: "PhD", countries: ["de", "nl", "ch"], field: "Life Sciences", intake: "Fall 2027" },
+  mba: { phone: "9876543210", name: "Kabir", email: "kabir@example.com", degree: "MBA", countries: ["gb", "us"], field: "Business & Management", intake: "Spring 2027" },
+};
+
+const params = new URLSearchParams(location.search);
+const store = (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch {} };
+const read = (k) => { try { return sessionStorage.getItem(k); } catch { return null; } };
+
+// ---------- The map style: ?map= first, then the last one picked ----------
+const panel = document.querySelector("[data-map-stories]");
+let map = params.get("map") || read(MAP_KEY);
+if (!MAPS.some(([id]) => id === map)) map = null;
+if (map) store(MAP_KEY, map);
+if (panel && map) {
+  panel.dataset.mapStyle = map;
+  MAPS.forEach(([id]) => document.body.classList.remove(`map-${id}-page`));
+  document.body.classList.add(`map-${map}-page`);
+}
+const mapNow = panel ? panel.dataset.mapStyle : map || "atlas";
+
+// ---------- Where we are ----------
+const onDash = /flow-dashboard\.html$/.test(location.pathname);
+const here = () => (onDash ? (params.get("next") === "profile" ? "dash-profile" : "dash") : location.hash.slice(1) || "phone");
+const hrefFor = (id) =>
+  id === "dash" ? "flow-dashboard.html" : id === "dash-profile" ? "flow-dashboard.html?next=profile" : `flow.html#${id}`;
+// (The flow keeps its answers in memory, so after filling them in it needs a reload.)
+const go = (id, filled) => {
+  const inFlow = !id.startsWith("dash");
+  if (!onDash && inFlow) { location.hash = id; if (filled) location.reload(); }
+  else location.href = hrefFor(id);
+};
+
+if (window.self === window.top) build();
+
+function build() {
+  const icon = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const bar = document.createElement("div");
+  bar.className = "proto";
+  bar.innerHTML = `
+    <div class="proto__panel" id="proto-panel" role="dialog" aria-label="Prototype controls" hidden>
+      <p class="proto__label">Screens</p>
+      <div class="proto__steps">${STEPS.map(([id, name], i) => `<button type="button" class="proto__chip" data-step="${id}"><span>${i + 1}</span>${name}</button>`).join("")}</div>
+      ${panel ? `
+      <p class="proto__label">Map</p>
+      <div class="proto__maps">${MAPS.map(([id, name, note]) => `<button type="button" class="proto__map" data-map="${id}"${id === mapNow ? ' aria-pressed="true"' : ' aria-pressed="false"'}><b>${name}</b><span>${note}</span></button>`).join("")}</div>` : ""}
+      <p class="proto__label">Answers</p>
+      <div class="proto__row">
+        <button type="button" class="proto__chip" data-sample="masters">Sample Master’s</button>
+        <button type="button" class="proto__chip" data-sample="phd">Sample PhD</button>
+        <button type="button" class="proto__chip" data-sample="mba">Sample MBA</button>
+        <button type="button" class="proto__chip" data-sample="clear">Clear</button>
+      </div>
+      <a class="proto__all" href="index.html">All signup variants ${icon('<path d="M5 12h14M13 6l6 6-6 6"/>')}</a>
+    </div>
+    <div class="proto__bar">
+      <button type="button" class="proto__btn" data-move="-1" aria-label="Previous screen">${icon('<path d="M15 6l-6 6 6 6"/>')}</button>
+      <button type="button" class="proto__now" aria-expanded="false" aria-controls="proto-panel"><span class="proto__tag">Prototype</span><b data-now></b></button>
+      <button type="button" class="proto__btn" data-move="1" aria-label="Next screen">${icon('<path d="M9 6l6 6-6 6"/>')}</button>
+    </div>`;
+  document.body.append(bar);
+
+  const pop = bar.querySelector(".proto__panel");
+  const toggle = bar.querySelector(".proto__now");
+  const open = (on) => { pop.hidden = !on; toggle.setAttribute("aria-expanded", String(on)); };
+  const sync = () => {
+    const id = here(), i = STEPS.findIndex(([s]) => s === id);
+    bar.querySelector("[data-now]").textContent = `${i + 1}. ${STEPS[Math.max(0, i)][1]}`;
+    bar.querySelectorAll("[data-step]").forEach((b) => b.setAttribute("aria-current", String(b.dataset.step === id)));
+    bar.querySelector('[data-move="-1"]').disabled = i <= 0;
+    bar.querySelector('[data-move="1"]').disabled = i >= STEPS.length - 1;
+  };
+  sync();
+  window.addEventListener("hashchange", sync);
+
+  toggle.addEventListener("click", () => open(pop.hidden));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") open(false); });
+  document.addEventListener("pointerdown", (e) => { if (!bar.contains(e.target)) open(false); });
+
+  bar.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.move) {
+      const i = STEPS.findIndex(([s]) => s === here()) + Number(b.dataset.move);
+      if (STEPS[i]) go(STEPS[i][0], fill());
+    } else if (b.dataset.step) {
+      open(false); go(b.dataset.step, fill());
+    } else if (b.dataset.map) {
+      store(MAP_KEY, b.dataset.map);
+      const u = new URL(location.href); u.searchParams.set("map", b.dataset.map);
+      location.replace(u);
+    } else if (b.dataset.sample) {
+      if (b.dataset.sample === "clear") store(FLOW_KEY, null);
+      else store(FLOW_KEY, JSON.stringify(SAMPLES[b.dataset.sample]));
+      location.reload();
+    }
+  });
+
+  // Jumping ahead with nothing filled in: use the Master's sample, so every screen has content.
+  function fill() {
+    const now = read(FLOW_KEY);
+    if (now && now !== "{}") return false;
+    store(FLOW_KEY, JSON.stringify(SAMPLES.masters));
+    return true;
+  }
+}
