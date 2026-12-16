@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ambitio · Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/tokens.css?v=63">
+  <link rel="stylesheet" href="styles/flow-dashboard.css?v=63">
+</head>
+<body class="dash">
+  <!-- First draft of a new student's dashboard, the end of flow.html. The shell copies the live
+       dashboard (272px sidebar, 60px header, white panel on grey); the values follow the Ambitio
+       design system. Reads the answers from the signup flow; sample answers if opened directly. -->
+  <div class="dash__app">
+    <aside class="dash__side" data-side>
+      <a class="dash__logo" href="flow.html" aria-label="Ambitio, back to signup"><img src="assets/ambitio-wordmark-dot.svg" alt="Ambitio"></a>
+      <nav class="dash__nav" data-nav aria-label="Main"></nav>
+    </aside>
+    <div class="dash__scrim" data-scrim hidden></div>
+
+    <main class="dash__panel">
+      <header class="dash__head">
+        <button class="dash__icon dash__menu" type="button" data-menu aria-label="Open menu"></button>
+        <h1 class="dash__title">Home</h1>
+        <div class="dash__tools">
+          <button class="dash__icon" type="button" data-toast="Search isn’t part of this prototype yet." aria-label="Search" data-i="search"></button>
+          <button class="dash__icon dash__dot" type="button" data-toast="No notifications yet." aria-label="Notifications" data-i="bell"></button>
+          <span class="dash__avatar" data-avatar aria-hidden="true"></span>
+        </div>
+      </header>
+      <div class="dash__body" data-body></div>
+    </main>
+  </div>
+
+  <script type="module" src="scripts/flow-dashboard.js?v=63"></script>
+</body>
+</html>
