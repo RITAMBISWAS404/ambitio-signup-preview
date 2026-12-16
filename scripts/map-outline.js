@@ -97,7 +97,6 @@ const SETTLE_ZOOM = 0.12;  // how much closer (log scale) the slow part takes th
 const PULSE_START = 2400;  // ms after landing: the flag and its label are fully in by then
 const PULSE = 5200;        // ms from one ring to the next
 const WAVE = 0.68;         // share of each cycle the ring spends travelling
-const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const expoOut = (t) => (1 - Math.exp(-3.4 * t)) / (1 - Math.exp(-3.4));
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -197,6 +196,9 @@ const journey = (p0, p1) => {
 // Flight timing: a firm ease-in-out that still lands moving a little (end slope 0.35), so the
 // settle picks up without a still frame.
 const arrive = (t) => 3 * t * t - 2 * t * t * t + 0.35 * (t * t * t - t * t);
+// Atlas instead comes fully to rest as it lands (a smooth ease-in-out, flat at both ends), so the
+// map is still from the moment the dot touches down.
+const arriveStill = (t) => t * t * t * (t * (6 * t - 15) + 10);
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
@@ -397,6 +399,10 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
   const ATLAS = STYLE === "atlas";
   const OPEN = ATLAS ? 320 : OPEN_AT + GROW;
   const PULSE_AT = ATLAS ? 700 : PULSE_START;
+  // Atlas holds still once the dot lands: the flight eases to a stop and the map does not keep
+  // zooming in, so the only movement is the dots spreading and then the pulse.
+  const CREEP = ATLAS ? 0 : SETTLE_ZOOM;
+  const glide = ATLAS ? arriveStill : arrive;
   const discs = (sh, R, m) => { ctx.beginPath(); sh.pins.forEach(([x, y]) => { const [a, b] = m.P(x, y); ctx.moveTo(a + R, b); ctx.arc(a, b, R, 0, 6.2832); }); };
   const clipCountry = (sh, m) => { m.toMapT(); ctx.clip(sh.path); m.toPx(); };
   const graticule = (m, step, color) => {
@@ -554,17 +560,16 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
         ctx.strokeStyle = "rgba(33, 33, 33, 0.14)"; ctx.lineWidth = 0.8 / m.k; ctx.lineJoin = "round"; ctx.stroke(LAND_PATH);
         m.toPx();
       },
-      // The country being visited, filled with dots in one of three looks (see FILLS below). The
-      // dots are drawn on their own layer, spreading from the city when the dot lands and fading
-      // out when the story moves on.
+      // The country being visited, filled with dots (see pulseFill below). The dots are drawn on
+      // their own layer, spreading from the city when the dot lands and fading out when the story
+      // moves on.
       country(m, sh, R, Rmax, moving, alpha) {
         if (R <= 0.5) return;
         // Leaving, the dots simply fade where they are (no shrinking back into the city).
         if (!moving && R < Rmax) { alpha *= R / Rmax; R = Infinity; }
-        const draw = FILLS[document.body.dataset.fill] || FILLS.dots;
         fit(fx); fxc.setTransform(1, 0, 0, 1, 0, 0); fxc.clearRect(0, 0, fx.width, fx.height);
         fxc.setTransform(dpr, 0, 0, dpr, 0, 0);
-        draw(fxc, m, sh, Rmax, R);
+        pulseFill(fxc, m, sh, Rmax, R);
         ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = alpha; ctx.drawImage(fx, 0, 0); ctx.restore();
         m.toPx();
       },
@@ -603,13 +608,11 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
   const edge = (c, m, sh, colour, width) => { c.save(); onMap(c, m); c.strokeStyle = colour; c.lineWidth = width / m.k; c.lineJoin = "round"; c.stroke(sh.path); c.restore(); };
   const boxPx = (m, sh) => [m.px(sh.box[0]), m.py(sh.box[1]), m.px(sh.box[2]), m.py(sh.box[3])];
   // ---------- The fill: dots ----------
-  // A screen of fine red dots fixed to the map, inside the country, in one of three looks
-  // (body[data-fill], picked in the prototype settings). When the pin lands the dots appear from
-  // that point outwards at one steady pace: each one fades in softly as the front reaches it, with
-  // no popping or growing. When the story moves on they fade out. Then the country rests:
-  //   Breathe (the default): even dots; the whole country breathes slowly, a soft wave from the city.
-  //   Pulse: dots largest at the city; every few seconds a faint ring of larger dots leaves it.
-  //   Still: fine dots in a honeycomb; they spread in, then stay still.
+  // A screen of fine red dots fixed to the map, inside the country, largest at the city. When the
+  // pin lands the dots appear from that point outwards at one steady pace: each one fades in
+  // softly as the front reaches it, with no popping or growing. Then the country pulses: every few
+  // seconds a faint ring of slightly larger dots leaves the city. When the story moves on they
+  // fade out. Nothing else moves.
   // The dots are drawn in 8 shades (and, while spreading, 6 steps of fade), so a frame is a few
   // dozen fills at most however many dots there are.
   const restAt = new WeakMap();
@@ -619,19 +622,16 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     return performance.now() - restAt.get(sh);
   };
   const SOFT = 120;  // px: how wide the soft front is
-  const dotField = (c, m, sh, Rmax, R, { gap, hex = false, look }) => {
+  const dotField = (c, m, sh, Rmax, R, { gap, look }) => {
     const pins = sh.pins.map(([x, y]) => m.P(x, y));
     const [bx0, by0, bx1, by1] = boxPx(m, sh);
     const mx = m.px(0), my = m.py(0);
-    const rg = hex ? gap * 0.866 : gap;   // row spacing: a honeycomb's rows sit closer
-    const ox = ((mx % gap) + gap) % gap, oy = ((my % rg) + rg) % rg;
+    const ox = ((mx % gap) + gap) % gap, oy = ((my % gap) + gap) % gap;
     const x0 = Math.max(0, bx0) - gap, x1 = Math.min(W, bx1) + gap, y0 = Math.max(0, by0) - gap, y1 = Math.min(H, by1) + gap;
     const growing = R < Rmax, front = (R / Rmax) * (Rmax + SOFT);
     const N = 8, FA = 6, shades = Array.from({ length: N * FA }, () => new Path2D());
-    for (let Y = Math.floor((y0 - oy) / rg) * rg + oy; Y < y1; Y += rg) {
-      const row = Math.round((Y - my) / rg), shift = hex && row % 2 ? gap / 2 : 0;
-      for (let X = Math.floor((x0 - ox - shift) / gap) * gap + ox + shift; X < x1; X += gap) {
-        const seed = Math.round((X - mx - shift) / gap) * 92.821 + row * 68.917;
+    for (let Y = Math.floor((y0 - oy) / gap) * gap + oy; Y < y1; Y += gap) {
+      for (let X = Math.floor((x0 - ox) / gap) * gap + ox; X < x1; X += gap) {
         let d = Infinity; for (const [px, py] of pins) d = Math.min(d, Math.hypot(X - px, Y - py));
         let f = FA - 1;
         if (growing) {
@@ -640,7 +640,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
           f = Math.round(a * (FA - 1));
           if (f === 0) continue;
         }
-        const [r, v] = look(Math.max(0, 1 - d / (Rmax * 1.15)), d, seed);
+        const [r, v] = look(Math.max(0, 1 - d / (Rmax * 1.15)), d);
         const k = Math.min(N - 1, Math.max(0, Math.round(v * (N - 1))));
         const path = shades[k * FA + f];
         path.moveTo(X + r, Y); path.arc(X, Y, r, 0, 6.2832);
@@ -657,35 +657,17 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     edge(c, m, sh, rgba(RED, 0.24 * p), 1);
   };
 
-  const FILLS = {
-    // Breathe: every 5.6s each dot swells and darkens a little and settles again, the wave
-    // starting at the city and reaching the borders a beat later. Strongest near the city.
-    dots(c, m, sh, Rmax, R) {
-      const t = reduce.matches ? 0.25 : performance.now() / 5600;
-      dotField(c, m, sh, Rmax, R, { gap: 7, look: (near, d) => {
-        const breath = 0.5 + 0.5 * Math.sin((t - d / 560) * 6.2832);
-        const v = 0.35 + 0.4 * near + 0.22 * breath * (0.5 + 0.5 * near);
-        return [0.7 + 0.55 * v, v];
-      } });
-    },
-    // Pulse: a halftone, largest at the city and finest at the borders. Just after the country
-    // has filled, and then every 5.2s, a faint ring of slightly larger dots travels out from the
-    // city, fast then slowing, fading as it goes.
-    pulse(c, m, sh, Rmax, R) {
-      const rest = restFor(sh, R, Rmax);
-      const run = rest < 300 || reduce.matches ? 1 : (((rest - 300) / PULSE) % 1) / WAVE;
-      const ring = expoOut(Math.min(1, run)) * (Rmax + 40);
-      const life = run < 1 ? Math.pow(1 - run, 1.4) * Math.min(1, run * 8) : 0;
-      dotField(c, m, sh, Rmax, R, { gap: 6, look: (near, d) => {
-        const base = Math.pow(near, 1.2), swell = life ? life * Math.exp(-(((d - ring) / 30) ** 2)) : 0;
-        return [0.35 + 1.3 * base + 0.6 * swell, 0.28 + 0.46 * base + 0.3 * swell];
-      } });
-    },
-    // Still: fine dots of one size in a honeycomb, darkest near the city. Once they have spread
-    // in, they do not move at all.
-    still(c, m, sh, Rmax, R) {
-      dotField(c, m, sh, Rmax, R, { gap: 6, hex: true, look: (near) => [0.85, 0.3 + 0.55 * near] });
-    },
+  // The pulse: just after the country has filled, and then every 5.2s, a faint ring of slightly
+  // larger dots travels out from the city, fast then slowing, fading as it goes.
+  const pulseFill = (c, m, sh, Rmax, R) => {
+    const rest = restFor(sh, R, Rmax);
+    const run = rest < 300 || reduce.matches ? 1 : (((rest - 300) / PULSE) % 1) / WAVE;
+    const ring = expoOut(Math.min(1, run)) * (Rmax + 40);
+    const life = run < 1 ? Math.pow(1 - run, 1.4) * Math.min(1, run * 8) : 0;
+    dotField(c, m, sh, Rmax, R, { gap: 6, look: (near, d) => {
+      const base = Math.pow(near, 1.2), swell = life ? life * Math.exp(-(((d - ring) / 30) ** 2)) : 0;
+      return [0.35 + 1.3 * base + 0.6 * swell, 0.28 + 0.46 * base + 0.3 * swell];
+    } });
   };
 
   const ST = STYLES[STYLE] || STYLES.redprint;
@@ -709,11 +691,11 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     if (!view || !W) return;
     if (fly && now >= fly.t0) {   // (before t0 the map holds while the flag closes)
       const t = clamp01((now - fly.t0) / fly.dur);
-      view = fly.f.at(arrive(t));
+      view = fly.f.at(glide(t));
       if (t >= 1) {
         // Hand the flight's zoom speed (log width per ms) to the settle, so there is no still frame.
-        const e = 0.002, a = fly.f.at(arrive(1 - e))[2], b = fly.f.at(1)[2];
-        const speed = Math.max(0, Math.log(a / b) / (e * fly.dur)) - SETTLE_ZOOM / SETTLE_SLOW;
+        const e = 0.002, a = fly.f.at(glide(1 - e))[2], b = fly.f.at(1)[2];
+        const speed = Math.max(0, Math.log(a / b) / (e * fly.dur)) - CREEP / SETTLE_SLOW;
         settle = { a: Math.min(0.1, Math.max(0, speed * SETTLE_FAST)) };
         fly = null; landedAt = shownAt = now; root.classList.add("is-landed");
       }
@@ -723,7 +705,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     // flight's speed and a long one that is still (just) moving when the progress bar fills.
     if (!fly && rest && live) {
       const t = now - landedAt;
-      const g = (settle.a * (1 - Math.exp(-t / SETTLE_FAST)) + SETTLE_ZOOM * (1 - Math.exp(-t / SETTLE_SLOW))) ;
+      const g = settle.a * (1 - Math.exp(-t / SETTLE_FAST)) + CREEP * (1 - Math.exp(-t / SETTLE_SLOW));
       const sc = Math.exp(-g);
       const [cx, cy] = SHAPES[story].city;
       view = [cx + (rest[0] - cx) * sc, cy + (rest[1] - cy) * sc, rest[2] * sc];
@@ -798,7 +780,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
       const tl = !fly ? now - landedAt : -1;
       if (tl >= 0) {
         const g = live ? easeOut(clamp01((tl - OPEN_AT) / GROW)) : 1;
-        const bounce = !live ? 1 : 1 + 0.22 * Math.sin(Math.PI * easeOut(clamp01(tl / 750)));
+        const bounce = !live || ATLAS ? 1 : 1 + 0.22 * Math.sin(Math.PI * easeOut(clamp01(tl / 750)));
         // Once the disc has covered it, the dot steps aside, so the collar's blur stays clean.
         const covered = !live || tl > OPEN + 60;
         if (!covered) cityDot(sh, INKS, g, bounce);
@@ -811,7 +793,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     if (arc && live) {
       const flying = fly && now >= fly.t0;
       const ft = flying ? clamp01((now - fly.t0) / fly.dur) : 1;
-      const head = flying ? arrive(ft) : 1;
+      const head = flying ? glide(ft) : 1;
       const tail = fly ? (flying ? Math.max(0, head - 0.45) : 0) : 0.55 + 0.45 * easeOut(clamp01((now - landedAt) / 380));
       if (fly && !flying) { /* holding: nothing yet */ }
       else if (tail < 1) {

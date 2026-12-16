@@ -22,9 +22,10 @@
 /* Atlas: the map from the success stories page. White land, light grey ground, thin borders. */
 .map-atlas-page .mapstories { background: var(--grey-150); }
 
-/* ---------- Atlas pins: as on the success page's map, a small red dot with a soft pulse and the
-   university’s logo on a white pop-up above it (44px tall, corner 12, a small arrow). No flag disc, no city label. ---------- */
-.map-atlas-page .mapstories__collar, .map-atlas-page .mapstories__flag, .map-atlas-page .mapstories__label { display: none; }
+/* ---------- Atlas pins: a small red dot that stays still, and the university’s logo on a white
+   pop-up above it (44px tall, corner 12, a small arrow). No flag disc, no city label, no halo:
+   the only pulse is the one that runs through the country’s dots. ---------- */
+.map-atlas-page .mapstories__collar, .map-atlas-page .mapstories__flag, .map-atlas-page .mapstories__label, .map-atlas-page .mapstories__halo { display: none; }
 .map-atlas-page .mapstories.is-landed .is-current.is-open .mapstories__core {
   opacity: 1; transform: scale(var(--hand)); background: #b1060f;
   box-shadow: 0 0 0 0 rgba(0, 0, 0, 0); transition: opacity 0s;

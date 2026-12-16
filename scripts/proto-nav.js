@@ -1,13 +1,12 @@
 // Prototype settings, for the team only: a small floating button at the bottom left opens one
 // panel with every switch in the prototype, each one labelled, with a line on what it does.
 // Not part of the product. Hidden inside the preview cards (iframes).
-// Load it before map-outline.js: it picks the map style and the country fill before the map starts.
+// Load it before map-outline.js: it picks the map style before the map starts.
 
 const MAP_KEY = "ambitio-proto-map";
 const LOGOS_KEY = "ambitio-proto-logos";
 const LAYOUT_KEY = "ambitio-proto-layout";
 const INVITE_KEY = "ambitio-proto-invite";
-const FILL_KEY = "ambitio-proto-fill";
 const SPLIT_KEY = "ambitio-proto-split";
 const PROGRESS_KEY = "ambitio-proto-progress";
 const FLOW_KEY = "ambitio-flow";
@@ -36,15 +35,9 @@ const INVITES = [
   ["spotlight", "Spotlight", "One best match, large, with where else students got in."],
 ];
 // The signup's map is the Atlas (as on the success stories page). The Blueprint and Globe labs keep
-// their own pages, but the settings no longer switch the map: they only pick its dot fill.
+// their own pages; the settings no longer switch the map.
 const MAPS = [
   ["atlas", "Atlas", "White countries on a soft grey sea, routes from India."],
-];
-// The country fills with dots from the city once the pin lands, then rests in one of three ways.
-const FILLS = [
-  ["dots", "Breathe", "Even dots spread out from the city, then the country breathes slowly."],
-  ["pulse", "Pulse", "Dots largest at the city; a faint ring leaves it every few seconds."],
-  ["still", "Still", "Fine dots in a honeycomb spread in from the city, then stay still."],
 ];
 const LOGOS = [
   ["both", "Card and map", "The logo sits in the story card, and in a pop-up with a small arrow above the city."],
@@ -120,13 +113,11 @@ const flowPage = !!document.querySelector("[data-flow]");
 const state = {
   layout: pick(LAYOUTS, LAYOUT_KEY, "layout", "centred"),
   invite: pick(INVITES, INVITE_KEY, "got", "stack"),
-  fill: pick(FILLS, FILL_KEY, "fill", "dots"),
   logos: pick(LOGOS, LOGOS_KEY, "logos", "both"),
   split: pick(SPLITS, SPLIT_KEY, "split", "sixty"),
   progress: pick(PROGRESSES, PROGRESS_KEY, "progress", "questions"),
 };
 if (flowPage) Object.assign(document.body.dataset, { layout: state.layout, invite: state.invite, split: state.split, progressMode: state.progress });
-document.body.dataset.fill = state.fill;
 const setLogos = (v) => document.body.classList.toggle("logos-map", !!panel && v === "map");
 setLogos(state.logos);
 
@@ -196,7 +187,6 @@ function build() {
         ${flowPage ? seg("layout", "Signup layout", LAYOUTS, state.layout) : ""}
         ${flowPage ? seg("progress", "Progress bar", PROGRESSES, state.progress) : ""}
         ${flowPage ? seg("invite", "“Got in” screen", INVITES, state.invite) : ""}
-        ${panel && mapNow === "atlas" ? seg("fill", "Map fill", FILLS, state.fill, "pset__sec--map") : ""}
         ${panel ? seg("logos", "University logos", LOGOS, state.logos, "pset__sec--map") : ""}
         ${onDash ? seg("view", "Dashboard", VIEWS, live ? "live" : "ours") : ""}
         ${onDash && !live ? seg("data", "Dashboard data", DATA, DATA.some(([id]) => id === params.get("data")) ? params.get("data") : "ready") : ""}
@@ -254,7 +244,7 @@ function build() {
   document.addEventListener("pointerdown", (e) => { if (!root.contains(e.target)) open(false); });
 
   // Mark the chosen option and say what it does.
-  const LISTS = { layout: LAYOUTS, invite: INVITES, map: MAPS, fill: FILLS, logos: LOGOS, view: VIEWS, data: DATA, split: SPLITS, progress: PROGRESSES };
+  const LISTS = { layout: LAYOUTS, invite: INVITES, map: MAPS, logos: LOGOS, view: VIEWS, data: DATA, split: SPLITS, progress: PROGRESSES };
   const choose = (key, b) => {
     root.querySelectorAll(`[data-${key}]`).forEach((x) => x.setAttribute("aria-checked", String(x === b)));
     const tip = root.querySelector(`[data-tip="${key}"]`);
@@ -283,9 +273,6 @@ function build() {
       // Show the screen the choice is about.
       if (here() !== "invite") go("invite", fill());
       else window.dispatchEvent(new CustomEvent("proto:invite"));
-    } else if (d.fill) {
-      // The map reads this every frame, so the fill changes in place.
-      choose("fill", b); store(FILL_KEY, d.fill); document.body.dataset.fill = d.fill; setParam("fill", d.fill);
     } else if (d.logos) {
       choose("logos", b); store(LOGOS_KEY, d.logos);
       if (d.logos === "map" && mapNow !== "atlas") { store(MAP_KEY, "atlas"); const u = new URL(location.href); u.searchParams.set("map", "atlas"); location.replace(u); return; }
