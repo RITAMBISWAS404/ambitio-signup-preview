@@ -35,10 +35,10 @@ const INVITES = [
   ["unlock", "Unlock", "The profile at 40%, and what finishing it opens."],
   ["spotlight", "Spotlight", "One best match, large, with where else students got in."],
 ];
+// The signup's map is the Atlas (as on the success stories page). The Blueprint and Globe labs keep
+// their own pages, but the settings no longer switch the map: they only pick its dot fill.
 const MAPS = [
   ["atlas", "Atlas", "White countries on a soft grey sea, routes from India."],
-  ["redprint", "Blueprint", "A hatched country on a fine grid."],
-  ["globe", "Globe", "A dotted globe that turns to each city."],
 ];
 // The country fills with dots from the city once the pin lands, then rests in one of three ways.
 const FILLS = [
@@ -196,8 +196,7 @@ function build() {
         ${flowPage ? seg("layout", "Signup layout", LAYOUTS, state.layout) : ""}
         ${flowPage ? seg("progress", "Progress bar", PROGRESSES, state.progress) : ""}
         ${flowPage ? seg("invite", "“Got in” screen", INVITES, state.invite) : ""}
-        ${panel ? seg("map", "Map", MAPS, mapNow, "pset__sec--map") : ""}
-        ${panel && mapNow === "atlas" ? seg("fill", "Country fill", FILLS, state.fill, "pset__sec--map") : ""}
+        ${panel && mapNow === "atlas" ? seg("fill", "Map fill", FILLS, state.fill, "pset__sec--map") : ""}
         ${panel ? seg("logos", "University logos", LOGOS, state.logos, "pset__sec--map") : ""}
         ${onDash ? seg("view", "Dashboard", VIEWS, live ? "live" : "ours") : ""}
         ${onDash && !live ? seg("data", "Dashboard data", DATA, DATA.some(([id]) => id === params.get("data")) ? params.get("data") : "ready") : ""}
