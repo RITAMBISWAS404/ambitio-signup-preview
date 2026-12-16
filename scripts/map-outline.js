@@ -73,7 +73,7 @@ const FLAGS = {
   ch: '<svg viewBox="0 0 32 32"><rect width="32" height="32" fill="#DA291C"/><rect x="13" y="6" width="6" height="20" fill="#fff"/><rect x="6" y="13" width="20" height="6" fill="#fff"/></svg>',
 };
 
-const DURATION = 8000;   // ms per story
+const DURATION = 5500;   // ms per story (was 8000; the team found it too slow)
 // The pin's journey: the flag closes back into a dot (COLLAPSE), the dot zips along a string to
 // the next city as the map flies, lands, the country fills out from it, and OPEN_AT ms after
 // landing the dot opens into the flag again.
@@ -313,6 +313,15 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     dots.append(b);
     return b;
   });
+  // Arrows either side of the dots, for anyone who wants to read every story at their own pace.
+  const arrow = (dir) => {
+    const b = el("button", `stories__arrow stories__arrow--${dir < 0 ? "prev" : "next"}`, { type: "button", "aria-label": dir < 0 ? "Previous story" : "Next story" });
+    b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${dir < 0 ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6"}"/></svg>`;
+    b.addEventListener("click", () => go(cur + dir, true));
+    return b;
+  };
+  dots.prepend(arrow(-1));
+  dots.append(arrow(1));
 
   // ---------- Map view ----------
   let W = 0, H = 0, dpr = 1, area = { cx: 0, cy: 0, w: 0, h: 0 };
@@ -336,6 +345,14 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     // Never closer than a region (about 16 degrees across), so a small country keeps its
     // neighbours around it.
     const w = Math.min(0.5, Math.max(0.05, (x1 - x0) * 2.1, (y1 - y0) * 2.1 * aspect));
+    // Atlas: like the success page's map, pull out far enough to show the whole route from home
+    // (India) to the city, with room for the arc above it.
+    if (STYLE === "atlas") {
+      const [hx, hy] = toMap([77.21, 28.61]);
+      const X0 = Math.min(x0, hx), X1 = Math.max(x1, hx), Y0 = Math.min(y0, hy) - (X1 - X0) * 0.12, Y1 = Math.max(y1, hy);
+      const wa = Math.min(0.95, Math.max(0.14, (X1 - X0) * 1.75, (Y1 - Y0) * 1.75 * aspect));
+      return [(X0 + X1) / 2, (Y0 + Y1) / 2, wa];
+    }
     return [(x0 + x1) / 2 * 0.7 + sh.city[0] * 0.3, (y0 + y1) / 2 * 0.7 + sh.city[1] * 0.3, w];
   };
 
@@ -503,52 +520,65 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
       over() {},
     },
 
-    // Atlas: the map from the success stories page. White land on a light grey ground with
-    // thin borders, the country tinted, and a red route from home (India) to the city.
+    // Atlas: the map from the success stories page ("Our impact"). White land on a light grey
+    // ground with hairline borders, no tint: the story is told by the route. Once the pin lands, a
+    // red route runs from home (India) to the city, its tail fading back towards home.
     atlas: {
       land(m) {
         m.toMapT();
         ctx.fillStyle = "#ffffff"; ctx.fill(LAND_PATH);
-        ctx.strokeStyle = "rgba(0, 0, 0, 0.13)"; ctx.lineWidth = 0.7 / m.k; ctx.lineJoin = "round"; ctx.stroke(LAND_PATH);
+        ctx.strokeStyle = "rgba(33, 33, 33, 0.14)"; ctx.lineWidth = 0.8 / m.k; ctx.lineJoin = "round"; ctx.stroke(LAND_PATH);
         m.toPx();
       },
-      country(m, sh, R, Rmax, moving, alpha) {
-        ctx.save(); clipCountry(sh, m); ctx.globalAlpha = alpha;
-        if (R < Rmax) { discs(sh, Math.max(0, R), m); ctx.clip(); }
-        ctx.fillStyle = rgba(RED, 0.07); ctx.fillRect(0, 0, W, H);
-        ctx.restore();
-        ctx.save(); ctx.globalAlpha = alpha * (R >= Rmax ? 1 : Math.max(0, R / Rmax));
-        m.toMapT(); ctx.strokeStyle = rgba(RED, 0.35); ctx.lineWidth = 0.9 / m.k; ctx.lineJoin = "round"; ctx.stroke(sh.path);
-        ctx.restore(); m.toPx();
-      },
+      country() {},
       pulse() {},
       over(m, now) {
-        if (story < 0 || fly) return;
-        const t = reduce.matches ? 1 : easeOut(clamp01((now - landedAt - 250) / 1100));
-        if (t <= 0) return;
+        const live = !reduce.matches;
+        // the route of the story on screen, or the last one fading while its pin closes
+        let si = -1, alpha = 1, t = 1;
+        if (story >= 0 && !fly) { si = story; t = live ? clamp01((now - landedAt - 200) / 1300) : 1; }
+        else if (fly && prev >= 0 && live) { si = prev; alpha = 1 - clamp01((now - leftAt) / 420); }
+        if (si < 0 || alpha <= 0 || t <= 0) return;
+        const head = easeInOut(t);
         const [hx, hy] = m.P(HOME[0], HOME[1]);
-        SHAPES[story].pins.forEach(([x, y]) => {
+        SHAPES[si].pins.forEach(([x, y], j) => {
+          if (j > 0 && SHAPES[si].pins.length > 1 && Math.hypot(x - SHAPES[si].pins[0][0], y - SHAPES[si].pins[0][1]) < 0.01) return;
           const [bx, by] = m.P(x, y), d = Math.hypot(bx - hx, by - hy);
           if (d < 30) return;
-          // lifted towards the north, drawn from the city back towards home
-          let nx = -(by - hy), ny = bx - hx; if (ny > 0) { nx = -nx; ny = -ny; }
-          const cx = (hx + bx) / 2 + (nx / d) * d * 0.18, cy = (hy + by) / 2 + (ny / d) * d * 0.18;
-          const g = ctx.createLinearGradient(bx, by, hx, hy);
-          g.addColorStop(0, rgba(RED, 0.9)); g.addColorStop(0.55, rgba(RED, 0.35)); g.addColorStop(1, rgba(RED, 0));
-          ctx.strokeStyle = g; ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.beginPath();
-          const N = 48;
-          for (let i = 0; i <= N * t; i++) {
-            const u = 1 - i / N, w = 1 - u;
-            const px = w * w * hx + 2 * w * u * cx + u * u * bx, py = w * w * hy + 2 * w * u * cy + u * u * by;
-            if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+          let nx = -(by - hy), ny = bx - hx; if (ny > 0) { nx = -nx; ny = -ny; }   // lifted towards the north
+          const cx = (hx + bx) / 2 + (nx / d) * d * 0.2, cy = (hy + by) / 2 + (ny / d) * d * 0.2;
+          const at = (u) => { const w = 1 - u; return [w * w * hx + 2 * w * u * cx + u * u * bx, w * w * hy + 2 * w * u * cy + u * u * by]; };
+          const N = 64, end = Math.max(1, Math.round(N * head));
+          ctx.lineCap = "round"; ctx.lineWidth = 1.6;
+          let [px0, py0] = at(0);
+          for (let i = 1; i <= end; i++) {
+            const u = i / N, [px1, py1] = at(Math.min(u, head));
+            // brighter towards the head: the tail fades back to home
+            ctx.strokeStyle = rgba(RED, alpha * (0.06 + 0.84 * Math.pow(u / Math.max(head, 0.001), 1.6)));
+            ctx.beginPath(); ctx.moveTo(px0, py0); ctx.lineTo(px1, py1); ctx.stroke();
+            px0 = px1; py0 = py1;
           }
-          ctx.stroke();
+          if (t < 1) {   // the travelling head, a small glowing dot
+            const [qx, qy] = at(head), gr = 10;
+            const glow = ctx.createRadialGradient(qx, qy, 0, qx, qy, gr);
+            glow.addColorStop(0, rgba(RED, 0.35 * alpha)); glow.addColorStop(1, rgba(RED, 0));
+            ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(qx, qy, gr, 0, 6.2832); ctx.fill();
+            ctx.fillStyle = rgba(RED, alpha); ctx.beginPath(); ctx.arc(qx, qy, 3, 0, 6.2832); ctx.fill();
+          }
         });
-        // home: a small white ring in red, as on the success page
-        ctx.globalAlpha = t;
+        // home: a white ring in red with a soft halo and a small "India" tag, as on the success page
+        if (hx < -40 || hy < -40 || hx > W + 40 || hy > H + 40) return;
+        ctx.globalAlpha = alpha * Math.min(1, t * 3);
         ctx.fillStyle = rgba(RED, 0.15); ctx.beginPath(); ctx.arc(hx, hy, 11, 0, 6.2832); ctx.fill();
         ctx.fillStyle = "rgba(255, 255, 255, 0.92)"; ctx.strokeStyle = rgba(RED, 1); ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(hx, hy, 5, 0, 6.2832); ctx.fill(); ctx.stroke();
+        ctx.font = '500 12px "Host Grotesk", sans-serif';
+        const label = "India", tw = ctx.measureText(label).width, bw = tw + 16, bh = 22, bx0 = hx - bw / 2, by0 = hy + 14;
+        ctx.save();
+        ctx.shadowColor = "rgba(0, 0, 0, 0.16)"; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3;
+        ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.roundRect(bx0, by0, bw, bh, 6); ctx.fill();
+        ctx.restore();
+        ctx.fillStyle = "#212121"; ctx.textBaseline = "middle"; ctx.fillText(label, bx0 + 8, by0 + bh / 2 + 0.5);
         ctx.globalAlpha = 1;
       },
     },

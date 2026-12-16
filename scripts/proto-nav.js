@@ -11,7 +11,7 @@ const MAPS = [
 ];
 const STEPS = [
   ["phone", "Phone"], ["otp", "Code"], ["name", "Name"], ["email", "Email"], ["degree", "Degree"],
-  ["countries", "Countries"], ["field", "Field"], ["intake", "Intake"], ["matches", "All set"],
+  ["countries", "Countries"], ["field", "Field"], ["intake", "Intake"], ["invite", "Complete profile"],
   ["dash", "Dashboard"], ["dash-profile", "Dashboard, profile"],
 ];
 const SAMPLES = {

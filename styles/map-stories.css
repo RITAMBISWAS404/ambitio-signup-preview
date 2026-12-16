@@ -140,3 +140,49 @@
   .mapstories__label { font-size: 12px; padding: 4px 9px; }
   .story-card__logos--pair .story-card__logo { height: 14px; }
 }
+
+/* ---------- Arrows either side of the dots (team ask: let people step through the stories) ----------
+   Round icon buttons inside the frosted pill: a soft grey tint on hover, a small press. */
+.mapstories .stories__dots { gap: 6px; padding: 4px; }
+.stories__arrow {
+  position: relative; display: grid; place-items: center; flex: none;
+  width: 28px; height: 28px; padding: 0; border: 0; border-radius: 999px;
+  background: transparent; color: #575757; cursor: pointer;
+  transition: background-color 150ms ease-out, color 150ms ease-out, transform 150ms ease-out;
+}
+.stories__arrow svg { width: 16px; height: 16px; }
+.stories__arrow::after { content: ""; position: absolute; inset: -6px; }   /* a larger tap area */
+.stories__arrow--prev { margin-right: 2px; }
+.stories__arrow--next { margin-left: 2px; }
+@media (hover: hover) { .stories__arrow:hover { background: #f5f5f5; color: #212121; } }
+.stories__arrow:active { transform: scale(0.94); }
+.stories__arrow:focus-visible { outline: 2px solid #212121; outline-offset: 1px; }
+@media (max-width: 600px) { .stories__arrow { width: 36px; height: 36px; } }
+
+/* ---------- Story cards and pin labels on the design system: even sizes, the card shadow,
+   corner 16, eased-square photos, the dashed divider ---------- */
+.mapstories .story-card {
+  padding: 20px; gap: 16px; border: 0;
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px rgb(33 33 33 / 0.05), 0 2px 4px 0 rgb(33 33 33 / 0.04), 0 8px 16px -4px rgb(33 33 33 / 0.06);
+}
+.mapstories .story-card.is-side { box-shadow: 0 0 0 1px rgb(33 33 33 / 0.04), 0 1px 2px 0 rgb(33 33 33 / 0.03), 0 4px 10px -2px rgb(33 33 33 / 0.03); }
+.mapstories .story-card__quote { font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: #212121; }
+.mapstories .story-card__author {
+  padding-top: 16px; border-top: 0;
+  background-image: repeating-linear-gradient(to right, #e7e7e7 0, #e7e7e7 8px, transparent 8px, transparent 12px);
+  background-size: 100% 1px; background-repeat: no-repeat; background-position: top left;
+}
+.mapstories .story-card__avatar { border-radius: 10px; box-shadow: inset 0 0 0 1px #f2f2f2; }
+.mapstories .story-card__name { font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: #212121; }
+.mapstories .story-card__uni { font-size: 12px; line-height: 18px; color: #7a7a7a; }
+.mapstories .mapstories__label { padding: 4px 10px; font-size: 12px; line-height: 18px; }
+@supports (corner-shape: superellipse(2)) {
+  .mapstories .story-card { border-radius: 25.6px; corner-shape: superellipse(1.8); }
+  .mapstories .story-card__avatar { border-radius: 16px; corner-shape: superellipse(1.8); }
+}
+@media (max-width: 860px) {
+  .mapstories .story-card { padding: 16px; gap: 12px; }
+  .mapstories .story-card__quote { font-size: 14px; line-height: 20px; }
+  .mapstories .story-card__author { padding-top: 12px; }
+}

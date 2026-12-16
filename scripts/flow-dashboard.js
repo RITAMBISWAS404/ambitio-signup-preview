@@ -1,6 +1,9 @@
 // A new student's first dashboard, the end of the signup flow (flow.html).
+// Shell: the live student dashboard's (sidebar on the grey ground, one white panel).
+// Content: the mobile app's Home in Figma (greeting, profile analysis, quick actions, best-fit
+// programs), in its first state, before the profile is complete: nothing is made up, so where
+// Figma shows matched programs there is the design system's empty state, built from the answers.
 // Reads the answers saved by the flow; opened directly, it uses sample answers.
-// The menu follows the live dashboard's (constants/index.js), by intended degree.
 
 const KEY = "ambitio-flow";
 const SAMPLE = { name: "Aarav", degree: "Master’s", countries: ["us", "gb", "de"], field: "Computer Science", intake: "Fall 2027" };
@@ -9,6 +12,7 @@ const load = () => {
 };
 const a = { ...SAMPLE, ...(load() || {}) };
 const isPhD = a.degree === "PhD";
+const first = (a.name || "there").trim().split(/\s+/)[0];
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -27,19 +31,37 @@ const I = {
   money: svg('<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>'),
   search: svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'),
   bell: svg('<path d="M6 16V11a6 6 0 1112 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 004 0"/>'),
-  menu: svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),
-  arrow: svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+  arrow: svg('<path d="M4 12h16M14 6l6 6-6 6"/>'),
   chevron: svg('<path d="M9 6l6 6-6 6"/>'),
-  phone: svg('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>'),
-  send: svg('<path d="M4 12l16-8-6 16-2.5-6.5z"/><path d="M11.5 13.5L20 4"/>'),
+  calendar: svg('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+  explore: svg('<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'),
   pencil: svg('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
+  tick: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
 };
+// The empty state's filled icon (a bank: universities), Grey 300 as in the design system.
+const BANK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#C4C4C4" d="M12.4 2.1l8.6 3.6c.6.2 1 .8 1 1.4v.9c0 .8-.7 1.5-1.5 1.5h-17C2.7 9.5 2 8.8 2 8V7.1c0-.6.4-1.2 1-1.4l8.6-3.6c.3-.1.5-.1.8 0zM4 11h2.5v7H4zm4.5 0H11v7H8.5zM13 11h2.5v7H13zm4.5 0H20v7h-2.5zM3 19.5h18c.6 0 1 .4 1 1v.5c0 .6-.4 1-1 1H3c-.6 0-1-.4-1-1v-.5c0-.6.4-1 1-1z"/></svg>`;
 
 const COUNTRY = { us: "USA", gb: "UK", ca: "Canada", au: "Australia", ie: "Ireland", de: "Germany", fr: "France", nl: "Netherlands", ch: "Switzerland", it: "Italy", se: "Sweden", nz: "New Zealand", sg: "Singapore" };
+const THE = { us: "the USA", gb: "the UK", nl: "the Netherlands" };
+const list = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
+const countries = (a.countries || []).filter((c) => COUNTRY[c]);
+const placeNames = list(countries.map((c) => THE[c] || COUNTRY[c]));
+
+// Real Ambitio students from the success stories (the map's stories).
+const ADMITS = [
+  { uni: "University of Cambridge", country: "gb", logo: "assets/stories/logo-cambridge-judge.png", student: "Ritvik", degree: "MBA" },
+  { uni: "Stanford University", country: "us", logo: "assets/stories/logo-stanford.png", student: "Hiranmai", degree: "Master’s" },
+  { uni: "Max Planck Institute", country: "de", logo: "assets/stories/logo-max-planck.png", student: "Ankita", degree: "PhD" },
+  { uni: "Purdue University", country: "us", logo: "assets/stories/logo-purdue.png", student: "Aadrit", degree: "Master’s" },
+  { uni: "University of Essex", country: "gb", logo: "assets/stories/logo-essex.png", student: "Aishwarya", degree: "PhD" },
+  { uni: "ETH Zürich", country: "ch", logo: "assets/stories/logo-eth-zurich.png", student: "Raunak", degree: "Master’s" },
+  { uni: "TU Delft", country: "nl", logo: "assets/stories/logo-tu-delft.png", student: "Raunak", degree: "Master’s" },
+];
 
 // ---------- Menu, by degree, as in the live dashboard ----------
+const finder = isPhD ? "PhD Finder" : "Course Finder";
 const NAV = [
-  { items: [["Home", "home", true], ["Ask AI", "ai"], isPhD ? ["Research Profile Audit", "doc"] : ["Profile Builder", "user"]] },
+  { items: [["Home", "home", true], ["Ask Lisa", "ai"], isPhD ? ["Research Profile Audit", "doc"] : ["Profile Builder", "user"]] },
   {
     label: "Explore",
     items: isPhD
@@ -52,116 +74,133 @@ document.querySelector("[data-nav]").innerHTML = NAV.map(
   (g) => `
   <div class="dash__group">
     ${g.label ? `<p class="dash__label">${g.label}</p>` : ""}
-    ${g.items.map(([name, ic, on]) => `<a class="dash__link${on ? " is-on" : ""}" href="#" ${on ? 'aria-current="page"' : `data-toast="${name} isn’t part of this prototype yet."`}>${I[ic]}<span>${name}</span></a>`).join("")}
+    ${g.items.map(([name, ic, on]) => `<a class="dash__link${on ? " is-on" : ""}" href="#" ${on ? 'aria-current="page"' : `data-toast="${name} isn’t part of this prototype yet."`}><span class="dash__pill r10">${I[ic]}<span>${name}</span></span></a>`).join("")}
   </div>`,
-).join("");
+).join("") + `<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><linearGradient id="dash-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b1060f"/><stop offset="1" stop-color="#4b0306"/></linearGradient></defs></svg>`;
+
+// Phones: the mobile app's tab bar (Figma: Home, Explore, Lisa, Profile)
+document.querySelector("[data-tabs]").innerHTML = [["Home", "home", true], ["Explore", "explore"], ["Lisa", "ai"], ["Profile", "user"]]
+  .map(([nm, ic, on]) => `<a class="dash__tab${on ? " is-on" : ""}" href="#" ${on ? 'aria-current="page"' : `data-toast="${nm} isn’t part of this prototype yet."`}>${I[ic]}<span>${nm}</span></a>`).join("");
 
 document.querySelectorAll("[data-i]").forEach((b) => (b.innerHTML = I[b.dataset.i]));
-document.querySelector("[data-menu]").innerHTML = I.menu;
-document.querySelector("[data-avatar]").textContent = (a.name || "A").trim()[0].toUpperCase();
+document.querySelector("[data-avatar]").textContent = first[0].toUpperCase();
 
 // ---------- The page ----------
-const finder = isPhD ? "PhD Finder" : "Course Finder";
-const thing = isPhD ? "programs and supervisors" : "programs";
-const countries = (a.countries || []).map((c) => COUNTRY[c]).filter(Boolean);
-const plan = [a.degree, a.field, a.intake && !/not sure/i.test(a.intake) ? a.intake : null].filter(Boolean);
-
 // Profile sections: the signup answers count as the first ones done (illustrative).
 const PROFILE = [
-  ["Study plans", true],
+  ["Study preferences", true],
   ["Basic details", true],
-  ["Academic background", false],
+  ["Academics", false],
   ["Test scores", false],
   [isPhD ? "Research experience" : "Work experience", false],
 ];
 const done = PROFILE.filter((p) => p[1]).length;
 const pct = Math.round((done / PROFILE.length) * 100);
 const focus = new URLSearchParams(location.search).get("next") === "profile";
+const nextUp = PROFILE.findIndex((p) => !p[1]);
 
-const prompts = isPhD
-  ? [`How do I find supervisors in ${a.field || "my field"}?`, "How does PhD funding work?", "What should my research proposal include?"]
-  : [`Which countries suit a ${a.degree || "Master’s"} in ${a.field || "my field"}?`, `What should I do first for ${a.intake && !/later|not sure/i.test(a.intake) ? a.intake : "my intake"}?`, "How do scholarships work?"];
+const plan = [a.degree && a.field ? `${a.degree} in ${a.field}` : a.degree || a.field, countries.map((c) => COUNTRY[c]).join(", "), a.intake]
+  .filter(Boolean)
+  .map((p) => `<span>${esc(p)}</span>`)
+  .join(`<i aria-hidden="true"></i>`);
+
+const picked = ADMITS.filter((x) => countries.includes(x.country));
+const pool = picked.length >= 3 ? picked : [...picked, ...ADMITS.filter((x) => !picked.includes(x))];
+const admits = [...pool.filter((x) => x.degree === a.degree), ...pool.filter((x) => x.degree !== a.degree)].slice(0, 4);
+
+const where = countries.length ? ` in ${placeNames}` : "";
+const QUICK = [
+  ["calendar", "Book a free strategy call", "Talk through your plans with an Ambitio expert", "Booking isn’t part of this prototype yet."],
+  ["ai", "Ask Lisa", "Your AI counsellor, for any study abroad question", "Lisa isn’t part of this prototype yet."],
+  isPhD
+    ? ["people", "Find supervisors", `Researchers in ${a.field || "your area"}${where}`, "Supervisor Finder isn’t part of this prototype yet."]
+    : ["course", "Explore programs", `${a.field || "Programs"}${where}`, `${finder} isn’t part of this prototype yet.`],
+];
+
+let n = 0;
+const at = () => `style="animation-delay:${[0, 50, 90, 130, 160, 190, 220][Math.min(n++, 6)]}ms"`;
 
 document.querySelector("[data-body]").innerHTML = `
-  <section class="dash__hello motion">
-    <h2 class="dash__greet">Welcome, ${esc(a.name || "there")}</h2>
-    <p class="dash__sub">Here’s where to start${plan.length ? ` for your ${esc(plan.slice(0, 2).join(" in "))}` : ""}${plan[2] ? `, starting ${esc(plan[2])}` : ""}.</p>
-    <div class="dash__plan">
-      ${plan.map((p) => `<span class="pill">${esc(p)}</span>`).join("")}
-      ${countries.length ? `<span class="pill">${esc(countries.join(", "))}</span>` : ""}
-      <a class="link-tap" href="flow.html#degree">${I.pencil}<span>Edit</span></a>
+  <section class="hello ds-enter" ${at()}>
+    <h2 class="hello__title type-title">Hey <span class="hello__name">${esc(first)}</span></h2>
+    <p class="hello__plan">${plan}<a class="ds-link hello__edit" href="flow.html#degree">${I.pencil}<span>Edit</span></a></p>
+  </section>
+
+  <section class="ds-card hero ds-enter${focus ? " is-focus" : ""}" id="profile" ${at()} aria-labelledby="hero-title">
+    <div class="hero__main">
+      <span class="ds-pill ds-pill--grey">${done} of ${PROFILE.length} done</span>
+      <h3 class="hero__title type-heading" id="hero-title">Complete your profile to see your <span class="hero__accent">profile analysis</span></h3>
+      <p class="hero__text">See your strengths, your gaps, and where students with profiles like yours got in.</p>
+      <div class="hero__progress">
+        <div class="ds-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Profile complete"><i style="width:${pct}%"></i></div>
+        <span class="type-caption fg-secondary">${pct}%</span>
+      </div>
+      <div class="hero__cta">
+        <a class="ds-btn ds-btn--dark ds-btn--44" href="#" data-toast="The profile builder comes next in this prototype."><span class="ds-btn__face"><span class="ds-arrow-label">Continue profile${I.arrow}</span></span></a>
+        <span class="type-caption fg-secondary">About 5 minutes</span>
+      </div>
+    </div>
+    <ol class="steps r12" aria-label="Profile sections">
+      ${PROFILE.map(([name, ok], i) => `
+        <li><a class="steps__row r10${ok ? " is-done" : ""}${i === nextUp ? " is-next" : ""}" href="#" data-toast="${name} isn’t part of this prototype yet.">
+          <span class="steps__tick" aria-hidden="true">${ok ? I.tick : ""}</span>
+          <span class="steps__name">${name}</span>
+          <span class="steps__state">${ok ? "Done" : i === nextUp ? "Up next" : ""}</span>
+          ${ok ? "" : I.chevron}
+        </a></li>`).join("")}
+    </ol>
+  </section>
+
+  <section class="quick ds-enter" ${at()} aria-labelledby="quick-title">
+    <h3 class="section-title type-body-large" id="quick-title">Quick actions</h3>
+    <div class="quick__row">
+      ${QUICK.map(([ic, t, s, msg]) => `
+        <a class="ds-card ds-card--tap quick__card" href="#" data-toast="${msg}">
+          <span class="quick__icon r10">${I[ic]}</span>
+          <span class="quick__text"><b>${esc(t)}</b><span>${esc(s)}</span></span>
+          <span class="quick__go">${I.chevron}</span>
+        </a>`).join("")}
     </div>
   </section>
 
   <div class="dash__grid">
-    <div class="dash__col">
-      <section class="card motion${focus ? " is-focus" : ""}" id="profile" style="animation-delay:40ms">
-        <div class="card__head"><h3>Complete your profile</h3><span class="card__meta">${done} of ${PROFILE.length} done</span></div>
-        <p class="card__text">A complete profile gives you better matches for ${thing} and scholarships.</p>
-        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Profile complete"><i style="width:${pct}%"></i></div>
-        <ul class="rows">
-          ${PROFILE.map(([n, ok]) => `
-            <li><a class="row${ok ? " is-done" : ""}" href="#" data-toast="${n} isn’t part of this prototype yet.">
-              <span class="row__tick" aria-hidden="true">${ok ? svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>') : ""}</span>
-              <span class="row__name">${n}</span>
-              <span class="row__state">${ok ? "Done" : "To do"}</span>${I.chevron}
-            </a></li>`).join("")}
-        </ul>
-        <div class="card__foot"><a class="btn btn--dark" href="#" data-toast="The profile builder isn’t part of this prototype yet."><span>Continue profile</span>${I.arrow}</a></div>
-      </section>
-
-      <section class="card motion" style="animation-delay:80ms">
-        <div class="card__head"><h3>Your shortlist</h3></div>
-        <div class="empty">
-          <div class="empty__art" aria-hidden="true"><i></i><i></i><i>${I.list}</i></div>
-          <p class="empty__title">No ${thing} shortlisted yet</p>
-          <p class="empty__text">Find ${thing} that fit your plans and save them here.</p>
-          <a class="btn btn--white" href="#" data-toast="${finder} isn’t part of this prototype yet."><span>Open ${finder}</span>${I.arrow}</a>
+    <section class="ds-card ds-enter" ${at()} aria-labelledby="fit-title">
+      <div class="ds-card__head ds-dashed-b">
+        <h3 class="ds-card__title" id="fit-title">${isPhD ? "Best-fit PhD positions" : "Best-fit programs"}</h3>
+      </div>
+      <div class="empty" role="status">
+        <div class="empty__cards" aria-hidden="true">
+          ${[0, 1, 2].map((i) => `<div class="empty__card r12 ds-drop" style="animation-delay:${200 + i * 60}ms"><span class="empty__icon r8">${BANK}</span><span class="empty__bars"><i></i><i></i></span></div>`).join("")}
         </div>
-      </section>
-    </div>
+        <p class="empty__title type-heading">Your matches will show here</p>
+        <p class="empty__text">Complete your profile and we’ll match ${esc(isPhD ? `PhD positions in ${a.field || "your area"}` : `${a.field || ""} programs`.trim())}${esc(where)} to it.</p>
+        <a class="ds-btn ds-btn--white" href="#" data-toast="${finder} isn’t part of this prototype yet."><span class="ds-btn__face"><span class="ds-arrow-label">Browse ${isPhD ? "positions" : "programs"} now${I.arrow}</span></span></a>
+      </div>
+    </section>
 
-    <div class="dash__col">
-      <section class="card motion" style="animation-delay:60ms">
-        <div class="card__head"><h3>Talk to an expert</h3></div>
-        <p class="card__text">Book a free strategy call to talk through your plans with an Ambitio expert.</p>
-        <div class="card__foot"><a class="btn btn--white" href="#" data-toast="Booking isn’t part of this prototype yet."><span>Book a free call</span>${I.arrow}</a></div>
-      </section>
-
-      <section class="card motion" style="animation-delay:100ms">
-        <div class="card__head"><h3>Ask Lisa</h3></div>
-        <p class="card__text">Your AI assistant for anything about studying abroad.</p>
-        <div class="ask">
-          ${prompts.map((p) => `<button class="ask__chip" type="button" data-toast="Lisa isn’t part of this prototype yet.">${esc(p)}</button>`).join("")}
-        </div>
-        <label class="ask__field">
-          <span class="visually-hidden">Ask Lisa</span>
-          <input type="text" placeholder="Ask anything" data-ask>
-          <button class="ask__send" type="button" aria-label="Send" data-toast="Lisa isn’t part of this prototype yet.">${I.send}</button>
-        </label>
-      </section>
-    </div>
+    <section class="ds-card ds-enter" ${at()} aria-labelledby="went-title">
+      <div class="ds-card__head ds-dashed-b">
+        <h3 class="ds-card__title" id="went-title">Where students like you went</h3>
+      </div>
+      <ul class="went">
+        ${admits.map((x) => `
+          <li class="went__row">
+            <span class="went__logo r10"><img src="${x.logo}" alt=""></span>
+            <span class="went__text"><b>${esc(x.uni)}</b><span>${esc(x.student)}, ${esc(x.degree)}, ${esc(COUNTRY[x.country])}</span></span>
+          </li>`).join("")}
+      </ul>
+      <p class="went__foot ds-dashed-t"><a class="ds-link" href="#" data-toast="Admit Finder isn’t part of this prototype yet.">See more in Admit Finder${I.chevron}</a></p>
+    </section>
   </div>`;
 
 if (focus) document.getElementById("profile").scrollIntoView({ block: "center" });
 
-// ---------- Phone menu ----------
-const side = document.querySelector("[data-side]");
-const scrim = document.querySelector("[data-scrim]");
-const openMenu = (on) => {
-  side.classList.toggle("is-open", on);
-  scrim.hidden = !on;
-};
-document.querySelector("[data-menu]").addEventListener("click", () => openMenu(true));
-scrim.addEventListener("click", () => openMenu(false));
-document.addEventListener("keydown", (e) => e.key === "Escape" && openMenu(false));
-
-// ---------- Links outside the prototype ----------
+// ---------- Links that lead outside the prototype ----------
 function toast(msg) {
-  let t = document.querySelector(".toast");
+  let t = document.querySelector(".flow-toast");
   if (!t) {
     t = document.createElement("div");
-    t.className = "toast";
+    t.className = "flow-toast r12";
     t.setAttribute("role", "status");
     document.body.append(t);
   }
@@ -175,7 +214,4 @@ document.addEventListener("click", (e) => {
   if (!el) return;
   e.preventDefault();
   toast(el.dataset.toast);
-});
-document.querySelector("[data-ask]").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") toast("Lisa isn’t part of this prototype yet.");
 });
