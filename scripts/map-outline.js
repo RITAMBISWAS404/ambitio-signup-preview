@@ -353,7 +353,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
   let story = -1, prev = -1, shownAt = 0, prevAt = 0;
   let rest = null, landedAt = 0;  // the landed view, and when we landed (for the settle and the breath)
   let settle = { a: 0 };          // the quick part of the settle, sized from the flight's last speed
-  let arc = null;                 // the string the dot travels along: { a, b, c } in map units
+  let arcs = [];                  // the strings the dot travels along, one per city it lands on: { a, b, c } in map units
   let fromHome = false;           // Atlas: the first journey starts in India
   let leaving = -1;               // the story whose pin is closing back into a dot
   let lastDot = "";               // the handover disc's scale, as last set
@@ -788,37 +788,40 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
       }
     }
 
-    // The string: the dot zips from the last city to the next along a lifted arc, its trail
+    // The strings: the dot zips from the last city to the next along a lifted arc, its trail
     // fading behind it; on landing the trail runs into the city and the pin takes the dot over.
-    if (arc && live) {
+    // When the next story has two cities, two strings leave together, one to each.
+    if (arcs.length && live) {
       const flying = fly && now >= fly.t0;
       const ft = flying ? clamp01((now - fly.t0) / fly.dur) : 1;
       const head = flying ? glide(ft) : 1;
       const tail = fly ? (flying ? Math.max(0, head - 0.45) : 0) : 0.55 + 0.45 * easeOut(clamp01((now - landedAt) / 380));
       if (fly && !flying) { /* holding: nothing yet */ }
       else if (tail < 1) {
-        const N = 64, pts = [];
-        for (let s2 = 0; s2 <= N; s2++) {
-          const u = tail + ((head - tail) * s2) / N, w = 1 - u;
-          pts.push(P(w * w * arc.a[0] + 2 * w * u * arc.c[0] + u * u * arc.b[0], w * w * arc.a[1] + 2 * w * u * arc.c[1] + u * u * arc.b[1]));
-        }
-        const [tx, ty] = pts[0], [ex, ey] = pts[N];
-        const ink = ctx.createLinearGradient(tx, ty, ex, ey);
-        ink.addColorStop(0, rgba(INK, 0)); ink.addColorStop(0.45, rgba(INK, 0.22)); ink.addColorStop(1, rgba(INK, 0.9));
-        ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = 2; ctx.strokeStyle = ink;
-        ctx.beginPath(); ctx.moveTo(tx, ty);
-        for (let s2 = 1; s2 <= N; s2++) ctx.lineTo(pts[s2][0], pts[s2][1]);
-        ctx.stroke();
-        if (flying) {
-          const [hx, hy] = pts[N];
-          const gr = DOT * 3;
-          const glow = ctx.createRadialGradient(hx, hy, 0, hx, hy, gr);
-          glow.addColorStop(0, rgba(INK, 0.4)); glow.addColorStop(1, rgba(INK, 0));
-          ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(hx, hy, gr, 0, 6.2832); ctx.fill();
-          ctx.fillStyle = INKS; ctx.beginPath(); ctx.arc(hx, hy, DOT, 0, 6.2832); ctx.fill();
+        for (const arc of arcs) {
+          const N = 64, pts = [];
+          for (let s2 = 0; s2 <= N; s2++) {
+            const u = tail + ((head - tail) * s2) / N, w = 1 - u;
+            pts.push(P(w * w * arc.a[0] + 2 * w * u * arc.c[0] + u * u * arc.b[0], w * w * arc.a[1] + 2 * w * u * arc.c[1] + u * u * arc.b[1]));
+          }
+          const [tx, ty] = pts[0], [ex, ey] = pts[N];
+          const ink = ctx.createLinearGradient(tx, ty, ex, ey);
+          ink.addColorStop(0, rgba(INK, 0)); ink.addColorStop(0.45, rgba(INK, 0.22)); ink.addColorStop(1, rgba(INK, 0.9));
+          ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = 2; ctx.strokeStyle = ink;
+          ctx.beginPath(); ctx.moveTo(tx, ty);
+          for (let s2 = 1; s2 <= N; s2++) ctx.lineTo(pts[s2][0], pts[s2][1]);
+          ctx.stroke();
+          if (flying) {
+            const [hx, hy] = pts[N];
+            const gr = DOT * 3;
+            const glow = ctx.createRadialGradient(hx, hy, 0, hx, hy, gr);
+            glow.addColorStop(0, rgba(INK, 0.4)); glow.addColorStop(1, rgba(INK, 0));
+            ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(hx, hy, gr, 0, 6.2832); ctx.fill();
+            ctx.fillStyle = INKS; ctx.beginPath(); ctx.arc(hx, hy, DOT, 0, 6.2832); ctx.fill();
+          }
         }
         rippling = true;
-      } else arc = null;
+      } else arcs = [];
     }
 
     // The closing pin keeps following the map until it has become a dot.
@@ -870,23 +873,16 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     };
     // Only a pin that has landed closes into a dot and travels; an interrupted flight just turns.
     const settled = story >= 0 && !fly && !reduce.matches;
-    arc = null;
-    if (settled) {
-      // The string runs between the nearest pair of pins, lifted towards the north.
-      let best = null, bd = Infinity;
-      const fromPins = SHAPES[story].pins;
-      const toPins = SHAPES[i].pins;
-      fromPins.forEach((a) => toPins.forEach((b) => {
-        const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d < bd) { bd = d; best = [a, b]; }
-      }));
-      arc = lift(best[0], best[1]);
-    }
+    arcs = [];
+    // One string to each city of the next story, from the nearest city of this one (so one dot
+    // flying to a story with two universities splits into two strings), lifted towards the north.
+    const nearest = (from, b) => from.reduce((x, y) => (Math.hypot(y[0] - b[0], y[1] - b[1]) < Math.hypot(x[0] - b[0], x[1] - b[1]) ? y : x));
+    if (settled) arcs = SHAPES[i].pins.map((b) => lift(nearest(SHAPES[story].pins, b), b));
     // Atlas: the journey starts in India. The map opens on it, then the dot flies from there to
     // the first student's city on the string.
     fromHome = false;
     if (ATLAS && story < 0 && !reduce.matches) {
-      const b = SHAPES[i].pins.reduce((x, y) => (Math.hypot(y[0] - HOME[0], y[1] - HOME[1]) < Math.hypot(x[0] - HOME[0], x[1] - HOME[1]) ? y : x));
-      arc = lift(HOME, b);
+      arcs = SHAPES[i].pins.map((b) => lift(HOME, b));
       view = [HOME[0], HOME[1], 0.16];
       fromHome = true;
     }
