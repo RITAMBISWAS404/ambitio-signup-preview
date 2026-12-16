@@ -556,7 +556,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
       // dot lands, and drained back into it when the story moves on.
       country(m, sh, R, Rmax, moving, alpha) {
         if (R <= 0.5) return;
-        const draw = FILLS[document.body.dataset.fill] || FILLS.glow;
+        const draw = FILLS[document.body.dataset.fill] || FILLS.dots;
         fit(fx); fxc.setTransform(1, 0, 0, 1, 0, 0); fxc.clearRect(0, 0, fx.width, fx.height);
         fxc.setTransform(dpr, 0, 0, dpr, 0, 0);
         draw(fxc, m, sh, Rmax);
@@ -609,6 +609,33 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
   };
 
   const FILLS = {
+    // Dots (the default): a fine screen of red dots fixed to the map. They never move; they
+    // breathe. Every 4.2s each dot swells and darkens a little and settles again, the wave
+    // starting at the city and reaching the borders a beat later. Strongest near the city.
+    // Drawn in 8 shades, so a frame is 8 fills however many dots there are.
+    dots(c, m, sh, Rmax) {
+      const pins = sh.pins.map(([x, y]) => m.P(x, y));
+      const gap = 7, [bx0, by0, bx1, by1] = boxPx(m, sh);
+      const ox = ((m.px(0) % gap) + gap) % gap, oy = ((m.py(0) % gap) + gap) % gap;
+      const x0 = Math.max(0, bx0) - gap, x1 = Math.min(W, bx1) + gap, y0 = Math.max(0, by0) - gap, y1 = Math.min(H, by1) + gap;
+      const t = reduce.matches ? 0.25 : performance.now() / 4200;
+      const N = 8, shades = Array.from({ length: N }, () => new Path2D());
+      for (let y = Math.floor((y0 - oy) / gap) * gap + oy; y < y1; y += gap) {
+        for (let x = Math.floor((x0 - ox) / gap) * gap + ox; x < x1; x += gap) {
+          let d = Infinity; for (const [px, py] of pins) d = Math.min(d, Math.hypot(x - px, y - py));
+          const near = Math.max(0, 1 - d / (Rmax * 1.15));
+          const breath = 0.5 + 0.5 * Math.sin((t - d / 520) * 6.2832);
+          const k = Math.min(N - 1, Math.round((0.35 + 0.4 * near + 0.25 * breath * (0.5 + 0.5 * near)) * (N - 1)));
+          const r = 0.7 + 0.55 * (k / (N - 1));
+          shades[k].moveTo(x + r, y); shades[k].arc(x, y, r, 0, 6.2832);
+        }
+      }
+      clipIn(c, m, sh);
+      c.fillStyle = rgba(RED, 0.025); c.fillRect(0, 0, W, H);
+      shades.forEach((path, k) => { c.fillStyle = rgba(RED, 0.12 + 0.4 * (k / (N - 1))); c.fill(path); });
+      c.restore();
+      edge(c, m, sh, rgba(RED, 0.24), 1);
+    },
     // Lift: the country rises off the page like a sheet of paper. A soft shadow under it, a warm
     // light at its foot (as on the dashboard's profile card), light along its edge, a fine red line.
     lift(c, m, sh) {

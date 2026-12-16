@@ -57,7 +57,7 @@ const COUNTRIES = [
   ["us", "USA"], ["gb", "UK"], ["ca", "Canada"], ["au", "Australia"], ["ie", "Ireland"], ["de", "Germany"], ["fr", "France"],
   ["nl", "Netherlands"], ["ch", "Switzerland"], ["it", "Italy"], ["se", "Sweden"], ["nz", "New Zealand"], ["sg", "Singapore"],
 ];
-const FEATURED_COUNTRIES = 7;
+const FEATURED_COUNTRIES = 9;   // three full rows of the 3-column grid
 const FIELDS = [
   "Engineering", "Computer Science", "Data Science & AI", "Design", "Life Sciences", "Arts & Humanities",
   "Business & Management", "Economics", "Law", "Medicine & Health", "Social Sciences", "Environmental Science",
@@ -117,12 +117,14 @@ const button = (label, { arrow = true, tone = "dark", type = "submit", attrs = "
     <span class="ds-btn__face">${arrow ? `<span class="ds-arrow-label">${label}${I.arrowRight}</span>` : `<span>${label}</span>`}</span>
   </button>`;
 
+// Back and the main button share one row, as in the mobile app (Figma "Onboarding"): a small
+// square white button with an arrow, and the dark button taking the rest of the width.
 // The hover arrow only on buttons that move on or open something, never on Send or Finish.
-const actions = (label, { back = true, extra = "", arrow = !/^(Send|Finish)/.test(label) } = {}) => `
+const back = `<button class="ds-btn ds-btn--white ds-btn--48 flow__back" type="button" data-back aria-label="Back"><span class="ds-btn__face">${I.arrowLeft}</span></button>`;
+const actions = (label, { back: hasBack = true, extra = "", arrow = !/^(Send|Finish)/.test(label) } = {}) => `
   <div class="flow__actions">
-    ${button(label, { arrow })}
+    <div class="flow__nav">${hasBack ? back : ""}${button(label, { arrow })}</div>
     ${extra}
-    ${back ? `<button class="ds-link flow__back" type="button" data-back>${I.arrowLeft}<span>Back</span></button>` : ""}
   </div>`;
 
 const field = ({ id, type = "text", placeholder, value = "", auto = "", mode = "", label, lead = "" }) => `
@@ -132,7 +134,7 @@ const field = ({ id, type = "text", placeholder, value = "", auto = "", mode = "
   </div>`;
 
 const chip = (value, label, { on = false, multi = false, lead = "" } = {}) => `
-  <button class="ds-chip${on ? " is-on" : ""}" type="button" role="${multi ? "checkbox" : "radio"}" aria-checked="${on}" data-value="${esc(value)}">${lead}<span>${esc(label)}</span></button>`;
+  <button class="ds-chip flow__tile${on ? " is-on" : ""}" type="button" role="${multi ? "checkbox" : "radio"}" aria-checked="${on}" data-value="${esc(value)}">${lead}<span>${esc(label)}</span></button>`;
 
 const search = (placeholder) => `
   <div class="ds-field flow__search">
@@ -253,7 +255,7 @@ const SCREENS = {
     html: () => `
       ${head("name", "What should we call you?", "This helps us personalise your experience.")}
       <div class="flow__body">${field({ id: "name", placeholder: "Your first name", auto: "given-name", label: "First name", value: state.name })}</div>
-      ${actions("Continue")}`,
+      ${actions("Next")}`,
     wire(form) {
       const box = form.querySelector("[data-field]"), input = box.querySelector("input");
       input.addEventListener("input", () => clearError(box));
@@ -270,7 +272,7 @@ const SCREENS = {
     html: () => `
       ${head("email", `What’s your email${firstName() ? `, ${esc(firstName())}` : ""}?`, "We’ll use it for your account and updates.")}
       <div class="flow__body">${field({ id: "email", type: "email", mode: "email", placeholder: "you@example.com", auto: "email", label: "Email address", value: state.email })}</div>
-      ${actions("Continue")}`,
+      ${actions("Next")}`,
     wire(form) {
       const box = form.querySelector("[data-field]"), input = box.querySelector("input");
       input.addEventListener("input", () => clearError(box));
@@ -287,7 +289,7 @@ const SCREENS = {
     html: () => `
       ${head("degree", "Which degree are you planning?", "We’ll shape Ambitio around it.")}
       <div class="flow__body"><div class="flow__chips" role="radiogroup" aria-label="Intended degree">${DEGREES.map((d) => chip(d, d, { on: state.degree === d })).join("")}</div></div>
-      ${actions("Continue")}`,
+      ${actions("Next")}`,
     wire: (form, ready) => single(form, ready, "degree"),
   },
 
@@ -296,10 +298,10 @@ const SCREENS = {
       ${head("countries", "Where do you want to study?", `Pick up to ${MAX_COUNTRIES} countries.`)}
       <div class="flow__body">
         ${search("Search countries")}
-        <div class="flow__chips flow__chips--wide" role="group" aria-label="Countries" data-chips></div>
+        <div class="flow__chips flow__chips--countries" role="group" aria-label="Countries" data-chips></div>
         <p class="flow__note" data-count aria-live="polite"></p>
       </div>
-      ${actions("Continue")}`,
+      ${actions("Next")}`,
     wire(form, ready) {
       const list = form.querySelector("[data-chips]"), count = form.querySelector("[data-count]");
       const paint = (q = "") => {
@@ -337,9 +339,9 @@ const SCREENS = {
       ${head("field", state.degree === "PhD" ? "What’s your research area?" : "What do you want to study?", "Choose a broad field for now. You can narrow it later.")}
       <div class="flow__body">
         ${search("Search fields")}
-        <div class="flow__chips flow__chips--wide" role="radiogroup" aria-label="Field of study" data-chips></div>
+        <div class="flow__chips" role="radiogroup" aria-label="Field of study" data-chips></div>
       </div>
-      ${actions("Continue")}`,
+      ${actions("Next")}`,
     wire(form, ready) {
       const list = form.querySelector("[data-chips]");
       const paint = (q = "") => {
@@ -372,14 +374,15 @@ const SCREENS = {
   // students' universities in a small carousel, and what the person's own chances would be,
   // locked until the profile is complete. Optional: "Continue to dashboard" skips it.
   invite: {
-    // Four directions for this screen, picked in the prototype bar (body[data-invite]). None has
-    // its own dots: the signup's progress bar and the map's pager are enough on one screen.
+    // Five directions for this screen, picked in the prototype settings (body[data-invite]). None
+    // has its own dots: the signup's progress bar and the map's pager are enough on one screen.
+    //   stack      (default) three matched universities, each its own card, laid over one another
     //   cards      the Figma carousel: the best match in front, two more peeking behind
     //   shortlist  three matched universities in a list, each with the person's chances locked
     //   unlock     the profile at 40%, and what finishing it unlocks
     //   spotlight  one best match, large, with a row of where else students like them got in
     html: () => {
-      const look = document.body.dataset.invite || "cards";
+      const look = document.body.dataset.invite || "stack";
       const score = (x) => (state.countries.includes(x.country) ? 2 : 0) + (x.degree === state.degree ? 1 : 0);
       const ranked = ADMITS.slice().sort((x, y) => score(y) - score(x));
       const withPhoto = ranked.filter((x) => x.photo);
@@ -392,6 +395,20 @@ const SCREENS = {
           <a class="ds-btn ds-btn--dark ds-btn--48 ds-btn--block" href="flow-dashboard.html?next=profile"><span class="ds-btn__face"><span class="ds-arrow-label">Complete profile${I.arrowRight}</span></span></a>
           <a class="ds-btn ds-btn--white ds-btn--48 ds-btn--block" href="flow-dashboard.html"><span class="ds-btn__face"><span>Continue to dashboard</span></span></a>
         </div>`;
+
+      // Stack: the Shortlist's three rows, each lifted into its own card. They overlap a little and
+      // sit slightly off true, like cards laid on a table, then settle when pointed at.
+      if (look === "stack") return `
+        ${words()}
+        <ol class="stack" aria-label="Universities students like you got into">
+          ${ranked.slice(0, 3).map((x, i) => `
+            <li class="stack__card ds-card" style="--i:${i}">
+              <span class="match__logo"><img src="${x.logo}" alt=""></span>
+              <span class="match__text"><b>${esc(x.uni)}</b><span>${esc(x.student)} got in, ${esc(x.degree)}</span></span>
+              <span class="match__chance"><span>Your chances</span>${locked}</span>
+            </li>`).join("")}
+        </ol>
+        ${buttons}`;
 
       if (look === "shortlist") return `
         ${words()}
@@ -525,6 +542,18 @@ function single(form, ready, key) {
 // The prototype bar's "got in" versions: draw this screen again in the one picked.
 addEventListener("proto:invite", () => { if (first === "invite") render("invite"); });
 
+// ---------- Phones: no map, a soft warm glow at the foot that shifts a little on every step ----------
+// Each light drifts to a new place worked out from the step number, so Back returns it exactly.
+const glow = document.querySelector("[data-glow]");
+function moveGlow(k) {
+  glow?.querySelectorAll("i").forEach((b, j) => {
+    const a = k * 0.9 + j * 2.1;
+    b.style.setProperty("--x", `${(Math.sin(a) * 8).toFixed(2)}vw`);
+    b.style.setProperty("--y", `${(Math.cos(a * 1.3) * 5).toFixed(2)}vw`);
+    b.style.setProperty("--s", (1 + Math.sin(a * 0.7) * 0.08).toFixed(3));
+  });
+}
+
 // ---------- Rendering ----------
 let first = null;   // the step on screen
 let byKeys = false; // the last action came from the keyboard
@@ -538,6 +567,7 @@ function render(id, dir = 1) {
   document.title = `Ambitio · ${{ phone: "Create your account", otp: "Verify your number", name: "Your name", email: "Your email", degree: "Your degree", countries: "Where to study", field: "What to study", intake: "When to start", invite: "You’re all set" }[screen]}`;
 
   setProgress(screen);
+  moveGlow(ORDER.indexOf(screen));
   const column = host.parentElement, before = column.getBoundingClientRect().top;   // for the glide below
   // The old step leaves fast (160ms) while the new one arrives from the direction of travel:
   // forward comes in from the right, Back from the left, so the path in is the path out.

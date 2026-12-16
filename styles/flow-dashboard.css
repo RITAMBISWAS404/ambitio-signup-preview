@@ -1,8 +1,9 @@
 /* A new student's dashboard (flow-dashboard.html), in two views.
    Ours: the live student dashboard's shell and sections (272px sidebar on the grey ground, one
-   white panel, a 60px "Home" header, a growing left column and a 360px right one) on the Ambitio
-   design system (styles/ds.css): even sizes, corners from the scale, raised buttons, the system's
-   shadows and empty state.
+   white panel, a 60px "Home" header, a growing left column and a 360px right one) and its sections
+   (a short banner with one button, programs, supervisors or success stories, the journey, a
+   guidance card) on the Ambitio design system (styles/ds.css): even sizes, corners from the
+   scale, raised buttons, the system's shadows.
    Live today (body.is-live): the live dashboard as it is, rebuilt from its code with its own values
    (37px menu rows, flat 36px buttons, its shadows), for comparison. Those rules are marked "live". */
 
@@ -108,13 +109,11 @@
 }
 @media (hover: hover) { .head__pill:hover { background: var(--grey-50); } }
 .head__pill:active { transform: scale(0.97); }
-.ring { width: 14px; height: 14px; flex: none; border-radius: 50%; background: conic-gradient(var(--red-500) calc(var(--p) * 1%), var(--grey-200) 0); -webkit-mask: radial-gradient(circle, transparent 4px, #000 4.5px); mask: radial-gradient(circle, transparent 4px, #000 4.5px); }
 .head__bell { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--grey-200); border-radius: 50%; background: var(--white); color: var(--fg-primary); cursor: pointer; transition: background-color 150ms ease-out; }
 .head__bell svg { width: 18px; height: 18px; }
 @media (hover: hover) { .head__bell:hover { background: var(--grey-50); } }
 .head__bell:active { transform: scale(0.94); }
 .head__avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--red-50); color: var(--red-500); font-size: 14px; line-height: 20px; font-weight: 500; }
-.head__btn .ds-btn__face { gap: 8px; }
 .head__icon { width: 32px; }
 .head__icon .ds-btn__face { padding: 0; }
 .head__icon .ds-btn__face svg { width: 16px; height: 16px; }
@@ -126,19 +125,12 @@
 .dash__body { padding: 20px; }
 .home { display: flex; align-items: flex-start; gap: 24px; }
 .home__main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 32px; }
+.home__side .ds-card { box-shadow: var(--shadow-card); }
 .home__side { flex: 0 0 360px; min-width: 0; position: sticky; top: 80px; }
 
-/* The profile card: the first thing on Home, carried on from the signup */
 /* Smoothed (G2) corners and the layers inside them: a colour layer is never given corners of its own.
    It is square, and the card it sits in shapes it, either by painting it as its own background or
    by clipping it. Two sets of corners never quite agree, and the gap shows as a light sliver. */
-
-/* The profile card. The glow is the dashboard's own (TimelineCardBG): a soft warm light rising from
-   the card's foot, at 60%. The card paints it, so it takes the card's exact corners. */
-.hero {
-  position: relative; isolation: isolate; padding: 20px; box-shadow: var(--shadow-card);
-  background: url("../assets/card-glow.svg") center / 100% 100% no-repeat, var(--white);
-}
 .hero__bg, .lv-pb .hero__bg {
   position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background:
@@ -147,35 +139,25 @@
     radial-gradient(240px 180px at 100% 110%, rgb(177 6 15 / 0.12), transparent 70%),
     linear-gradient(#fffafa, #fffafa);
 }
-.hero.is-focus { box-shadow: var(--shadow-card-hover); }
-.hero__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
-.hero__copy { min-width: 0; }
-.hero__hi { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; color: var(--grey-600); }
-.hero__hi svg { width: 18px; height: 18px; }
-.hero__title { margin: 0; max-width: 520px; text-wrap: balance; }
-.hero__accent { background: var(--gradient-brand); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.hero__text { margin: 8px 0 0; max-width: 560px; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--grey-500); text-wrap: pretty; }
-.hero__meter { margin-top: 24px; }
-.hero__meter-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
-.hero__meter-top b { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; }
-.hero__meter-top span { font-size: 12px; line-height: 18px; color: var(--grey-500); }
-.hero__meter .ds-bar > i { animation: dash-fill 900ms var(--ease-out) 300ms backwards; }
-@keyframes dash-fill { from { transform: translateX(-101%); } }
-.hero__steps { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
-.hero__step { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12px; line-height: 18px; color: var(--grey-500); }
-.hero__dot {
-  display: grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%;
-  border: 1px solid var(--grey-200); background: var(--white); font-size: 12px; line-height: 18px; font-variant-numeric: tabular-nums; color: var(--grey-500);
-}
-.hero__dot svg { width: 12px; height: 12px; }
-.hero__step.is-done { color: var(--fg-primary); }
-.hero__step.is-done .hero__dot { border-color: var(--black); background: var(--black); color: var(--white); }
-.hero__step.is-next { color: var(--fg-primary); font-weight: 500; }
-.hero__step.is-next .hero__dot { border-color: var(--black); color: var(--black); }
 
-/* A section: a heading over a dashed line, then its cards (as in the live dashboard) */
-.sec__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 12px; margin-bottom: 24px; }
-.sec__title { display: flex; align-items: center; gap: 8px; margin: 0; }
+/* The banner: one line on what to do, one on why, one button. The glow is the dashboard's own
+   (TimelineCardBG): a soft warm light rising from the card's foot. The card paints it, so it takes
+   the card's exact corners. */
+.banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 24px;
+  background: url("../assets/card-glow.svg") center / 100% 100% no-repeat, var(--white);
+  box-shadow: var(--shadow-card);
+}
+.banner.is-focus { box-shadow: var(--shadow-card-hover); }
+.banner__text { min-width: 0; }
+.banner__title { margin: 0; max-width: 560px; font-size: 20px; line-height: 28px; font-weight: 500; letter-spacing: -0.02em; text-wrap: balance; }
+.banner__accent { background: var(--gradient-brand); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.banner__sub { margin: 4px 0 0; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: pretty; }
+.banner__cta { flex: none; }
+
+/* A section: a heading with View all, then its cards (as in the live dashboard) */
+.sec__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.sec__title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; }
 .sec__title svg { width: 18px; height: 18px; flex: none; }
 .sec__all { display: inline-flex; align-items: center; gap: 4px; margin: -4px -8px; padding: 4px 8px; border-radius: calc(8px * var(--corner-scale)); font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--fg-secondary); text-decoration: none; white-space: nowrap; transition: color 150ms ease-out, background-color 150ms ease-out; }
 @supports (corner-shape: superellipse(2)) { .sec__all { corner-shape: superellipse(1.8); } }
@@ -197,56 +179,65 @@
 .admit__logos { display: flex; align-items: center; gap: 16px; min-width: 0; }
 .admit__logos img { height: 24px; width: auto; max-width: 112px; object-fit: contain; }
 
-/* The design system's empty state: three tilted cards drop in, 60ms apart */
-.empty { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 60px 20px; }
-.empty__cards { display: grid; gap: 16px; }
-.empty__card { display: flex; align-items: center; gap: 10px; width: 192px; height: 44px; padding: 8px; background: var(--white); box-shadow: var(--shadow-card); }
-.empty__card:nth-child(1) { rotate: -3deg; }
-.empty__card:nth-child(2) { rotate: 3deg; }
-.empty__icon { display: grid; place-items: center; flex: none; width: 32px; height: 32px; box-shadow: inset 0 0 0 1px var(--edge-default); }
-.empty__icon svg { width: 18px; height: 18px; }
-.empty__bars { flex: 1; display: grid; gap: 6px; }
-.empty__bars i { display: block; height: 8px; border-radius: 999px; background: var(--grey-300); opacity: 0.6; }
-.empty__bars i:last-child { width: 50%; }
-.empty__words { margin-top: 32px; max-width: 550px; animation: ds-fade 300ms ease-out 120ms backwards; }
-.empty__title { margin: 0; }
-.empty__text { margin: 12px 0 0; color: var(--fg-secondary); text-wrap: pretty; }
-.empty > .ds-btn { margin-top: 24px; }
+/* A program: the university's logo, the program and where it is; the fit stays locked */
+.prog { display: flex; align-items: center; gap: 12px; padding: 16px; color: inherit; text-decoration: none; }
+.prog__logo { display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 6px; border-radius: calc(12px * var(--corner-scale)); box-shadow: inset 0 0 0 1px var(--edge-default); background: var(--white); }
+.prog__logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.prog__text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.prog__text b { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; }
+.prog__text span, .prog__fit > span { font-size: 12px; line-height: 18px; color: var(--fg-secondary); }
+.prog__fit { display: grid; justify-items: end; gap: 2px; flex: none; }
+@supports (corner-shape: superellipse(2)) { .prog__logo { corner-shape: superellipse(1.8); } }
 
-/* Scholarships: locked until the profile is complete */
-.lockrow { display: flex; align-items: center; gap: 16px; }
-.lockrow__icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; box-shadow: inset 0 0 0 1px var(--edge-default); color: var(--grey-500); }
-.lockrow__icon svg { width: 20px; height: 20px; }
-.lockrow__text { flex: 1; min-width: 0; display: grid; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; }
-.lockrow__text b { font-weight: 500; }
-.lockrow__text span { color: var(--grey-500); }
-.lockrow .ds-link { white-space: nowrap; }
+/* Locked: a short grey bar and a lock, as on the signup's "got in" screen */
+.locked { display: inline-flex; align-items: center; gap: 6px; color: var(--fg-faint); }
+.locked i { display: block; width: 44px; height: 8px; border-radius: 999px; background: var(--grey-200); }
+.locked svg { width: 14px; height: 14px; flex: none; }
 
-/* The timeline: where the student is, and what comes next (no dates until there is a plan) */
-.tl { padding: 20px 0 0; }
-.tl__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 20px; padding-bottom: 12px; }
-.tl__title { margin: 0; font-size: 18px; line-height: 28px; font-weight: 500; letter-spacing: -0.02em; }
-.tl__facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 24px 20px 0; }
-.tl__facts div { min-width: 0; padding: 16px; background: var(--surface-tile); }
-.tl__facts dt { font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--fg-secondary); }
-.tl__facts dd { margin: 4px 0 0; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; overflow-wrap: anywhere; }
-.tl__steps { list-style: none; margin: 24px 20px 0; padding: 0; display: grid; gap: 24px; }
-.tl__step { position: relative; display: flex; align-items: center; gap: 12px; }
-.tl__step + .tl__step::before { content: ""; position: absolute; left: 20px; bottom: 100%; width: 1px; height: 24px; background: repeating-linear-gradient(to bottom, var(--grey-200) 0, var(--grey-200) 8px, transparent 8px, transparent 12px); }
-.tl__icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: calc(10px * var(--corner-scale)); border: 1px solid var(--grey-200); background: var(--white); color: var(--grey-400); }
-@supports (corner-shape: superellipse(2)) { .tl__icon { corner-shape: superellipse(1.8); } }
-.tl__icon svg { width: 20px; height: 20px; }
-.tl__text { flex: 1; min-width: 0; display: grid; }
-.tl__text b { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; }
-.tl__text span { font-size: 12px; line-height: 18px; color: var(--grey-500); }
-.tl__step:not(.is-now) .tl__text b { color: var(--grey-600); }
-.tl__step.is-now .tl__icon { border-color: var(--black); color: var(--black); }
-.tl__foot {
-  margin: 24px 20px 0; padding: 20px 0;
-  background: repeating-linear-gradient(to right, var(--grey-200) 0, var(--grey-200) 8px, transparent 8px, transparent 12px) top left / 100% 1px no-repeat;
+/* Supervisors: a table, as in the live dashboard */
+.sup { padding: 4px 20px; overflow-x: auto; }
+.sup__table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; }
+.sup__table th { padding: 12px 16px 12px 0; font-size: 12px; line-height: 18px; font-weight: 400; letter-spacing: 0; color: var(--fg-secondary); white-space: nowrap; }
+.sup__table td { padding: 12px 16px 12px 0; vertical-align: middle; }
+.sup__table th:last-child, .sup__table td:last-child { padding-right: 0; }
+.sup__table tbody tr { background-image: repeating-linear-gradient(to right, var(--grey-200) 0, var(--grey-200) 8px, transparent 8px, transparent 12px); background-size: 100% 1px; background-repeat: no-repeat; background-position: top left; }
+.sup__who { display: flex; align-items: center; gap: 12px; }
+.sup__who > span:last-child { display: grid; }
+.sup__who b { font-weight: 500; white-space: nowrap; }
+.sup__who b + span { font-size: 12px; line-height: 18px; color: var(--fg-secondary); }
+
+/* The journey: six stages on one dashed line, the first one now */
+.jr { padding: 20px; }
+.jr__title { margin: 0 0 20px; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; }
+.jr__steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }
+.jr__step { position: relative; display: flex; align-items: flex-start; gap: 12px; }
+.jr__step + .jr__step::before { content: ""; position: absolute; left: 11.5px; bottom: calc(100% + 2px); width: 1px; height: 16px; background: repeating-linear-gradient(to bottom, var(--grey-200) 0, var(--grey-200) 4px, transparent 4px, transparent 6px); }
+.jr__dot { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--grey-200); background: var(--white); font-size: 12px; line-height: 18px; font-variant-numeric: tabular-nums; color: var(--grey-500); }
+.jr__text { min-width: 0; display: grid; padding-top: 2px; }
+.jr__text b { font-size: 14px; line-height: 20px; font-weight: 400; letter-spacing: -0.01em; color: var(--grey-600); }
+.jr__text span { font-size: 12px; line-height: 18px; color: var(--fg-secondary); }
+.jr__step.is-now .jr__dot { border-color: var(--black); background: var(--black); color: var(--white); }
+.jr__step.is-now .jr__text b { font-weight: 500; color: var(--fg-primary); }
+
+/* Guidance: talk to an expert */
+.help { margin-top: 16px; padding: 20px; }
+.help__icon { display: grid; place-items: center; width: 40px; height: 40px; box-shadow: inset 0 0 0 1px var(--edge-default); color: var(--fg-primary); }
+.help__icon svg { width: 20px; height: 20px; }
+.help__title { margin: 16px 0 0; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; }
+.help__text { margin: 4px 0 16px; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: pretty; }
+
+/* The support button, floating at the bottom right as in the live dashboard */
+.help-fab {
+  position: fixed; right: 24px; bottom: 24px; z-index: 30;
+  display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+  background-image: var(--gradient-dark-button); color: var(--white);
+  box-shadow: 0 4px 0 0 var(--black), 0 8px 20px -6px rgb(33 33 33 / 0.4);
+  transition: transform 160ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
 }
-.tl__foot-title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; text-wrap: balance; }
-.tl__foot-text { margin: 4px 0 16px; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--grey-500); }
+.help-fab svg { width: 22px; height: 22px; }
+@media (hover: hover) { .help-fab:hover { transform: translateY(-1px); } }
+.help-fab:active { transform: translateY(2px) scale(0.97); }
 
 /* ---------- Phones (ours): the tab bar, one column ---------- */
 .dash__tabs { display: none; }
@@ -357,14 +348,14 @@
 /* ---------- Smaller screens ---------- */
 @media (max-width: 1180px) {
   .home__side { flex-basis: 320px; }
-  .hero__steps { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 12px; }
   .sec__grid, .lv-sec__grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 960px) {
   .dash__app { grid-template-columns: minmax(0, 1fr); }
   .dash__side { display: none; }
   .dash__panel, .is-live .dash__panel { margin: 0; height: auto; min-height: 100dvh; overflow: visible; border-radius: 0; box-shadow: none; }
-  .dash:not(.is-live) .dash__panel { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+  .dash:not(.is-live) .dash__panel { padding-bottom: calc(144px + env(safe-area-inset-bottom)); }   /* clear of the tab bar and the floating buttons */
+  .help-fab { bottom: calc(80px + env(safe-area-inset-bottom)); }   /* above the tab bar */
   .head__mark { display: inline-flex; }
   .dash:not(.is-live) .head__title { display: none; }
   .home { flex-direction: column; }
@@ -392,19 +383,20 @@
   .sec__all { position: relative; }
   .sec__all::after { content: ""; position: absolute; inset: -8px -4px; }
   .initials { width: 44px; height: 44px; border-radius: calc(12px * var(--corner-scale)); font-size: 14px; line-height: 20px; }
-  .hero { padding: 20px; }
-  .hero__top { flex-direction: column; gap: 16px; }
-  .hero__cta { width: 100%; height: 44px; }
-  .hero__cta .ds-btn__face { padding: 0 32px; font-size: 16px; line-height: 24px; font-weight: 500; border-radius: calc(12px * var(--corner-scale)); }
-  .hero__text { font-size: 14px; line-height: 20px; }
-  .hero__steps { grid-template-columns: 1fr 1fr; }
-  .lockrow { flex-wrap: wrap; }
-  .lockrow .ds-link { margin-left: 56px; }
-  .tl__foot .ds-btn { height: 44px; }
-  .tl__foot .ds-btn__face { padding: 0 32px; font-size: 16px; line-height: 24px; font-weight: 500; border-radius: calc(12px * var(--corner-scale)); }
-  .empty { padding: 40px 16px; }
-  .tl { padding-top: 16px; }
-  .tl__head, .tl__facts, .tl__steps, .tl__foot { margin-left: 16px; margin-right: 16px; }
+  .banner { flex-direction: column; align-items: stretch; gap: 16px; padding: 20px; }
+  .banner__title { font-size: 18px; line-height: 28px; }
+  .banner__cta, .help .ds-btn { height: 44px; }
+  .banner__cta .ds-btn__face, .help .ds-btn__face { padding: 0 32px; font-size: 16px; line-height: 24px; font-weight: 500; border-radius: calc(12px * var(--corner-scale)); }
+  .prog__fit > span:first-child { display: none; }
+  .jr, .help { padding: 16px; }
+  /* The table becomes a list: who, and their focus */
+  .sup { padding: 4px 16px; }
+  .sup__table thead, .sup__table td:nth-child(n+3) { display: none; }
+  .sup__table tr { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px 0; }
+  .sup__table tbody tr:first-child { background-image: none; }
+  .sup__table td { padding: 0; }
+  .sup__table td:nth-child(2) { padding-left: 56px; }
+  .help-fab { right: 16px; }
   /* The live dashboard shows a "Best Viewed on Desktop" screen on phones */
   .is-live .dash__blocker:not([hidden]) {
     position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
@@ -416,7 +408,6 @@
   .blocker__text { margin: 0; max-width: 320px; font-size: 16px; line-height: 24px; color: #696969; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero__meter .ds-bar > i { animation: none; }
-  .sec__all { transition: none; }
-  .empty__words { animation: ds-fade 200ms ease backwards; }
+  .sec__all, .help-fab { transition: none; }
+  .help-fab:active { transform: none; }
 }

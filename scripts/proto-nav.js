@@ -1,25 +1,52 @@
-// Prototype controls, for the team only: a floating bar to step through every screen of the flow,
-// try the maps and fill sample answers. Not part of the product. Hidden inside the preview cards.
-// Load it before map-outline.js: it picks the map style before the map starts.
+// Prototype settings, for the team only: a small floating button at the bottom left opens one
+// panel with every switch in the prototype, each one labelled, with a line on what it does.
+// Not part of the product. Hidden inside the preview cards (iframes).
+// Load it before map-outline.js: it picks the map style and the country fill before the map starts.
 
 const MAP_KEY = "ambitio-proto-map";
 const LOGOS_KEY = "ambitio-proto-logos";
 const LAYOUT_KEY = "ambitio-proto-layout";
 const INVITE_KEY = "ambitio-proto-invite";
 const FILL_KEY = "ambitio-proto-fill";
-const FILLS = [["lift", "Lift", "The country rises off the map like paper, with a warm light at its foot"], ["glow", "Glow", "The brand's warm red and amber light inside the country"], ["contour", "Contour", "Fine rings drifting out from the city"], ["halftone", "Halftone", "Print dots, largest at the city"]];
-const INVITES = [["cards", "Cards", "The Figma carousel, without dots"], ["shortlist", "Shortlist", "Three matched universities, chances locked"], ["unlock", "Unlock", "The profile at 40% and what finishing it opens"], ["spotlight", "Spotlight", "One best match, large"]];
-const LAYOUTS = [["centred", "Centred", "Each step in the middle; the column glides between steps"], ["steady", "Steady", "The question stays on one line; the step grows down"], ["anchored", "Anchored", "The main button held at the foot, as in the mobile app"]];
 const FLOW_KEY = "ambitio-flow";
+
+// [id, name, what it does]
+const LAYOUTS = [
+  ["centred", "Centred", "Each step sits in the middle. The column glides when a step is taller or shorter."],
+  ["steady", "Steady", "The question stays on one line. Longer steps grow downwards, so nothing moves."],
+  ["anchored", "Anchored", "The question in the middle, the buttons held at the foot, as in the mobile app."],
+];
+const INVITES = [
+  ["stack", "Stack", "Three matches, each its own card, laid over one another."],
+  ["shortlist", "Shortlist", "Three matches in one card, chances locked."],
+  ["cards", "Cards", "The Figma carousel: the best match in front, two peeking behind."],
+  ["unlock", "Unlock", "The profile at 40%, and what finishing it opens."],
+  ["spotlight", "Spotlight", "One best match, large, with where else students got in."],
+];
 const MAPS = [
-  ["atlas", "Atlas", "New, from the success page"],
-  ["redprint", "Blueprint", "Hatched country on a grid"],
-  ["globe", "Globe", "Dotted globe"],
+  ["atlas", "Atlas", "White countries on a soft grey sea, routes from India."],
+  ["redprint", "Blueprint", "A hatched country on a fine grid."],
+  ["globe", "Globe", "A dotted globe that turns to each city."],
+];
+const FILLS = [
+  ["dots", "Dots", "Fine dots that stay still and breathe softly, outwards from the city."],
+  ["glow", "Glow", "The brand's warm red and amber light inside the country."],
+  ["lift", "Lift", "The country rises off the map like paper."],
+  ["contour", "Contour", "Fine rings drifting out from the city."],
+  ["halftone", "Halftone", "Print dots, largest at the city."],
+];
+const LOGOS = [
+  ["card", "In the cards", "Each university's logo sits in its story card."],
+  ["map", "On the map", "The logos move from the cards onto the map."],
+];
+const VIEWS = [
+  ["ours", "Ours", "The live dashboard's structure on our design system."],
+  ["live", "GitHub version", "The dashboard as the older GitHub code builds it."],
 ];
 const STEPS = [
   ["phone", "Phone"], ["otp", "Code"], ["name", "Name"], ["email", "Email"], ["degree", "Degree"],
-  ["countries", "Countries"], ["field", "Field"], ["intake", "Intake"], ["invite", "Complete profile"],
-  ["dash", "Dashboard"], ["dash-profile", "Dashboard, profile"],
+  ["countries", "Countries"], ["field", "Field"], ["intake", "Intake"], ["invite", "Got in"],
+  ["dash", "Dashboard"], ["dash-profile", "Dashboard, from Complete profile"],
 ];
 const SAMPLES = {
   masters: { phone: "9876543210", name: "Aarav", email: "aarav@example.com", degree: "Master’s", countries: ["us", "gb", "de"], field: "Computer Science", intake: "Fall 2027" },
@@ -30,6 +57,13 @@ const SAMPLES = {
 const params = new URLSearchParams(location.search);
 const store = (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch {} };
 const read = (k) => { try { return sessionStorage.getItem(k); } catch { return null; } };
+const pick = (list, key, param, fallback) => {
+  let v = params.get(param) || read(key);
+  if (!list.some(([id]) => id === v)) v = fallback;
+  store(key, v);
+  return v;
+};
+const setParam = (k, v) => { const u = new URL(location.href); u.searchParams.set(k, v); history.replaceState(history.state, "", u); };
 
 // ---------- The map style: ?map= first, then the last one picked ----------
 const panel = document.querySelector("[data-map-stories]");
@@ -43,174 +77,179 @@ if (panel && map) {
 }
 const mapNow = panel ? panel.dataset.mapStyle : map || "atlas";
 
-// ---------- How the signup column sits in its half (flow.html only) ----------
+// ---------- Everything else the panel switches ----------
 const flowPage = !!document.querySelector("[data-flow]");
-let layout = params.get("layout") || read(LAYOUT_KEY);
-if (!LAYOUTS.some(([id]) => id === layout)) layout = "centred";
-store(LAYOUT_KEY, layout);
-if (flowPage) document.body.dataset.layout = layout;
-// The "got in" screen's four versions (shown in the bar only on that screen)
-let invite = params.get("got") || read(INVITE_KEY);
-if (!INVITES.some(([id]) => id === invite)) invite = "cards";
-store(INVITE_KEY, invite);
-if (flowPage) document.body.dataset.invite = invite;
-// How the visited country is filled on the Atlas map
-let fillLook = params.get("fill") || read(FILL_KEY);
-if (!FILLS.some(([id]) => id === fillLook)) fillLook = "glow";
-store(FILL_KEY, fillLook);
-document.body.dataset.fill = fillLook;
-
-// ---------- Where the university logos go: in the story cards (A) or on the map (B) ----------
-let logos = params.get("logos") || read(LOGOS_KEY);
-if (!["card", "map"].includes(logos)) logos = "card";
-store(LOGOS_KEY, logos);
+const state = {
+  layout: pick(LAYOUTS, LAYOUT_KEY, "layout", "centred"),
+  invite: pick(INVITES, INVITE_KEY, "got", "stack"),
+  fill: pick(FILLS, FILL_KEY, "fill", "dots"),
+  logos: pick(LOGOS, LOGOS_KEY, "logos", "card"),
+};
+if (flowPage) { document.body.dataset.layout = state.layout; document.body.dataset.invite = state.invite; }
+document.body.dataset.fill = state.fill;
 const setLogos = (v) => document.body.classList.toggle("logos-map", !!panel && v === "map");
-setLogos(logos);
+setLogos(state.logos);
 
 // ---------- Where we are ----------
 const onDash = /flow-dashboard\.html$/.test(location.pathname);
 const live = onDash && params.get("view") === "live";
 const here = () => (onDash ? (params.get("next") === "profile" ? "dash-profile" : "dash") : location.hash.slice(1) || "phone");
 const hrefFor = (id) =>
-  id === "dash" ? `flow-dashboard.html${params.get("view") === "live" ? "?view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile" : `flow.html#${id}`;
+  id === "dash" ? `flow-dashboard.html${live ? "?view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile" : `flow.html#${id}`;
 // (The flow keeps its answers in memory, so after filling them in it needs a reload.)
 const go = (id, filled) => {
   const inFlow = !id.startsWith("dash");
-  if (!onDash && inFlow) { location.hash = id; if (filled) location.reload(); }
+  if (flowPage && inFlow) { location.hash = id; if (filled) location.reload(); }
   else location.href = hrefFor(id);
+};
+// Jumping ahead with nothing filled in: use the Master's sample, so every screen has content.
+const fill = () => {
+  const now = read(FLOW_KEY);
+  if (now && now !== "{}") return false;
+  store(FLOW_KEY, JSON.stringify(SAMPLES.masters));
+  return true;
 };
 
 if (window.self === window.top) build();
 
 function build() {
   const icon = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-  const bar = document.createElement("div");
-  bar.className = "proto";
-  bar.innerHTML = `
-    <div class="proto__panel" id="proto-panel" role="dialog" aria-label="Prototype controls" hidden>
-      <p class="proto__label">Screens</p>
-      <div class="proto__steps">${STEPS.map(([id, name], i) => `<button type="button" class="proto__chip" data-step="${id}"><span>${i + 1}</span>${name}</button>`).join("")}</div>
-      ${panel ? `
-      <p class="proto__label">Map</p>
-      <div class="proto__maps">${MAPS.map(([id, name, note]) => `<button type="button" class="proto__map" data-map="${id}"${id === mapNow ? ' aria-pressed="true"' : ' aria-pressed="false"'}><b>${name}</b><span>${note}</span></button>`).join("")}</div>` : ""}
-      <p class="proto__label">Answers</p>
-      <div class="proto__row">
-        <button type="button" class="proto__chip" data-sample="masters">Sample Master’s</button>
-        <button type="button" class="proto__chip" data-sample="phd">Sample PhD</button>
-        <button type="button" class="proto__chip" data-sample="mba">Sample MBA</button>
-        <button type="button" class="proto__chip" data-sample="clear">Clear</button>
+  const I = {
+    sliders: icon('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
+    close: icon('<path d="M6 6l12 12M18 6L6 18"/>'),
+    prev: icon('<path d="M15 6l-6 6 6 6"/>'),
+    next: icon('<path d="M9 6l6 6-6 6"/>'),
+    out: icon('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+  };
+  // A labelled group of choices, with a line under it saying what the chosen one does.
+  const seg = (key, label, list, now, cls = "") => `
+    <section class="pset__sec ${cls}">
+      <h3 class="pset__label" id="pset-${key}">${label}</h3>
+      <div class="pset__seg" role="radiogroup" aria-labelledby="pset-${key}" style="--n:${list.length}">
+        ${list.map(([id, name]) => `<button type="button" role="radio" aria-checked="${id === now}" data-${key}="${id}">${name}</button>`).join("")}
       </div>
-      <a class="proto__all" href="index.html">All signup variants ${icon('<path d="M5 12h14M13 6l6 6-6 6"/>')}</a>
-    </div>
-    <div class="proto__bar">
-      <button type="button" class="proto__btn" data-move="-1" aria-label="Previous screen">${icon('<path d="M15 6l-6 6 6 6"/>')}</button>
-      <button type="button" class="proto__now" aria-expanded="false" aria-controls="proto-panel"><span class="proto__tag">Prototype</span><b data-now></b></button>
-      <button type="button" class="proto__btn" data-move="1" aria-label="Next screen">${icon('<path d="M9 6l6 6-6 6"/>')}</button>
-      ${panel ? `<span class="proto__sep proto__sep--logos" aria-hidden="true"></span>
-      <div class="proto__seg proto__seg--logos" role="group" aria-label="Where the university logos go">
-        <button type="button" data-logos="card" aria-pressed="${logos === "card"}">Logos in card</button>
-        <button type="button" data-logos="map" aria-pressed="${logos === "map"}" title="Version B: the logos move from the cards onto the map">Logos on map</button>
-      </div>` : ""}
-      ${flowPage ? `<span class="proto__sep proto__sep--layout" aria-hidden="true"></span>
-      <div class="proto__seg proto__seg--layout" role="group" aria-label="Layout">
-        ${LAYOUTS.map(([id, name, tip]) => `<button type="button" data-layout="${id}" aria-pressed="${layout === id}" title="${tip}">${name}</button>`).join("")}
-      </div>` : ""}
-      ${flowPage ? `<span class="proto__sep proto__sep--invite" aria-hidden="true"></span>
-      <div class="proto__seg proto__seg--invite" role="group" aria-label="Got in screen version">
-        ${INVITES.map(([id, name, tip]) => `<button type="button" data-invite="${id}" aria-pressed="${invite === id}" title="${tip}">${name}</button>`).join("")}
-      </div>` : ""}
-      ${onDash ? `<span class="proto__sep" aria-hidden="true"></span>
-      <div class="proto__seg" role="group" aria-label="Dashboard design">
-        <button type="button" data-view="ours" aria-pressed="${!live}">Ours</button>
-        <button type="button" data-view="live" aria-pressed="${live}" title="The dashboard as the GitHub code builds it, with sample content">GitHub version</button>
-      </div>` : ""}
-    </div>
-    ${panel && mapNow === "atlas" ? `<div class="proto__bar proto__sub">
-      <span class="proto__tag">Country fill</span>
-      <div class="proto__seg" role="group" aria-label="How the visited country is filled">
-        ${FILLS.map(([id, name, tip]) => `<button type="button" data-fill="${id}" aria-pressed="${fillLook === id}" title="${tip}">${name}</button>`).join("")}
-      </div>
-    </div>` : ""}`;
-  document.body.append(bar);
+      <p class="pset__tip" data-tip="${key}">${(list.find(([id]) => id === now) || list[0])[2]}</p>
+    </section>`;
 
-  const pop = bar.querySelector(".proto__panel");
-  const toggle = bar.querySelector(".proto__now");
-  const open = (on) => { pop.hidden = !on; toggle.setAttribute("aria-expanded", String(on)); };
+  const root = document.createElement("div");
+  root.className = "pset";
+  root.innerHTML = `
+    <div class="pset__panel" id="pset-panel" role="dialog" aria-labelledby="pset-title" hidden>
+      <header class="pset__head">
+        <div>
+          <h2 class="pset__title" id="pset-title">Prototype settings</h2>
+          <p class="pset__sub">For the team. Nothing here is part of the product.</p>
+        </div>
+        <button type="button" class="pset__icon" data-close aria-label="Close settings">${I.close}</button>
+      </header>
+      <div class="pset__body">
+        <section class="pset__sec">
+          <h3 class="pset__label">Screen</h3>
+          <div class="pset__now">
+            <button type="button" class="pset__icon pset__icon--line" data-move="-1" aria-label="Previous screen">${I.prev}</button>
+            <b data-now aria-live="polite"></b>
+            <button type="button" class="pset__icon pset__icon--line" data-move="1" aria-label="Next screen">${I.next}</button>
+          </div>
+          <div class="pset__steps">${STEPS.map(([id, name], i) => `<button type="button" class="pset__chip" data-step="${id}"><span>${i + 1}</span>${name}</button>`).join("")}</div>
+        </section>
+        ${flowPage ? seg("layout", "Signup layout", LAYOUTS, state.layout) : ""}
+        ${flowPage ? seg("invite", "“Got in” screen", INVITES, state.invite) : ""}
+        ${panel ? seg("map", "Map", MAPS, mapNow, "pset__sec--map") : ""}
+        ${panel && mapNow === "atlas" ? seg("fill", "Country fill", FILLS, state.fill, "pset__sec--map") : ""}
+        ${panel ? seg("logos", "University logos", LOGOS, state.logos, "pset__sec--map") : ""}
+        ${onDash ? seg("view", "Dashboard", VIEWS, live ? "live" : "ours") : ""}
+        <section class="pset__sec">
+          <h3 class="pset__label">Sample answers</h3>
+          <div class="pset__steps">
+            <button type="button" class="pset__chip" data-sample="masters">Master’s</button>
+            <button type="button" class="pset__chip" data-sample="phd">PhD</button>
+            <button type="button" class="pset__chip" data-sample="mba">MBA</button>
+            <button type="button" class="pset__chip" data-sample="clear">Clear answers</button>
+          </div>
+          <p class="pset__tip">Fills the signup, so every screen has content.</p>
+        </section>
+        <a class="pset__all" href="index.html">All signup variants ${I.out}</a>
+      </div>
+    </div>
+    <button type="button" class="pset__fab" aria-expanded="false" aria-controls="pset-panel" aria-label="Prototype settings">${I.sliders}<span aria-hidden="true">Prototype</span></button>`;
+  document.body.append(root);
+  document.body.classList.add("has-pset");
+
+  const pop = root.querySelector(".pset__panel");
+  const fab = root.querySelector(".pset__fab");
+  let closing = null;
+  const isOpen = () => fab.getAttribute("aria-expanded") === "true";
+  const open = (on) => {
+    clearTimeout(closing);
+    fab.setAttribute("aria-expanded", String(on));
+    if (on) {
+      pop.hidden = false;
+      void pop.offsetWidth;   // start from the closed state, so the panel grows out of the button
+      pop.classList.add("is-open");
+      pop.querySelector('[aria-current="true"]')?.focus({ preventScroll: true });
+    } else if (!pop.hidden) {
+      pop.classList.remove("is-open");
+      closing = setTimeout(() => { pop.hidden = true; }, 160);
+    }
+  };
   const sync = () => {
-    const id = here(), i = STEPS.findIndex(([s]) => s === id);
-    bar.querySelector("[data-now]").textContent = `${i + 1}. ${STEPS[Math.max(0, i)][1]}`;
-    bar.querySelectorAll("[data-step]").forEach((b) => b.setAttribute("aria-current", String(b.dataset.step === id)));
-    bar.querySelector('[data-move="-1"]').disabled = i <= 0;
-    bar.querySelector('[data-move="1"]').disabled = i >= STEPS.length - 1;
+    const id = here(), i = Math.max(0, STEPS.findIndex(([s]) => s === id));
+    root.querySelector("[data-now]").textContent = `${i + 1}. ${STEPS[i][1]}`;
+    root.querySelectorAll("[data-step]").forEach((b) => b.setAttribute("aria-current", String(b.dataset.step === id)));
+    root.querySelector('[data-move="-1"]').disabled = i <= 0;
+    root.querySelector('[data-move="1"]').disabled = i >= STEPS.length - 1;
   };
   sync();
   window.addEventListener("hashchange", sync);
 
-  toggle.addEventListener("click", () => open(pop.hidden));
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") open(false); });
-  document.addEventListener("pointerdown", (e) => { if (!bar.contains(e.target)) open(false); });
+  fab.addEventListener("click", () => open(!isOpen()));
+  root.querySelector("[data-close]").addEventListener("click", () => { open(false); fab.focus(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && isOpen()) { open(false); fab.focus(); } });
+  document.addEventListener("pointerdown", (e) => { if (!root.contains(e.target)) open(false); });
 
-  bar.addEventListener("click", (e) => {
+  // Mark the chosen option and say what it does.
+  const LISTS = { layout: LAYOUTS, invite: INVITES, map: MAPS, fill: FILLS, logos: LOGOS, view: VIEWS };
+  const choose = (key, b) => {
+    root.querySelectorAll(`[data-${key}]`).forEach((x) => x.setAttribute("aria-checked", String(x === b)));
+    const tip = root.querySelector(`[data-tip="${key}"]`);
+    if (tip) tip.textContent = LISTS[key].find(([id]) => id === b.dataset[key])[2];
+  };
+
+  pop.addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
-    if (b.dataset.move) {
-      const i = STEPS.findIndex(([s]) => s === here()) + Number(b.dataset.move);
+    const d = b.dataset;
+    if (d.move) {
+      const i = STEPS.findIndex(([s]) => s === here()) + Number(d.move);
       if (STEPS[i]) go(STEPS[i][0], fill());
-    } else if (b.dataset.step) {
-      open(false); go(b.dataset.step, fill());
-    } else if (b.dataset.logos) {
-      // A and B switch in place, so the same story can be compared both ways.
-      store(LOGOS_KEY, b.dataset.logos);
-      if (b.dataset.logos === "map" && mapNow !== "atlas") {
-        store(MAP_KEY, "atlas");
-        const u = new URL(location.href); u.searchParams.set("map", "atlas");
-        return location.replace(u);
-      }
-      setLogos(b.dataset.logos);
-      const u = new URL(location.href); u.searchParams.set("logos", b.dataset.logos);
-      history.replaceState(history.state, "", u);
-      bar.querySelectorAll("[data-logos]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-    } else if (b.dataset.layout) {
-      store(LAYOUT_KEY, b.dataset.layout);
-      document.body.dataset.layout = b.dataset.layout;
-      const u = new URL(location.href); u.searchParams.set("layout", b.dataset.layout);
-      history.replaceState(history.state, "", u);
-      bar.querySelectorAll("[data-layout]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-    } else if (b.dataset.fill) {
+    } else if (d.step) {
+      open(false); go(d.step, fill());
+    } else if (d.layout) {
+      choose("layout", b); store(LAYOUT_KEY, d.layout); document.body.dataset.layout = d.layout; setParam("layout", d.layout);
+    } else if (d.invite) {
+      choose("invite", b); store(INVITE_KEY, d.invite); document.body.dataset.invite = d.invite; setParam("got", d.invite);
+      // Show the screen the choice is about.
+      if (here() !== "invite") go("invite", fill());
+      else window.dispatchEvent(new CustomEvent("proto:invite"));
+    } else if (d.fill) {
       // The map reads this every frame, so the fill changes in place.
-      store(FILL_KEY, b.dataset.fill);
-      document.body.dataset.fill = b.dataset.fill;
-      const u = new URL(location.href); u.searchParams.set("fill", b.dataset.fill);
-      history.replaceState(history.state, "", u);
-      bar.querySelectorAll("[data-fill]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-    } else if (b.dataset.invite) {
-      store(INVITE_KEY, b.dataset.invite);
-      document.body.dataset.invite = b.dataset.invite;
-      const u = new URL(location.href); u.searchParams.set("got", b.dataset.invite);
-      history.replaceState(history.state, "", u);
-      bar.querySelectorAll("[data-invite]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-      window.dispatchEvent(new CustomEvent("proto:invite"));
-    } else if (b.dataset.view) {
-      // Ours, or the dashboard as the GitHub code builds it: the same screen, side by side.
+      choose("fill", b); store(FILL_KEY, d.fill); document.body.dataset.fill = d.fill; setParam("fill", d.fill);
+    } else if (d.logos) {
+      choose("logos", b); store(LOGOS_KEY, d.logos);
+      if (d.logos === "map" && mapNow !== "atlas") { store(MAP_KEY, "atlas"); const u = new URL(location.href); u.searchParams.set("map", "atlas"); location.replace(u); return; }
+      setLogos(d.logos); setParam("logos", d.logos);
+    } else if (d.view) {
       const u = new URL(location.href);
-      if (b.dataset.view === "live") u.searchParams.set("view", "live"); else u.searchParams.delete("view");
+      if (d.view === "live") u.searchParams.set("view", "live"); else u.searchParams.delete("view");
       if (u.href !== location.href) location.replace(u);
-    } else if (b.dataset.map) {
-      store(MAP_KEY, b.dataset.map);
-      const u = new URL(location.href); u.searchParams.set("map", b.dataset.map);
+    } else if (d.map) {
+      store(MAP_KEY, d.map);
+      const u = new URL(location.href); u.searchParams.set("map", d.map);
       location.replace(u);
-    } else if (b.dataset.sample) {
-      if (b.dataset.sample === "clear") store(FLOW_KEY, null);
-      else store(FLOW_KEY, JSON.stringify(SAMPLES[b.dataset.sample]));
+    } else if (d.sample) {
+      if (d.sample === "clear") store(FLOW_KEY, null);
+      else store(FLOW_KEY, JSON.stringify(SAMPLES[d.sample]));
       location.reload();
     }
   });
-
-  // Jumping ahead with nothing filled in: use the Master's sample, so every screen has content.
-  function fill() {
-    const now = read(FLOW_KEY);
-    if (now && now !== "{}") return false;
-    store(FLOW_KEY, JSON.stringify(SAMPLES.masters));
-    return true;
-  }
 }

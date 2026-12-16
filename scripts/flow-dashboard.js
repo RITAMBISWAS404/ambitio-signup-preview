@@ -1,7 +1,8 @@
 // A new student's first dashboard, the end of the signup flow (flow.html). Two views:
-// - Ours (default): the live student dashboard's layout and sections, on the Ambitio design
-//   system, carried on from the signup answers. Nothing is made up: matches stay locked until
-//   the profile is complete, and the success stories are real Ambitio students (the map's stories).
+// - Ours (default): the live dashboard's structure (sidebar, a short banner, programs, supervisors
+//   or success stories, the journey, a guidance card) on the Ambitio design system, carried on
+//   from the signup answers. Nothing is made up about the student: fit and numbers stay locked
+//   until the profile is complete; the success stories are real Ambitio students.
 // - Live today (?view=live): what a new student sees in the live dashboard now, rebuilt from its
 //   code (its own sizes, flat buttons and Title Case), with sample content, for comparison.
 // Reads the answers saved by the flow; opened directly, it uses sample answers.
@@ -54,12 +55,12 @@ const I = {
   calendar: svg('<path d="M8 2v3M16 2v3M3.5 9.09h17M21 8.5V17c0 3-1.5 5-5 5H8c-3.5 0-5-2-5-5V8.5c0-3 1.5-5 5-5h8c3.5 0 5 2 5 5z"/>'),
   sun: svg('<circle cx="12" cy="12" r="4.5"/><path d="M12 2v1.5M12 20.5V22M4.93 4.93L6 6M18 18l1.07 1.07M2 12h1.5M20.5 12H22M4.93 19.07L6 18M18 6l1.07-1.07"/>'),
   leaf: svg('<path d="M5 19c8 0 14-5 14-15C10 4 5 9 5 15v4zM5 19l7-7"/>'),
+  headset: svg('<path d="M4 15v-3a8 8 0 0116 0v3"/><path d="M4 15a2 2 0 012-2h1v6H6a2 2 0 01-2-2zM20 15a2 2 0 00-2-2h-1v6h1a2 2 0 002-2z"/><path d="M17 19c0 1.1-1.8 2-4 2"/>'),
+  message: svg('<path d="M8.5 19H8c-4 0-6-1-6-6V8c0-4 2-6 6-6h8c4 0 6 2 6 6v5c0 4-2 6-6 6h-.5c-.31 0-.61.15-.8.4l-1.5 2c-.66.88-1.74.88-2.4 0l-1.5-2c-.16-.22-.53-.4-.8-.4z"/><path d="M7 8h10M7 13h6"/>'),
   bookmark: svg('<path d="M16.82 2H7.18C5.05 2 3.32 3.74 3.32 5.86v14.09c0 1.8 1.29 2.56 2.87 1.69l4.88-2.71c.52-.29 1.36-.29 1.87 0l4.88 2.71c1.58.88 2.87.12 2.87-1.69V5.86C20.68 3.74 18.95 2 16.82 2z"/>'),
 };
 // The Elite badge after an Ambitio student's name (live: EliteIconFilled)
 const ELITE = `<svg class="elite" viewBox="0 0 24 24" aria-label="Ambitio student" role="img"><path fill="url(#dash-red)" d="M10.75 2.45c.69-.59 1.82-.59 2.52 0l1.58 1.36c.3.26.86.47 1.26.47h1.7c1.06 0 1.93.87 1.93 1.93v1.7c0 .39.21.96.47 1.26l1.36 1.58c.59.69.59 1.82 0 2.52l-1.36 1.58c-.26.3-.47.86-.47 1.26v1.7c0 1.06-.87 1.93-1.93 1.93h-1.7c-.39 0-.96.21-1.26.47l-1.58 1.36c-.69.59-1.82.59-2.52 0l-1.58-1.36c-.3-.26-.86-.47-1.26-.47H6.18c-1.06 0-1.93-.87-1.93-1.93v-1.71c0-.39-.21-.95-.46-1.25l-1.35-1.59c-.58-.69-.58-1.81 0-2.5l1.35-1.59c.25-.3.46-.86.46-1.25V6.2c0-1.06.87-1.93 1.93-1.93h1.73c.39 0 .96-.21 1.26-.47z"/><path d="M8.38 12l2.41 2.42 4.83-4.84" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-// The design system's empty-state icon (a bank: universities), Grey 300
-const BANK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#C4C4C4" d="M12.4 2.1l8.6 3.6c.6.2 1 .8 1 1.4v.9c0 .8-.7 1.5-1.5 1.5h-17C2.7 9.5 2 8.8 2 8V7.1c0-.6.4-1.2 1-1.4l8.6-3.6c.3-.1.5-.1.8 0zM4 11h2.5v7H4zm4.5 0H11v7H8.5zM13 11h2.5v7H13zm4.5 0H20v7h-2.5zM3 19.5h18c.6 0 1 .4 1 1v.5c0 .6-.4 1-1 1H3c-.6 0-1-.4-1-1v-.5c0-.6.4-1 1-1z"/></svg>`;
 const DEFS = `<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><linearGradient id="dash-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b1060f"/><stop offset="1" stop-color="#4b0306"/></linearGradient></defs></svg>`;
 
 // ---------- The answers, in words ----------
@@ -74,11 +75,6 @@ const degreeWord = a.degree || "study abroad";
 const intake = /\d/.test(a.intake || "") ? a.intake : "";
 const finder = isPhD ? "PhD Finder" : "Course Finder";
 
-// Profile sections: the signup answers count as the first two (illustrative).
-const PROFILE = [["Study preferences", true], ["Basic details", true], ["Academics", false], ["Test scores", false], [isPhD ? "Research" : "Work experience", false]];
-const done = PROFILE.filter((p) => p[1]).length;
-const pct = Math.round((done / PROFILE.length) * 100);
-const nextUp = PROFILE.findIndex((p) => !p[1]);
 
 // Real Ambitio students, from the success stories on the map.
 const STORIES = [
@@ -119,8 +115,8 @@ document.querySelector("[data-side]").innerHTML = `
     ${TOP.map(navItem).join("")}
     ${GROUPS.map((g, k) => `
       <div class="side__group">
-        <button class="side__head" type="button" aria-expanded="true" aria-controls="side-${k}"><span>${say(g.label)}</span>${I.chevDown}</button>
-        <div class="side__items" id="side-${k}">${g.items.map(navItem).join("")}</div>
+        <button class="side__head" type="button" aria-expanded="false" aria-controls="side-${k}"><span>${say(g.label)}</span>${I.chevDown}</button>
+        <div class="side__items" id="side-${k}" hidden>${g.items.map(navItem).join("")}</div>
       </div>`).join("")}
   </div>
   <div class="side__foot">
@@ -154,9 +150,7 @@ const header = `
     <a class="head__mark" href="flow.html" aria-label="Ambitio"><img src="assets/ambitio-wordmark-dot.svg" alt=""></a>
     <h1 class="head__title">${I.home}<span>Home</span></h1>
     <div class="head__tools">
-      ${LIVE
-        ? `<button class="head__pill" type="button" ${soon("The questionnaire")}><span class="head__pill-icon">${I.note}</span><span>Fill out the questionnaire</span></button>`
-        : `<a class="ds-btn ds-btn--white ds-btn--32 head__btn" href="#profile" data-jump><span class="ds-btn__face"><span class="ring" style="--p:${pct}" aria-hidden="true"></span><span>Profile ${pct}%</span></span></a>`}
+      ${LIVE ? `<button class="head__pill" type="button" ${soon("The questionnaire")}><span class="head__pill-icon">${I.note}</span><span>Fill out the questionnaire</span></button>` : ""}
       ${LIVE
         ? `<button class="head__bell" type="button" aria-label="Notifications" data-toast="No notifications yet.">${I.bell}</button>
       <span class="head__avatar" aria-hidden="true">${esc(first[0].toUpperCase())}</span>`
@@ -166,37 +160,80 @@ const header = `
   </header>`;
 
 // ---------- Ours ----------
+// The live dashboard's structure (a short banner, programs, supervisors or success stories, the
+// journey and a guidance card), on the Ambitio design system. One dark button on the screen: the
+// banner's. Nothing is made up about the student: what needs a complete profile stays locked.
 let n = 0;
 const at = () => `style="animation-delay:${[0, 60, 100, 140, 170, 200][Math.min(n++, 5)]}ms"`;
+const locked = (what) => `<span class="locked"><i aria-hidden="true"></i>${I.lock}<em class="visually-hidden">${what} unlocks with your complete profile</em></span>`;
 const sectionHead = (ic, title, id, link) => `
-  <div class="sec__head ds-dashed-b">
-    <h2 class="sec__title type-subheading" id="${id}">${I[ic]}<span>${title}</span></h2>
+  <div class="sec__head">
+    <h2 class="sec__title" id="${id}">${I[ic]}<span>${title}</span></h2>
     <a class="sec__all" href="#" ${soon(link)}>View all${I.chevron}</a>
   </div>`;
 
-const hero = `
-  <section class="hero r16 ds-enter${focus ? " is-focus" : ""}" id="profile" ${at()} aria-labelledby="hero-title">
-    <div class="hero__top">
-      <div class="hero__copy">
-        <p class="hero__hi">${I.cap}<span>Welcome to Ambitio, ${esc(first)}</span></p>
-        <h2 class="hero__title type-heading" id="hero-title">Finish your profile to unlock your <span class="hero__accent">university matches</span></h2>
-        <p class="hero__text">Your signup answers already count. Finish the rest to see your profile analysis, the programs that fit you, and scholarships matched to you.</p>
-      </div>
-      <a class="ds-btn ds-btn--dark ds-btn--36 hero__cta" href="#" data-toast="The profile builder comes next in this prototype."><span class="ds-btn__face"><span class="ds-arrow-label">Continue profile${I.arrow}</span></span></a>
+// The banner: one line on what to do, one line on why, one button.
+const banner = `
+  <section class="banner r16 ds-enter${focus ? " is-focus" : ""}" id="profile" ${at()} aria-labelledby="banner-title">
+    <div class="banner__text">
+      <h2 class="banner__title" id="banner-title"><span class="banner__accent">Complete your profile</span> to see where you stand for ${isPhD ? "funded PhD programs" : `${esc(degreeWord)} programs${esc(where)}`}</h2>
+      <p class="banner__sub">Your signup answers already count. ${isPhD ? "The audit shows how your research profile reads to supervisors." : "Finish the rest to unlock your matches."}</p>
     </div>
-    <div class="hero__meter">
-      <div class="hero__meter-top"><b>${pct}% complete</b><span>Pick up where you left off</span></div>
-      <div class="ds-bar" role="progressbar" aria-label="Profile complete" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
-    </div>
-    <ol class="hero__steps" aria-label="Profile sections">
-      ${PROFILE.map(([name, ok], i) => `
-        <li class="hero__step${ok ? " is-done" : ""}${i === nextUp ? " is-next" : ""}">
-          <span class="hero__dot" aria-hidden="true">${ok ? I.tick : i + 1}</span>
-          <span class="hero__name">${name}<span class="visually-hidden">${ok ? ", done" : i === nextUp ? ", up next" : ""}</span></span>
-        </li>`).join("")}
-    </ol>
+    <a class="ds-btn ds-btn--dark banner__cta" href="#" data-toast="The ${isPhD ? "profile audit" : "profile builder"} comes next in this prototype."><span class="ds-btn__face"><span class="ds-arrow-label">${isPhD ? "Get profile audit" : "Complete profile"}${I.arrow}</span></span></a>
   </section>`;
 
+// Programs: sample listings for the chosen field; how well each fits stays locked.
+const subject = a.field || (isPhD ? "Life Sciences" : "Computer Science");
+const PROGRAMS = isPhD
+  ? [[`PhD in ${subject}`, "max-planck", "Max Planck Institute", "Germany"], [`PhD in ${subject}`, "eth-zurich", "ETH Zürich", "Switzerland"], [`PhD in ${subject}`, "tu-delft", "TU Delft", "Netherlands"], [`PhD in ${subject}`, "essex", "University of Essex", "UK"]]
+  : a.degree === "MBA"
+    ? [["MBA", "cambridge-judge", "Cambridge Judge Business School", "UK"], ["MBA", "stanford", "Stanford University", "USA"], ["MBA", "nyu", "New York University", "USA"], ["MBA", "purdue", "Purdue University", "USA"]]
+    : [[`MS in ${subject}`, "purdue", "Purdue University", "USA"], [`MSc in ${subject}`, "eth-zurich", "ETH Zürich", "Switzerland"], [`MS in ${subject}`, "nyu", "New York University", "USA"], [`MSc in ${subject}`, "tu-delft", "TU Delft", "Netherlands"]];
+const programs = `
+  <section class="sec ds-enter" ${at()} aria-labelledby="sec-programs">
+    ${sectionHead("course", "Programs that fit your profile", "sec-programs", finder)}
+    <div class="sec__grid">
+      ${PROGRAMS.map(([prog, k, uni, c]) => `
+        <a class="prog ds-card ds-card--tap" href="#" ${soon(finder)}>
+          <span class="prog__logo"><img src="${logo(k)}" alt=""></span>
+          <span class="prog__text"><b>${esc(prog)}</b><span>${esc(uni)}, ${esc(c)}</span></span>
+          <span class="prog__fit"><span>Your fit</span>${locked("Your fit")}</span>
+        </a>`).join("")}
+    </div>
+  </section>`;
+
+// PhD: supervisors whose research matches the field (made-up sample people). Their numbers and
+// the fit stay locked until the audit.
+const FOCUS = {
+  "Life Sciences": ["Cell biology", "Genomics", "Neuroscience"], "Computer Science": ["Machine learning", "Systems", "Human and computer interaction"],
+  "Data Science & AI": ["Machine learning", "Statistics", "Natural language"], Engineering: ["Robotics", "Materials", "Energy systems"],
+  "Environmental Science": ["Climate", "Ecology", "Water"], Economics: ["Development", "Labour", "Behavioural economics"],
+  "Social Sciences": ["Migration", "Public policy", "Education"], "Medicine & Health": ["Epidemiology", "Immunology", "Public health"],
+  "Business & Management": ["Strategy", "Organisations", "Finance"], Law: ["International law", "Human rights", "Technology law"],
+  Design: ["Interaction design", "Design research", "Service design"], "Arts & Humanities": ["History", "Literature", "Philosophy"],
+};
+const topics = FOCUS[subject] || [subject, subject, subject];
+const SUPERVISORS = [["Dr Lena Hoffmann", "Max Planck Institute"], ["Prof. Pieter de Vries", "TU Delft"], ["Dr Marco Rossi", "ETH Zürich"]];
+const supervisors = `
+  <section class="sec ds-enter" ${at()} aria-labelledby="sec-sup">
+    ${sectionHead("people", "Supervisors aligned to your research", "sec-sup", "Supervisor Finder")}
+    <div class="ds-card sup">
+      <table class="sup__table">
+        <thead><tr><th scope="col">Name</th><th scope="col">Research focus</th><th scope="col">H-index</th><th scope="col">Citations</th></tr></thead>
+        <tbody>
+          ${SUPERVISORS.map(([nm, uni], i) => `
+            <tr>
+              <td><span class="sup__who"><span class="initials" aria-hidden="true">${nm.replace(/^(Dr|Prof\.) /, "").split(" ").map((w) => w[0]).filter((c) => /[A-Z]/.test(c)).slice(0, 2).join("")}</span><span><b>${esc(nm)}</b><span>${esc(uni)}</span></span></span></td>
+              <td><span class="ds-pill ds-pill--grey">${esc(topics[i])}</span></td>
+              <td>${locked("H-index")}</td>
+              <td>${locked("Citations")}</td>
+            </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>
+  </section>`;
+
+// Everyone else: real Ambitio students with a similar profile (the map's stories).
 const admitCard = (x) => `
   <a class="admit ds-card ds-card--tap" href="#" ${soon("Admit Finder")}>
     <div class="admit__top">
@@ -212,79 +249,46 @@ const admitCard = (x) => `
       <span class="admit__logos">${x.logos.map((k) => `<img src="${logo(k)}" alt="${esc(LOGO_ALT[k])}">`).join("")}</span>
     </div>
   </a>`;
+const success = `
+  <section class="sec ds-enter" ${at()} aria-labelledby="sec-stories">
+    ${sectionHead("badge", "Success stories from similar students", "sec-stories", "Admit Finder")}
+    <div class="sec__grid">${stories.slice(0, 2).map(admitCard).join("")}</div>
+  </section>`;
 
-const programs = `
-  <div class="ds-card empty" role="status" aria-label="Your matches will show here">
-    <div class="empty__cards" aria-hidden="true">
-      ${[0, 1, 2].map((i) => `<div class="empty__card r12 ds-drop" style="animation-delay:${260 + i * 60}ms"><span class="empty__icon r8">${BANK}</span><span class="empty__bars"><i></i><i></i></span></div>`).join("")}
-    </div>
-    <div class="empty__words">
-    <p class="empty__title type-heading">Your matches will show here</p>
-    <p class="empty__text type-body-large-regular">Finish your profile and we’ll match ${esc(isPhD ? `PhD positions in ${a.field || "your area"}` : `${a.field || ""} programs`.trim())}${esc(where)} to it.</p>
-    </div>
-    <a class="ds-btn ds-btn--white ds-btn--36" href="#" ${soon(finder)}><span class="ds-btn__face"><span class="ds-arrow-label">Browse ${isPhD ? "positions" : "programs"}${I.arrow}</span></span></a>
-  </div>`;
-
-const scholarships = `
-  <div class="ds-card lockrow">
-    <span class="lockrow__icon r10">${I.lock}</span>
-    <div class="lockrow__text">
-      <b>Unlocks with your profile</b>
-      <span>Scholarships for ${esc(degreeWord)} students${esc(where)}, matched to your academics.</span>
-    </div>
-    <a class="ds-link ds-link--ink" href="#profile" data-jump>Continue profile${I.chevron}</a>
-  </div>`;
-
-const TL = [
-  ["profileTick", "Build your profile", `${done} of ${PROFILE.length} sections done`],
-  ["searchStatus", isPhD ? "Find positions" : "Shortlist programs", isPhD ? "Positions and supervisors that fit" : "Matched to your profile"],
-  ["taskSquare", "Prepare applications", isPhD ? "Proposal, documents and tests" : "Essays, documents and tests"],
-  ["doc", "Apply", "Submit and track each application"],
-  ["shieldTick", "Results and visa", "Decide where to go, then your visa"],
-];
-const timeline = `
-  <section class="ds-card tl ds-enter" ${at()} aria-labelledby="tl-title">
-    <div class="tl__head ds-dashed-b">
-      <h2 class="tl__title" id="tl-title">Your ${esc(degreeWord)} timeline</h2>
-      <span class="ds-pill ds-pill--grey">Just started</span>
-    </div>
-    <dl class="tl__facts">
-      <div class="r12"><dt>Intake</dt><dd>${esc(intake || "Not sure yet")}</dd></div>
-      <div class="r12"><dt>Countries</dt><dd>${esc(countries.map((c) => COUNTRY[c]).join(", ") || "Open to any")}</dd></div>
-    </dl>
-    <ol class="tl__steps">
-      ${TL.map(([ic, t, s], i) => `
-        <li class="tl__step${i === 0 ? " is-now" : ""}">
-          <span class="tl__icon">${I[ic]}</span>
-          <span class="tl__text"><b>${t}</b><span>${s}</span></span>
+// The journey, as in the live dashboard: where the student is, and the stages ahead.
+const JOURNEY = isPhD
+  ? ["Onboarding and orientation", "Research positioning", "Program and faculty mapping", "Outreach and application strategy", "Application completion", "Interviews and decisions"]
+  : ["Onboarding and orientation", "Profile building", "University shortlisting", "Application preparation", "Application submission", "Visa and departure"];
+const journey = `
+  <section class="ds-card jr ds-enter" ${at()} aria-labelledby="jr-title">
+    <h2 class="jr__title" id="jr-title">Your ${esc(isPhD ? "PhD" : degreeWord)} journey</h2>
+    <ol class="jr__steps">
+      ${JOURNEY.map((t, i) => `
+        <li class="jr__step${i === 0 ? " is-now" : ""}"${i === 0 ? ' aria-current="step"' : ""}>
+          <span class="jr__dot" aria-hidden="true">${i + 1}</span>
+          <span class="jr__text"><b>${t}</b>${i === 0 ? `<span>You’re here</span>` : ""}</span>
         </li>`).join("")}
     </ol>
-    <div class="tl__foot">
-      <p class="tl__foot-title">Plan your ${esc(intake ? `${intake} ` : "")}applications with an expert</p>
-      <p class="tl__foot-text">Talk through your timeline and next steps with an Ambitio expert.</p>
-      <a class="ds-btn ds-btn--white ds-btn--36 ds-btn--block" href="#" ${soon("Booking")}><span class="ds-btn__face"><span class="ds-arrow-label">Talk to an expert${I.arrow}</span></span></a>
-    </div>
+  </section>`;
+
+const guidance = `
+  <section class="ds-card help ds-enter" ${at()} aria-labelledby="help-title">
+    <span class="help__icon r10">${I.message}</span>
+    <h2 class="help__title" id="help-title">Want personalised guidance?</h2>
+    <p class="help__text">Talk through your ${intake ? `${esc(intake)} ` : ""}plan and next steps with an Ambitio expert.</p>
+    <a class="ds-btn ds-btn--white ds-btn--block" href="#" ${soon("Booking")}><span class="ds-btn__face"><span class="ds-arrow-label">Speak to an expert${I.arrow}</span></span></a>
   </section>`;
 
 const ours = `
   <div class="home">
     <div class="home__main">
-      ${hero}
-      <section class="sec ds-enter" ${at()} aria-labelledby="sec-stories">
-        ${sectionHead("badge", "Success stories from similar students", "sec-stories", "Admit Finder")}
-        <div class="sec__grid">${stories.map(admitCard).join("")}</div>
-      </section>
-      <section class="sec ds-enter" ${at()} aria-labelledby="sec-programs">
-        ${sectionHead("course", isPhD ? "PhD positions that fit your profile" : "Programs that fit your profile", "sec-programs", finder)}
-        ${programs}
-      </section>
-      <section class="sec ds-enter" ${at()} aria-labelledby="sec-sch">
-        ${sectionHead("award", "Scholarships matched to your profile", "sec-sch", "Scholarship Finder")}
-        ${scholarships}
-      </section>
+      ${banner}
+      ${programs}
+      ${isPhD ? supervisors : success}
     </div>
-    <aside class="home__side" aria-label="Your timeline">${timeline}</aside>
-  </div>`;
+    <aside class="home__side" aria-label="Your journey">${journey}${guidance}</aside>
+  </div>
+  <a class="help-fab" href="#" aria-label="Talk to us" ${soon("Support chat")}>${I.headset}</a>`;
 
 // ---------- Live today: the live dashboard's free PG home, rebuilt from its code ----------
 // Sample content only (made-up students, sample programs), to compare the look.
