@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ambitio · Phone screens, side by side</title>
   <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/tokens.css?v=110">
+  <link rel="stylesheet" href="styles/tokens.css?v=111">
   <style>
     /* Every phone option, side by side, so the team can pick. Each phone is the real page in a
        390 by 844 frame (an iPhone 15), drawn at 72%. Press a phone to open it full size. */
@@ -50,13 +50,13 @@
 
     <section aria-labelledby="h-top">
       <h2 id="h-top">Dashboard: the top of Home</h2>
-      <p>The app first, then the profile card, as asked. Prototype settings: Phone top.</p>
+      <p>The page stays as it is; only the top changes: the app first, then the profile card. Prototype settings: Phone top.</p>
       <div class="row" data-row="top"></div>
     </section>
 
     <section aria-labelledby="h-bg">
       <h2 id="h-bg">Signup: the colour behind the form</h2>
-      <p>The map stays on computers; phones get a colour instead. Prototype settings: Phone background.</p>
+      <p>The map stays on computers; phones get the warm glow instead, at the foot or at the top. Prototype settings: Phone background.</p>
       <div class="row" data-row="bg"></div>
     </section>
 
@@ -75,15 +75,12 @@
     } catch {}
     const ROWS = {
       top: [
-        ["showcase", "Showcase", "A deep red top, the app in a phone, two lines beside it and both stores. Swiggy’s card page.", true],
-        ["spotlight", "Spotlight", "A dark top with the app icon, a cream store card and the profile on the dark. Zomato Gold."],
-        ["soft", "Soft", "Light. The app in a white card with a phone peeking out of its corner."],
-        ["banner", "Banner", "The live app’s own row, as it is today."],
+        ["card", "App card", "The app in a white card, both stores, the app peeking out. Then the profile card.", true],
+        ["banner", "App row", "The live app’s own row, as it is today. Then the profile card."],
       ].map(([k, nm, d, pick]) => ({ href: `flow-dashboard.html?top=${k}`, nm, d, pick })),
       bg: [
         ["glow", "Foot glow", "Warm light rising from the foot, behind the buttons.", true],
         ["sunrise", "Top glow", "The light at the top, behind the logo and the question."],
-        ["band", "Colour band", "A deep red page with the form on a white sheet."],
       ].map(([k, nm, d, pick]) => ({ href: `flow.html?bg=${k}&buttons=top#degree`, nm, d, pick })),
       btn: [
         ["row", "Side by side", "Back and Next in one row."],

@@ -1,94 +1,48 @@
-/* The phone dashboard (flow-dashboard.html under 600px wide, scripts/flow-dashboard.js phoneView).
-   The student app's Home, in the live code's order (components/home/mobileHome), with the app first:
-     .mhead      the header: over a dark top it is clear with a white logo; once the top has scrolled
-                 away it turns white with a dashed line, as in the apps the team shared.
-     .mhero      the top section, in four looks (prototype settings: Phone top):
-                   showcase   a deep red top showing the app in a phone, two lines beside it, the stores
-                   spotlight  a dark top with the app icon, a cream store card, the profile card on it
-                   soft       light: the app in a white card with a phone peeking out of its corner
-                   banner     the live code's "Get the Ambitio app" row
-     .mprof      the profile card: 1 of 12 parts done (a ring), the next three parts, one button
-     .msec       programs and stories as rows to swipe, a short heading over each
-     .msign      a quiet sign-off at the foot
-   The deep reds are the live app's stage card colours (MobileStageCard.js). 16px around the page,
-   24px between sections, 2pt grid throughout. */
+/* The top of the phone dashboard (flow-dashboard.html under 600px, scripts/flow-dashboard.js).
+   The page stays as it is; only the top changes, in this order:
+     the Ambitio app   two looks (prototype settings: Phone top):
+                         card     the app icon, one line, both stores, the app peeking out
+                         banner   the live code's "Get the Ambitio app" row (GetAppBanner.js)
+     .mprof            the profile card: 1 of 12 parts done (a ring), the next three parts, one button
+   Behind the greeting sits the signup's warm glow (rose, honey, blush), at the top of the page. */
 
-/* ---------- The header ---------- */
-.mhead {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 12;
-  display: flex; align-items: center; gap: 12px;
-  height: calc(60px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 16px 0;
-  transition: background-color 240ms ease;
+/* ---------- The warm glow at the top of the page ---------- */
+body.is-phone .dash__panel { position: relative; isolation: isolate; }
+body.is-phone .dash__panel::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 320px; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60% 200px at 6% 0, rgb(214 104 110 / 0.24), rgb(214 104 110 / 0) 100%),
+    radial-gradient(60% 220px at 96% 0, rgb(240 176 84 / 0.28), rgb(240 176 84 / 0) 100%),
+    radial-gradient(50% 160px at 50% 0, rgb(236 150 138 / 0.16), rgb(236 150 138 / 0) 100%);
 }
-.mhead::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; opacity: 0;
-  background-image: repeating-linear-gradient(to right, var(--grey-200) 0, var(--grey-200) 8px, transparent 8px, transparent 12px);
-  transition: opacity 240ms ease;
-}
-.mhead.is-solid { background-color: rgb(255 255 255 / 0.9); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
-.mhead.is-solid::after { opacity: 1; }
-.mhead.is-glass { background-color: rgb(28 6 8 / 0.72); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); }
-.mhead__mark { display: inline-flex; padding: 4px; margin-left: -4px; border-radius: calc(8px * var(--corner-scale)); }
-.mhead__mark img { display: block; height: 20px; width: auto; transition: filter 240ms ease; }
-.mhead__tools { margin-left: auto; display: flex; align-items: center; gap: 8px; }
-.mhead__bell {
-  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; cursor: pointer;
-  border: 1px solid var(--grey-200); background: var(--white); color: var(--fg-primary);
-  transition: background-color 240ms ease, border-color 240ms ease, color 240ms ease;
-  -webkit-tap-highlight-color: transparent;
-}
-.mhead__bell svg { width: 20px; height: 20px; }
-.mhead__bell:active { transform: scale(0.94); }
-.mhead__avatar {
-  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
-  background: var(--red-50); color: var(--red-500); font-size: 16px; line-height: 24px; font-weight: 500;
-  transition: background-color 240ms ease;
-}
-/* Over a dark top: a white logo, glassy buttons */
-.mhead.is-dark:not(.is-solid) .mhead__mark img { filter: brightness(0) invert(1); }
-.mhead.is-dark:not(.is-solid) .mhead__bell { background: rgb(255 255 255 / 0.1); border-color: rgb(255 255 255 / 0.2); color: var(--white); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-.mhead.is-dark:not(.is-solid) .mhead__avatar { background: rgb(255 255 255 / 0.92); }
-
-/* ---------- The page ---------- */
-body.is-phone .dash__panel { overflow: visible; }
-.m-home { position: relative; }
-.m-home__body { position: relative; display: flex; flex-direction: column; gap: 24px; padding: 0 16px; }
-.mhero__hey { margin: 0; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--fg-secondary); }
-.mhero__hey span { color: var(--fg-primary); font-weight: 500; }
-.mhero__hey.is-dark { color: rgb(255 255 255 / 0.72); }
-.mhero__hey.is-dark span { color: var(--white); }
+body.is-phone .head { background-color: rgb(255 255 255 / 0.6); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
 
 /* ---------- The stores: the Apple and Google marks with their names ---------- */
 .store {
-  display: flex; align-items: center; justify-content: center; gap: 10px; height: 48px; padding: 0 12px;
-  border-radius: calc(12px * var(--corner-scale)); text-decoration: none; -webkit-tap-highlight-color: transparent;
-  transition: transform 160ms var(--ease-out), background-color 150ms ease;
+  display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px;
+  border-radius: calc(10px * var(--corner-scale)); text-decoration: none; color: var(--fg-primary);
+  background: var(--white); box-shadow: inset 0 0 0 1px var(--edge-default), 0 1px 2px rgb(33 33 33 / 0.04);
+  -webkit-tap-highlight-color: transparent; transition: transform 160ms var(--ease-out);
 }
 @supports (corner-shape: superellipse(2)) { .store { corner-shape: superellipse(1.8); } }
-.store svg { width: 22px; height: 22px; flex: none; }
-.store > span { display: grid; text-align: left; white-space: nowrap; }
-.store small { font-size: 12px; line-height: 14px; opacity: 0.72; }
-.store b { font-size: 16px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; }
+.store svg { width: 18px; height: 18px; flex: none; }
+.store b { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; }
 .store:active { transform: scale(0.97); }
-.store--glass { background: rgb(255 255 255 / 0.1); color: var(--white); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-.store--white { background: var(--white); color: var(--fg-primary); box-shadow: inset 0 0 0 1px var(--edge-default), 0 1px 2px rgb(33 33 33 / 0.04); }
-/* In the soft card: one line, the name only */
-.store--small { height: 40px; justify-content: flex-start; gap: 8px; padding: 0 12px; border-radius: calc(10px * var(--corner-scale)); }
-.store--small svg { width: 18px; height: 18px; }
-.store--small small { display: none; }
-.store--small b { font-size: 14px; line-height: 20px; }
 
 /* ---------- The app, drawn small: its Home in a phone ---------- */
 .pmock {
-  position: relative; width: 152px; height: 308px; padding: 6px; border-radius: 32px;
+  position: absolute; right: -28px; top: 28px; width: 152px; height: 308px; padding: 6px; border-radius: 32px;
+  rotate: 9deg; scale: 0.92; transform-origin: top left; text-align: left;
   background: linear-gradient(145deg, #3b3b3b, #141414 60%);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), 0 0 0 1px rgb(0 0 0 / 0.6), 0 32px 60px -20px rgb(0 0 0 / 0.55);
-  text-align: left;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), 0 0 0 1px rgb(0 0 0 / 0.6), 0 24px 48px -20px rgb(0 0 0 / 0.4);
+  animation: pmock-peek 900ms var(--ease-out) 200ms backwards;
 }
+@keyframes pmock-peek { from { opacity: 0; translate: 24px 24px; } }
 .pmock__screen { position: relative; height: 100%; padding: 30px 10px 10px; border-radius: 26px; background: var(--white); color: var(--fg-primary); overflow: hidden; }
 .pmock__island { position: absolute; top: 8px; left: 50%; width: 46px; height: 14px; margin-left: -23px; border-radius: 999px; background: #121212; }
 .pmock__hey { margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: -0.02em; }
 .pmock__hey b { font-weight: 500; color: var(--red-500); }
+/* The live app's stage card colours (MobileStageCard.js) */
 .pmock__stage {
   display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 8px; padding: 10px;
   border-radius: 10px; color: var(--white);
@@ -111,106 +65,9 @@ body.is-phone .dash__panel { overflow: visible; }
 .pmock__lines i { display: block; height: 4px; width: 80%; border-radius: 2px; background: var(--grey-200); }
 .pmock__lines i + i { width: 50%; background: var(--grey-100); }
 
-/* =====================================================================================
-   Showcase: a deep red top, the app in a phone with two lines beside it, the two stores
-   ===================================================================================== */
-.mhero { position: relative; isolation: isolate; }
-.mhero--showcase {
-  overflow: hidden; padding: calc(76px + env(safe-area-inset-top)) 16px 72px; text-align: center; color: var(--white);
-  background: linear-gradient(172deg, #1d0103 0%, #3f0206 30%, #7c030a 66%, #a9050e 100%);
-}
-.mhero__bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-.mhero__bg i { position: absolute; border-radius: 50%; }
-.mhero--showcase .mhero__bg i:nth-child(1) { left: -40%; bottom: -24%; width: 120%; aspect-ratio: 1; background: radial-gradient(closest-side, rgb(237 156 0 / 0.38), rgb(237 156 0 / 0)); animation: mhero-drift 18s ease-in-out infinite alternate; }
-.mhero--showcase .mhero__bg i:nth-child(2) { right: -50%; top: 8%; width: 130%; aspect-ratio: 1; background: radial-gradient(closest-side, rgb(255 110 100 / 0.26), rgb(255 110 100 / 0)); animation: mhero-drift 22s ease-in-out -6s infinite alternate-reverse; }
-.mhero--showcase .mhero__bg i:nth-child(3) { left: 10%; top: 34%; width: 80%; aspect-ratio: 1; background: radial-gradient(closest-side, rgb(255 210 210 / 0.16), rgb(255 210 210 / 0)); }
-@keyframes mhero-drift { to { transform: translate3d(8%, -6%, 0) scale(1.06); } }
-.mhero__eyebrow {
-  display: inline-flex; align-items: center; gap: 10px; margin: 20px 0 0;
-  font-size: 12px; line-height: 18px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: #ffd08a;
-}
-.mhero__eyebrow svg { width: 10px; height: 10px; opacity: 0.8; }
-.mhero__title { max-width: 320px; margin: 8px auto 0; font-size: 32px; line-height: 40px; font-weight: 500; letter-spacing: -0.02em; text-wrap: balance; }
-.mhero__title em { font-style: normal; background: linear-gradient(90deg, #fff 0%, #ffd08a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.mhero__stage { position: relative; height: 312px; margin-top: 28px; }
-.pmock--show { position: absolute; left: 50%; top: 0; margin-left: -76px; rotate: -7deg; animation: pmock-in 900ms var(--ease-out) 120ms backwards; }
-@keyframes pmock-in { from { opacity: 0; translate: 0 40px; rotate: 2deg; } }
-.mhero__tag { position: absolute; z-index: 1; max-width: calc(50% - 80px); margin: 0; display: grid; animation: ds-fade 600ms ease 420ms backwards; }
-.mhero__tag small { font-size: 14px; line-height: 20px; color: rgb(255 255 255 / 0.72); }
-.mhero__tag b {
-  font-size: 22px; line-height: 26px; font-weight: 600; letter-spacing: -0.02em;
-  background: linear-gradient(180deg, #fff 10%, #ffc98a 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-.mhero__tag--l { left: 0; top: 48px; text-align: left; }
-.mhero__tag--r { right: 0; top: 188px; text-align: right; }
-.mhero__stores { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 32px; }
-.m-home[data-top="showcase"] .m-home__body { margin-top: -44px; }
-
-/* =====================================================================================
-   Spotlight: a dark top, the app icon in the middle, a cream store card, the profile on the dark
-   ===================================================================================== */
-.mhero--spot {
-  overflow: hidden; padding: calc(84px + env(safe-area-inset-top)) 16px 64px; text-align: center; color: var(--white);
-  background: radial-gradient(130% 70% at 50% 0%, #3d0a0d 0%, #1c0f10 62%, #151011 100%);
-}
-/* Fine rays from behind the icon, and a warm light under it */
-.mhero--spot .mhero__bg i:nth-child(1) {
-  left: 50%; top: -120px; width: 900px; height: 900px; margin-left: -450px;
-  background: repeating-conic-gradient(from 0deg at 50% 50%, rgb(255 200 140 / 0.05) 0deg 4deg, transparent 4deg 14deg);
-  -webkit-mask-image: radial-gradient(closest-side, #000 20%, transparent 70%); mask-image: radial-gradient(closest-side, #000 20%, transparent 70%);
-  animation: mspot-turn 90s linear infinite;
-}
-.mhero--spot .mhero__bg i:nth-child(2) { left: 50%; top: 40px; width: 320px; height: 220px; margin-left: -160px; background: radial-gradient(closest-side, rgb(177 6 15 / 0.55), rgb(177 6 15 / 0)); }
-@keyframes mspot-turn { to { rotate: 360deg; } }
-.mspot__icon { position: relative; display: inline-flex; width: 80px; height: 80px; border-radius: calc(20px * var(--corner-scale)); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 20px 48px -12px rgb(177 6 15 / 0.8); animation: ds-drop 600ms var(--ease-out) backwards; }
-@supports (corner-shape: superellipse(2)) { .mspot__icon { corner-shape: superellipse(1.8); } }
-.mspot__icon img { width: 100%; height: 100%; border-radius: inherit; }
-.mspot__title {
-  margin: 20px 0 0; font-size: 36px; line-height: 44px; font-weight: 600; letter-spacing: -0.03em;
-  background: linear-gradient(180deg, #fff3dc 0%, #ffc56a 55%, #ed9c00 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-.mspot__caption { margin: 8px 0 0; font-size: 12px; line-height: 18px; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: rgb(255 214 150 / 0.82); }
-.mspot__store {
-  display: flex; align-items: center; gap: 12px; margin-top: 24px; padding: 12px 12px 12px 14px;
-  border-radius: calc(16px * var(--corner-scale)); text-align: left; text-decoration: none; color: var(--fg-primary);
-  background: linear-gradient(135deg, #fffaf1 0%, #ffecc9 100%);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6), 0 16px 32px -16px rgb(237 156 0 / 0.6);
-  transition: transform 160ms var(--ease-out);
-  -webkit-tap-highlight-color: transparent;
-}
-@supports (corner-shape: superellipse(2)) { .mspot__store { corner-shape: superellipse(1.8); } }
-.mspot__store:active { transform: scale(0.98); }
-.mspot__marks { display: flex; flex: none; }
-.mspot__marks i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; }
-.mspot__marks i svg { width: 20px; height: 20px; }
-.mspot__marks .is-apple { background: var(--fg-primary); color: var(--white); }
-.mspot__marks .is-play { margin-left: -10px; background: var(--white); box-shadow: 0 0 0 2px #fff3df; }
-.mspot__text { flex: 1; min-width: 0; display: grid; }
-.mspot__text b { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; }
-.mspot__text span { font-size: 12px; line-height: 18px; color: var(--grey-600); text-wrap: balance; }
-.mspot__chev { display: flex; flex: none; color: var(--grey-600); }
-.mspot__chev svg { width: 18px; height: 18px; }
-.mspot__rule { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 40px 0 0; font-size: 12px; line-height: 18px; font-weight: 500; letter-spacing: 0.24em; text-transform: uppercase; color: rgb(255 255 255 / 0.86); }
-.mspot__rule svg { width: 10px; height: 10px; color: #ffc56a; }
-/* The page under it rises on a white sheet */
-.m-home[data-top="spotlight"] .m-home__body {
-  margin-top: -24px; padding-top: 24px; background: var(--white);
-  border-radius: calc(20px * var(--corner-scale)) calc(20px * var(--corner-scale)) 0 0;
-}
-@supports (corner-shape: superellipse(2)) { .m-home[data-top="spotlight"] .m-home__body { corner-shape: superellipse(1.8); } }
-
-/* =====================================================================================
-   Soft: the light page, the app in a white card with a phone peeking out
-   ===================================================================================== */
-.mhero--soft, .mhero--banner { padding: calc(72px + env(safe-area-inset-top)) 16px 24px; }
-.mhero--soft::before, .mhero--banner::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 280px; z-index: -1; pointer-events: none;
-  background: radial-gradient(70% 220px at 18% 0, rgb(237 156 0 / 0.14), transparent 70%), radial-gradient(70% 240px at 90% 0, rgb(177 6 15 / 0.1), transparent 70%);
-}
-.mhero--soft .mhero__hey, .mhero--banner .mhero__hey { font-size: 24px; line-height: 32px; font-weight: 500; letter-spacing: -0.02em; color: var(--fg-primary); }
-.mhero--soft .mhero__hey span, .mhero--banner .mhero__hey span { color: var(--red-500); }
+/* ---------- Card: the app in a white card ---------- */
 .appcard {
-  position: relative; overflow: hidden; margin-top: 16px; padding: 20px; min-height: 224px;
+  position: relative; overflow: hidden; min-height: 224px; padding: 20px;
   border-radius: calc(16px * var(--corner-scale)); background: var(--glow-warm), var(--white); box-shadow: var(--shadow-card);
 }
 @supports (corner-shape: superellipse(2)) { .appcard { corner-shape: superellipse(1.8); } }
@@ -221,14 +78,10 @@ body.is-phone .dash__panel { overflow: visible; }
 .appcard__title { margin: 12px 0 0; font-size: 18px; line-height: 28px; font-weight: 500; letter-spacing: -0.02em; }
 .appcard__line { margin: 4px 0 0; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: pretty; }
 .appcard__stores { display: grid; gap: 8px; margin-top: 16px; max-width: 160px; }
-.pmock--peek { position: absolute; right: -28px; top: 28px; rotate: 9deg; scale: 0.92; transform-origin: top left; animation: pmock-peek 900ms var(--ease-out) 200ms backwards; }
-@keyframes pmock-peek { from { opacity: 0; translate: 24px 24px; } }
 
-/* =====================================================================================
-   Banner: the live code's row (GetAppBanner.js)
-   ===================================================================================== */
+/* ---------- Banner: the live code's row ---------- */
 .getapp {
-  display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 12px;
+  display: flex; align-items: center; gap: 12px; padding: 12px;
   border-radius: calc(16px * var(--corner-scale)); text-decoration: none; color: var(--fg-primary);
   background: linear-gradient(135deg, var(--red-25) 0%, var(--white) 65%);
   box-shadow: inset 0 0 0 1px var(--red-50), 2px 2px 12px rgb(0 0 0 / 0.06);
@@ -243,11 +96,9 @@ body.is-phone .dash__panel { overflow: visible; }
 .getapp__chev { display: flex; flex: none; color: var(--grey-500); }
 .getapp__chev svg { width: 18px; height: 18px; }
 
-/* =====================================================================================
-   The profile card: the ring, the next three parts, one button
-   ===================================================================================== */
-.mprof { position: relative; padding: 20px; background: url("../assets/card-glow.svg") center / 100% 100% no-repeat, var(--white); box-shadow: var(--shadow-card-hover); scroll-margin-top: 96px; }
-.mprof.is-focus { box-shadow: 0 0 0 2px var(--red-500), var(--shadow-card-hover); }
+/* ---------- The profile card: the ring, the next three parts, one button ---------- */
+.mprof { position: relative; padding: 20px; background: url("../assets/card-glow.svg") center / 100% 100% no-repeat, var(--white); scroll-margin-top: 96px; }
+.mprof.is-focus { box-shadow: 0 0 0 2px var(--red-500), var(--shadow-card); }
 .mprof__top { display: flex; align-items: center; gap: 16px; }
 .mprof__text { flex: 1; min-width: 0; }
 .mprof__title { margin: 0; font-size: 18px; line-height: 28px; font-weight: 500; letter-spacing: -0.02em; }
@@ -255,7 +106,7 @@ body.is-phone .dash__panel { overflow: visible; }
 .mprof__sub { margin: 2px 0 0; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: pretty; }
 .mprof__next { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 16px 0 20px; font-size: 12px; line-height: 18px; }
 .mprof__next > span { margin-right: 2px; color: var(--fg-secondary); }
-.mprof__next i { padding: 3px 10px; border-radius: 999px; font-style: normal; color: var(--fg-primary); background: var(--surface-tile); box-shadow: inset 0 0 0 1px var(--edge-soft, var(--grey-200)); }
+.mprof__next i { padding: 3px 10px; border-radius: 999px; font-style: normal; color: var(--fg-primary); background: var(--surface-tile); box-shadow: inset 0 0 0 1px var(--grey-200); }
 .mring { position: relative; flex: none; display: grid; place-content: center; justify-items: center; width: 64px; height: 64px; }
 .mring svg { position: absolute; inset: 0; rotate: -90deg; }
 .mring circle { fill: none; stroke-width: 6; }
@@ -264,65 +115,7 @@ body.is-phone .dash__panel { overflow: visible; }
 @keyframes mring-in { from { stroke-dasharray: 0 200; } }
 .mring b { font-size: 18px; line-height: 20px; font-weight: 500; letter-spacing: -0.02em; }
 .mring small { font-size: 10px; line-height: 12px; color: var(--fg-secondary); }
-/* On the dark (Spotlight): a warm edge, its name in a notch on the top edge, a white button */
-.mprof--dark { margin-top: 40px; padding: 28px 16px 16px; text-align: left; color: var(--white); background: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02)); box-shadow: inset 0 0 0 1px rgb(255 197 106 / 0.5); border-radius: calc(16px * var(--corner-scale)); }
-@supports (corner-shape: superellipse(2)) { .mprof--dark { corner-shape: superellipse(1.8); } }
-.mprof--dark .mprof__sub { color: rgb(255 255 255 / 0.7); }
-.mprof--dark .mprof__next > span { color: rgb(255 255 255 / 0.6); }
-.mprof--dark .mprof__next i { color: var(--white); background: rgb(255 255 255 / 0.08); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); }
-.mprof__notch {
-  position: absolute; left: 50%; top: 0; translate: -50% -50%; margin: 0; padding: 2px 12px; white-space: nowrap;
-  border-radius: 999px; background: #2a1213; box-shadow: inset 0 0 0 1px rgb(255 197 106 / 0.6);
-  font-size: 12px; line-height: 18px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #ffd08a;
-}
-.mring--dark .mring__track { stroke: rgb(255 255 255 / 0.14); }
-.mring--dark .mring__arc { stroke: #ffc56a; }
-.mring--dark small { color: rgb(255 255 255 / 0.6); }
-.mprof--dark .mprof__cta { margin-top: 4px; }
-
-/* ---------- Quick actions, Ask me anything ---------- */
-body.is-phone .quick { display: grid; }
-body.is-phone .quick__item { min-height: 104px; }
-body.is-phone .ask__chips { position: relative; flex-wrap: nowrap; justify-content: flex-start; max-width: none; width: calc(100% + 32px); margin: 20px -16px 0; padding: 0 16px; overflow-x: auto; scrollbar-width: none; }
-body.is-phone .ask__chips::-webkit-scrollbar { display: none; }
-body.is-phone .ask__chip { flex: none; }
-
-/* ---------- Programs and stories: rows to swipe ---------- */
-.msec__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.msec__title { margin: 0; font-size: 18px; line-height: 28px; font-weight: 500; letter-spacing: -0.02em; }
-.msec__all { position: relative; display: inline-flex; align-items: center; gap: 2px; flex: none; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; color: var(--fg-primary); text-decoration: none; }
-.msec__all::after { content: ""; position: absolute; inset: -12px -8px; }
-.msec__all svg { width: 16px; height: 16px; }
-.msec .sec__grid {
-  position: relative;   /* keeps the hidden screen-reader words inside the row, or the page scrolls sideways */
-  display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
-  margin: -8px -16px -12px; padding: 8px 16px 16px; scroll-padding-inline: 16px;
-}
-.msec .sec__grid::-webkit-scrollbar { display: none; }
-.msec .sec__grid > * { flex: 0 0 min(280px, 78%); scroll-snap-align: start; }
-/* A program, standing up: the logo, the program, where; then the fit, locked */
-.msec .prog { flex-direction: column; align-items: stretch; gap: 12px; padding: 16px; }
-.msec .prog__text b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 40px; }
-.msec .prog__fit { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; background-image: repeating-linear-gradient(to right, var(--grey-200) 0, var(--grey-200) 8px, transparent 8px, transparent 12px); background-size: 100% 1px; background-repeat: no-repeat; }
-.msec .prog__fit > span:first-child { display: inline; }
-.msec .prog .sk--tile { width: 48px; }
-.msec .admit { padding: 16px; }
-.msec .admit__tag { display: none; }
-.msec .admit__foot > span:first-child { flex: none; }
-.msec .admit__prog { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-
-/* Empty and error, on a phone: the words first, then Try again across the card */
-.msec .sec__error { align-items: flex-start; flex-wrap: wrap; row-gap: 16px; }
-.msec .sec__error-icon { padding-top: 0; }
-.msec .sec__error-text { flex: 1 1 calc(100% - 40px); }
-.msec .sec__error .ds-btn, .msec .sec__note .ds-btn { width: 100%; margin-left: 0; }
-
-/* ---------- The sign-off ---------- */
-.msign { padding: 24px 4px 8px; }
-.msign__big { margin: 0; font-size: 48px; line-height: 52px; font-weight: 600; letter-spacing: -0.03em; color: var(--grey-200); }
-.msign__small { display: flex; align-items: center; gap: 8px; margin: 16px 0 0; font-size: 12px; line-height: 18px; color: var(--grey-400); }
-.msign__small img { height: 16px; width: auto; filter: grayscale(1); opacity: 0.5; }
 
 @media (prefers-reduced-motion: reduce) {
-  .mhero__bg i, .pmock--show, .pmock--peek, .mhero__tag, .mspot__icon, .mring__arc { animation: none !important; }
+  .pmock, .mring__arc { animation: none; }
 }

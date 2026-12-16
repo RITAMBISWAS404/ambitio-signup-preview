@@ -32,14 +32,12 @@ const BUTTONS = [
 const PHONEBGS = [
   ["glow", "Foot glow", "A warm glow at the foot of the screen that shifts on every step."],
   ["sunrise", "Top glow", "The same glow at the top, behind the logo and the question."],
-  ["band", "Colour band", "The brand’s deep red at the top with the progress on it; the step sits on a white sheet."],
 ];
-// The phone dashboard's top section (phones only; open Phone screens to see them side by side).
+// The top of the phone dashboard: the Ambitio app, then the profile card (phones only; open
+// Phone screens to see them side by side).
 const TOPS = [
-  ["showcase", "Showcase", "A deep red top that shows off the Ambitio app, with a phone, the stores, and the profile card rising over its edge."],
-  ["spotlight", "Spotlight", "A dark top with the app icon in the middle, a cream store card, and the profile card on the dark."],
-  ["soft", "Soft", "A light page: the app in a white card with a phone peeking out, then the profile card."],
-  ["banner", "Banner", "The live code’s “Get the Ambitio app” row, then the profile card. The plainest."],
+  ["card", "App card", "The app in a white card, with both stores and the app peeking out of its corner."],
+  ["banner", "App row", "The live code’s “Get the Ambitio app” row. The plainest."],
 ];
 const ANSWERS = [
   ["list", "List", "Every answer a full-width row, one under another, ticked when chosen."],
@@ -96,9 +94,7 @@ const DASH_TRIES = [
   ["Ask AI, sending", "pick a question, then send"],
   ["Ask AI, offline", "turn off the internet, then send"],
   ["Locked stage", "a stage in the journey with a badge"],
-  ["Phone home", "a window under 600px wide, then Phone top"],
-  ["Header on scroll", "on a phone, scroll: clear, then glass, then white"],
-  ["Swipe rows", "on a phone, swipe Programs and Students like you"],
+  ["Phone top", "a window under 600px wide: the app, then the profile card"],
 ];
 const DATA = [
   ["ready", "Ready", "Every section shows its content."],
@@ -155,7 +151,7 @@ const state = {
   split: pick(SPLITS, SPLIT_KEY, "split", "half"),
   progress: pick(PROGRESSES, PROGRESS_KEY, "progress", "questions"),
   phonebg: pick(PHONEBGS, PHONEBG_KEY, "bg", "glow"),
-  top: pick(TOPS, TOP_KEY, "top", "showcase"),
+  top: pick(TOPS, TOP_KEY, "top", "card"),
 };
 if (flowPage) Object.assign(document.body.dataset, { layout: state.layout, buttons: state.buttons, answers: state.answers, invite: state.invite, split: state.split, progressMode: state.progress, phonebg: state.phonebg });
 const setLogos = (v) => document.body.classList.toggle("logos-map", !!panel && v === "map");
@@ -232,7 +228,7 @@ function build() {
         ${flowPage ? seg("invite", "“Got in” screen", INVITES, state.invite) : ""}
         ${panel ? seg("logos", "University logos", LOGOS, state.logos, "pset__sec--map") : ""}
         ${onDash ? seg("view", "Dashboard", VIEWS, live ? "live" : "ours") : ""}
-        ${onDash && !live ? seg("top", "Phone top", TOPS, state.top, "", 2) : ""}
+        ${onDash && !live ? seg("top", "Phone top", TOPS, state.top) : ""}
         ${onDash && !live ? seg("data", "Dashboard data", DATA, DATA.some(([id]) => id === params.get("data")) ? params.get("data") : "ready") : ""}
         <section class="pset__sec">
           <h3 class="pset__label">Sample answers</h3>

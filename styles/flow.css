@@ -17,9 +17,8 @@
                          column, a white Back under it. top: a back arrow in the top left, Next
                          across the column. bleed: the back arrow in the top left, Next across the
                          whole half over a dashed line. stack, top and bleed apply on phones too.
-     body[data-phonebg]  phones only (no map): glow (default) a warm glow at the foot; sunrise the
-                         glow at the top, behind the question; band a brand colour band at the top
-                         with the step on a white sheet.
+     body[data-phonebg]  phones only (no map): the warm yellow and red glow. glow (default) at the
+                         foot, behind the buttons; sunrise at the top, behind the logo and question.
      body[data-answers]  list (default): each answer a full-width row, one under another.
                          grid: two to a row.
    The spacing steps up with the screen's height (2pt grid, no in-between values):
@@ -384,12 +383,10 @@
   .flow-glow i:nth-child(2) { right: -62vw; background: radial-gradient(closest-side, rgb(240 176 84 / 0.62), rgb(240 176 84 / 0)); }
   .flow-glow i:nth-child(3) { left: 10vw; bottom: -46vw; width: 80vw; height: 80vw; background: radial-gradient(closest-side, rgb(236 150 138 / 0.56), rgb(236 150 138 / 0)); }
   /* Sunrise: the same three lights, at the top, behind the logo and the question */
-  [data-phonebg="sunrise"] .flow-glow { top: 0; bottom: auto; height: min(56dvh, 460px); -webkit-mask-image: linear-gradient(to bottom, #000 25%, transparent); mask-image: linear-gradient(to bottom, #000 25%, transparent); }
-  [data-phonebg="sunrise"] .flow-glow i { bottom: auto; top: -88vw; }
-  [data-phonebg="sunrise"] .flow-glow i:nth-child(3) { top: -52vw; }
-  [data-phonebg="sunrise"] .flow-glow i:nth-child(1) { background: radial-gradient(closest-side, rgb(214 104 110 / 0.42), rgb(214 104 110 / 0)); }
-  [data-phonebg="sunrise"] .flow-glow i:nth-child(2) { background: radial-gradient(closest-side, rgb(240 176 84 / 0.5), rgb(240 176 84 / 0)); }
-  [data-phonebg="sunrise"] .flow-glow i:nth-child(3) { background: radial-gradient(closest-side, rgb(236 150 138 / 0.36), rgb(236 150 138 / 0)); }
+  /* Top glow: the same three lights, as strong, at the top behind the logo and the question */
+  [data-phonebg="sunrise"] .flow-glow { top: 0; bottom: auto; height: min(40dvh, 340px); -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent); mask-image: linear-gradient(to bottom, #000 35%, transparent); }
+  [data-phonebg="sunrise"] .flow-glow i { bottom: auto; top: -62vw; }
+  [data-phonebg="sunrise"] .flow-glow i:nth-child(3) { top: -38vw; }
 }
 @media (max-width: 860px) and (prefers-reduced-motion: reduce) { .flow-glow i { transition: none; } }
 
@@ -501,35 +498,6 @@
     background: linear-gradient(to bottom, rgb(255 255 255 / 0), var(--surface-panel) 24px);
   }
   .flow-page .flow__step.is-leaving { bottom: 0; }
-
-  /* Band: the brand's deep red at the top (the mobile app's stage card colours), warm lights moving
-     in it on every step, the logo in white and the progress on the band; the step sits on a white
-     sheet (corner 20, as the design system's sheets) that rises over it and fills the screen. */
-  .flow-page[data-phonebg="band"] { background: #5c0409; }
-  .flow-page[data-phonebg="band"] .flow-glow {
-    top: 0; height: auto; -webkit-mask-image: none; mask-image: none;
-    background: linear-gradient(165deg, #2b0306 0%, #5c0409 40%, #9b050d 78%, #b1060f 100%);
-  }
-  .flow-page[data-phonebg="band"] .flow-glow i { bottom: auto; top: -84vw; }
-  .flow-page[data-phonebg="band"] .flow-glow i:nth-child(1) { background: radial-gradient(closest-side, rgb(255 120 110 / 0.34), rgb(255 120 110 / 0)); }
-  .flow-page[data-phonebg="band"] .flow-glow i:nth-child(2) { background: radial-gradient(closest-side, rgb(237 156 0 / 0.42), rgb(237 156 0 / 0)); }
-  .flow-page[data-phonebg="band"] .flow-glow i:nth-child(3) { top: -40vw; background: radial-gradient(closest-side, rgb(255 190 170 / 0.22), rgb(255 190 170 / 0)); }
-  .flow-page[data-phonebg="band"] .flow-main__logo img { filter: brightness(0) invert(1); }
-  .flow-page[data-phonebg="band"] .flow-main .flow { padding-top: 24px; }
-  .flow-page[data-phonebg="band"] .flow__progress { margin-bottom: 20px; }
-  .flow-page[data-phonebg="band"] .flow__progress i { background: rgb(255 255 255 / 0.22); }
-  .flow-page[data-phonebg="band"] .flow__progress i::after { background: var(--white); }
-  .flow-page[data-phonebg="band"] .flow__host {
-    width: calc(100% + 40px); margin: 0 -20px; padding: 28px 20px 0;
-    background: var(--surface-panel);
-    border-radius: calc(20px * var(--corner-scale)) calc(20px * var(--corner-scale)) 0 0;
-    box-shadow: 0 -12px 32px -12px rgb(0 0 0 / 0.35);
-  }
-  @supports (corner-shape: superellipse(2)) { .flow-page[data-phonebg="band"] .flow__host { corner-shape: superellipse(1.8); } }
-  /* Signing in has no progress bar: the sheet comes up a little higher */
-  .flow-page[data-phonebg="band"][data-progress-mode="questions"][data-step="phone"] .flow__progress,
-  .flow-page[data-phonebg="band"][data-progress-mode="questions"][data-step="otp"] .flow__progress { margin-bottom: -4px; }
-  .flow-page[data-phonebg="band"].flow-scrolls .flow__step > .flow__actions { background: linear-gradient(to bottom, rgb(255 255 255 / 0), var(--surface-panel) 24px); }
 
   /* The back arrow on a phone: in the top left, level with the logo */
   .flow-topback { top: calc(16px + env(safe-area-inset-top)); left: 20px; }

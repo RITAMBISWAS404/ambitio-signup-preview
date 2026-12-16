@@ -5,12 +5,12 @@
 //   from the signup answers. Nothing is made up about the student: fit and numbers stay locked
 //   until the profile is complete; the success stories are real Ambitio students.
 //   Every data section has its loading, empty and error states (prototype panel: Dashboard data).
-//   Under 600px wide it draws the student app's Home instead (phoneView, styles/dash-phone.css):
-//   the Ambitio app first, in four looks (prototype panel: Phone top), then the profile card.
+//   On phones the top changes (styles/dash-phone.css): the Ambitio app first, in two looks
+//   (prototype panel: Phone top), then the profile card with how much is done.
 // - Live today (?view=live): what a new student sees in the live dashboard now, rebuilt from its
 //   code (its own sizes, flat buttons and Title Case), with sample content, for comparison.
 // Reads the answers saved by the flow; opened directly, it uses sample answers.
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=110";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=111";
 
 const KEY = "ambitio-flow";
 const SAMPLE = { name: "Aarav", degree: "Master’s", countries: ["us", "gb", "de"], field: "Computer Science", intake: "Fall 2027" };
@@ -160,7 +160,7 @@ const greet = `<p class="greet ds-enter" ${at()}>Hey, <span>${esc(first)}</span>
 const quick = `
   <nav class="quick ds-enter" ${at()} aria-label="Quick actions">
     ${[["Explore", "explore", finder], ["Shortlist", "shortlist", "Manage Shortlist"], ["Applications", "applications", "Manage Applications"]]
-      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=110" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
+      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=111" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
   </nav>`;
 
 // The profile card, kept simple: a heading, one line under it, and one button at the bottom left.
@@ -232,7 +232,7 @@ const admitCard = (x) => `
 const sk = (w) => `<span class="sk" style="width:${w}"></span>`;
 const SECTIONS = {
   programs: {
-    icon: "book", title: "Programs that fit your profile", short: "Programs for you", link: finder, what: "programs",
+    icon: "book", title: "Programs that fit your profile", link: finder, what: "programs",
     ready: () => `<div class="sec__grid">${PROGRAMS.map(([prog, k, uni, c]) => `
       <a class="prog ds-card ds-card--tap" href="#" ${soon(finder)}>
         <span class="prog__logo"><img src="${mark(k)}" alt=""></span>
@@ -243,13 +243,13 @@ const SECTIONS = {
     empty: ["No programs to suggest yet", "Complete your profile to see programs that fit it.", `Open ${finder}`],
   },
   stories: {
-    icon: "badge", title: "Success stories from similar students", short: "Students like you got in", link: "Admit Finder", what: "success stories",
-    ready: () => `<div class="sec__grid">${stories.slice(0, PHONE.matches ? 4 : 2).map(admitCard).join("")}</div>`,
+    icon: "badge", title: "Success stories from similar students", link: "Admit Finder", what: "success stories",
+    ready: () => `<div class="sec__grid">${stories.slice(0, 2).map(admitCard).join("")}</div>`,
     loading: () => `<div class="sec__grid">${[0, 1].map(() => `<div class="admit ds-card"><div class="admit__top"><span class="sk sk--photo"></span><span class="sk__lines">${sk("56%")}${sk("80%")}</span></div><div class="admit__foot ds-dashed-t">${sk("40%")}</div></div>`).join("")}</div>`,
     empty: ["No stories from similar students yet", "Stories from students with a profile like yours show up here.", "Open Admit Finder"],
   },
   supervisors: {
-    icon: "people", title: "Supervisors aligned to your research", short: "Supervisors for you", link: "Supervisor Finder", what: "supervisors",
+    icon: "people", title: "Supervisors aligned to your research", link: "Supervisor Finder", what: "supervisors",
     ready: () => `
       <div class="sup">
         <table class="sup__table">
@@ -342,7 +342,7 @@ const ours = () => `
   <div class="home">
     <div class="home__main">
       ${greet}
-      ${banner}
+      ${top()}
       ${quick}
       ${ask}
       ${dataKeys.map((k) => section(k, data)).join("")}
@@ -353,22 +353,18 @@ const ours = () => `
   ${nextStep}`;
 
 
-// ---------- Phones (ours): the student app's Home ----------
-// Under 600px the live dashboard swaps Home for the student app's own (components/home/mobileHome:
-// a greeting, "Get the Ambitio app", the stage card, quick actions). Ours keeps that order with the
-// app first: a top section that shows the Ambitio app off (four looks, prototype settings: Phone
-// top), the profile card, quick actions, Ask me anything, programs and stories as rows to swipe,
-// the journey, guidance, and a quiet sign-off. The header sits over the top section and turns
-// white once the page scrolls, as in the apps the team shared (Swiggy, Zomato).
+// ---------- Phones (ours): the top of Home ----------
+// On a phone the page stays as it is, light, with two changes at the top: the Ambitio app first
+// (as the live code's GetAppBanner.js), then the profile card with how much is done. Two looks for
+// the app (prototype settings: Phone top): a card with the app peeking out, or the live code's row.
 const PHONE = matchMedia("(max-width: 600px)");
-const TOPS = ["showcase", "spotlight", "soft", "banner"];
-let topLook = (() => { let v = params.get("top"); try { v = v || sessionStorage.getItem("ambitio-proto-top"); } catch {} return TOPS.includes(v) ? v : "showcase"; })();
+const TOPS = ["card", "banner"];
+let topLook = (() => { let v = params.get("top"); try { v = v || sessionStorage.getItem("ambitio-proto-top"); } catch {} return TOPS.includes(v) ? v : "card"; })();
 
 // The stores, as the live code links them (GetAppBanner.js). The phone's own store comes first; a
 // computer shows both. The marks are drawn here, simplified.
 const APPLE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.05 12.54c-.03-2.67 2.18-3.95 2.28-4.01-1.24-1.82-3.18-2.07-3.87-2.1-1.65-.17-3.21.97-4.05.97-.84 0-2.12-.95-3.49-.92-1.8.03-3.45 1.04-4.38 2.65-1.87 3.24-.48 8.04 1.34 10.67.89 1.29 1.95 2.73 3.34 2.68 1.34-.05 1.85-.87 3.47-.87 1.62 0 2.08.87 3.49.84 1.44-.02 2.36-1.31 3.24-2.6 1.02-1.49 1.44-2.94 1.47-3.01-.03-.01-2.81-1.08-2.84-4.3zM14.39 4.71c.74-.9 1.24-2.14 1.1-3.38-1.07.04-2.36.71-3.12 1.6-.68.79-1.28 2.06-1.12 3.27 1.19.09 2.4-.61 3.14-1.49z"/></svg>`;
 const PLAY = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#00C3FF" d="M3.6 2.3c-.3.3-.4.7-.4 1.3v16.8c0 .6.1 1 .4 1.3l9.5-9.6L3.6 2.3z"/><path fill="#FFC400" d="M16.3 15.4l-3.2-3.3 3.2-3.3 3.8 2.2c1.1.6 1.1 1.6 0 2.2l-3.8 2.2z"/><path fill="#FF3D47" d="M16.3 15.4l-3.2-3.3-9.5 9.6c.4.4 1 .4 1.7 0l11-6.3z"/><path fill="#00E073" d="M16.3 8.8l-11-6.3c-.7-.4-1.3-.4-1.7 0l9.5 9.6 3.2-3.3z"/></svg>`;
-const SPARK = `<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M6 0l1.1 4.9L12 6 7.1 7.1 6 12 4.9 7.1 0 6l4.9-1.1z"/></svg>`;
 const STORES = {
   ios: { href: "https://apps.apple.com/app/id6744845723", small: "Download on the", name: "App Store", mark: APPLE },
   android: { href: "https://play.google.com/store/apps/details?id=com.ambitio.student_app", small: "Get it on", name: "Google Play", mark: PLAY },
@@ -376,149 +372,70 @@ const STORES = {
 const ua = navigator.userAgent;
 const os = /Android/i.test(ua) ? "android" : /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) ? "ios" : null;
 const storeOrder = os === "android" ? ["android", "ios"] : ["ios", "android"];
-const storeLink = (k, cls) => { const s = STORES[k]; return `<a class="store ${cls}" href="${s.href}" target="_blank" rel="noopener" aria-label="${s.small} ${s.name}">${s.mark}<span><small>${s.small}</small><b>${s.name}</b></span></a>`; };
-const stores = (cls) => storeOrder.map((k) => storeLink(k, cls)).join("");
+const storeLink = (k) => { const s = STORES[k]; return `<a class="store" href="${s.href}" target="_blank" rel="noopener" aria-label="${s.small} ${s.name}">${s.mark}<b>${s.name}</b></a>`; };
 const appHref = STORES[os || "ios"].href;
 // The live app banner's words (GetAppBanner.js)
 const APP_LINE = "Chat with your expert and join calls on the go.";
 
 // A small drawing of the app's Home (MobileHome.js): greeting, the stage card, quick actions, a call.
-const phoneMock = (cls = "") => `
-  <div class="pmock ${cls}" aria-hidden="true">
+const phoneMock = `
+  <div class="pmock" aria-hidden="true">
     <div class="pmock__screen">
       <span class="pmock__island"></span>
       <p class="pmock__hey">Hey, <b>${esc(first)}</b></p>
       <div class="pmock__stage"><span><small>Current stage</small><b>Onboarding</b></span><i class="pmock__ring"></i></div>
       <p class="pmock__label">Quick actions</p>
-      <div class="pmock__grid">${["explore", "shortlist", "applications"].map((k) => `<span><img src="assets/dash/quick-${k}.svg?v=110" alt=""></span>`).join("")}<span class="pmock__more"><i></i><i></i><i></i></span></div>
+      <div class="pmock__grid">${["explore", "shortlist", "applications"].map((k) => `<span><img src="assets/dash/quick-${k}.svg?v=111" alt=""></span>`).join("")}<span class="pmock__more"><i></i><i></i><i></i></span></div>
       <div class="pmock__call"><span class="pmock__av">${I.headphone}</span><span class="pmock__lines"><i></i><i></i></span></div>
     </div>
   </div>`;
 
-// The profile: how much is done (the signup filled the course and country part of the live profile
-// builder: 12 parts, 9 for a bachelor's), and the next three parts.
+const APP = {
+  // A card: the app icon, one line, the two stores, and the app peeking out of the corner.
+  card: () => `
+    <section class="appcard ds-enter" aria-labelledby="app-title" style="animation-delay:60ms">
+      <div class="appcard__text">
+        <span class="appcard__icon"><img src="assets/dash/app-icon.png?v=111" alt="" width="40" height="40"></span>
+        <h2 class="appcard__title" id="app-title">Get the Ambitio app</h2>
+        <p class="appcard__line">${APP_LINE}</p>
+        <div class="appcard__stores">${storeOrder.map(storeLink).join("")}</div>
+      </div>
+      ${phoneMock}
+    </section>`,
+  // The live code's row (GetAppBanner.js), as it is today.
+  banner: () => `
+    <a class="getapp ds-enter" href="${appHref}" target="_blank" rel="noopener" style="animation-delay:60ms">
+      <img src="assets/dash/app-icon.png?v=111" alt="" width="48" height="48">
+      <span class="getapp__text"><b>Get the Ambitio app</b><span>${APP_LINE}</span></span>
+      <span class="getapp__chev" aria-hidden="true">${I.chevRight}</span>
+    </a>`,
+};
+
+// The profile card: how much is done (the signup filled the course and country part of the live
+// profile builder: 12 parts, 9 for a bachelor's), the next three parts, one button.
 const PARTS = a.degree === "Bachelor’s" ? 9 : 12;
 const NEXT_UP = ["Education", "Entrance tests", "English tests"];
-const ring = (dark) => {
+const ring = () => {
   const r = 26, c = 2 * Math.PI * r, on = c / PARTS;
-  return `<span class="mring${dark ? " mring--dark" : ""}" aria-hidden="true">
+  return `<span class="mring" aria-hidden="true">
     <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="${r}" class="mring__track"/><circle cx="32" cy="32" r="${r}" class="mring__arc" stroke-dasharray="${on.toFixed(2)} ${c.toFixed(2)}"/></svg>
     <b>1</b><small>of ${PARTS}</small>
   </span>`;
 };
-const profileCard = (dark) => `
-  <section class="mprof${dark ? " mprof--dark" : " ds-card"} ds-enter${focus ? " is-focus" : ""}" id="profile" aria-labelledby="mprof-title" style="animation-delay:${dark ? 220 : 120}ms">
-    ${dark ? `<p class="mprof__notch">Complete your profile</p>` : ""}
+const profileCard = () => `
+  <section class="mprof ds-card ds-enter${focus ? " is-focus" : ""}" id="profile" aria-labelledby="mprof-title" style="animation-delay:120ms">
     <div class="mprof__top">
-      ${ring(dark)}
+      ${ring()}
       <div class="mprof__text">
-        <h2 class="mprof__title" id="mprof-title">${dark ? `1 of ${PARTS} parts done` : `<span class="mprof__accent">Complete your profile</span>`}</h2>
-        <p class="mprof__sub">${dark ? "Finish it to see programs that fit you and where you stand." : `1 of ${PARTS} parts done. Finish it to see where you stand.`}</p>
+        <h2 class="mprof__title" id="mprof-title"><span class="mprof__accent">Complete your profile</span></h2>
+        <p class="mprof__sub">1 of ${PARTS} parts done. Finish it to see where you stand.</p>
       </div>
     </div>
     <p class="mprof__next"><span>Up next</span>${NEXT_UP.map((x) => `<i>${x}</i>`).join("")}</p>
-    <a class="ds-btn ds-btn--${dark ? "white" : "dark"} ds-btn--44 ds-btn--block mprof__cta" href="#" data-toast="The ${isPhD ? "profile audit" : "profile builder"} comes next in this prototype."><span class="ds-btn__face"><span class="ds-arrow-label">${isPhD ? "Get profile audit" : "Complete profile"}${I.arrow}</span></span></a>
+    <a class="ds-btn ds-btn--dark ds-btn--44 ds-btn--block" href="#" data-toast="The ${isPhD ? "profile audit" : "profile builder"} comes next in this prototype."><span class="ds-btn__face"><span class="ds-arrow-label">${isPhD ? "Get profile audit" : "Complete profile"}${I.arrow}</span></span></a>
   </section>`;
-
-const hey = (dark) => `<p class="mhero__hey${dark ? " is-dark" : ""}">Hey, <span>${esc(first)}</span></p>`;
-const HERO = {
-  // Showcase (the Swiggy card page): a deep red top, the app in a phone with two lines beside it,
-  // and the two stores. The profile card rises over its edge.
-  showcase: () => `
-    <section class="mhero mhero--showcase" aria-labelledby="mhero-title">
-      <div class="mhero__bg" aria-hidden="true"><i></i><i></i><i></i></div>
-      ${hey(true)}
-      <p class="mhero__eyebrow">${SPARK}<span>The Ambitio app</span>${SPARK}</p>
-      <h2 class="mhero__title" id="mhero-title">Your study abroad plan, <em>in your pocket</em></h2>
-      <div class="mhero__stage">
-        ${phoneMock("pmock--show")}
-        <p class="mhero__tag mhero__tag--l"><small>Chat with</small><b>your expert</b></p>
-        <p class="mhero__tag mhero__tag--r"><small>Join calls</small><b>on the go</b></p>
-      </div>
-      <div class="mhero__stores">${stores("store--glass")}</div>
-    </section>`,
-  // Spotlight (the Zomato Gold page): a dark top with the app icon in the middle, a cream card that
-  // opens the store, and the profile card on the dark under a lettered rule.
-  spotlight: () => `
-    <section class="mhero mhero--spot" aria-labelledby="mhero-title">
-      <div class="mhero__bg" aria-hidden="true"><i></i><i></i></div>
-      <span class="mspot__icon"><img src="assets/dash/app-icon.png?v=110" alt="" width="80" height="80"></span>
-      <h2 class="mspot__title" id="mhero-title">The Ambitio app</h2>
-      <p class="mspot__caption">Free on iPhone and Android</p>
-      <a class="mspot__store" href="${appHref}" target="_blank" rel="noopener">
-        <span class="mspot__marks" aria-hidden="true"><i class="is-apple">${APPLE}</i><i class="is-play">${PLAY}</i></span>
-        <span class="mspot__text"><b>Get the app, ${esc(first)}</b><span>${APP_LINE}</span></span>
-        <span class="mspot__chev" aria-hidden="true">${I.chevRight}</span>
-      </a>
-      ${profileCard(true)}
-      <p class="mspot__rule" aria-hidden="true">${SPARK}<span>Your next steps</span>${SPARK}</p>
-    </section>`,
-  // Soft: the light page. The app in a white card, a phone peeking out of its corner.
-  soft: () => `
-    <section class="mhero mhero--soft" aria-labelledby="mhero-title">
-      ${hey(false)}
-      <div class="appcard ds-enter" style="animation-delay:60ms">
-        <div class="appcard__text">
-          <span class="appcard__icon"><img src="assets/dash/app-icon.png?v=110" alt="" width="40" height="40"></span>
-          <h2 class="appcard__title" id="mhero-title">Get the Ambitio app</h2>
-          <p class="appcard__line">${APP_LINE}</p>
-          <div class="appcard__stores">${stores("store--white store--small")}</div>
-        </div>
-        ${phoneMock("pmock--peek")}
-      </div>
-    </section>`,
-  // Banner: the live code's own row (GetAppBanner.js), as it is today.
-  banner: () => `
-    <section class="mhero mhero--banner" aria-label="Get the Ambitio app">
-      ${hey(false)}
-      <a class="getapp ds-enter" href="${appHref}" target="_blank" rel="noopener" style="animation-delay:60ms">
-        <img src="assets/dash/app-icon.png?v=110" alt="" width="48" height="48">
-        <span class="getapp__text"><b>Get the Ambitio app</b><span>${APP_LINE}</span></span>
-        <span class="getapp__chev" aria-hidden="true">${I.chevRight}</span>
-      </a>
-    </section>`,
-};
-
-// Programs and stories as rows to swipe, each with a short heading
-const mSection = (key, state) => {
-  const s = SECTIONS[key];
-  return `
-  <section class="msec ds-enter" aria-labelledby="msec-${key}" data-sec="${key}">
-    <div class="msec__head">
-      <h2 class="msec__title" id="msec-${key}">${s.short}</h2>
-      <a class="msec__all" href="#" ${soon(s.link)}>View all${I.chevRight}</a>
-    </div>
-    <div class="msec__body" data-body>${sectionBody(key, state)}</div>
-  </section>`;
-};
-const signoff = `
-  <footer class="msign">
-    <p class="msign__big">One step<br>at a time.</p>
-    <p class="msign__small"><img src="assets/ambitio-wordmark-dot.svg" alt="Ambitio" height="16"><span>Your study abroad plan, in one place</span></p>
-  </footer>`;
-const dark = () => topLook === "showcase" || topLook === "spotlight";
-const phoneView = () => `
-  <header class="mhead${dark() ? " is-dark" : ""}" data-mhead>
-    <a class="mhead__mark" href="flow.html" aria-label="Ambitio, back to signup"><img src="assets/ambitio-wordmark-dot.svg" alt=""></a>
-    <div class="mhead__tools">
-      <button class="mhead__bell" type="button" aria-label="Notifications" data-toast="No notifications yet.">${I.bell}</button>
-      <span class="mhead__avatar" aria-hidden="true">${esc(first[0].toUpperCase())}</span>
-    </div>
-  </header>
-  <div class="m-home" data-top="${topLook}">
-    ${HERO[topLook]()}
-    <div class="m-home__body">
-      ${topLook === "spotlight" ? "" : profileCard(false)}
-      ${quick}
-      ${ask}
-      ${dataKeys.map((k) => mSection(k, data)).join("")}
-      ${journey}
-      ${guidance}
-      ${signoff}
-    </div>
-  </div>
-  <a class="help-fab" href="#" aria-label="Help and support" ${soon("Support chat")}>${I.headphone}</a>
-  ${nextStep}`;
+// The top of Home: on phones the app, then the profile card; elsewhere the banner as before.
+const top = () => (PHONE.matches ? APP[topLook]() + profileCard() : banner);
 
 // ---------- Live today: the live dashboard's free PG home, rebuilt from its code ----------
 // Sample content only (made-up students, sample programs), to compare the look.
@@ -672,8 +589,7 @@ if (!LIVE) {
   document.addEventListener("click", (e) => { if (e.target.closest("[data-nextstep]")) document.querySelector("[data-nx]")?.showModal(); });
 }
 
-// What the drawn page does: Ask me anything, the next-step card, and on phones the header that
-// turns white once the top section has scrolled away.
+// What the drawn page does: Ask me anything and the next-step card.
 function wireOurs() {
   // Ask me anything: send stays off until there is a question; offline shows an error under the box.
   const form = document.querySelector("[data-ask]");
@@ -713,31 +629,13 @@ function wireOurs() {
   };
   nx.addEventListener("click", (e) => { if (e.target === nx || e.target.closest("[data-nx-close]")) closeNx(); });
   nx.addEventListener("cancel", (e) => { e.preventDefault(); closeNx(); });
-
-  const mhead = document.querySelector("[data-mhead]");
-  if (mhead) {
-    const hero = document.querySelector(".mhero");
-    const onScroll = () => {
-      // Over a dark top: clear at first, dark glass once the page moves, white once the top has
-      // gone. Over a light top: white as soon as anything passes under it.
-      const dark = mhead.classList.contains("is-dark") && hero;
-      const edge = dark ? hero.offsetHeight - mhead.offsetHeight - 24 : 4;
-      mhead.classList.toggle("is-glass", !!dark && scrollY > 4 && scrollY <= edge);
-      mhead.classList.toggle("is-solid", scrollY > edge);
-    };
-    removeEventListener("scroll", window.__mheadScroll || (() => {}));
-    window.__mheadScroll = onScroll;
-    addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-  }
 }
 
-// Draw the page: the phone home under 600px (ours only), the computer's otherwise. Crossing the
-// line (turning a tablet, resizing a window) draws it again.
+// Draw the page. Ours has its own top on phones, so crossing 600px (turning a tablet, resizing a
+// window) draws it again.
 function draw() {
-  const phone = !LIVE && PHONE.matches;
-  document.body.classList.toggle("is-phone", phone);
-  panelEl.innerHTML = phone ? phoneView() : header + `<div class="dash__body">${LIVE ? live : ours()}</div>`;
+  document.body.classList.toggle("is-phone", !LIVE && PHONE.matches);
+  panelEl.innerHTML = header + `<div class="dash__body">${LIVE ? live : ours()}</div>`;
   if (!LIVE) wireOurs();
 }
 PHONE.addEventListener("change", () => { if (!LIVE) draw(); });
