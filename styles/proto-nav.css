@@ -35,7 +35,8 @@
 .proto__seg button:hover { color: #fff; }
 .proto__seg button[aria-pressed="true"] { background: #fff; color: #212121; font-weight: 500; }
 /* The logos switch is for the map half, which phones only show on the first step */
-@media (max-width: 860px) { .proto__seg--logos, .proto__sep--logos { display: none; } }
+@media (max-width: 860px) { .proto__seg--logos, .proto__sep--logos, .proto__seg--layout, .proto__sep--layout { display: none; } }
+@media (max-width: 1180px) { .proto__seg--layout, .proto__sep--layout { display: none; } }
 .proto__now[aria-expanded="true"], .proto__btn:hover:not(:disabled), .proto__now:hover { background: rgb(255 255 255 / 0.12); }
 .proto button:focus-visible, .proto a:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
 
@@ -97,3 +98,6 @@
 /* On the dashboard, sit above the phone tab bar */
 @media (max-width: 960px) { body.dash .proto { top: auto; bottom: 84px; } body.dash.is-live .proto { bottom: 16px; } body.dash .proto__panel { top: auto; bottom: calc(100% + 8px); transform-origin: bottom center; } }
 @media print { .proto { display: none; } }
+
+/* On the signup page the bar sits over the map half, clear of the logo and the question. */
+@media (min-width: 861px) { .flow-page .proto { left: 75%; } }

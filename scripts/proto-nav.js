@@ -4,6 +4,8 @@
 
 const MAP_KEY = "ambitio-proto-map";
 const LOGOS_KEY = "ambitio-proto-logos";
+const LAYOUT_KEY = "ambitio-proto-layout";
+const LAYOUTS = [["centred", "Centred", "Each step in the middle; the column glides between steps"], ["steady", "Steady", "The question stays on one line; the step grows down"], ["anchored", "Anchored", "The main button held at the foot, as in the mobile app"]];
 const FLOW_KEY = "ambitio-flow";
 const MAPS = [
   ["atlas", "Atlas", "New, from the success page"],
@@ -36,6 +38,13 @@ if (panel && map) {
   document.body.classList.add(`map-${map}-page`);
 }
 const mapNow = panel ? panel.dataset.mapStyle : map || "atlas";
+
+// ---------- How the signup column sits in its half (flow.html only) ----------
+const flowPage = !!document.querySelector("[data-flow]");
+let layout = params.get("layout") || read(LAYOUT_KEY);
+if (!LAYOUTS.some(([id]) => id === layout)) layout = "centred";
+store(LAYOUT_KEY, layout);
+if (flowPage) document.body.dataset.layout = layout;
 
 // ---------- Where the university logos go: in the story cards (A) or on the map (B) ----------
 let logos = params.get("logos") || read(LOGOS_KEY);
@@ -88,10 +97,14 @@ function build() {
         <button type="button" data-logos="card" aria-pressed="${logos === "card"}">Logos in card</button>
         <button type="button" data-logos="map" aria-pressed="${logos === "map"}" title="Version B: the logos move from the cards onto the map">Logos on map</button>
       </div>` : ""}
+      ${flowPage ? `<span class="proto__sep proto__sep--layout" aria-hidden="true"></span>
+      <div class="proto__seg proto__seg--layout" role="group" aria-label="Layout">
+        ${LAYOUTS.map(([id, name, tip]) => `<button type="button" data-layout="${id}" aria-pressed="${layout === id}" title="${tip}">${name}</button>`).join("")}
+      </div>` : ""}
       ${onDash ? `<span class="proto__sep" aria-hidden="true"></span>
       <div class="proto__seg" role="group" aria-label="Dashboard design">
         <button type="button" data-view="ours" aria-pressed="${!live}">Ours</button>
-        <button type="button" data-view="live" aria-pressed="${live}" title="The live dashboard today, with sample content">Live today</button>
+        <button type="button" data-view="live" aria-pressed="${live}" title="The dashboard as the GitHub code builds it, with sample content">GitHub version</button>
       </div>` : ""}
     </div>`;
   document.body.append(bar);
@@ -133,8 +146,14 @@ function build() {
       const u = new URL(location.href); u.searchParams.set("logos", b.dataset.logos);
       history.replaceState(history.state, "", u);
       bar.querySelectorAll("[data-logos]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    } else if (b.dataset.layout) {
+      store(LAYOUT_KEY, b.dataset.layout);
+      document.body.dataset.layout = b.dataset.layout;
+      const u = new URL(location.href); u.searchParams.set("layout", b.dataset.layout);
+      history.replaceState(history.state, "", u);
+      bar.querySelectorAll("[data-layout]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     } else if (b.dataset.view) {
-      // Ours, or the live dashboard as it is today: the same screen, side by side in time.
+      // Ours, or the dashboard as the GitHub code builds it: the same screen, side by side.
       const u = new URL(location.href);
       if (b.dataset.view === "live") u.searchParams.set("view", "live"); else u.searchParams.delete("view");
       if (u.href !== location.href) location.replace(u);

@@ -90,7 +90,7 @@
 .mapstories__group.is-leaving .mapstories__collar { transition: transform 260ms var(--ease-out), opacity 200ms ease; }
 
 /* The halo is driven by map-stories.js, in step with the pulse that runs through the country. */
-.mapstories__halo { background: radial-gradient(closest-side, rgba(238, 112, 98, 0.32), rgba(238, 112, 98, 0)); opacity: 0; }
+.mapstories__halo { background: radial-gradient(closest-side, rgb(177 6 15 / 0.24), rgb(177 6 15 / 0)); opacity: 0; }
 
 .mapstories__label {
   position: absolute; left: 0; top: 32px;
@@ -142,11 +142,12 @@
 }
 
 /* ---------- Arrows either side of the dots (team ask: let people step through the stories) ----------
-   Round icon buttons inside the frosted pill: a soft grey tint on hover, a small press. */
+   Round icon buttons inside the frosted pill: a circle inside a capsule, so the corners nest. A
+   soft grey tint on hover, a small press. */
 .mapstories .stories__dots { gap: 6px; padding: 4px; }
 .stories__arrow {
   position: relative; display: grid; place-items: center; flex: none;
-  width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px;
+  width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%;
   background: transparent; color: #575757; cursor: pointer;
   transition: background-color 150ms ease-out, color 150ms ease-out, transform 150ms ease-out;
 }
@@ -156,9 +157,8 @@
 .stories__arrow--next { margin-left: 2px; }
 @media (hover: hover) { .stories__arrow:hover { background: #f5f5f5; color: #212121; } }
 .stories__arrow:active { transform: scale(0.94); }
-@supports (corner-shape: superellipse(2)) { .stories__arrow { corner-shape: superellipse(1.8); } }
 @media (prefers-reduced-motion: reduce) { .stories__arrow:active { transform: none; } }
-@media (max-width: 600px) { .stories__arrow { width: 36px; height: 36px; border-radius: 10px; } }
+@media (max-width: 600px) { .stories__arrow { width: 36px; height: 36px; } }
 
 /* ---------- Story cards and pin labels on the design system: even sizes, the card shadow,
    corner 16, eased-square photos, the dashed divider ---------- */
@@ -187,3 +187,20 @@
   .mapstories .story-card__quote { font-size: 14px; line-height: 20px; }
   .mapstories .story-card__author { padding-top: 12px; }
 }
+
+/* ---------- The cards' edges: the side cards fade and blur towards the panel's edge ----------
+   The row of cards fades to nothing at both edges (a mask, so the map shows through, with no
+   strip). Inside the row, the blur rises in three steps to its strongest at the very edge; the
+   mask makes the row its own backdrop, so only the cards blur, never the map behind them. The
+   row has 32px of room above and below so the cards' shadows are not cut. */
+.mapstories .stories__rail {
+  padding: 32px 0; bottom: 36px;
+  --fade: calc((100% - var(--card-w)) / 2 - 12px);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%);
+}
+.mapstories .stories__edge { top: 32px; bottom: 32px; }
+.mapstories .stories__edge i { --feather: linear-gradient(#000, #000); }
+.mapstories .story-card.is-side { box-shadow: 0 1px 2px rgba(33, 33, 33, 0.03); }
+.mapstories .story-card.is-side > * { opacity: 0.5; }
+@media (max-width: 860px) { .mapstories .stories__rail { bottom: 28px; } }

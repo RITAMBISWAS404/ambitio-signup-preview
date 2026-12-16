@@ -20,7 +20,7 @@
 .mapstories__meta.is-on { opacity: 1; transform: none; transition: opacity 500ms ease 300ms, transform 600ms cubic-bezier(0.23, 1, 0.32, 1) 300ms; }
 
 /* Atlas: the map from the success stories page. White land, light grey ground, thin borders. */
-.map-atlas-page .mapstories { background: #f1f1f1; }
+.map-atlas-page .mapstories { background: var(--grey-150); }
 
 /* ---------- Atlas pins: as on the success page's map, a small red dot with a soft pulse and the
    university's logo on a white tag above it (40px tall, corner 10). No flag disc, no city label. ---------- */
@@ -32,7 +32,7 @@
 .mapstories__tag { display: none; }
 .map-atlas-page .mapstories__tag {
   position: absolute; left: 0; bottom: 14px; display: flex; align-items: center; justify-content: center;
-  height: 40px; padding: 0 12px; border-radius: 10px; background: #fff;
+  height: 40px; padding: 0 12px; border-radius: calc(10px * var(--corner-scale)); background: #fff;
   box-shadow: 0 0 0 1px rgb(33 33 33 / 0.05), 0 2px 4px 0 rgb(33 33 33 / 0.04), 0 8px 16px -4px rgb(33 33 33 / 0.08);
   --tx: -50%;
   transform: translate(var(--tx), 6px); transform-origin: 50% 100%; opacity: 0;
@@ -56,12 +56,12 @@
    live on the map, as on the success page's map. The card keeps the student and their university
    in words; the tag over the city is the one place the logo shows. ---------- */
 .logos-map .story-card__logos { display: none; }
-.logos-map.map-atlas-page .mapstories__tag { bottom: 18px; height: 44px; padding: 0 14px; border-radius: 12px; }
+.logos-map.map-atlas-page .mapstories__tag { bottom: 18px; height: 44px; padding: 0 14px; border-radius: calc(12px * var(--corner-scale)); }
 .logos-map.map-atlas-page .mapstories__tag img { height: 26px; max-width: 120px; }
 .logos-map.map-atlas-page .mapstories__tag::after {
   content: ""; position: absolute; left: 50%; bottom: -4px; width: 8px; height: 8px; margin-left: -4px;
   background: #fff; border-radius: 0 0 2px 0; rotate: 45deg;
-  box-shadow: 1px 1px 0 0 rgb(33 33 33 / 0.05);
+  box-shadow: 1px 1px 0 0 rgb(33 33 33 / 0.05), 4px 4px 8px -2px rgb(33 33 33 / 0.06);
 }
 .logos-map.map-atlas-page .mapstories__tag--left::after { left: calc(100% - 20px); }
 .logos-map.map-atlas-page .mapstories__tag--right::after { left: 20px; }

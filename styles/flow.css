@@ -1,10 +1,13 @@
 /* The full flow (flow.html): a centred column on the left half, the map stories on the right.
    Built on styles/ds.css (the Ambitio design system); only the layout of this page lives here.
 
-   Layout: every step starts at the same height. The progress bar and the question sit at one fixed
-   line and the step grows downwards, so moving between steps of different heights never makes the
-   title jump (a vertically centred column would shift on every step). The line is placed so the
-   tallest step, the last one, is centred on a laptop screen. */
+   Three layouts of the column, picked in the prototype bar (body[data-layout]):
+     centred   (default) each step sits in the middle of the half; when the next step is taller or
+               shorter, the column glides to its new centre (scripts/flow.js) rather than jumping.
+     steady    the progress bar and the question stay on one line a little above the middle; the
+               step grows downwards, so nothing moves between steps.
+     anchored  as in the mobile app: the question and its answers in the middle, the main button
+               held at the foot of the half. */
 
 .flow-page { background: var(--surface-panel); color: var(--fg-primary); font-family: var(--font); }
 
@@ -18,12 +21,19 @@
 .flow-main__logo { justify-self: center; display: inline-flex; padding: 4px; border-radius: 8px; }
 .flow-main__logo img { height: 24px; width: auto; display: block; }
 .flow {
-  align-self: start; justify-self: center;
+  align-self: center; justify-self: center;
   width: min(400px, 100%);
-  padding: max(40px, calc((100dvh - 760px) / 2)) 0 48px;
+  padding: 32px 0;
   text-align: center;
   display: flex; flex-direction: column; align-items: center;
 }
+[data-layout="steady"] .flow { align-self: start; padding: max(32px, calc(50dvh - 300px)) 0 48px; }
+[data-layout="anchored"] .flow { align-self: stretch; padding: 32px 0 8px; }
+[data-layout="anchored"] .flow__host { flex: 1; display: flex; flex-direction: column; }
+[data-layout="anchored"] .flow__step { flex: 1; }
+[data-layout="anchored"] .flow__step > :first-child { margin-top: auto; }
+[data-layout="anchored"] .flow__step > .flow__actions { margin-top: auto; padding-top: 32px; }
+[data-layout="anchored"] .flow__step.is-leaving { bottom: 0; }
 .flow__host { position: relative; width: 100%; }
 .flow-main__foot {
   max-width: 400px; margin: 0; justify-self: center; text-align: center;
@@ -92,7 +102,7 @@
 .code__box {
   display: grid; place-items: center; width: 44px; height: 48px;
   background: var(--surface-panel); border: 1px solid var(--edge-default);
-  font-size: 20px; line-height: 28px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--fg-primary);
+  font-size: 20px; line-height: 28px; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--fg-primary);
   transition: border-color 150ms ease-out;
 }
 .code__box.is-next { border-color: var(--fg-primary); }
@@ -104,33 +114,43 @@
 .code__input::selection { background: transparent; }
 
 /* ---------- The last step: where students like you got in (Figma "Instant Matches") ----------
-   A small carousel of real Ambitio students' universities: the one in front, the next two tucked
-   behind it, smaller and paler. It turns every 3.2s on the iOS sheet curve. The person's own chances
-   sit on each card, locked: the reason to finish the profile. */
-.flow__body--invite { gap: 24px; }
+   In the Figma order: the cards first, then the words and the two buttons. The card in front is
+   whole and on top; the two behind are smaller and under a white veil. It turns every 3.2s on the
+   iOS sheet curve. The person's own chances sit on each card, locked: the reason to finish the
+   profile. The photo shrinks on shorter screens so the step never needs a scroll. */
+.flow__body--invite { margin-top: 0; }
+.flow__title--invite { margin-top: 28px; }
 .flow__step:has(.unis) .flow__actions { gap: 12px; margin-top: 32px; }
 
 .unis { width: 100%; touch-action: pan-y; }
-.unis__track { position: relative; height: 300px; }
+.unis { --photo: clamp(88px, calc(100dvh - 740px), 150px); }
+.unis__track { position: relative; height: calc(var(--photo) + 152px); }
 .uni {
-  --o: 0;
+  --o: 0;    /* -1 left, 0 in front, 1 right: set by the script */
+  --ao: 0;   /* |o| */
+  --shift: 52%;
   position: absolute; left: 50%; top: 0; width: 264px; margin-left: -132px;
   display: flex; flex-direction: column;
-  padding: 16px 16px 12px; background: var(--surface-panel); text-align: left;
-  border-radius: calc(16px * var(--corner-scale)); box-shadow: var(--shadow-card-hover);
-  --ao: 0;   /* |o|, capped at 1: set by the script */
-  --shift: 56%;
-  transform: translate(calc(var(--o) * var(--shift)), calc(var(--ao) * 12px));
-  opacity: calc(1 - var(--ao) * 0.6);
-  z-index: calc(3 - var(--ao));
+  padding: 16px 16px 8px; background: var(--surface-panel); text-align: left;
+  border-radius: calc(16px * var(--corner-scale)); box-shadow: var(--shadow-card);
+  transform: translateX(calc(var(--o) * var(--shift))) scale(calc(1 - var(--ao) * 0.12));
+  z-index: 2;
   cursor: pointer;
-  transition: transform 640ms cubic-bezier(0.32, 0.72, 0, 1), opacity 420ms ease;
+  transition: transform 640ms cubic-bezier(0.32, 0.72, 0, 1), box-shadow 420ms ease;
   animation: ds-drop 420ms var(--ease-out) backwards;
 }
+.uni.is-current { z-index: 3; box-shadow: var(--shadow-card-hover); }
+.uni.is-wrap { z-index: 1; }
+.uni::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: var(--white); opacity: calc(var(--ao) * 0.5);
+  transition: opacity 420ms ease;
+}
+@media (hover: hover) { .uni:not(.is-current):hover::after { opacity: 0.3; } }
 .uni:nth-child(2) { animation-delay: 60ms; }
 .uni:nth-child(3) { animation-delay: 120ms; }
 .uni.is-current { cursor: default; }
-@supports (corner-shape: superellipse(2)) { .uni, .uni__photo { corner-shape: superellipse(1.8); } }
+@supports (corner-shape: superellipse(2)) { .uni, .uni::after, .uni__photo { corner-shape: superellipse(1.8); } }
 .uni__logo { display: flex; align-items: center; justify-content: center; height: 48px; }
 .uni__logo img { max-height: 36px; max-width: 180px; object-fit: contain; }
 .uni__facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; padding-top: 12px; }
@@ -139,24 +159,15 @@
 .uni__fact span { font-size: 12px; line-height: 18px; color: var(--fg-secondary); }
 .uni__fact b { display: flex; align-items: center; gap: 6px; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; }
 .uni__fact--locked b { color: var(--fg-faint); }
-.uni__fact--locked i { display: block; width: 44px; height: 8px; border-radius: 999px; background: linear-gradient(90deg, var(--red-50), var(--grey-200)); }
+.uni__fact--locked i { display: block; width: 44px; height: 8px; border-radius: 999px; background: var(--grey-200); }
 .uni__fact--locked svg { width: 14px; height: 14px; flex: none; }
-.uni__photo { display: block; width: 100%; height: 140px; margin-top: 12px; object-fit: cover; border-radius: calc(12px * var(--corner-scale)); background: var(--grey-100); }
-.unis__dots { display: flex; justify-content: center; gap: 4px; margin-top: 16px; }
+.uni__photo { display: block; width: calc(100% + 16px); height: var(--photo); margin: 12px -8px 0; object-fit: cover; border-radius: calc(8px * var(--corner-scale)); background: var(--grey-100); }
+.unis__dots { display: flex; justify-content: center; margin-top: 16px; }
 .unis__dot { position: relative; width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: var(--grey-300); cursor: pointer; transition: background-color 200ms ease; }
 .unis__dot::after { content: ""; position: absolute; inset: -18px -8px; }
 .unis__dot.is-current { background: var(--red-500); }
 .unis__dots { gap: 8px; }
-@media (prefers-reduced-motion: reduce) { .uni { transition: opacity 200ms ease; animation: ds-fade 200ms ease backwards; } }
-
-/* How much of the profile is done: the signup answers already count, so it starts at 40% */
-.meter { width: 100%; text-align: left; }
-.meter__top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
-.meter__top b { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; }
-.meter__top span { font-size: 12px; line-height: 18px; color: var(--fg-secondary); }
-.meter__bar > i { width: 40%; animation: flow-fill 900ms var(--ease-out) 360ms backwards; }
-@keyframes flow-fill { from { transform: translateX(-101%); } }
-.meter__note { margin: 8px 0 0; font-size: 12px; line-height: 18px; color: var(--fg-faint); }
+@media (prefers-reduced-motion: reduce) { .uni { transition: none; animation: ds-fade 200ms ease backwards; } }
 
 /* ---------- A message for links that lead outside the prototype ---------- */
 .flow-toast {
@@ -189,9 +200,8 @@
   .flow-main__foot { padding: 0 4px; }
   .flow .ds-btn--48 { height: 44px; }
   .flow .ds-btn--48 .ds-btn__face { border-radius: calc(12px * var(--corner-scale)); }
-  .uni { width: 244px; margin-left: -122px; --shift: 12%; }
-  .uni__photo { height: 120px; }
-  .unis__track { height: 280px; }
+  .unis { --photo: clamp(88px, calc(100dvh - 690px), 140px); margin: 0 -20px; width: calc(100% + 40px); overflow-x: clip; }
+  .uni { width: 236px; margin-left: -118px; --shift: 62%; }
 }
 
 /* Search found nothing: the note sits on its own line under any picked countries */

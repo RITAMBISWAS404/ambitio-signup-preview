@@ -373,8 +373,6 @@ const SCREENS = {
       const score = (x) => (state.countries.includes(x.country) ? 2 : 0) + (x.degree === state.degree ? 1 : 0);
       const unis = ADMITS.filter((x) => x.photo).sort((x, y) => score(y) - score(x));
       return `
-        <h1 class="flow__title type-title" tabindex="-1">Where students with <span class="flow__accent">profiles like yours</span> got in</h1>
-        <p class="flow__desc">Complete your profile to see where you stand.</p>
         <div class="flow__body flow__body--invite">
           <div class="unis" data-unis role="region" aria-roledescription="carousel" aria-label="Universities Ambitio students got into">
             <div class="unis__track">
@@ -392,12 +390,9 @@ const SCREENS = {
               ${unis.map((x, i) => `<button type="button" class="unis__dot" data-go="${i}" aria-label="Show ${esc(x.uni)}"></button>`).join("")}
             </div>
           </div>
-          <div class="meter">
-            <div class="meter__top"><b>Your profile</b><span>2 of 5 done</span></div>
-            <div class="ds-bar meter__bar" role="progressbar" aria-label="Profile complete" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40"><i></i></div>
-            <p class="meter__note">You can stop and come back anytime.</p>
-          </div>
         </div>
+        <h1 class="flow__title type-title flow__title--invite" tabindex="-1">Where students with <span class="flow__accent">profiles like yours</span> got in</h1>
+        <p class="flow__desc">Complete your profile to see where you stand.</p>
         <div class="flow__actions">
           <a class="ds-btn ds-btn--dark ds-btn--48 ds-btn--block" href="flow-dashboard.html?next=profile"><span class="ds-btn__face"><span class="ds-arrow-label">Complete profile${I.arrowRight}</span></span></a>
           <a class="ds-btn ds-btn--white ds-btn--48 ds-btn--block" href="flow-dashboard.html"><span class="ds-btn__face"><span>Continue to dashboard</span></span></a>
@@ -411,9 +406,13 @@ const SCREENS = {
       const paint = () => {
         cards.forEach((c, k) => {
           let o = ((k - cur) % n + n) % n; if (o > n / 2) o -= n;
-          c.style.setProperty("--o", Math.max(-1, Math.min(1, o)));
-          c.style.setProperty("--ao", Math.min(1, Math.abs(o)));
+          o = Math.max(-1, Math.min(1, o));
+          const was = c.dataset.o === undefined ? o : Number(c.dataset.o);
+          c.dataset.o = o;
+          c.style.setProperty("--o", o);
+          c.style.setProperty("--ao", Math.abs(o));
           c.classList.toggle("is-current", o === 0);
+          c.classList.toggle("is-wrap", Math.abs(o - was) > 1);
           c.inert = o !== 0;
         });
         dots.forEach((d, k) => { d.classList.toggle("is-current", k === cur); d.setAttribute("aria-current", k === cur ? "true" : "false"); });
@@ -476,6 +475,7 @@ function render(id, dir = 1) {
   document.title = `Ambitio · ${{ phone: "Create your account", otp: "Verify your number", name: "Your name", email: "Your email", degree: "Your degree", countries: "Where to study", field: "What to study", intake: "When to start", invite: "You’re all set" }[screen]}`;
 
   setProgress(screen);
+  const column = host.parentElement, before = column.getBoundingClientRect().top;   // for the glide below
   // The old step leaves fast (160ms) while the new one arrives from the direction of travel:
   // forward comes in from the right, Back from the left, so the path in is the path out.
   const old = host.querySelector(".flow__step:not(.is-leaving)");
@@ -494,6 +494,10 @@ function render(id, dir = 1) {
   form.style.setProperty("--dir", dir);
   form.innerHTML = s.html();
   host.append(form);
+  const moved = before - column.getBoundingClientRect().top;
+  if (old && !still && Math.abs(moved) > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    column.animate([{ transform: `translateY(${moved}px)` }, { transform: "none" }], { duration: 480, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
+  }
   first = screen;
   foot.innerHTML = screen === "phone" ? `By continuing, you agree to Ambitio’s <a class="flow__legal-link" href="#" data-toast="Terms aren’t part of this prototype.">Terms</a> and <a class="flow__legal-link" href="#" data-toast="The privacy policy isn’t part of this prototype.">privacy policy</a>.` : "";
 

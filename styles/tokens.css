@@ -4,7 +4,7 @@
   --font: "Host Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
   /* Colour */
-  --black: #000000;          /* question headings */
+  --black: #212121;          /* question headings (ink, never pure black) */
   --ink: #212121;            /* labels, input text, primary button */
   --grey-600: #5c5c5c;
   --grey-500: #7a7a7a;       /* descriptions, helper text */

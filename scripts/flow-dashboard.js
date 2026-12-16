@@ -259,7 +259,6 @@ const timeline = `
         <li class="tl__step${i === 0 ? " is-now" : ""}">
           <span class="tl__icon">${I[ic]}</span>
           <span class="tl__text"><b>${t}</b><span>${s}</span></span>
-          ${i === 0 ? `<span class="ds-pill ds-pill--info">In progress</span>` : ""}
         </li>`).join("")}
     </ol>
     <div class="tl__foot">
