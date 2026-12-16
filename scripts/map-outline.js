@@ -551,38 +551,18 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
         ctx.strokeStyle = "rgba(33, 33, 33, 0.14)"; ctx.lineWidth = 0.8 / m.k; ctx.lineJoin = "round"; ctx.stroke(LAND_PATH);
         m.toPx();
       },
-      // The country being visited takes a soft red, spreading out from the city once the dot lands
-      // and draining back when the story moves on. Four looks, picked in the prototype bar
-      // (body[data-fill]):
-      //   wash     a flat 8% red, with a fine red border
-      //   glow     red at the city, fading towards the borders; no border
-      //   outline  a crisp red border, with the faintest tint
-      //   dots     a fine grid of red dots, like a printed map, with a faint border
+      // The country being visited, in one of four looks (body[data-fill], picked in the prototype
+      // bar). Each is drawn on its own layer, then revealed from the city with a soft edge when the
+      // dot lands, and drained back into it when the story moves on.
       country(m, sh, R, Rmax, moving, alpha) {
-        const look = document.body.dataset.fill || "wash";
-        const t = R >= Rmax ? 1 : Math.max(0, R / Rmax);
-        ctx.save(); clipCountry(sh, m); ctx.globalAlpha = alpha;
-        if (R < Rmax) { discs(sh, Math.max(0, R), m); ctx.clip(); }
-        if (look === "glow") {
-          const [cx, cy] = m.P(sh.city[0], sh.city[1]);
-          const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Rmax);
-          g.addColorStop(0, rgba(RED, 0.2)); g.addColorStop(0.55, rgba(RED, 0.08)); g.addColorStop(1, rgba(RED, 0.025));
-          ctx.fillStyle = g;
-        } else if (look === "dots") {
-          ctx.fillStyle = rgba(RED, 0.035); ctx.fillRect(0, 0, W, H);
-          const gap = 6, ox = ((m.px(0) % gap) + gap) % gap, oy = ((m.py(0) % gap) + gap) % gap;
-          const pat = ctx.createPattern(dotTile(gap), "repeat");
-          pat.setTransform(new DOMMatrix().translateSelf(ox, oy).scaleSelf(1 / dpr));
-          ctx.fillStyle = pat;
-        } else ctx.fillStyle = rgba(RED, look === "outline" ? 0.03 : 0.08);
-        ctx.fillRect(0, 0, W, H);
-        ctx.restore();
-        const edge = { wash: [0.35, 1], glow: [0, 1], outline: [0.85, 1.25], dots: [0.25, 1] }[look] || [0.35, 1];
-        if (edge[0]) {
-          ctx.save(); ctx.globalAlpha = alpha * Math.min(1, t * 1.4);
-          m.toMapT(); ctx.strokeStyle = rgba(RED, edge[0]); ctx.lineWidth = edge[1] / m.k; ctx.lineJoin = "round"; ctx.stroke(sh.path);
-          ctx.restore(); m.toPx();
-        }
+        if (R <= 0.5) return;
+        const draw = FILLS[document.body.dataset.fill] || FILLS.glow;
+        fit(fx); fxc.setTransform(1, 0, 0, 1, 0, 0); fxc.clearRect(0, 0, fx.width, fx.height);
+        fxc.setTransform(dpr, 0, 0, dpr, 0, 0);
+        draw(fxc, m, sh, Rmax);
+        if (R < Rmax) reveal(m, sh, R, Rmax);
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = alpha; ctx.drawImage(fx, 0, 0); ctx.restore();
+        m.toPx();
       },
       pulse() {},
       over(m, now) {
@@ -609,15 +589,107 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     },
   };
   const HOME = toMap([77.21, 28.61]);   // New Delhi: where the routes start
-  // One dot of the "dots" fill, drawn once at the screen's sharpness and repeated as a pattern.
-  let dotCanvas = null;
-  const dotTile = (gap) => {
-    if (dotCanvas && dotCanvas.width === Math.round(gap * dpr)) return dotCanvas;
-    dotCanvas = document.createElement("canvas");
-    dotCanvas.width = dotCanvas.height = Math.round(gap * dpr);
-    const c = dotCanvas.getContext("2d");
-    c.fillStyle = rgba(RED, 0.5); c.beginPath(); c.arc(gap * dpr / 2, gap * dpr / 2, 0.9 * dpr, 0, 6.2832); c.fill();
-    return dotCanvas;
+  // ---------- The visited country (Atlas) ----------
+  // Each look draws onto its own layer (fx), in screen pixels, then the layer is laid on the map.
+  const fx = document.createElement("canvas"), fxc = fx.getContext("2d");
+  const mk = document.createElement("canvas"), mkc = mk.getContext("2d");
+  const fit = (c) => { if (c.width !== canvas.width || c.height !== canvas.height) { c.width = canvas.width; c.height = canvas.height; } };
+  const AMBER = [237, 156, 0];
+  const onMap = (c, m) => c.setTransform(dpr * m.k, 0, 0, dpr * m.k, dpr * (area.cx - m.v[0] * m.k), dpr * (area.cy - m.v[1] * m.k));
+  const onPx = (c) => c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const clipIn = (c, m, sh) => { c.save(); onMap(c, m); c.clip(sh.path); onPx(c); };
+  const edge = (c, m, sh, colour, width) => { c.save(); onMap(c, m); c.strokeStyle = colour; c.lineWidth = width / m.k; c.lineJoin = "round"; c.stroke(sh.path); c.restore(); };
+  const boxPx = (m, sh) => [m.px(sh.box[0]), m.py(sh.box[1]), m.px(sh.box[2]), m.py(sh.box[3])];
+  // Light along the inside of the border, as if the edge catches it
+  const rim = (c, m, sh, colour, width, blur) => {
+    clipIn(c, m, sh); onMap(c, m);
+    if (blur) c.filter = `blur(${blur}px)`;
+    c.strokeStyle = colour; c.lineWidth = (width * 2) / m.k; c.lineJoin = "round"; c.stroke(sh.path);
+    c.filter = "none"; c.restore();
+  };
+
+  const FILLS = {
+    // Lift: the country rises off the page like a sheet of paper. A soft shadow under it, a warm
+    // light at its foot (as on the dashboard's profile card), light along its edge, a fine red line.
+    lift(c, m, sh) {
+      c.save(); onMap(c, m);
+      c.fillStyle = "#ffffff";
+      c.shadowColor = "rgba(33, 33, 33, 0.13)"; c.shadowBlur = 32 * dpr; c.shadowOffsetY = 14 * dpr; c.fill(sh.path);
+      c.shadowColor = "rgba(33, 33, 33, 0.08)"; c.shadowBlur = 3 * dpr; c.shadowOffsetY = 1 * dpr; c.fill(sh.path);
+      c.restore();
+      const [, y0, , y1] = boxPx(m, sh);
+      clipIn(c, m, sh);
+      const g = c.createLinearGradient(0, y0, 0, y1);
+      g.addColorStop(0, rgba(RED, 0.02)); g.addColorStop(0.55, rgba(RED, 0.06)); g.addColorStop(1, rgba(AMBER, 0.16));
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+      c.restore();
+      rim(c, m, sh, "rgba(255, 255, 255, 0.9)", 1.5, 0);
+      edge(c, m, sh, rgba(RED, 0.5), 1);
+    },
+    // Glow: the brand's warm light inside the country, red at the city with amber beside it,
+    // like the glow on the dashboard's cards; a soft light along the inside of the border.
+    glow(c, m, sh, Rmax) {
+      const [cx, cy] = m.P(sh.city[0], sh.city[1]);
+      const blob = (x, y, r, col, a) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, rgba(col, a)); g.addColorStop(1, rgba(col, 0)); c.fillStyle = g; c.fillRect(0, 0, W, H); };
+      clipIn(c, m, sh);
+      c.fillStyle = rgba(RED, 0.03); c.fillRect(0, 0, W, H);
+      blob(cx, cy, Rmax * 0.62, RED, 0.2);
+      blob(cx + Rmax * 0.4, cy + Rmax * 0.32, Rmax * 0.75, AMBER, 0.16);
+      blob(cx - Rmax * 0.45, cy + Rmax * 0.5, Rmax * 0.6, RED, 0.08);
+      c.restore();
+      rim(c, m, sh, "rgba(255, 255, 255, 0.85)", 4, 3);
+      edge(c, m, sh, rgba(RED, 0.28), 1);
+    },
+    // Contour: fine rings travelling slowly out from the city, strongest near it, like a signal.
+    contour(c, m, sh, Rmax) {
+      const [cx, cy] = m.P(sh.city[0], sh.city[1]);
+      const gap = 11, drift = reduce.matches ? 0 : ((performance.now() / 4200) % 1) * gap;
+      clipIn(c, m, sh);
+      const g = c.createRadialGradient(cx, cy, 0, cx, cy, Rmax);
+      g.addColorStop(0, rgba(RED, 0.07)); g.addColorStop(1, rgba(RED, 0.015));
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+      c.lineWidth = 0.6;
+      for (let r = drift + 14; r < Rmax + gap; r += gap) {
+        const f = Math.max(0, 1 - r / Rmax), near = Math.min(1, (r - 14) / 24);
+        c.strokeStyle = rgba(RED, (0.05 + 0.3 * Math.pow(f, 1.5)) * near);
+        c.beginPath(); c.arc(cx, cy, r, 0, 6.2832); c.stroke();
+      }
+      c.restore();
+      edge(c, m, sh, rgba(RED, 0.38), 1);
+    },
+    // Halftone: a print screen of red dots, largest at the city and finest at the borders.
+    halftone(c, m, sh, Rmax) {
+      const pins = sh.pins.map(([x, y]) => m.P(x, y));
+      const gap = 6, [bx0, by0, bx1, by1] = boxPx(m, sh);
+      const ox = ((m.px(0) % gap) + gap) % gap, oy = ((m.py(0) % gap) + gap) % gap;
+      const x0 = Math.max(0, bx0) - gap, x1 = Math.min(W, bx1) + gap, y0 = Math.max(0, by0) - gap, y1 = Math.min(H, by1) + gap;
+      const dots = new Path2D();
+      for (let y = Math.floor((y0 - oy) / gap) * gap + oy; y < y1; y += gap) {
+        for (let x = Math.floor((x0 - ox) / gap) * gap + ox; x < x1; x += gap) {
+          let d = Infinity; for (const [px, py] of pins) d = Math.min(d, Math.hypot(x - px, y - py));
+          const r = 0.3 + 1.9 * Math.pow(Math.max(0, 1 - d / Rmax), 1.25);
+          dots.moveTo(x + r, y); dots.arc(x, y, r, 0, 6.2832);
+        }
+      }
+      clipIn(c, m, sh);
+      c.fillStyle = rgba(RED, 0.5); c.fill(dots);
+      c.restore();
+      edge(c, m, sh, rgba(RED, 0.22), 1);
+    },
+  };
+
+  // The reveal: only what lies within reach of a city shows, with a soft 48px edge. The reach runs
+  // past the farthest border by the edge's width, so it ends fully shown with no pop.
+  const reveal = (m, sh, R, Rmax) => {
+    const F = 48, reach = (R / Rmax) * (Rmax + F);
+    fit(mk); mkc.setTransform(1, 0, 0, 1, 0, 0); mkc.clearRect(0, 0, mk.width, mk.height); onPx(mkc);
+    for (const [x, y] of sh.pins) {
+      const [px, py] = m.P(x, y);
+      const g = mkc.createRadialGradient(px, py, 0, px, py, reach);
+      g.addColorStop(0, "#000"); g.addColorStop(Math.max(0, (reach - F) / reach), "#000"); g.addColorStop(1, "rgba(0, 0, 0, 0)");
+      mkc.fillStyle = g; mkc.fillRect(0, 0, W, H);
+    }
+    fxc.save(); fxc.setTransform(1, 0, 0, 1, 0, 0); fxc.globalCompositeOperation = "destination-in"; fxc.drawImage(mk, 0, 0); fxc.restore();
   };
   const ST = STYLES[STYLE] || STYLES.redprint;
   // Blueprint: the place and its coordinates, set small in the top left corner like a printed atlas.

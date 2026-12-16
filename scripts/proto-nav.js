@@ -7,7 +7,7 @@ const LOGOS_KEY = "ambitio-proto-logos";
 const LAYOUT_KEY = "ambitio-proto-layout";
 const INVITE_KEY = "ambitio-proto-invite";
 const FILL_KEY = "ambitio-proto-fill";
-const FILLS = [["wash", "Wash", "A flat soft red, with a fine red border"], ["glow", "Glow", "Red at the city, fading towards the borders"], ["outline", "Outline", "A crisp red border, the faintest tint"], ["dots", "Dots", "A fine grid of red dots, like a printed map"]];
+const FILLS = [["lift", "Lift", "The country rises off the map like paper, with a warm light at its foot"], ["glow", "Glow", "The brand's warm red and amber light inside the country"], ["contour", "Contour", "Fine rings drifting out from the city"], ["halftone", "Halftone", "Print dots, largest at the city"]];
 const INVITES = [["cards", "Cards", "The Figma carousel, without dots"], ["shortlist", "Shortlist", "Three matched universities, chances locked"], ["unlock", "Unlock", "The profile at 40% and what finishing it opens"], ["spotlight", "Spotlight", "One best match, large"]];
 const LAYOUTS = [["centred", "Centred", "Each step in the middle; the column glides between steps"], ["steady", "Steady", "The question stays on one line; the step grows down"], ["anchored", "Anchored", "The main button held at the foot, as in the mobile app"]];
 const FLOW_KEY = "ambitio-flow";
@@ -56,7 +56,7 @@ store(INVITE_KEY, invite);
 if (flowPage) document.body.dataset.invite = invite;
 // How the visited country is filled on the Atlas map
 let fillLook = params.get("fill") || read(FILL_KEY);
-if (!FILLS.some(([id]) => id === fillLook)) fillLook = "wash";
+if (!FILLS.some(([id]) => id === fillLook)) fillLook = "glow";
 store(FILL_KEY, fillLook);
 document.body.dataset.fill = fillLook;
 
