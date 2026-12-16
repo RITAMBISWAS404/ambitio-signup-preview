@@ -176,7 +176,6 @@ const sectionHead = (ic, title, id, link) => `
 
 const hero = `
   <section class="hero r16 ds-enter${focus ? " is-focus" : ""}" id="profile" ${at()} aria-labelledby="hero-title">
-    <span class="hero__glow" aria-hidden="true"></span>
     <div class="hero__top">
       <div class="hero__copy">
         <p class="hero__hi">${I.cap}<span>Welcome to Ambitio, ${esc(first)}</span></p>
