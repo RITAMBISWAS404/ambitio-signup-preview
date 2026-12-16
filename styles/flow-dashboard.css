@@ -145,7 +145,7 @@
    (TimelineCardBG): a soft warm light rising from the card's foot. The card paints it, so it takes
    the card's exact corners. */
 .banner {
-  display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 24px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 20px; padding: 24px;
   background: url("../assets/card-glow.svg") center / 100% 100% no-repeat, var(--white);
   box-shadow: var(--shadow-card);
 }
@@ -153,7 +153,7 @@
 .banner__text { min-width: 0; }
 .banner__eyebrow { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; color: var(--fg-secondary); }
 .banner__eyebrow svg { width: 18px; height: 18px; flex: none; }
-.banner__title { margin: 0; max-width: 560px; font-size: 20px; line-height: 28px; font-weight: 500; letter-spacing: -0.02em; text-wrap: balance; }
+.banner__title { margin: 0; font-size: 20px; line-height: 28px; font-weight: 500; letter-spacing: -0.02em; text-wrap: balance; }
 .banner__accent { background: var(--gradient-brand); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .banner__sub { margin: 4px 0 0; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: pretty; }
 .banner__cta { flex: none; }
@@ -359,7 +359,7 @@ button.jr__row:active { transform: scale(0.99); }
 .nx::backdrop { background: rgb(33 33 33 / 0.4); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: ds-fade 240ms ease-out; }
 .nx__card {
   position: relative; padding: 56px; border-radius: calc(20px * var(--corner-scale));
-  background: url("../assets/dash/next-step-mountain.webp?v=86") right center / cover no-repeat, var(--white);
+  background: url("../assets/dash/next-step-mountain.webp?v=87") right center / cover no-repeat, var(--white);
   box-shadow: 0 0 0 1px rgb(33 33 33 / 0.04), 0 24px 68px rgb(47 48 55 / 0.16);
   animation: nx-in 320ms var(--ease-out);
 }
@@ -520,7 +520,7 @@ button.jr__row:active { transform: scale(0.99); }
   .sec__all { position: relative; }
   .sec__all::after { content: ""; position: absolute; inset: -8px -4px; }
   .initials { width: 44px; height: 44px; border-radius: calc(12px * var(--corner-scale)); font-size: 14px; line-height: 20px; }
-  .banner { flex-direction: column; align-items: stretch; gap: 16px; padding: 20px; }
+  .banner { align-items: stretch; gap: 16px; padding: 20px; }
   .banner__title { font-size: 18px; line-height: 28px; }
   .banner__cta, .help .ds-btn { height: 44px; }
   .banner__cta .ds-btn__face, .help .ds-btn__face { padding: 0 32px; font-size: 16px; line-height: 24px; font-weight: 500; border-radius: calc(12px * var(--corner-scale)); }
