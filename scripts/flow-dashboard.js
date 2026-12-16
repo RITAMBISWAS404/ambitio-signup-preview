@@ -8,7 +8,7 @@
 // - Live today (?view=live): what a new student sees in the live dashboard now, rebuilt from its
 //   code (its own sizes, flat buttons and Title Case), with sample content, for comparison.
 // Reads the answers saved by the flow; opened directly, it uses sample answers.
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=87";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=88";
 
 const KEY = "ambitio-flow";
 const SAMPLE = { name: "Aarav", degree: "Master’s", countries: ["us", "gb", "de"], field: "Computer Science", intake: "Fall 2027" };
@@ -95,7 +95,7 @@ document.querySelector("[data-side]").innerHTML = `
   <div class="side__logo">
     <a href="flow.html" aria-label="Ambitio, back to signup"><img src="assets/ambitio-wordmark-dot.svg" alt="Ambitio"></a>
   </div>
-  <button class="side__search" type="button" ${soon("Search")}>${I.search}<span>Search</span><span class="side__keys"><kbd>⌘</kbd><kbd>K</kbd></span></button>
+  <button class="side__search" type="button" ${soon("Search")}>${I.search}<span>Search</span><span class="side__keys"><kbd>⌘ K</kbd></span></button>
   <div class="side__menu">
     ${TOP.map(navItem).join("")}
     ${GROUPS.map((g, k) => `
@@ -134,11 +134,8 @@ const header = `
     <h1 class="head__title">${I.home}<span>Home</span></h1>
     <div class="head__tools">
       ${LIVE ? `<button class="head__pill" type="button" ${soon("The questionnaire")}><span class="head__pill-icon">${I.note}</span><span>Fill out the questionnaire</span></button>` : ""}
-      ${LIVE
-        ? `<button class="head__bell" type="button" aria-label="Notifications" data-toast="No notifications yet.">${I.bell}</button>
-      <span class="head__avatar" aria-hidden="true">${esc(first[0].toUpperCase())}</span>`
-        : `<button class="ds-btn ds-btn--white ds-btn--32 head__icon" type="button" aria-label="Notifications" data-toast="No notifications yet."><span class="ds-btn__face">${I.bell}</span></button>
-      <span class="initials initials--${["purple", "teal", "info"][[...first].reduce((t, c) => t + c.charCodeAt(0), 0) % 3]}" aria-hidden="true">${esc(first[0].toUpperCase())}</span>`}
+      <button class="head__bell" type="button" aria-label="Notifications" data-toast="No notifications yet.">${I.bell}</button>
+      <span class="head__avatar" aria-hidden="true">${esc(first[0].toUpperCase())}</span>
     </div>
   </header>`;
 
@@ -159,7 +156,7 @@ const greet = `<p class="greet ds-enter" ${at()}>Hey, <span>${esc(first)}</span>
 const quick = `
   <nav class="quick ds-enter" ${at()} aria-label="Quick actions">
     ${[["Explore", "explore", finder], ["Shortlist", "shortlist", "Manage Shortlist"], ["Applications", "applications", "Manage Applications"]]
-      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=87" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
+      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=88" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
   </nav>`;
 
 // The profile card, kept as simple as the live one: a tag, a heading, one line under it, and one
@@ -252,7 +249,7 @@ const SECTIONS = {
   supervisors: {
     icon: "people", title: "Supervisors aligned to your research", link: "Supervisor Finder", what: "supervisors",
     ready: () => `
-      <div class="ds-card sup">
+      <div class="sup">
         <table class="sup__table">
           <thead><tr><th scope="col">Name</th><th scope="col">Research focus</th><th scope="col">H-index</th><th scope="col">Citations</th></tr></thead>
           <tbody>
@@ -266,7 +263,7 @@ const SECTIONS = {
           </tbody>
         </table>
       </div>`,
-    loading: () => `<div class="ds-card sup sup--loading">${[0, 1, 2].map(() => `<div class="sup__sk"><span class="sk sk--photo"></span><span class="sk__lines">${sk("40%")}${sk("28%")}</span>${sk("18%")}</div>`).join("")}</div>`,
+    loading: () => `<div class="sup sup--loading">${[0, 1, 2].map(() => `<div class="sup__sk"><span class="sk sk--photo"></span><span class="sk__lines">${sk("40%")}${sk("28%")}</span>${sk("18%")}</div>`).join("")}</div>`,
     empty: ["No supervisors to suggest yet", "Complete your research profile audit to see supervisors who match your research.", "Open Supervisor Finder"],
   },
 };
@@ -322,7 +319,7 @@ const guidance = `
     <span class="help__icon r8" aria-hidden="true">${TIER.icon}</span>
     <h2 class="help__title" id="help-title">Want personalised guidance?</h2>
     <p class="help__text">Talk through your ${intake ? `${esc(intake)} ` : ""}plan and next steps with an Ambitio admissions expert.</p>
-    <button class="ds-btn ds-btn--white ds-btn--block" type="button" data-nextstep><span class="ds-btn__face"><span class="ds-arrow-label">Speak to an expert${I.arrow}</span></span></button>
+    <button class="ds-btn ds-btn--white" type="button" data-nextstep><span class="ds-btn__face"><span class="ds-arrow-label">Speak to an expert${I.arrow}</span></span></button>
   </section>`;
 
 // The next-step card (the live dashboard's TalkToExpertCard): the mountain, one line, one button.

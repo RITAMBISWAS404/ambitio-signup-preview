@@ -12,6 +12,9 @@
 .is-flip { transform: rotate(180deg); }
 .is-up { transform: rotate(90deg); }
 .dash { margin: 0; background: var(--surface-ground); color: var(--fg-primary); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+/* The warm glow the live dashboard puts in a card's top left corner (upgrade card, guidance).
+   The card paints it as its own background, so it keeps the card's corners. */
+.dash { --glow-warm: radial-gradient(120px 120px at 14px 14px, rgb(237 156 0 / 0.12), rgb(237 156 0 / 0) 70%), radial-gradient(210px 180px at 30px 0, rgb(177 6 15 / 0.16), rgb(177 6 15 / 0) 70%), radial-gradient(440px 300px at 80px -80px, rgb(177 6 15 / 0.07), rgb(177 6 15 / 0) 72%); }
 .dash__app { display: grid; grid-template-columns: 272px minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; }
 
 /* ---------- Sidebar ---------- */
@@ -57,13 +60,14 @@
 .is-live .side__item.is-on::before { left: 2px; width: 3px; }
 .is-live .side__item.is-on .side__pill > span { font-weight: 500; }
 
-.side__group { margin-top: 4px; }
+.side__group { margin-top: 0; }
 .side__head {
-  display: flex; align-items: center; justify-content: space-between; width: 100%; height: 40px; padding: 0 20px;
-  border: 0; background: none; cursor: pointer; font: inherit; font-size: 12px; line-height: 18px; color: var(--grey-400);
+  display: flex; align-items: center; justify-content: space-between; width: 100%; height: 40px; padding: 0 20px 0 24px;
+  border: 0; background: none; cursor: pointer; font: inherit; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--grey-500);
 }
 .side__head svg { width: 16px; height: 16px; }
-.side__head[aria-expanded="false"] svg { transform: rotate(-90deg); }
+.side__head svg { transition: transform 200ms var(--ease-out); }
+.side__head[aria-expanded="true"] svg { transform: rotate(180deg); }
 .side__head:hover { color: var(--grey-600); }
 .side__items[hidden] { display: none; }
 
@@ -71,19 +75,16 @@
 .upsell {
   position: relative; isolation: isolate; padding: 16px;
   border-radius: calc(16px * var(--corner-scale)); border: 1px solid var(--grey-200);
-  background: rgb(255 255 255 / 0.85); box-shadow: 1px 1px 4px rgb(0 0 0 / 0.04);
+  background: var(--glow-warm), rgb(255 255 255 / 0.85); box-shadow: 1px 1px 4px rgb(0 0 0 / 0.04);
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
 }
 @supports (corner-shape: superellipse(2)) { .upsell { corner-shape: superellipse(1.8); } }
-/* Live: the card paints its own warm glow from the top left, so it keeps the card's corners. */
-.is-live .upsell { background: radial-gradient(130px 130px at 0 0, rgb(237 156 0 / 0.22), transparent 70%), radial-gradient(300px 200px at 0 0, rgb(177 6 15 / 0.08), transparent 70%), rgb(255 255 255 / 0.85); }
-.upsell__icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: calc(8px * var(--corner-scale)); background: var(--surface-panel); box-shadow: var(--shadow-card); color: var(--fg-primary); }
+.upsell__icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: calc(8px * var(--corner-scale)); background: linear-gradient(313deg, var(--grey-50) 3%, var(--red-50) 100%); box-shadow: 0 1px 1px rgb(0 0 0 / 0.04); color: var(--fg-primary); }
 @supports (corner-shape: superellipse(2)) { .upsell__icon { corner-shape: superellipse(1.8); } }
 .is-live .upsell__icon { border-radius: 8px; background: linear-gradient(313deg, #fafafa 3%, #f1e4e4 100%); box-shadow: 0 1px 1px rgb(0 0 0 / 0.04); }
-.dash:not(.is-live) .upsell { background: var(--surface-panel); border: 0; box-shadow: var(--shadow-card); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .upsell__icon svg { width: 20px; height: 20px; }
 .upsell__title { margin: 16px 0 0; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; }
-.upsell__text { margin: 4px 0 16px; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--grey-500); }
+.upsell__text { margin: 6px 0 20px; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--grey-500); }
 
 /* ---------- The panel and its header ---------- */
 .dash__panel {
@@ -110,7 +111,7 @@
 }
 @media (hover: hover) { .head__pill:hover { background: var(--grey-50); } }
 .head__pill:active { transform: scale(0.97); }
-.head__bell { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--grey-200); border-radius: 50%; background: var(--white); color: var(--fg-primary); cursor: pointer; transition: background-color 150ms ease-out; }
+.head__bell { display: grid; place-items: center; flex: none; width: 32px; height: 32px; padding: 0; border: 1px solid var(--grey-200); border-radius: 50%; background: var(--white); color: var(--fg-primary); cursor: pointer; transition: background-color 150ms ease-out; }
 .head__bell svg { width: 18px; height: 18px; }
 @media (hover: hover) { .head__bell:hover { background: var(--grey-50); } }
 .head__bell:active { transform: scale(0.94); }
@@ -124,8 +125,8 @@
 
 /* ---------- Body: a growing left column, a 360px right one ---------- */
 .dash__body { padding: 24px; }
-.home { display: flex; align-items: flex-start; gap: 24px; }
-.home__main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 32px; }
+.home { display: flex; align-items: flex-start; gap: 16px; }
+.home__main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
 .home__side .ds-card { box-shadow: var(--shadow-card); }
 .home__side { flex: 0 0 360px; min-width: 0; position: sticky; top: 80px; }
 
@@ -158,19 +159,24 @@
 .banner__sub { margin: 4px 0 0; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: pretty; }
 .banner__cta { flex: none; }
 
-/* A section: a heading with View all, then its cards (as in the live dashboard) */
+/* A section: a white card with a heading, View all, then its cards (as in the live dashboard) */
+.sec { padding: 20px; background: var(--white); border-radius: calc(16px * var(--corner-scale)); box-shadow: var(--shadow-card); }
+@supports (corner-shape: superellipse(2)) { .sec { corner-shape: superellipse(1.8); } }
 .sec__head {
-  display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; padding-bottom: 12px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; padding-bottom: 12px;
   background-image: repeating-linear-gradient(to right, var(--grey-200) 0, var(--grey-200) 8px, transparent 8px, transparent 12px);
   background-size: 100% 1px; background-repeat: no-repeat; background-position: bottom left;
 }
 .sec__title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; }
 .sec__title svg { width: 18px; height: 18px; flex: none; }
-.sec__all { display: inline-flex; align-items: center; gap: 4px; margin: -4px -8px; padding: 4px 8px; border-radius: calc(8px * var(--corner-scale)); font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--fg-secondary); text-decoration: none; white-space: nowrap; transition: color 150ms ease-out, background-color 150ms ease-out; }
+.sec__all { display: inline-flex; align-items: center; gap: 4px; margin: -4px -8px; padding: 4px 8px; border-radius: calc(8px * var(--corner-scale)); font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; color: var(--fg-primary); text-decoration: none; white-space: nowrap; transition: background-color 150ms ease-out; }
 @supports (corner-shape: superellipse(2)) { .sec__all { corner-shape: superellipse(1.8); } }
 .sec__all svg { width: 16px; height: 16px; }
-@media (hover: hover) { .sec__all:hover { color: var(--fg-primary); background: var(--grey-100); } }
+@media (hover: hover) { .sec__all:hover { background: var(--grey-100); } }
 .sec__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+/* Two cards side by side only when there is room for them (small laptops get one per row) */
+.sec { container-type: inline-size; }
+@container (max-width: 600px) { .sec__grid { grid-template-columns: minmax(0, 1fr); } }
 
 /* A success story: a real Ambitio student */
 .admit { display: flex; flex-direction: column; color: inherit; text-decoration: none; }
@@ -203,16 +209,16 @@
 .locked svg { width: 14px; height: 14px; flex: none; }
 
 /* Supervisors: a table, as in the live dashboard */
-.sup { padding: 4px 20px; overflow-x: auto; }
+.sup { overflow-x: auto; border: 1px solid var(--grey-200); border-radius: calc(12px * var(--corner-scale)); }
+@supports (corner-shape: superellipse(2)) { .sup { corner-shape: superellipse(1.8); } }
 .sup__table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; }
-.sup__table th { padding: 12px 16px 12px 0; font-size: 12px; line-height: 18px; font-weight: 400; letter-spacing: 0; color: var(--fg-secondary); white-space: nowrap; }
-.sup__table td { padding: 12px 16px 12px 0; vertical-align: middle; }
-.sup__table th:last-child, .sup__table td:last-child { padding-right: 0; }
-.sup__table tbody tr { background-image: repeating-linear-gradient(to right, var(--grey-200) 0, var(--grey-200) 8px, transparent 8px, transparent 12px); background-size: 100% 1px; background-repeat: no-repeat; background-position: top left; }
+.sup__table th { height: 42px; padding: 0 16px; background: var(--grey-50); font-weight: 400; color: var(--grey-600); white-space: nowrap; }
+.sup__table td { padding: 16px; vertical-align: middle; border-top: 1px solid var(--grey-200); }
 .sup__who { display: flex; align-items: center; gap: 12px; }
 .sup__who > span:last-child { display: grid; }
-.sup__who b { font-weight: 500; white-space: nowrap; }
-.sup__who b + span { font-size: 12px; line-height: 18px; color: var(--fg-secondary); }
+.sup__who b { font-size: 16px; line-height: 24px; font-weight: 500; white-space: nowrap; }
+.sup__who b + span { color: var(--fg-secondary); }
+.sup .initials { width: 40px; height: 40px; border-radius: calc(10px * var(--corner-scale)); font-size: 14px; line-height: 20px; }
 
 /* The journey (the live dashboard's WhatHappensNext): a tile per stage on one dashed line. The
    stage now has the red icon, a red title and a red bar at the card's edge; the stages that come
@@ -225,10 +231,10 @@
   background-size: 100% 1px; background-repeat: no-repeat; background-position: bottom left;
 }
 .jr__head svg { width: 18px; height: 18px; flex: none; }
-.jr__steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.jr__steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 30px; }
 .jr__step { position: relative; }
-.jr__step + .jr__step::before { content: ""; position: absolute; left: 19.5px; bottom: calc(100% + 2px); width: 1px; height: 12px; background: repeating-linear-gradient(to bottom, var(--grey-200) 0, var(--grey-200) 3px, transparent 3px, transparent 5px); }
-.jr__row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; }
+.jr__step + .jr__step::before { content: ""; position: absolute; left: 19.5px; bottom: 100%; width: 1px; height: 30px; background: repeating-linear-gradient(to bottom, var(--grey-200) 0, var(--grey-200) 3px, transparent 3px, transparent 5px); }
+.jr__row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; }
 button.jr__row { margin: -6px; width: calc(100% + 12px); padding: 6px; border-radius: calc(12px * var(--corner-scale)); cursor: pointer; transition: background-color 150ms ease-out; }
 @supports (corner-shape: superellipse(2)) { button.jr__row { corner-shape: superellipse(1.8); } }
 @media (hover: hover) { button.jr__row:hover { background: var(--surface-tile); } }
@@ -243,16 +249,13 @@ button.jr__row:active { transform: scale(0.99); }
 .jr__tier { display: flex; flex: none; }
 .jr__tier svg { width: 20px; height: 20px; }
 
-/* Guidance (the live dashboard's WantGuidance): the plan's badge on a warm tile, a warm glow the
-   card paints from its top left, one white button. */
-.help {
-  margin-top: 16px; padding: 20px;
-  background: radial-gradient(130px 130px at 0 0, rgb(237 156 0 / 0.16), transparent 70%), radial-gradient(320px 220px at 0 0, rgb(177 6 15 / 0.06), transparent 70%), var(--white);
-}
+/* Guidance (the live dashboard's WantGuidance): the plan's badge on a warm tile, the warm glow in
+   the top left, one white button. */
+.help { margin-top: 24px; padding: 20px; background: var(--glow-warm), var(--white); }
 .help__icon { display: grid; place-items: center; width: 32px; height: 32px; background: linear-gradient(313deg, var(--grey-50) 3%, var(--red-50) 100%); box-shadow: 0 1px 1px rgb(0 0 0 / 0.04); }
 .help__icon svg { width: 20px; height: 20px; }
 .help__title { margin: 16px 0 0; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; }
-.help__text { margin: 4px 0 16px; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: pretty; }
+.help__text { margin: 8px 0 16px; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: pretty; }
 
 /* The support button, floating at the bottom right as in the live dashboard */
 .help-fab {
@@ -328,9 +331,9 @@ button.jr__row:active { transform: scale(0.99); }
 .sk--photo { flex: none; width: 32px; height: 32px; border-radius: calc(8px * var(--corner-scale)); }
 .sk__lines { flex: 1; display: grid; gap: 8px; }
 .admit__foot .sk { flex: none; }
-.sup--loading { display: grid; padding: 4px 20px; }
-.sup__sk { display: flex; align-items: center; gap: 12px; padding: 14px 0; }
-.sup__sk + .sup__sk { background-image: repeating-linear-gradient(to right, var(--grey-200) 0, var(--grey-200) 8px, transparent 8px, transparent 12px); background-size: 100% 1px; background-repeat: no-repeat; }
+.sup--loading { display: grid; }
+.sup__sk { display: flex; align-items: center; gap: 12px; padding: 20px 16px; }
+.sup__sk + .sup__sk { border-top: 1px solid var(--grey-200); }
 .sup__sk > .sk:last-child { flex: none; }
 @keyframes sk-breathe { 50% { opacity: 0.5; } }
 
@@ -359,7 +362,7 @@ button.jr__row:active { transform: scale(0.99); }
 .nx::backdrop { background: rgb(33 33 33 / 0.4); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: ds-fade 240ms ease-out; }
 .nx__card {
   position: relative; padding: 56px; border-radius: calc(20px * var(--corner-scale));
-  background: url("../assets/dash/next-step-mountain.webp?v=87") right center / cover no-repeat, var(--white);
+  background: url("../assets/dash/next-step-mountain.webp?v=88") right center / cover no-repeat, var(--white);
   box-shadow: 0 0 0 1px rgb(33 33 33 / 0.04), 0 24px 68px rgb(47 48 55 / 0.16);
   animation: nx-in 320ms var(--ease-out);
 }
@@ -519,7 +522,8 @@ button.jr__row:active { transform: scale(0.99); }
   .head__tools { gap: 8px; }
   .sec__all { position: relative; }
   .sec__all::after { content: ""; position: absolute; inset: -8px -4px; }
-  .initials { width: 44px; height: 44px; border-radius: calc(12px * var(--corner-scale)); font-size: 14px; line-height: 20px; }
+  .head__bell, .head__avatar { width: 44px; height: 44px; }
+  .sec { padding: 16px; }
   .banner { align-items: stretch; gap: 16px; padding: 20px; }
   .banner__title { font-size: 18px; line-height: 28px; }
   .banner__cta, .help .ds-btn { height: 44px; }
@@ -545,12 +549,11 @@ button.jr__row:active { transform: scale(0.99); }
   .nx__close { width: 44px; height: 44px; top: 12px; right: 12px; }
   .quick__item { min-height: 104px; }
   /* The table becomes a list: who, and their focus */
-  .sup { padding: 4px 16px; }
   .sup__table thead, .sup__table td:nth-child(n+3) { display: none; }
-  .sup__table tr { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px 0; }
-  .sup__table tbody tr:first-child { background-image: none; }
-  .sup__table td { padding: 0; }
-  .sup__table td:nth-child(2) { padding-left: 56px; }
+  .sup__table tr { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px; }
+  .sup__table tr + tr { border-top: 1px solid var(--grey-200); }
+  .sup__table td { padding: 0; border-top: 0; }
+  .sup__table td:nth-child(2) { padding-left: 52px; }
   .help-fab { right: 16px; }
   /* The live dashboard shows a "Best Viewed on Desktop" screen on phones */
   .is-live .dash__blocker:not([hidden]) {
