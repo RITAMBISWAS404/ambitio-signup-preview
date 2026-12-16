@@ -682,9 +682,6 @@ function moveGlow(k) {
 
 // ---------- Rendering ----------
 let first = null;   // the step on screen
-let byKeys = false; // the last action came from the keyboard
-addEventListener("keydown", (e) => { if (!e.metaKey && !e.ctrlKey) byKeys = true; }, true);
-addEventListener("pointerdown", () => { byKeys = false; }, true);
 function render(id, dir = 1) {
   const screen = SCREENS[id] ? id : "phone";
   const s = SCREENS[screen];
@@ -695,12 +692,11 @@ function render(id, dir = 1) {
   setProgress(screen);
   moveGlow(ORDER.indexOf(screen));
   const column = host.parentElement, before = column.getBoundingClientRect().top;   // for the glide below
-  // The old step leaves fast (160ms) while the new one arrives from the direction of travel:
-  // forward comes in from the right, Back from the left, so the path in is the path out.
+  // The old step fades out where it is while the new one fades in (styles/flow.css). Enter and
+  // the last code digit move on the same soft way as a click: a cut felt abrupt between questions.
   const old = host.querySelector(".flow__step:not(.is-leaving)");
   host.querySelectorAll(".is-leaving").forEach((x) => x.remove());
-  const still = byKeys;
-  if (old && !still && !matchMedia("(prefers-reduced-motion: reduce)").matches && first !== screen) {
+  if (old && !matchMedia("(prefers-reduced-motion: reduce)").matches && first !== screen) {
     old.classList.add("is-leaving");
     old.inert = true;
     old.style.setProperty("--dir", dir);
@@ -708,14 +704,14 @@ function render(id, dir = 1) {
     setTimeout(() => old.remove(), 400);
   } else old?.remove();
   const form = document.createElement("form");
-  form.className = `flow__step${still ? " is-still" : ""}`;
+  form.className = "flow__step";
   form.noValidate = true;
   form.style.setProperty("--dir", dir);
   form.innerHTML = s.html();
   host.append(form);
   const moved = before - column.getBoundingClientRect().top;
-  if (old && !still && Math.abs(moved) > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    column.animate([{ transform: `translateY(${moved}px)` }, { transform: "none" }], { duration: 480, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
+  if (old && Math.abs(moved) > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    column.animate([{ transform: `translateY(${moved}px)` }, { transform: "none" }], { duration: 560, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
   }
   first = screen;
   foot.innerHTML = screen === "phone" ? `By continuing, you agree to Ambitio’s <a class="flow__legal-link" href="#" data-toast="Terms aren’t part of this prototype.">Terms</a> and <a class="flow__legal-link" href="#" data-toast="The privacy policy isn’t part of this prototype.">privacy policy</a>.` : "";

@@ -73,7 +73,7 @@ const FLAGS = {
   ch: '<svg viewBox="0 0 32 32"><rect width="32" height="32" fill="#DA291C"/><rect x="13" y="6" width="6" height="20" fill="#fff"/><rect x="6" y="13" width="20" height="6" fill="#fff"/></svg>',
 };
 
-const DURATION = 5500;   // ms per story (was 8000; the team found it too slow)
+const DURATION = 6500;   // ms per story (8000 felt slow, 5500 left the country no time to rest)
 // The pin's journey: the flag closes back into a dot (COLLAPSE), the dot zips along a string to
 // the next city as the map flies, lands, the country fills out from it, and OPEN_AT ms after
 // landing the dot opens into the flag again.
@@ -545,9 +545,9 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     // on India, the dot flies on a string to each student's city while the map zooms in, and the
     // university's logo opens over the pin.
     atlas: {
-      // The dots fill the country calmly: 2s, starting and ending softly (a sine curve).
-      fillMs: 2000,
-      fillEase: (t) => 0.5 - 0.5 * Math.cos(Math.PI * t),
+      // The dots spread from where the pin lands at one steady pace, over 2.4s.
+      fillMs: 2400,
+      fillEase: (t) => t,
       land(m) {
         m.toMapT();
         ctx.fillStyle = "#ffffff"; ctx.fill(LAND_PATH);
@@ -555,10 +555,12 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
         m.toPx();
       },
       // The country being visited, filled with dots in one of three looks (see FILLS below). The
-      // dots are drawn on their own layer, growing in from the city when the dot lands and
-      // shrinking back into it when the story moves on.
+      // dots are drawn on their own layer, spreading from the city when the dot lands and fading
+      // out when the story moves on.
       country(m, sh, R, Rmax, moving, alpha) {
         if (R <= 0.5) return;
+        // Leaving, the dots simply fade where they are (no shrinking back into the city).
+        if (!moving && R < Rmax) { alpha *= R / Rmax; R = Infinity; }
         const draw = FILLS[document.body.dataset.fill] || FILLS.dots;
         fit(fx); fxc.setTransform(1, 0, 0, 1, 0, 0); fxc.clearRect(0, 0, fx.width, fx.height);
         fxc.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -602,51 +604,55 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
   const boxPx = (m, sh) => [m.px(sh.box[0]), m.py(sh.box[1]), m.px(sh.box[2]), m.py(sh.box[3])];
   // ---------- The fill: dots ----------
   // A screen of fine red dots fixed to the map, inside the country, in one of three looks
-  // (body[data-fill], picked in the prototype settings). When the pin lands the dots grow in from
-  // the city outwards: each one swells from a speck to its size as the front reaches it, so the
-  // country fills in calmly instead of wiping in. When the story moves on they shrink back into
-  // the city the same way. Then the country rests:
+  // (body[data-fill], picked in the prototype settings). When the pin lands the dots appear from
+  // that point outwards at one steady pace: each one fades in softly as the front reaches it, with
+  // no popping or growing. When the story moves on they fade out. Then the country rests:
   //   Breathe (the default): even dots; the whole country breathes slowly, a soft wave from the city.
   //   Pulse: dots largest at the city; every few seconds a faint ring of larger dots leaves it.
-  //   Still: fine dots in a honeycomb; they settle in a little out of order, then stay still.
-  // The dots are drawn in 8 shades, so a frame is 8 fills however many dots there are.
+  //   Still: fine dots in a honeycomb; they spread in, then stay still.
+  // The dots are drawn in 8 shades (and, while spreading, 6 steps of fade), so a frame is a few
+  // dozen fills at most however many dots there are.
   const restAt = new WeakMap();
   const restFor = (sh, R, Rmax) => {
     if (R < Rmax) { restAt.delete(sh); return -1; }
     if (!restAt.has(sh)) restAt.set(sh, performance.now());
     return performance.now() - restAt.get(sh);
   };
-  const SOFT = 64;   // px: how wide the growing front is
-  const dotField = (c, m, sh, Rmax, R, { gap, hex = false, stagger = 0, look }) => {
+  const SOFT = 120;  // px: how wide the soft front is
+  const dotField = (c, m, sh, Rmax, R, { gap, hex = false, look }) => {
     const pins = sh.pins.map(([x, y]) => m.P(x, y));
     const [bx0, by0, bx1, by1] = boxPx(m, sh);
     const mx = m.px(0), my = m.py(0);
     const rg = hex ? gap * 0.866 : gap;   // row spacing: a honeycomb's rows sit closer
     const ox = ((mx % gap) + gap) % gap, oy = ((my % rg) + rg) % rg;
     const x0 = Math.max(0, bx0) - gap, x1 = Math.min(W, bx1) + gap, y0 = Math.max(0, by0) - gap, y1 = Math.min(H, by1) + gap;
-    const growing = R < Rmax, front = (R / Rmax) * (Rmax + SOFT * (1 + stagger));
-    const N = 8, shades = Array.from({ length: N }, () => new Path2D());
+    const growing = R < Rmax, front = (R / Rmax) * (Rmax + SOFT);
+    const N = 8, FA = 6, shades = Array.from({ length: N * FA }, () => new Path2D());
     for (let Y = Math.floor((y0 - oy) / rg) * rg + oy; Y < y1; Y += rg) {
       const row = Math.round((Y - my) / rg), shift = hex && row % 2 ? gap / 2 : 0;
       for (let X = Math.floor((x0 - ox - shift) / gap) * gap + ox + shift; X < x1; X += gap) {
         const seed = Math.round((X - mx - shift) / gap) * 92.821 + row * 68.917;
         let d = Infinity; for (const [px, py] of pins) d = Math.min(d, Math.hypot(X - px, Y - py));
-        let a = 1;
+        let f = FA - 1;
         if (growing) {
-          a = clamp01((front - d - (stagger ? hash(seed + 3.1) * stagger * SOFT : 0)) / SOFT);
-          if (a < 0.02) continue;
+          let a = clamp01((front - d) / SOFT);
           a = a * a * (3 - 2 * a);
+          f = Math.round(a * (FA - 1));
+          if (f === 0) continue;
         }
         const [r, v] = look(Math.max(0, 1 - d / (Rmax * 1.15)), d, seed);
-        const k = Math.min(N - 1, Math.max(0, Math.round(v * (0.4 + 0.6 * a) * (N - 1))));
-        const rr = r * (0.25 + 0.75 * a);
-        shades[k].moveTo(X + rr, Y); shades[k].arc(X, Y, rr, 0, 6.2832);
+        const k = Math.min(N - 1, Math.max(0, Math.round(v * (N - 1))));
+        const path = shades[k * FA + f];
+        path.moveTo(X + r, Y); path.arc(X, Y, r, 0, 6.2832);
       }
     }
-    const p = growing ? easeOut(clamp01(R / Rmax)) : 1;
+    const p = growing ? clamp01(R / Rmax) : 1;   // the tint and border come in with the dots
     clipIn(c, m, sh);
     c.fillStyle = rgba(RED, 0.025 * p); c.fillRect(0, 0, W, H);
-    shades.forEach((path, k) => { c.fillStyle = rgba(RED, 0.12 + 0.4 * (k / (N - 1))); c.fill(path); });
+    shades.forEach((path, i) => {
+      const k = Math.floor(i / FA), f = i % FA;
+      if (f) { c.fillStyle = rgba(RED, (0.12 + 0.4 * (k / (N - 1))) * (f / (FA - 1))); c.fill(path); }
+    });
     c.restore();
     edge(c, m, sh, rgba(RED, 0.24 * p), 1);
   };
@@ -675,10 +681,10 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
         return [0.35 + 1.3 * base + 0.6 * swell, 0.28 + 0.46 * base + 0.3 * swell];
       } });
     },
-    // Still: fine dots of one size in a honeycomb, darkest near the city. They come in a little
-    // out of order (as if settling) and then do not move at all.
+    // Still: fine dots of one size in a honeycomb, darkest near the city. Once they have spread
+    // in, they do not move at all.
     still(c, m, sh, Rmax, R) {
-      dotField(c, m, sh, Rmax, R, { gap: 6, hex: true, stagger: 0.9, look: (near) => [0.85, 0.3 + 0.55 * near] });
+      dotField(c, m, sh, Rmax, R, { gap: 6, hex: true, look: (near) => [0.85, 0.3 + 0.55 * near] });
     },
   };
 

@@ -74,16 +74,17 @@
 .flow__progress i.is-on + i:not(.is-on)::after { transition-duration: 300ms; }
 
 /* ---------- One step, and the move between steps ----------
-   The design system's arrival: the new step fades in over 300ms and rises 10px over 420ms on the
-   fast ease-out curve, while the old one fades out in 160ms. After a keyboard action (Enter, the
-   last code digit) nothing animates: the next step is simply there (.is-still). */
+   A quiet cross-fade, as in Apple's setup screens: the old step fades away where it is (200ms),
+   and just as it goes the new one fades in and settles 4px upwards (440ms, a long soft ease-out).
+   Nothing slides or scales, and Enter moves on the same way as a click. If the column's height
+   changes, it glides to its new place on the same curve (scripts/flow.js). */
 .flow__step { display: flex; flex-direction: column; align-items: center; width: 100%;
-  animation: ds-fade 300ms ease-out backwards, ds-rise 420ms var(--ease-out) backwards; }
-.flow__step.is-still { animation: none; }
+  animation: flow-in 440ms cubic-bezier(0.22, 1, 0.36, 1) 90ms backwards; }
 .flow__step.is-leaving {
   position: absolute; left: 0; right: 0; top: 0; pointer-events: none;
-  animation: flow-out 160ms ease-out forwards;
+  animation: flow-out 200ms ease-out forwards;
 }
+@keyframes flow-in { from { opacity: 0; translate: 0 4px; } }
 @keyframes flow-out { to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .flow__step { animation: ds-fade 200ms ease backwards; }
