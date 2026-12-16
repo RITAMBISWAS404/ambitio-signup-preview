@@ -37,7 +37,7 @@
 .flow-main__logo img { height: 24px; width: auto; display: block; }
 .flow {
   align-self: center; justify-self: center;
-  width: min(480px, 100%);
+  width: min(420px, 100%);   /* one width for every step, however wide the column is */
   padding: 32px 0;
   text-align: center;
   display: flex; flex-direction: column; align-items: center;
@@ -93,6 +93,9 @@
 .flow__title { margin: 0; color: var(--fg-primary); text-wrap: balance; }
 /* On a laptop the question reads at 32/40 (the system's 32px style); phones keep Title, 24/32. */
 @media (min-width: 601px) { .flow__title.type-title { font-size: 32px; line-height: 40px; } }
+/* The fields and buttons keep one 420px width; a question may run a little wider (up to 480px,
+   centred) so it stays on one line. */
+@media (min-width: 601px) { .flow__title { width: max-content; max-width: 480px; } }
 .flow__title:focus { outline: none; }
 .flow__accent { background: var(--gradient-brand); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .flow__desc {

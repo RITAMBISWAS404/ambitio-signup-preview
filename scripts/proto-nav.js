@@ -40,12 +40,11 @@ const MAPS = [
   ["redprint", "Blueprint", "A hatched country on a fine grid."],
   ["globe", "Globe", "A dotted globe that turns to each city."],
 ];
+// The country fills with dots from the city once the pin lands, then rests in one of three ways.
 const FILLS = [
-  ["dots", "Dots", "Fine dots that stay still and breathe softly, outwards from the city."],
-  ["glow", "Glow", "The brand's warm red and amber light inside the country."],
-  ["lift", "Lift", "The country rises off the map like paper."],
-  ["contour", "Contour", "Fine rings drifting out from the city."],
-  ["halftone", "Halftone", "Print dots, largest at the city."],
+  ["dots", "Breathe", "Even dots fill out from the city, then the country breathes slowly."],
+  ["pulse", "Pulse", "Dots largest at the city; a faint ring leaves it every few seconds."],
+  ["still", "Still", "Fine dots in a honeycomb settle in from the city, then stay still."],
 ];
 const LOGOS = [
   ["both", "Card and map", "The logo sits in the story card, and in a pop-up with a small arrow above the city."],

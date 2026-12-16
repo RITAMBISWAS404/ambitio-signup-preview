@@ -545,22 +545,24 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     // on India, the dot flies on a string to each student's city while the map zooms in, and the
     // university's logo opens over the pin.
     atlas: {
+      // The dots fill the country calmly: 2s, starting and ending softly (a sine curve).
+      fillMs: 2000,
+      fillEase: (t) => 0.5 - 0.5 * Math.cos(Math.PI * t),
       land(m) {
         m.toMapT();
         ctx.fillStyle = "#ffffff"; ctx.fill(LAND_PATH);
         ctx.strokeStyle = "rgba(33, 33, 33, 0.14)"; ctx.lineWidth = 0.8 / m.k; ctx.lineJoin = "round"; ctx.stroke(LAND_PATH);
         m.toPx();
       },
-      // The country being visited, in one of four looks (body[data-fill], picked in the prototype
-      // bar). Each is drawn on its own layer, then revealed from the city with a soft edge when the
-      // dot lands, and drained back into it when the story moves on.
+      // The country being visited, filled with dots in one of three looks (see FILLS below). The
+      // dots are drawn on their own layer, growing in from the city when the dot lands and
+      // shrinking back into it when the story moves on.
       country(m, sh, R, Rmax, moving, alpha) {
         if (R <= 0.5) return;
         const draw = FILLS[document.body.dataset.fill] || FILLS.dots;
         fit(fx); fxc.setTransform(1, 0, 0, 1, 0, 0); fxc.clearRect(0, 0, fx.width, fx.height);
         fxc.setTransform(dpr, 0, 0, dpr, 0, 0);
-        draw(fxc, m, sh, Rmax);
-        if (R < Rmax) reveal(m, sh, R, Rmax);
+        draw(fxc, m, sh, Rmax, R);
         ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = alpha; ctx.drawImage(fx, 0, 0); ctx.restore();
         m.toPx();
       },
@@ -592,132 +594,94 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
   // ---------- The visited country (Atlas) ----------
   // Each look draws onto its own layer (fx), in screen pixels, then the layer is laid on the map.
   const fx = document.createElement("canvas"), fxc = fx.getContext("2d");
-  const mk = document.createElement("canvas"), mkc = mk.getContext("2d");
   const fit = (c) => { if (c.width !== canvas.width || c.height !== canvas.height) { c.width = canvas.width; c.height = canvas.height; } };
-  const AMBER = [237, 156, 0];
   const onMap = (c, m) => c.setTransform(dpr * m.k, 0, 0, dpr * m.k, dpr * (area.cx - m.v[0] * m.k), dpr * (area.cy - m.v[1] * m.k));
   const onPx = (c) => c.setTransform(dpr, 0, 0, dpr, 0, 0);
   const clipIn = (c, m, sh) => { c.save(); onMap(c, m); c.clip(sh.path); onPx(c); };
   const edge = (c, m, sh, colour, width) => { c.save(); onMap(c, m); c.strokeStyle = colour; c.lineWidth = width / m.k; c.lineJoin = "round"; c.stroke(sh.path); c.restore(); };
   const boxPx = (m, sh) => [m.px(sh.box[0]), m.py(sh.box[1]), m.px(sh.box[2]), m.py(sh.box[3])];
-  // Light along the inside of the border, as if the edge catches it
-  const rim = (c, m, sh, colour, width, blur) => {
-    clipIn(c, m, sh); onMap(c, m);
-    if (blur) c.filter = `blur(${blur}px)`;
-    c.strokeStyle = colour; c.lineWidth = (width * 2) / m.k; c.lineJoin = "round"; c.stroke(sh.path);
-    c.filter = "none"; c.restore();
+  // ---------- The fill: dots ----------
+  // A screen of fine red dots fixed to the map, inside the country, in one of three looks
+  // (body[data-fill], picked in the prototype settings). When the pin lands the dots grow in from
+  // the city outwards: each one swells from a speck to its size as the front reaches it, so the
+  // country fills in calmly instead of wiping in. When the story moves on they shrink back into
+  // the city the same way. Then the country rests:
+  //   Breathe (the default): even dots; the whole country breathes slowly, a soft wave from the city.
+  //   Pulse: dots largest at the city; every few seconds a faint ring of larger dots leaves it.
+  //   Still: fine dots in a honeycomb; they settle in a little out of order, then stay still.
+  // The dots are drawn in 8 shades, so a frame is 8 fills however many dots there are.
+  const restAt = new WeakMap();
+  const restFor = (sh, R, Rmax) => {
+    if (R < Rmax) { restAt.delete(sh); return -1; }
+    if (!restAt.has(sh)) restAt.set(sh, performance.now());
+    return performance.now() - restAt.get(sh);
+  };
+  const SOFT = 64;   // px: how wide the growing front is
+  const dotField = (c, m, sh, Rmax, R, { gap, hex = false, stagger = 0, look }) => {
+    const pins = sh.pins.map(([x, y]) => m.P(x, y));
+    const [bx0, by0, bx1, by1] = boxPx(m, sh);
+    const mx = m.px(0), my = m.py(0);
+    const rg = hex ? gap * 0.866 : gap;   // row spacing: a honeycomb's rows sit closer
+    const ox = ((mx % gap) + gap) % gap, oy = ((my % rg) + rg) % rg;
+    const x0 = Math.max(0, bx0) - gap, x1 = Math.min(W, bx1) + gap, y0 = Math.max(0, by0) - gap, y1 = Math.min(H, by1) + gap;
+    const growing = R < Rmax, front = (R / Rmax) * (Rmax + SOFT * (1 + stagger));
+    const N = 8, shades = Array.from({ length: N }, () => new Path2D());
+    for (let Y = Math.floor((y0 - oy) / rg) * rg + oy; Y < y1; Y += rg) {
+      const row = Math.round((Y - my) / rg), shift = hex && row % 2 ? gap / 2 : 0;
+      for (let X = Math.floor((x0 - ox - shift) / gap) * gap + ox + shift; X < x1; X += gap) {
+        const seed = Math.round((X - mx - shift) / gap) * 92.821 + row * 68.917;
+        let d = Infinity; for (const [px, py] of pins) d = Math.min(d, Math.hypot(X - px, Y - py));
+        let a = 1;
+        if (growing) {
+          a = clamp01((front - d - (stagger ? hash(seed + 3.1) * stagger * SOFT : 0)) / SOFT);
+          if (a < 0.02) continue;
+          a = a * a * (3 - 2 * a);
+        }
+        const [r, v] = look(Math.max(0, 1 - d / (Rmax * 1.15)), d, seed);
+        const k = Math.min(N - 1, Math.max(0, Math.round(v * (0.4 + 0.6 * a) * (N - 1))));
+        const rr = r * (0.25 + 0.75 * a);
+        shades[k].moveTo(X + rr, Y); shades[k].arc(X, Y, rr, 0, 6.2832);
+      }
+    }
+    const p = growing ? easeOut(clamp01(R / Rmax)) : 1;
+    clipIn(c, m, sh);
+    c.fillStyle = rgba(RED, 0.025 * p); c.fillRect(0, 0, W, H);
+    shades.forEach((path, k) => { c.fillStyle = rgba(RED, 0.12 + 0.4 * (k / (N - 1))); c.fill(path); });
+    c.restore();
+    edge(c, m, sh, rgba(RED, 0.24 * p), 1);
   };
 
   const FILLS = {
-    // Dots (the default): a fine screen of red dots fixed to the map. They never move; they
-    // breathe. Every 4.2s each dot swells and darkens a little and settles again, the wave
+    // Breathe: every 5.6s each dot swells and darkens a little and settles again, the wave
     // starting at the city and reaching the borders a beat later. Strongest near the city.
-    // Drawn in 8 shades, so a frame is 8 fills however many dots there are.
-    dots(c, m, sh, Rmax) {
-      const pins = sh.pins.map(([x, y]) => m.P(x, y));
-      const gap = 7, [bx0, by0, bx1, by1] = boxPx(m, sh);
-      const ox = ((m.px(0) % gap) + gap) % gap, oy = ((m.py(0) % gap) + gap) % gap;
-      const x0 = Math.max(0, bx0) - gap, x1 = Math.min(W, bx1) + gap, y0 = Math.max(0, by0) - gap, y1 = Math.min(H, by1) + gap;
-      const t = reduce.matches ? 0.25 : performance.now() / 4200;
-      const N = 8, shades = Array.from({ length: N }, () => new Path2D());
-      for (let y = Math.floor((y0 - oy) / gap) * gap + oy; y < y1; y += gap) {
-        for (let x = Math.floor((x0 - ox) / gap) * gap + ox; x < x1; x += gap) {
-          let d = Infinity; for (const [px, py] of pins) d = Math.min(d, Math.hypot(x - px, y - py));
-          const near = Math.max(0, 1 - d / (Rmax * 1.15));
-          const breath = 0.5 + 0.5 * Math.sin((t - d / 520) * 6.2832);
-          const k = Math.min(N - 1, Math.round((0.35 + 0.4 * near + 0.25 * breath * (0.5 + 0.5 * near)) * (N - 1)));
-          const r = 0.7 + 0.55 * (k / (N - 1));
-          shades[k].moveTo(x + r, y); shades[k].arc(x, y, r, 0, 6.2832);
-        }
-      }
-      clipIn(c, m, sh);
-      c.fillStyle = rgba(RED, 0.025); c.fillRect(0, 0, W, H);
-      shades.forEach((path, k) => { c.fillStyle = rgba(RED, 0.12 + 0.4 * (k / (N - 1))); c.fill(path); });
-      c.restore();
-      edge(c, m, sh, rgba(RED, 0.24), 1);
+    dots(c, m, sh, Rmax, R) {
+      const t = reduce.matches ? 0.25 : performance.now() / 5600;
+      dotField(c, m, sh, Rmax, R, { gap: 7, look: (near, d) => {
+        const breath = 0.5 + 0.5 * Math.sin((t - d / 560) * 6.2832);
+        const v = 0.35 + 0.4 * near + 0.22 * breath * (0.5 + 0.5 * near);
+        return [0.7 + 0.55 * v, v];
+      } });
     },
-    // Lift: the country rises off the page like a sheet of paper. A soft shadow under it, a warm
-    // light at its foot (as on the dashboard's profile card), light along its edge, a fine red line.
-    lift(c, m, sh) {
-      c.save(); onMap(c, m);
-      c.fillStyle = "#ffffff";
-      c.shadowColor = "rgba(33, 33, 33, 0.13)"; c.shadowBlur = 32 * dpr; c.shadowOffsetY = 14 * dpr; c.fill(sh.path);
-      c.shadowColor = "rgba(33, 33, 33, 0.08)"; c.shadowBlur = 3 * dpr; c.shadowOffsetY = 1 * dpr; c.fill(sh.path);
-      c.restore();
-      const [, y0, , y1] = boxPx(m, sh);
-      clipIn(c, m, sh);
-      const g = c.createLinearGradient(0, y0, 0, y1);
-      g.addColorStop(0, rgba(RED, 0.02)); g.addColorStop(0.55, rgba(RED, 0.06)); g.addColorStop(1, rgba(AMBER, 0.16));
-      c.fillStyle = g; c.fillRect(0, 0, W, H);
-      c.restore();
-      rim(c, m, sh, "rgba(255, 255, 255, 0.9)", 1.5, 0);
-      edge(c, m, sh, rgba(RED, 0.5), 1);
+    // Pulse: a halftone, largest at the city and finest at the borders. Just after the country
+    // has filled, and then every 5.2s, a faint ring of slightly larger dots travels out from the
+    // city, fast then slowing, fading as it goes.
+    pulse(c, m, sh, Rmax, R) {
+      const rest = restFor(sh, R, Rmax);
+      const run = rest < 300 || reduce.matches ? 1 : (((rest - 300) / PULSE) % 1) / WAVE;
+      const ring = expoOut(Math.min(1, run)) * (Rmax + 40);
+      const life = run < 1 ? Math.pow(1 - run, 1.4) * Math.min(1, run * 8) : 0;
+      dotField(c, m, sh, Rmax, R, { gap: 6, look: (near, d) => {
+        const base = Math.pow(near, 1.2), swell = life ? life * Math.exp(-(((d - ring) / 30) ** 2)) : 0;
+        return [0.35 + 1.3 * base + 0.6 * swell, 0.28 + 0.46 * base + 0.3 * swell];
+      } });
     },
-    // Glow: the brand's warm light inside the country, red at the city with amber beside it,
-    // like the glow on the dashboard's cards; a soft light along the inside of the border.
-    glow(c, m, sh, Rmax) {
-      const [cx, cy] = m.P(sh.city[0], sh.city[1]);
-      const blob = (x, y, r, col, a) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, rgba(col, a)); g.addColorStop(1, rgba(col, 0)); c.fillStyle = g; c.fillRect(0, 0, W, H); };
-      clipIn(c, m, sh);
-      c.fillStyle = rgba(RED, 0.03); c.fillRect(0, 0, W, H);
-      blob(cx, cy, Rmax * 0.62, RED, 0.2);
-      blob(cx + Rmax * 0.4, cy + Rmax * 0.32, Rmax * 0.75, AMBER, 0.16);
-      blob(cx - Rmax * 0.45, cy + Rmax * 0.5, Rmax * 0.6, RED, 0.08);
-      c.restore();
-      rim(c, m, sh, "rgba(255, 255, 255, 0.85)", 4, 3);
-      edge(c, m, sh, rgba(RED, 0.28), 1);
-    },
-    // Contour: fine rings travelling slowly out from the city, strongest near it, like a signal.
-    contour(c, m, sh, Rmax) {
-      const [cx, cy] = m.P(sh.city[0], sh.city[1]);
-      const gap = 11, drift = reduce.matches ? 0 : ((performance.now() / 4200) % 1) * gap;
-      clipIn(c, m, sh);
-      const g = c.createRadialGradient(cx, cy, 0, cx, cy, Rmax);
-      g.addColorStop(0, rgba(RED, 0.07)); g.addColorStop(1, rgba(RED, 0.015));
-      c.fillStyle = g; c.fillRect(0, 0, W, H);
-      c.lineWidth = 0.6;
-      for (let r = drift + 14; r < Rmax + gap; r += gap) {
-        const f = Math.max(0, 1 - r / Rmax), near = Math.min(1, (r - 14) / 24);
-        c.strokeStyle = rgba(RED, (0.05 + 0.3 * Math.pow(f, 1.5)) * near);
-        c.beginPath(); c.arc(cx, cy, r, 0, 6.2832); c.stroke();
-      }
-      c.restore();
-      edge(c, m, sh, rgba(RED, 0.38), 1);
-    },
-    // Halftone: a print screen of red dots, largest at the city and finest at the borders.
-    halftone(c, m, sh, Rmax) {
-      const pins = sh.pins.map(([x, y]) => m.P(x, y));
-      const gap = 6, [bx0, by0, bx1, by1] = boxPx(m, sh);
-      const ox = ((m.px(0) % gap) + gap) % gap, oy = ((m.py(0) % gap) + gap) % gap;
-      const x0 = Math.max(0, bx0) - gap, x1 = Math.min(W, bx1) + gap, y0 = Math.max(0, by0) - gap, y1 = Math.min(H, by1) + gap;
-      const dots = new Path2D();
-      for (let y = Math.floor((y0 - oy) / gap) * gap + oy; y < y1; y += gap) {
-        for (let x = Math.floor((x0 - ox) / gap) * gap + ox; x < x1; x += gap) {
-          let d = Infinity; for (const [px, py] of pins) d = Math.min(d, Math.hypot(x - px, y - py));
-          const r = 0.3 + 1.9 * Math.pow(Math.max(0, 1 - d / Rmax), 1.25);
-          dots.moveTo(x + r, y); dots.arc(x, y, r, 0, 6.2832);
-        }
-      }
-      clipIn(c, m, sh);
-      c.fillStyle = rgba(RED, 0.5); c.fill(dots);
-      c.restore();
-      edge(c, m, sh, rgba(RED, 0.22), 1);
+    // Still: fine dots of one size in a honeycomb, darkest near the city. They come in a little
+    // out of order (as if settling) and then do not move at all.
+    still(c, m, sh, Rmax, R) {
+      dotField(c, m, sh, Rmax, R, { gap: 6, hex: true, stagger: 0.9, look: (near) => [0.85, 0.3 + 0.55 * near] });
     },
   };
 
-  // The reveal: only what lies within reach of a city shows, with a soft 48px edge. The reach runs
-  // past the farthest border by the edge's width, so it ends fully shown with no pop.
-  const reveal = (m, sh, R, Rmax) => {
-    const F = 48, reach = (R / Rmax) * (Rmax + F);
-    fit(mk); mkc.setTransform(1, 0, 0, 1, 0, 0); mkc.clearRect(0, 0, mk.width, mk.height); onPx(mkc);
-    for (const [x, y] of sh.pins) {
-      const [px, py] = m.P(x, y);
-      const g = mkc.createRadialGradient(px, py, 0, px, py, reach);
-      g.addColorStop(0, "#000"); g.addColorStop(Math.max(0, (reach - F) / reach), "#000"); g.addColorStop(1, "rgba(0, 0, 0, 0)");
-      mkc.fillStyle = g; mkc.fillRect(0, 0, W, H);
-    }
-    fxc.save(); fxc.setTransform(1, 0, 0, 1, 0, 0); fxc.globalCompositeOperation = "destination-in"; fxc.drawImage(mk, 0, 0); fxc.restore();
-  };
   const ST = STYLES[STYLE] || STYLES.redprint;
   // Blueprint: the place and its coordinates, set small in the top left corner like a printed atlas.
   const meta = STYLE === "redprint" ? root.appendChild(el("div", "mapstories__meta")) : null;
@@ -794,7 +758,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     // with a pulse leaving the city every few seconds.
     if (story >= 0 && since >= 0) {
       const sh = SHAPES[story], Rmax = sh.far * k + 24;
-      const t = live ? easeOut(clamp01(since / REVEAL)) : 1;
+      const t = live ? (ST.fillEase || easeOut)(clamp01(since / (ST.fillMs || REVEAL))) : 1;
       if (t < 1) rippling = true;
       ST.country(m, sh, t >= 1 ? Infinity : t * Rmax, Rmax, t < 1, 1);
       if (t >= 1 && sincePulse >= 0 && phase < WAVE) {
