@@ -38,27 +38,26 @@
 .flow__progress i { position: relative; width: 24px; height: 4px; border-radius: 999px; background: var(--grey-200); overflow: hidden; }
 .flow__progress i::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--black);
-  transform: scaleX(0); transform-origin: left;
+  transform: translateX(-101%);
   transition: transform 420ms var(--ease-out);
 }
-.flow__progress i.is-on::after { transform: scaleX(1); }
+.flow__progress i.is-on::after { transform: translateX(0); }
 .flow__progress i.is-on + i:not(.is-on)::after { transition-duration: 300ms; }
 
 /* ---------- One step, and the move between steps ----------
-   The old step leaves in 160ms (fade, 12px towards where we came from); the new one fades in over
-   260ms and slides 16px from the direction of travel on the fast ease-out curve (--dir is 1
-   forward, -1 back). Only opacity and position move. */
+   The design system's arrival: the new step fades in over 300ms and rises 10px over 420ms on the
+   fast ease-out curve, while the old one fades out in 160ms. After a keyboard action (Enter, the
+   last code digit) nothing animates: the next step is simply there (.is-still). */
 .flow__step { display: flex; flex-direction: column; align-items: center; width: 100%;
-  animation: flow-in-fade 260ms ease-out backwards, flow-in-move 460ms var(--ease-out) backwards; }
+  animation: ds-fade 300ms ease-out backwards, ds-rise 420ms var(--ease-out) backwards; }
+.flow__step.is-still { animation: none; }
 .flow__step.is-leaving {
   position: absolute; left: 0; right: 0; top: 0; pointer-events: none;
-  animation: flow-out 160ms ease-in forwards;
+  animation: flow-out 160ms ease-out forwards;
 }
-@keyframes flow-in-fade { from { opacity: 0; } }
-@keyframes flow-in-move { from { translate: calc(var(--dir, 1) * 16px) 0; } }
-@keyframes flow-out { to { opacity: 0; translate: calc(var(--dir, 1) * -12px) 0; } }
+@keyframes flow-out { to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .flow__step { animation: flow-in-fade 200ms ease backwards; }
+  .flow__step { animation: ds-fade 200ms ease backwards; }
   .flow__progress i::after { transition: none; }
 }
 
@@ -120,8 +119,9 @@
   padding: 16px 16px 12px; background: var(--surface-panel); text-align: left;
   border-radius: calc(16px * var(--corner-scale)); box-shadow: var(--shadow-card-hover);
   --ao: 0;   /* |o|, capped at 1: set by the script */
-  transform: translateX(calc(var(--o) * 58%)) scale(calc(1 - var(--ao) * 0.1));
-  opacity: calc(1 - var(--ao) * 0.55);
+  --shift: 56%;
+  transform: translate(calc(var(--o) * var(--shift)), calc(var(--ao) * 12px));
+  opacity: calc(1 - var(--ao) * 0.6);
   z-index: calc(3 - var(--ao));
   cursor: pointer;
   transition: transform 640ms cubic-bezier(0.32, 0.72, 0, 1), opacity 420ms ease;
@@ -135,17 +135,18 @@
 .uni__logo img { max-height: 36px; max-width: 180px; object-fit: contain; }
 .uni__facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; padding-top: 12px; }
 .uni__fact { display: grid; gap: 2px; min-width: 0; }
-.uni__fact + .uni__fact { padding-left: 12px; box-shadow: inset 1px 0 0 var(--edge-soft); }
+
 .uni__fact span { font-size: 12px; line-height: 18px; color: var(--fg-secondary); }
-.uni__fact b { display: flex; align-items: center; gap: 6px; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.uni__fact b { display: flex; align-items: center; gap: 6px; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; }
 .uni__fact--locked b { color: var(--fg-faint); }
 .uni__fact--locked i { display: block; width: 44px; height: 8px; border-radius: 999px; background: linear-gradient(90deg, var(--red-50), var(--grey-200)); }
 .uni__fact--locked svg { width: 14px; height: 14px; flex: none; }
 .uni__photo { display: block; width: 100%; height: 140px; margin-top: 12px; object-fit: cover; border-radius: calc(12px * var(--corner-scale)); background: var(--grey-100); }
 .unis__dots { display: flex; justify-content: center; gap: 4px; margin-top: 16px; }
-.unis__dot { position: relative; width: 6px; height: 6px; padding: 0; border: 0; border-radius: 999px; background: var(--grey-300); cursor: pointer; transition: width 320ms var(--ease-out), background-color 200ms ease; }
-.unis__dot::after { content: ""; position: absolute; inset: -10px -4px; }
-.unis__dot.is-current { width: 20px; background: var(--red-500); }
+.unis__dot { position: relative; width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: var(--grey-300); cursor: pointer; transition: background-color 200ms ease; }
+.unis__dot::after { content: ""; position: absolute; inset: -18px -8px; }
+.unis__dot.is-current { background: var(--red-500); }
+.unis__dots { gap: 8px; }
 @media (prefers-reduced-motion: reduce) { .uni { transition: opacity 200ms ease; animation: ds-fade 200ms ease backwards; } }
 
 /* How much of the profile is done: the signup answers already count, so it starts at 40% */
@@ -154,7 +155,7 @@
 .meter__top b { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; }
 .meter__top span { font-size: 12px; line-height: 18px; color: var(--fg-secondary); }
 .meter__bar > i { width: 40%; animation: flow-fill 900ms var(--ease-out) 360ms backwards; }
-@keyframes flow-fill { from { transform: scaleX(0); } }
+@keyframes flow-fill { from { transform: translateX(-101%); } }
 .meter__note { margin: 8px 0 0; font-size: 12px; line-height: 18px; color: var(--fg-faint); }
 
 /* ---------- A message for links that lead outside the prototype ---------- */
@@ -185,13 +186,13 @@
 @media (max-width: 600px) {
   .flow__progress i { width: 20px; }
   .flow__progress { margin-bottom: 24px; }
-  .code { gap: 6px; }
   .flow-main__foot { padding: 0 4px; }
-  .unis { overflow: hidden; margin: 0 -20px; width: calc(100% + 40px); padding: 4px 0 8px; }
-  .uni { width: 244px; margin-left: -122px; }
+  .flow .ds-btn--48 { height: 44px; }
+  .flow .ds-btn--48 .ds-btn__face { border-radius: calc(12px * var(--corner-scale)); }
+  .uni { width: 244px; margin-left: -122px; --shift: 12%; }
   .uni__photo { height: 120px; }
   .unis__track { height: 280px; }
 }
-@media (max-width: 360px) {
-  .code__box { width: 40px; }
-}
+
+/* Search found nothing: the note sits on its own line under any picked countries */
+.flow__none { flex-basis: 100%; margin: 4px 0 0; text-align: center; }

@@ -3,6 +3,7 @@
 // Load it before map-outline.js: it picks the map style before the map starts.
 
 const MAP_KEY = "ambitio-proto-map";
+const LOGOS_KEY = "ambitio-proto-logos";
 const FLOW_KEY = "ambitio-flow";
 const MAPS = [
   ["atlas", "Atlas", "New, from the success page"],
@@ -35,6 +36,13 @@ if (panel && map) {
   document.body.classList.add(`map-${map}-page`);
 }
 const mapNow = panel ? panel.dataset.mapStyle : map || "atlas";
+
+// ---------- Where the university logos go: in the story cards (A) or on the map (B) ----------
+let logos = params.get("logos") || read(LOGOS_KEY);
+if (!["card", "map"].includes(logos)) logos = "card";
+store(LOGOS_KEY, logos);
+const setLogos = (v) => document.body.classList.toggle("logos-map", !!panel && v === "map");
+setLogos(logos);
 
 // ---------- Where we are ----------
 const onDash = /flow-dashboard\.html$/.test(location.pathname);
@@ -75,6 +83,11 @@ function build() {
       <button type="button" class="proto__btn" data-move="-1" aria-label="Previous screen">${icon('<path d="M15 6l-6 6 6 6"/>')}</button>
       <button type="button" class="proto__now" aria-expanded="false" aria-controls="proto-panel"><span class="proto__tag">Prototype</span><b data-now></b></button>
       <button type="button" class="proto__btn" data-move="1" aria-label="Next screen">${icon('<path d="M9 6l6 6-6 6"/>')}</button>
+      ${panel ? `<span class="proto__sep proto__sep--logos" aria-hidden="true"></span>
+      <div class="proto__seg proto__seg--logos" role="group" aria-label="Where the university logos go">
+        <button type="button" data-logos="card" aria-pressed="${logos === "card"}">Logos in card</button>
+        <button type="button" data-logos="map" aria-pressed="${logos === "map"}" title="Version B: the logos move from the cards onto the map">Logos on map</button>
+      </div>` : ""}
       ${onDash ? `<span class="proto__sep" aria-hidden="true"></span>
       <div class="proto__seg" role="group" aria-label="Dashboard design">
         <button type="button" data-view="ours" aria-pressed="${!live}">Ours</button>
@@ -108,6 +121,18 @@ function build() {
       if (STEPS[i]) go(STEPS[i][0], fill());
     } else if (b.dataset.step) {
       open(false); go(b.dataset.step, fill());
+    } else if (b.dataset.logos) {
+      // A and B switch in place, so the same story can be compared both ways.
+      store(LOGOS_KEY, b.dataset.logos);
+      if (b.dataset.logos === "map" && mapNow !== "atlas") {
+        store(MAP_KEY, "atlas");
+        const u = new URL(location.href); u.searchParams.set("map", "atlas");
+        return location.replace(u);
+      }
+      setLogos(b.dataset.logos);
+      const u = new URL(location.href); u.searchParams.set("logos", b.dataset.logos);
+      history.replaceState(history.state, "", u);
+      bar.querySelectorAll("[data-logos]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     } else if (b.dataset.view) {
       // Ours, or the live dashboard as it is today: the same screen, side by side in time.
       const u = new URL(location.href);

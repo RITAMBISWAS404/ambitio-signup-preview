@@ -60,6 +60,7 @@ const I = {
 const ELITE = `<svg class="elite" viewBox="0 0 24 24" aria-label="Ambitio student" role="img"><path fill="url(#dash-red)" d="M10.75 2.45c.69-.59 1.82-.59 2.52 0l1.58 1.36c.3.26.86.47 1.26.47h1.7c1.06 0 1.93.87 1.93 1.93v1.7c0 .39.21.96.47 1.26l1.36 1.58c.59.69.59 1.82 0 2.52l-1.36 1.58c-.26.3-.47.86-.47 1.26v1.7c0 1.06-.87 1.93-1.93 1.93h-1.7c-.39 0-.96.21-1.26.47l-1.58 1.36c-.69.59-1.82.59-2.52 0l-1.58-1.36c-.3-.26-.86-.47-1.26-.47H6.18c-1.06 0-1.93-.87-1.93-1.93v-1.71c0-.39-.21-.95-.46-1.25l-1.35-1.59c-.58-.69-.58-1.81 0-2.5l1.35-1.59c.25-.3.46-.86.46-1.25V6.2c0-1.06.87-1.93 1.93-1.93h1.73c.39 0 .96-.21 1.26-.47z"/><path d="M8.38 12l2.41 2.42 4.83-4.84" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 // The design system's empty-state icon (a bank: universities), Grey 300
 const BANK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#C4C4C4" d="M12.4 2.1l8.6 3.6c.6.2 1 .8 1 1.4v.9c0 .8-.7 1.5-1.5 1.5h-17C2.7 9.5 2 8.8 2 8V7.1c0-.6.4-1.2 1-1.4l8.6-3.6c.3-.1.5-.1.8 0zM4 11h2.5v7H4zm4.5 0H11v7H8.5zM13 11h2.5v7H13zm4.5 0H20v7h-2.5zM3 19.5h18c.6 0 1 .4 1 1v.5c0 .6-.4 1-1 1H3c-.6 0-1-.4-1-1v-.5c0-.6.4-1 1-1z"/></svg>`;
+const GLOW = (cls = "") => `<span class="glow ${cls}" aria-hidden="true"><i></i><i></i><i></i></span>`;
 const DEFS = `<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><linearGradient id="dash-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b1060f"/><stop offset="1" stop-color="#4b0306"/></linearGradient></defs></svg>`;
 
 // ---------- The answers, in words ----------
@@ -103,10 +104,11 @@ const GROUPS = [
   { label: "Applications", items: [["Manage Shortlist", "clip"], ["Manage Documents", "folder"], ["Manage Applications", "doc"]] },
   { label: "Post Admit", items: [["Financing and Loans", "money"]] },
 ];
+const say = (t) => (LIVE ? t : t.split(" ").map((w, i) => (i === 0 || /^[A-Z]{2,}$|^PhD$/.test(w) ? w : w.toLowerCase())).join(" "));
 const soon = (name) => `data-toast="${esc(name)} isn’t part of this prototype yet."`;
 const navItem = ([name, ic, on]) => `
   <a class="side__item${on ? " is-on" : ""}" href="#" ${on ? 'aria-current="page"' : soon(name)}>
-    <span class="side__pill">${I[ic]}<span>${name}</span></span>
+    <span class="side__pill">${I[ic]}<span>${say(name)}</span></span>
   </a>`;
 
 document.querySelector("[data-side]").innerHTML = `
@@ -118,17 +120,16 @@ document.querySelector("[data-side]").innerHTML = `
     ${TOP.map(navItem).join("")}
     ${GROUPS.map((g, k) => `
       <div class="side__group">
-        <button class="side__head" type="button" aria-expanded="true" aria-controls="side-${k}"><span>${g.label}</span>${I.chevDown}</button>
+        <button class="side__head" type="button" aria-expanded="true" aria-controls="side-${k}"><span>${say(g.label)}</span>${I.chevDown}</button>
         <div class="side__items" id="side-${k}">${g.items.map(navItem).join("")}</div>
       </div>`).join("")}
   </div>
   <div class="side__foot">
     <div class="upsell">
-      <span class="upsell__glow upsell__glow--a" aria-hidden="true"></span>
-      <span class="upsell__glow upsell__glow--b" aria-hidden="true"></span>
+      ${LIVE ? `<span class="upsell__glows" aria-hidden="true"><span class="upsell__glow upsell__glow--a"></span><span class="upsell__glow upsell__glow--b"></span></span>` : GLOW("glow--small")}
       <span class="upsell__icon">${I.crown}</span>
       <p class="upsell__title">${LIVE ? "Reach Your Dream School" : "Reach your dream school"}</p>
-      <p class="upsell__text">Expert guidance that actually makes a difference.</p>
+      <p class="upsell__text">${LIVE ? "Expert guidance that actually makes a difference." : "Work one to one with an Ambitio expert."}</p>
       ${LIVE
         ? `<button class="lv-btn lv-btn--line" type="button" ${soon("Elite")}>Upgrade to Elite</button>`
         : `<a class="ds-btn ds-btn--white ds-btn--36 ds-btn--block" href="#" ${soon("Elite")}><span class="ds-btn__face"><span class="ds-arrow-label">Upgrade to Elite${I.arrow}</span></span></a>`}
@@ -145,7 +146,7 @@ document.querySelectorAll(".side__head").forEach((b) => b.addEventListener("clic
 // Phones (ours only): the mobile app's tab bar
 if (!LIVE) {
   document.querySelector("[data-tabs]").innerHTML = [["Home", "home", true], ["Explore", "course"], ["Ask AI", "ai"], ["Profile", "user"]]
-    .map(([nm, ic, on]) => `<a class="dash__tab${on ? " is-on" : ""}" href="#" ${on ? 'aria-current="page"' : soon(nm)}>${I[ic]}<span>${nm}</span></a>`).join("");
+    .map(([nm, ic, on]) => `<a class="dash__tab${on ? " is-on" : ""}" href="#" ${on ? 'aria-current="page"' : soon(nm)}>${I[ic]}<span>${say(nm)}</span></a>`).join("");
 }
 
 // ---------- The header ----------
@@ -156,9 +157,12 @@ const header = `
     <div class="head__tools">
       ${LIVE
         ? `<button class="head__pill" type="button" ${soon("The questionnaire")}><span class="head__pill-icon">${I.note}</span><span>Fill out the questionnaire</span></button>`
-        : `<a class="head__pill head__pill--profile" href="#profile" data-jump><span class="ring" style="--p:${pct}" aria-hidden="true"></span><span>Profile ${pct}%</span></a>`}
-      <button class="head__bell" type="button" aria-label="Notifications" data-toast="No notifications yet.">${I.bell}</button>
-      <span class="head__avatar" aria-hidden="true">${esc(first[0].toUpperCase())}</span>
+        : `<a class="ds-btn ds-btn--white ds-btn--32 head__btn" href="#profile" data-jump><span class="ds-btn__face"><span class="ring" style="--p:${pct}" aria-hidden="true"></span><span>Profile ${pct}%</span></span></a>`}
+      ${LIVE
+        ? `<button class="head__bell" type="button" aria-label="Notifications" data-toast="No notifications yet.">${I.bell}</button>
+      <span class="head__avatar" aria-hidden="true">${esc(first[0].toUpperCase())}</span>`
+        : `<button class="ds-btn ds-btn--white ds-btn--32 head__icon" type="button" aria-label="Notifications" data-toast="No notifications yet."><span class="ds-btn__face">${I.bell}</span></button>
+      <span class="initials initials--${["purple", "teal", "info"][[...first].reduce((t, c) => t + c.charCodeAt(0), 0) % 3]}" aria-hidden="true">${esc(first[0].toUpperCase())}</span>`}
     </div>
   </header>`;
 
@@ -167,13 +171,13 @@ let n = 0;
 const at = () => `style="animation-delay:${[0, 60, 100, 140, 170, 200][Math.min(n++, 5)]}ms"`;
 const sectionHead = (ic, title, id, link) => `
   <div class="sec__head ds-dashed-b">
-    <h2 class="sec__title" id="${id}">${I[ic]}<span>${title}</span></h2>
+    <h2 class="sec__title type-subheading" id="${id}">${I[ic]}<span>${title}</span></h2>
     <a class="sec__all" href="#" ${soon(link)}>View all${I.chevron}</a>
   </div>`;
 
 const hero = `
   <section class="hero r16 ds-enter${focus ? " is-focus" : ""}" id="profile" ${at()} aria-labelledby="hero-title">
-    <span class="hero__bg" aria-hidden="true"></span>
+    ${GLOW()}
     <div class="hero__top">
       <div class="hero__copy">
         <p class="hero__hi">${I.cap}<span>Welcome to Ambitio, ${esc(first)}</span></p>
@@ -183,7 +187,7 @@ const hero = `
       <a class="ds-btn ds-btn--dark ds-btn--36 hero__cta" href="#" data-toast="The profile builder comes next in this prototype."><span class="ds-btn__face"><span class="ds-arrow-label">Continue profile${I.arrow}</span></span></a>
     </div>
     <div class="hero__meter">
-      <div class="hero__meter-top"><b>${pct}% complete</b><span>About 5 minutes to finish</span></div>
+      <div class="hero__meter-top"><b>${pct}% complete</b><span>Pick up where you left off</span></div>
       <div class="ds-bar" role="progressbar" aria-label="Profile complete" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
     </div>
     <ol class="hero__steps" aria-label="Profile sections">
@@ -196,14 +200,14 @@ const hero = `
   </section>`;
 
 const admitCard = (x) => `
-  <a class="admit" href="#" ${soon("Admit Finder")}>
+  <a class="admit ds-card ds-card--tap" href="#" ${soon("Admit Finder")}>
     <div class="admit__top">
       <img class="admit__photo r8" src="assets/stories/${x.photo}.jpg" alt="">
       <div class="admit__who">
         <p class="admit__name"><b>${esc(x.short)}</b>${ELITE}</p>
         <p class="admit__prog">${esc(x.prog)}</p>
       </div>
-      <span class="admit__tag r8">${esc(COUNTRY[x.country])}</span>
+      <span class="ds-pill ds-pill--grey admit__tag">${esc(COUNTRY[x.country])}</span>
     </div>
     <div class="admit__foot ds-dashed-t">
       <span>Got into</span>
@@ -212,12 +216,14 @@ const admitCard = (x) => `
   </a>`;
 
 const programs = `
-  <div class="ds-card empty" role="status">
+  <div class="ds-card empty" role="status" aria-label="Your matches will show here">
     <div class="empty__cards" aria-hidden="true">
       ${[0, 1, 2].map((i) => `<div class="empty__card r12 ds-drop" style="animation-delay:${260 + i * 60}ms"><span class="empty__icon r8">${BANK}</span><span class="empty__bars"><i></i><i></i></span></div>`).join("")}
     </div>
-    <p class="empty__title type-subheading">Your matches will show here</p>
-    <p class="empty__text">Finish your profile and we’ll match ${esc(isPhD ? `PhD positions in ${a.field || "your area"}` : `${a.field || ""} programs`.trim())}${esc(where)} to it.</p>
+    <div class="empty__words">
+    <p class="empty__title type-heading">Your matches will show here</p>
+    <p class="empty__text type-body-large-regular">Finish your profile and we’ll match ${esc(isPhD ? `PhD positions in ${a.field || "your area"}` : `${a.field || ""} programs`.trim())}${esc(where)} to it.</p>
+    </div>
     <a class="ds-btn ds-btn--white ds-btn--36" href="#" ${soon(finder)}><span class="ds-btn__face"><span class="ds-arrow-label">Browse ${isPhD ? "positions" : "programs"}${I.arrow}</span></span></a>
   </div>`;
 
@@ -236,7 +242,7 @@ const TL = [
   ["searchStatus", isPhD ? "Find positions" : "Shortlist programs", isPhD ? "Positions and supervisors that fit" : "Matched to your profile"],
   ["taskSquare", "Prepare applications", isPhD ? "Proposal, documents and tests" : "Essays, documents and tests"],
   ["doc", "Apply", "Submit and track each application"],
-  ["shieldTick", "Admit and visa", "Accept your offer, then your visa"],
+  ["shieldTick", "Results and visa", "Decide where to go, then your visa"],
 ];
 const timeline = `
   <section class="ds-card tl ds-enter" ${at()} aria-labelledby="tl-title">
@@ -245,15 +251,15 @@ const timeline = `
       <span class="ds-pill ds-pill--grey">Just started</span>
     </div>
     <dl class="tl__facts">
-      <div class="r10"><dt>Intake</dt><dd>${esc(intake || "Not sure yet")}</dd></div>
-      <div class="r10"><dt>Countries</dt><dd>${esc(countries.map((c) => COUNTRY[c]).join(", ") || "Open to any")}</dd></div>
+      <div class="r12"><dt>Intake</dt><dd>${esc(intake || "Not sure yet")}</dd></div>
+      <div class="r12"><dt>Countries</dt><dd>${esc(countries.map((c) => COUNTRY[c]).join(", ") || "Open to any")}</dd></div>
     </dl>
     <ol class="tl__steps">
       ${TL.map(([ic, t, s], i) => `
         <li class="tl__step${i === 0 ? " is-now" : ""}">
           <span class="tl__icon">${I[ic]}</span>
           <span class="tl__text"><b>${t}</b><span>${s}</span></span>
-          ${i === 0 ? `<span class="tl__now">In progress</span>` : ""}
+          ${i === 0 ? `<span class="ds-pill ds-pill--info">In progress</span>` : ""}
         </li>`).join("")}
     </ol>
     <div class="tl__foot">
@@ -272,7 +278,7 @@ const ours = `
         <div class="sec__grid">${stories.map(admitCard).join("")}</div>
       </section>
       <section class="sec ds-enter" ${at()} aria-labelledby="sec-programs">
-        ${sectionHead("course", isPhD ? "PhD positions for your profile" : "Programs perfect for your profile", "sec-programs", finder)}
+        ${sectionHead("course", isPhD ? "PhD positions that fit your profile" : "Programs that fit your profile", "sec-programs", finder)}
         ${programs}
       </section>
       <section class="sec ds-enter" ${at()} aria-labelledby="sec-sch">

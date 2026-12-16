@@ -272,12 +272,16 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
       const pin = el("div", "mapstories__pin");
       pin.innerHTML = `<i class="mapstories__halo"></i><i class="mapstories__collar"></i><i class="mapstories__core"></i><b class="mapstories__flag">${(FLAGS[p.flag] || "").replaceAll("ID", `${si}-${pi}`)}</b>`;
       // Atlas: the university's logo on a white tag above the dot, as on the success page's map.
-      const logo = s.logos[pi] || s.logos[0];
-      if (logo) { const tag = el("b", "mapstories__tag"); tag.innerHTML = `<img src="${logo.src}" alt="">`; pin.append(tag); }
-      // One city: the label sits under the pin. Two cities: each label goes on its outer side
-      // (west pin to the left, east pin to the right), so the pair never overlaps.
+      // One city: the label sits under the pin. Two cities: each label (and each logo tag) goes
+      // on its outer side (west pin to the left, east pin to the right), so the pair never overlaps.
       const west = Math.min(...s.places.map((q) => q.at[0]));
       const side = s.places.length < 2 ? "" : p.at[0] === west ? " mapstories__label--left" : " mapstories__label--right";
+      const logo = s.logos[pi] || s.logos[0];
+      if (logo) {
+        const tag = el("b", `mapstories__tag${side.replace(/label/, "tag")}`);
+        tag.innerHTML = `<img src="${logo.src}" alt="">`;
+        pin.append(tag);
+      }
       const label = el("span", `mapstories__label${side}`); label.textContent = p.label;
       pin.append(label);
       g.append(pin);
@@ -286,6 +290,20 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     pinLayer.append(g);
     return { g, pins, halos: pins.map((pin) => pin.querySelector(".mapstories__halo")), labels: pins.map((pin) => pin.querySelector(".mapstories__label")) };
   });
+
+  // Two universities whose logo tags would touch at this zoom: the southern one moves under its
+  // dot (and both stop leaning sideways), so the tags never overlap.
+  const untangle = (grp) => {
+    const tags = grp.pins.map((pin) => pin.querySelector(".mapstories__tag")).filter(Boolean);
+    if (tags.length < 2) return;
+    tags.forEach((t) => t.classList.remove("mapstories__tag--below", "is-centred"));
+    const [a, b] = tags.map((t) => t.getBoundingClientRect());
+    const hit = a.left < b.right + 8 && b.left < a.right + 8 && a.top < b.bottom + 8 && b.top < a.bottom + 8;
+    if (!hit) return;
+    const ys = grp.pins.map((pin) => pin.getBoundingClientRect().top);
+    tags.forEach((t) => t.classList.add("is-centred"));
+    tags[ys[0] > ys[1] ? 0 : 1].classList.add("mapstories__tag--below");
+  };
 
   // ---------- Cards and dots (same rail behaviour as University stories) ----------
   const slots = [];
@@ -766,7 +784,10 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     if (story >= 0) {
       const grp = pinGroups[story];
       const open = !fly && (!live || now - landedAt >= OPEN);
-      if (grp.g.classList.contains("is-open") !== open) grp.g.classList.toggle("is-open", open);
+      if (grp.g.classList.contains("is-open") !== open) {
+        grp.g.classList.toggle("is-open", open);
+        if (open) untangle(grp);
+      }
       const hs = phase >= 0 && open ? Math.min(1, phase / WAVE) : 1;
       SHAPES[story].pins.forEach(([x, y], j) => {
         const [sx, sy] = P(x, y);

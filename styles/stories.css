@@ -153,7 +153,6 @@
 .stories__dot:hover { background: rgba(33, 33, 33, 0.32); }
 .stories__dot.is-current { width: 20px; cursor: default; }
 .stories__dot.is-current::before { opacity: 1; }
-.stories__dot:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
 /* Reduced motion: no push-in, no sliding, no autoplay (stories.js); crossfades stay short. */
 @media (prefers-reduced-motion: reduce) {

@@ -15,7 +15,7 @@ const I = {
   chevronDown: icon('<path d="M6 9l6 6 6-6"/>'),
   search: icon('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'),
   cross: icon('<path d="M6 6l12 12M18 6L6 18"/>'),
-  danger: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 100 20 10 10 0 000-20zm-.75 5.5a.75.75 0 011.5 0v6a.75.75 0 01-1.5 0v-6zM12 17.25a1 1 0 110-2 1 1 0 010 2z"/></svg>`,
+  danger: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v5" stroke-width="1.5"/><path d="M12 21.41H5.94c-3.47 0-4.92-2.48-3.24-5.51l3.12-5.62L8.76 5c1.78-3.21 4.7-3.21 6.48 0l2.94 5.29 3.12 5.62c1.68 3.03.22 5.51-3.24 5.51H12Z" stroke-width="1.5"/><path d="M11.995 17h.009" stroke-width="2"/></svg>`,
   lock: icon('<rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/>'),
   tick: icon('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
 };
@@ -110,13 +110,14 @@ const head = (id, title, desc) => `
   ${desc ? `<p class="flow__desc">${desc}</p>` : ""}`;
 
 const button = (label, { arrow = true, tone = "dark", type = "submit", attrs = "" } = {}) => `
-  <button class="ds-btn ds-btn--${tone} ds-btn--44 ds-btn--block" type="${type}" ${attrs}>
+  <button class="ds-btn ds-btn--${tone} ds-btn--48 ds-btn--block" type="${type}" ${attrs}>
     <span class="ds-btn__face">${arrow ? `<span class="ds-arrow-label">${label}${I.arrowRight}</span>` : `<span>${label}</span>`}</span>
   </button>`;
 
-const actions = (label, { back = true, extra = "" } = {}) => `
+// The hover arrow only on buttons that move on or open something, never on Send or Finish.
+const actions = (label, { back = true, extra = "", arrow = !/^(Send|Finish)/.test(label) } = {}) => `
   <div class="flow__actions">
-    ${button(label)}
+    ${button(label, { arrow })}
     ${extra}
     ${back ? `<button class="ds-link flow__back" type="button" data-back>${I.arrowLeft}<span>Back</span></button>` : ""}
   </div>`;
@@ -145,10 +146,12 @@ const showError = (box, msg) => {
   if (!e) {
     e = document.createElement("span");
     e.className = "ds-field__error";
-    e.innerHTML = `${I.danger}<span class="ds-field__tip" role="alert"></span>`;
+    e.innerHTML = `<span class="visually-hidden" role="alert"></span><button class="ds-field__why" type="button" aria-label="What is wrong">${I.danger}</button><span class="ds-field__tip" aria-hidden="true"></span>`;
+    e.querySelector("button").addEventListener("click", (ev) => { ev.stopPropagation(); e.classList.toggle("is-open"); });
     box.append(e);
   }
   e.querySelector(".ds-field__tip").textContent = msg;
+  e.querySelector("[role=alert]").textContent = msg;
 };
 const clearError = (box) => {
   box.classList.remove("is-error");
@@ -299,9 +302,9 @@ const SCREENS = {
       const paint = (q = "") => {
         const shown = COUNTRIES.filter(([c, n], i) => state.countries.includes(c) || (q ? n.toLowerCase().includes(q) : i < FEATURED_COUNTRIES));
         const full = state.countries.length >= MAX_COUNTRIES;
-        list.innerHTML = shown.length
-          ? shown.map(([c, n]) => chip(c, n, { on: state.countries.includes(c), multi: true, lead: flag(c) })).join("")
-          : `<p class="flow__note">No country called “${esc(q)}” yet.</p>`;
+        const none = q && !COUNTRIES.some(([, n]) => n.toLowerCase().includes(q));
+        list.innerHTML = shown.map(([c, n]) => chip(c, n, { on: state.countries.includes(c), multi: true, lead: flag(c) })).join("")
+          + (none ? `<p class="flow__note flow__none">No country called “${esc(q)}” yet.</p>` : "");
         list.querySelectorAll(".ds-chip").forEach((b) => { if (full && !b.classList.contains("is-on")) b.disabled = true; });
         const k = state.countries.length;
         count.textContent = k ? (full ? `${k} of ${MAX_COUNTRIES} picked. Remove one to change.` : `${k} of ${MAX_COUNTRIES} picked`) : "";
@@ -313,7 +316,12 @@ const SCREENS = {
         const c = b.dataset.value;
         state.countries = state.countries.includes(c) ? state.countries.filter((x) => x !== c) : [...state.countries, c];
         save();
-        paint(form.querySelector("[data-search]").value.trim().toLowerCase());
+        const on = state.countries.includes(c), full = state.countries.length >= MAX_COUNTRIES, k = state.countries.length;
+        b.classList.toggle("is-on", on);
+        b.setAttribute("aria-checked", String(on));
+        list.querySelectorAll(".ds-chip").forEach((x) => { x.disabled = full && !x.classList.contains("is-on"); });
+        count.textContent = k ? (full ? `${k} of ${MAX_COUNTRIES} picked. Remove one to change.` : `${k} of ${MAX_COUNTRIES} picked`) : "";
+        ready(k > 0);
       });
       wireSearch(form, paint);
       paint();
@@ -387,12 +395,12 @@ const SCREENS = {
           <div class="meter">
             <div class="meter__top"><b>Your profile</b><span>2 of 5 done</span></div>
             <div class="ds-bar meter__bar" role="progressbar" aria-label="Profile complete" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40"><i></i></div>
-            <p class="meter__note">About 5 minutes to finish. You can stop and come back anytime.</p>
+            <p class="meter__note">You can stop and come back anytime.</p>
           </div>
         </div>
         <div class="flow__actions">
-          <a class="ds-btn ds-btn--dark ds-btn--44 ds-btn--block" href="flow-dashboard.html?next=profile"><span class="ds-btn__face"><span class="ds-arrow-label">Complete profile${I.arrowRight}</span></span></a>
-          <a class="ds-btn ds-btn--white ds-btn--44 ds-btn--block" href="flow-dashboard.html"><span class="ds-btn__face"><span>Continue to dashboard</span></span></a>
+          <a class="ds-btn ds-btn--dark ds-btn--48 ds-btn--block" href="flow-dashboard.html?next=profile"><span class="ds-btn__face"><span class="ds-arrow-label">Complete profile${I.arrowRight}</span></span></a>
+          <a class="ds-btn ds-btn--white ds-btn--48 ds-btn--block" href="flow-dashboard.html"><span class="ds-btn__face"><span>Continue to dashboard</span></span></a>
         </div>`;
     },
     wire(form) {
@@ -457,6 +465,9 @@ function single(form, ready, key) {
 
 // ---------- Rendering ----------
 let first = null;   // the step on screen
+let byKeys = false; // the last action came from the keyboard
+addEventListener("keydown", (e) => { if (!e.metaKey && !e.ctrlKey) byKeys = true; }, true);
+addEventListener("pointerdown", () => { byKeys = false; }, true);
 function render(id, dir = 1) {
   const screen = SCREENS[id] ? id : "phone";
   const s = SCREENS[screen];
@@ -469,7 +480,8 @@ function render(id, dir = 1) {
   // forward comes in from the right, Back from the left, so the path in is the path out.
   const old = host.querySelector(".flow__step:not(.is-leaving)");
   host.querySelectorAll(".is-leaving").forEach((x) => x.remove());
-  if (old && !matchMedia("(prefers-reduced-motion: reduce)").matches && first !== screen) {
+  const still = byKeys;
+  if (old && !still && !matchMedia("(prefers-reduced-motion: reduce)").matches && first !== screen) {
     old.classList.add("is-leaving");
     old.inert = true;
     old.style.setProperty("--dir", dir);
@@ -477,13 +489,13 @@ function render(id, dir = 1) {
     setTimeout(() => old.remove(), 400);
   } else old?.remove();
   const form = document.createElement("form");
-  form.className = "flow__step";
+  form.className = `flow__step${still ? " is-still" : ""}`;
   form.noValidate = true;
   form.style.setProperty("--dir", dir);
   form.innerHTML = s.html();
   host.append(form);
   first = screen;
-  foot.innerHTML = screen === "phone" ? `By continuing, you agree to Ambitio’s <a class="flow__legal-link" href="#" data-toast="Terms aren’t part of this prototype.">Terms</a> and <a class="flow__legal-link" href="#" data-toast="The privacy policy isn’t part of this prototype.">Privacy Policy</a>.` : "";
+  foot.innerHTML = screen === "phone" ? `By continuing, you agree to Ambitio’s <a class="flow__legal-link" href="#" data-toast="Terms aren’t part of this prototype.">Terms</a> and <a class="flow__legal-link" href="#" data-toast="The privacy policy isn’t part of this prototype.">privacy policy</a>.` : "";
 
   const next = form.querySelector('button[type="submit"]');
   const ready = (ok) => { if (next) next.disabled = !ok; };

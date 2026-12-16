@@ -15,6 +15,14 @@
   --grey-500: #7a7a7a;
   --grey-600: #575757;
   --black: #212121;
+  --yellow-50: #fef7eb;
+  --yellow-500: #ed9c00;
+  --purple-50: #f5f1fc;
+  --purple-100: #e5ddf7;
+  --purple-600: #6b3bd3;
+  --info-50: #eef5fc;
+  --info-100: #d4e6f8;
+  --info-600: #2275c8;
   --red-25: #fcf5f5;
   --red-50: #f9ebec;
   --red-500: #b1060f;
@@ -101,10 +109,14 @@
 .ds-btn--44, .ds-btn--48 { height: 44px; }
 .ds-btn--48 { height: 48px; }
 .ds-btn--44 .ds-btn__face, .ds-btn--48 .ds-btn__face { padding: 0 32px; font-size: 16px; line-height: 24px; font-weight: 500; border-radius: calc(12px * var(--corner-scale)); }
+.ds-btn--32 { height: 32px; }
+.ds-btn--32 .ds-btn__face { font-size: 12px; line-height: 18px; letter-spacing: 0; border-radius: calc(8px * var(--corner-scale)); }
+.ds-btn--32 .ds-btn__face svg { width: 14px; height: 14px; }
 .ds-btn--36 { height: 36px; }
 .ds-btn--36 .ds-btn__face { font-size: 12px; line-height: 18px; letter-spacing: 0; }
 @supports (corner-shape: superellipse(2)) { .ds-btn__face, .ds-btn__face::after { corner-shape: superellipse(1.8); } }
 .ds-btn__face svg { width: 16px; height: 16px; flex: none; }
+.ds-btn--36 .ds-btn__face svg { width: 14px; height: 14px; }
 .ds-btn--44 .ds-btn__face svg, .ds-btn--48 .ds-btn__face svg { width: 18px; height: 18px; }
 
 .ds-btn--dark .ds-btn__face { --edge: var(--black); background-image: var(--gradient-dark-button); color: var(--fg-on-dark); }
@@ -120,14 +132,15 @@
 }
 @media (hover: hover) {
   .ds-btn:hover:not(:disabled) .ds-btn__face { transform: translateY(-1px); box-shadow: 0 5px 0 0 var(--edge, var(--black)); }
-  .ds-btn--dark:hover:not(:disabled) { box-shadow: 0 4px 10px 0 #00000029; border-radius: calc(12px * var(--corner-scale)); }
+  .ds-btn--dark:hover:not(:disabled) { box-shadow: 0 4px 10px 0 #00000029; border-radius: calc(10px * var(--corner-scale)); }
+  .ds-btn--dark.ds-btn--44:hover:not(:disabled), .ds-btn--dark.ds-btn--48:hover:not(:disabled) { border-radius: calc(12px * var(--corner-scale)); }
+  .ds-btn--dark.ds-btn--32:hover:not(:disabled) { border-radius: calc(8px * var(--corner-scale)); }
   .ds-btn--dark:hover:not(:disabled) .ds-btn__face::after { opacity: 0.5; }
   .ds-btn--white:hover:not(:disabled) .ds-btn__face { background: var(--surface-tile); }
 }
 .ds-btn:active:not(:disabled) { transform: scale(0.98); transition-duration: 160ms; }
 .ds-btn:active:not(:disabled) .ds-btn__face { transform: translateY(3px); box-shadow: 0 1px 0 0 var(--edge, var(--black)); transition-duration: 160ms; }
 .ds-btn:disabled { cursor: not-allowed; opacity: 0.5; }
-.ds-btn:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; border-radius: calc(12px * var(--corner-scale)); }
 
 /* The hover arrow, only on buttons that start or open something: the label steps left by half
    the arrow and its gap, the arrow slides in beside it, both centred. */
@@ -144,12 +157,12 @@
 }
 
 /* Loading: the label gives way to a small spinner; the button keeps its size. */
-.ds-btn.is-loading { pointer-events: none; }
+.ds-btn.is-loading { pointer-events: none; opacity: 0.5; }
 .ds-btn.is-loading .ds-btn__face > * { visibility: hidden; }
 .ds-btn.is-loading .ds-btn__face::before {
   content: ""; position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px;
-  border-radius: 50%; border: 2px solid currentColor; border-bottom-color: transparent;
-  animation: ds-spin 700ms linear infinite;
+  border-radius: 50%; border: 2px solid var(--fg-secondary); border-bottom-color: transparent;
+  animation: ds-spin 1s linear infinite;
 }
 @keyframes ds-spin { to { transform: rotate(360deg); } }
 
@@ -210,22 +223,30 @@
 .ds-field__code svg { width: 14px; height: 14px; color: var(--grey-500); }
 .ds-field__rule { width: 1px; height: 20px; flex: none; background: var(--grey-200); }
 .ds-field__code + .ds-field__rule + input { padding-left: 10px; font-variant-numeric: tabular-nums; }
-.ds-field__clear { margin-right: 6px; width: 28px; height: 28px; }
+.ds-field__clear { margin-right: 12px; width: 20px; height: 20px; }
 .ds-field__clear svg { width: 14px; height: 14px; }
 
 /* Wrong: an error icon at the field's end; its message opens in a small white panel above the
    icon. Nothing is added under the field, so nothing moves. */
-.ds-field__error { position: relative; display: flex; padding-right: 10px; color: var(--error-500); }
-.ds-field__error svg { width: 18px; height: 18px; }
+.ds-field__error { position: relative; display: flex; flex: none; margin-right: 8px; }
+.ds-field__why {
+  display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0;
+  border-radius: calc(6px * var(--corner-scale)); background: transparent; color: var(--error-500); cursor: pointer;
+  transition: background-color 150ms ease-out;
+}
+@media (hover: hover) { .ds-field__why:hover { background: var(--grey-100); } }
+.ds-field__why svg { width: 16px; height: 16px; }
 .ds-field__tip {
-  position: absolute; right: -4px; bottom: calc(100% + 12px); z-index: 5;
-  width: max-content; max-width: 260px; padding: 8px 12px;
+  display: none; position: absolute; right: -8px; bottom: calc(100% + 8px); z-index: 30;
+  width: max-content; max-width: 260px; padding: 8px 12px; pointer-events: none;
   background: var(--surface-panel); color: var(--error-600);
   font-size: 12px; line-height: 18px; text-align: left;
-  border-radius: calc(12px * var(--corner-scale));
-  box-shadow: var(--shadow-card-hover);
+  border: 1px solid var(--grey-200); border-radius: calc(12px * var(--corner-scale));
+  box-shadow: 0 1px 8px 0 #0000001f;
   animation: ds-fade 200ms ease backwards;
 }
+@supports (corner-shape: superellipse(2)) { .ds-field__tip, .ds-field__why { corner-shape: superellipse(1.8); } }
+.ds-field:focus-within .ds-field__tip, .ds-field__error:hover .ds-field__tip, .ds-field__error.is-open .ds-field__tip { display: block; }
 
 /* ---------- Choice chips: chosen has a Black edge with a 2px bottom ---------- */
 .ds-chip {
@@ -243,7 +264,6 @@
 .ds-chip:active:not(:disabled) { transform: scale(0.97); }
 .ds-chip.is-on { border-color: var(--fg-primary); border-bottom-width: 2px; font-weight: 500; }
 .ds-chip:disabled { opacity: 0.5; cursor: not-allowed; }
-.ds-chip:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; }
 
 /* ---------- Cards ---------- */
 .ds-card {
@@ -267,17 +287,23 @@
 .ds-dashed-t { background-position: top left; }
 
 /* Progress: an 8px brand red bar */
-.ds-bar { height: 8px; border-radius: 999px; background: var(--grey-150); overflow: hidden; }
+.ds-bar { height: 8px; border-radius: 999px; background: var(--grey-200); overflow: hidden; }
 .ds-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--red-500); transform-origin: left; }
 
 /* Pill: three shades of one colour */
 .ds-pill {
+  --tint: var(--grey-100);
   display: inline-flex; align-items: center; gap: 4px;
-  height: 24px; padding: 0 8px; border-radius: 999px; border: 1px solid;
-  font-size: 12px; line-height: 18px; font-weight: 500; white-space: nowrap;
+  padding: 4px 8px; border-radius: calc(6px * var(--corner-scale)); border: 1px solid var(--grey-200);
+  font-size: 12px; line-height: 16px; font-weight: 400; letter-spacing: 0; white-space: nowrap; color: var(--grey-600);
+  background-image: linear-gradient(to bottom, var(--tint), #fff);
+  box-shadow: inset 0 1px 4px 0 #ffffff40;
 }
-.ds-pill--success { background: var(--success-50); border-color: var(--success-100); color: var(--success-600); }
-.ds-pill--grey { background: var(--grey-50); border-color: var(--grey-200); color: var(--grey-600); }
+@supports (corner-shape: superellipse(2)) { .ds-pill { corner-shape: superellipse(1.8); } }
+.ds-pill--success { --tint: var(--success-50); border-color: var(--success-100); color: var(--success-600); }
+.ds-pill--grey { --tint: var(--grey-100); border-color: var(--grey-200); color: var(--grey-600); }
+.ds-pill--purple { --tint: var(--purple-50); border-color: var(--purple-100); color: var(--purple-600); }
+.ds-pill--info { --tint: var(--info-50); border-color: var(--info-100); color: var(--info-600); }
 
 /* ---------- Motion: arrivals fade over 0.3s and rise 10px on the fast curve ---------- */
 @keyframes ds-fade { from { opacity: 0; } }
@@ -288,6 +314,8 @@
 @media (prefers-reduced-motion: reduce) {
   .ds-enter, .ds-drop { animation: ds-fade 200ms ease backwards; }
   .ds-btn, .ds-btn__face, .ds-arrow-label, .ds-arrow-label > svg { transition: none !important; }
+  .ds-btn:hover .ds-btn__face, .ds-btn:active .ds-btn__face { transform: none !important; box-shadow: 0 4px 0 0 var(--edge, var(--black)) !important; }
+  .ds-btn:active, .ds-chip:active, .ds-icon-btn:active, .ds-card--tap:hover { transform: none !important; }
 }
 
 /* ---------- Phones: taps at least 44px, fields 44px with 16px words ---------- */
@@ -296,6 +324,12 @@
   .ds-field input, .ds-field__code { font-size: 16px; line-height: 24px; }
   .ds-chip { height: 44px; border-radius: calc(12px * var(--corner-scale)); font-size: 16px; line-height: 24px; }
   .ds-card { padding: 16px; }
-  .ds-icon-btn { width: 44px; height: 44px; }
-  .ds-link { min-height: 44px; }
+  .ds-btn--36 { height: 44px; }
+  .ds-btn--36 .ds-btn__face { padding: 0 32px; font-size: 16px; line-height: 24px; font-weight: 500; border-radius: calc(12px * var(--corner-scale)); }
+  .ds-icon-btn { width: 44px; height: 44px; border-radius: calc(12px * var(--corner-scale)); }
+  .ds-field .ds-field__clear { position: relative; width: 20px; height: 20px; border-radius: 6px; }
+  .ds-field .ds-field__clear::after { content: ""; position: absolute; inset: -12px; }
+  .ds-field__why { width: 32px; height: 32px; border-radius: calc(8px * var(--corner-scale)); }
+  .ds-field__error { margin-right: 6px; }
+  .ds-link { min-height: 44px; border-radius: calc(12px * var(--corner-scale)); }
 }

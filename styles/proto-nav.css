@@ -34,6 +34,8 @@
 }
 .proto__seg button:hover { color: #fff; }
 .proto__seg button[aria-pressed="true"] { background: #fff; color: #212121; font-weight: 500; }
+/* The logos switch is for the map half, which phones only show on the first step */
+@media (max-width: 860px) { .proto__seg--logos, .proto__sep--logos { display: none; } }
 .proto__now[aria-expanded="true"], .proto__btn:hover:not(:disabled), .proto__now:hover { background: rgb(255 255 255 / 0.12); }
 .proto button:focus-visible, .proto a:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
 
