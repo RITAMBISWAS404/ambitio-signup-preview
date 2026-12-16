@@ -101,3 +101,11 @@
 
 /* On the signup page the bar sits over the map half, clear of the logo and the question. */
 @media (min-width: 861px) { .flow-page .proto { left: 75%; } }
+
+/* The "got in" versions show only on that screen, in place of the logos and layout switches. */
+.proto__seg--invite, .proto__sep--invite { display: none; }
+body[data-step="invite"] .proto__seg--invite, body[data-step="invite"] .proto__sep--invite { display: flex; }
+body[data-step="invite"] .proto__sep--invite { display: block; }
+body[data-step="invite"] .proto__seg--logos, body[data-step="invite"] .proto__sep--logos,
+body[data-step="invite"] .proto__seg--layout, body[data-step="invite"] .proto__sep--layout { display: none; }
+@media (max-width: 600px) { body[data-step="invite"] .proto__seg--invite, body[data-step="invite"] .proto__sep--invite { display: none; } }

@@ -18,6 +18,9 @@ const I = {
   danger: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v5" stroke-width="1.5"/><path d="M12 21.41H5.94c-3.47 0-4.92-2.48-3.24-5.51l3.12-5.62L8.76 5c1.78-3.21 4.7-3.21 6.48 0l2.94 5.29 3.12 5.62c1.68 3.03.22 5.51-3.24 5.51H12Z" stroke-width="1.5"/><path d="M11.995 17h.009" stroke-width="2"/></svg>`,
   lock: icon('<rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/>'),
   tick: icon('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  cap: icon('<path d="M2.5 9L12 4.5 21.5 9 12 13.5 2.5 9z"/><path d="M6.5 11v4.5c0 1.4 2.5 3 5.5 3s5.5-1.6 5.5-3V11"/>'),
+  book: icon('<path d="M4 5.5A1.5 1.5 0 015.5 4H19v14H5.5A1.5 1.5 0 004 19.5v-14z"/><path d="M4 19.5A1.5 1.5 0 005.5 21H19"/>'),
+  coin: icon('<circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.5c-.5-.9-1.5-1.5-2.5-1.5-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1.1 0-2.1-.6-2.6-1.5M12 6.5V8M12 16v1.5"/>'),
 };
 
 // Simple square flags, drawn at 20x14. Close enough to read at chip size.
@@ -369,38 +372,97 @@ const SCREENS = {
   // students' universities in a small carousel, and what the person's own chances would be,
   // locked until the profile is complete. Optional: "Continue to dashboard" skips it.
   invite: {
+    // Four directions for this screen, picked in the prototype bar (body[data-invite]). None has
+    // its own dots: the signup's progress bar and the map's pager are enough on one screen.
+    //   cards      the Figma carousel: the best match in front, two more peeking behind
+    //   shortlist  three matched universities in a list, each with the person's chances locked
+    //   unlock     the profile at 40%, and what finishing it unlocks
+    //   spotlight  one best match, large, with a row of where else students like them got in
     html: () => {
+      const look = document.body.dataset.invite || "cards";
       const score = (x) => (state.countries.includes(x.country) ? 2 : 0) + (x.degree === state.degree ? 1 : 0);
-      const unis = ADMITS.filter((x) => x.photo).sort((x, y) => score(y) - score(x));
+      const ranked = ADMITS.slice().sort((x, y) => score(y) - score(x));
+      const withPhoto = ranked.filter((x) => x.photo);
+      const locked = `<span class="locked"><i aria-hidden="true"></i>${I.lock}<em class="visually-hidden">Locked until your profile is complete</em></span>`;
+      const words = (title = `Where students with <span class="flow__accent">profiles like yours</span> got in`, desc = "Complete your profile to see where you stand.", cls = "") => `
+        <h1 class="flow__title type-title ${cls}" tabindex="-1">${title}</h1>
+        <p class="flow__desc">${desc}</p>`;
+      const buttons = `
+        <div class="flow__actions flow__actions--invite">
+          <a class="ds-btn ds-btn--dark ds-btn--48 ds-btn--block" href="flow-dashboard.html?next=profile"><span class="ds-btn__face"><span class="ds-arrow-label">Complete profile${I.arrowRight}</span></span></a>
+          <a class="ds-btn ds-btn--white ds-btn--48 ds-btn--block" href="flow-dashboard.html"><span class="ds-btn__face"><span>Continue to dashboard</span></span></a>
+        </div>`;
+
+      if (look === "shortlist") return `
+        ${words()}
+        <ul class="matches ds-card" aria-label="Universities students like you got into">
+          ${ranked.slice(0, 3).map((x, i) => `
+            <li class="match${i ? " ds-dashed-t" : ""}" style="animation-delay:${120 + i * 60}ms">
+              <span class="match__logo"><img src="${x.logo}" alt=""></span>
+              <span class="match__text"><b>${esc(x.uni)}</b><span>${esc(x.student)} got in, ${esc(x.degree)}</span></span>
+              <span class="match__chance"><span>Your chances</span>${locked}</span>
+            </li>`).join("")}
+        </ul>
+        ${buttons}`;
+
+      if (look === "unlock") {
+        const names = ranked.slice(0, 2).map((x) => x.uni.replace(/^University of | University$/g, "")).join(", ");
+        return `
+        ${words(`Finish your profile to <span class="flow__accent">see where you stand</span>`, "Your signup answers already count towards it.")}
+        <div class="unlock ds-card">
+          <div class="unlock__top"><b>Your profile</b><span>40% complete</span></div>
+          <div class="ds-bar unlock__bar" role="progressbar" aria-label="Profile complete" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40"><i></i></div>
+          <ul class="unlock__list ds-dashed-t">
+            ${[["cap", "Your chances at each university", `${names} and more`], ["book", "Programs that fit you", "Matched to your goals and scores"], ["coin", "Scholarships you can apply for", "Matched to your profile"]].map(([ic, t, d], i) => `
+              <li style="animation-delay:${160 + i * 60}ms"><span class="unlock__icon">${I[ic]}</span><span class="unlock__text"><b>${t}</b><span>${esc(d)}</span></span><span class="unlock__lock">${I.lock}</span></li>`).join("")}
+          </ul>
+        </div>
+        ${buttons}`;
+      }
+
+      if (look === "spotlight") {
+        const best = withPhoto[0], more = ranked.filter((x) => x.uni !== best.uni).slice(0, 4);
+        return `
+        <div class="flow__body flow__body--invite">
+          <article class="spot ds-card">
+            <div class="spot__media">
+              <img class="spot__photo" src="${best.photo}" alt="">
+              <span class="spot__logo"><img src="${best.logo}" alt="${esc(best.uni)}"></span>
+            </div>
+            <div class="uni__facts spot__facts">
+              <div class="uni__fact"><span>Got in</span><b>${esc(best.student)}, ${esc(best.degree)}</b></div>
+              <div class="uni__fact uni__fact--locked"><span>Your chances</span><b>${locked}</b></div>
+            </div>
+          </article>
+          <div class="spot__more"><span>Students like you also got into</span><span class="spot__logos">${more.map((x) => `<span class="spot__chip"><img src="${x.logo}" alt="${esc(x.uni)}"></span>`).join("")}</span></div>
+        </div>
+        ${words(undefined, undefined, "flow__title--invite")}
+        ${buttons}`;
+      }
+
       return `
         <div class="flow__body flow__body--invite">
           <div class="unis" data-unis role="region" aria-roledescription="carousel" aria-label="Universities Ambitio students got into">
             <div class="unis__track">
-              ${unis.map((x, i) => `
-                <article class="uni" data-k="${i}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${unis.length}: ${esc(x.uni)}">
+              ${withPhoto.map((x, i) => `
+                <article class="uni" data-k="${i}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${withPhoto.length}: ${esc(x.uni)}">
                   <div class="uni__logo"><img src="${x.logo}" alt="${esc(x.uni)}"></div>
                   <div class="uni__facts ds-dashed-t">
                     <div class="uni__fact"><span>Got in</span><b>${esc(x.student)}, ${esc(x.degree)}</b></div>
-                    <div class="uni__fact uni__fact--locked"><span>Your chances</span><b><i aria-hidden="true"></i>${I.lock}<em class="visually-hidden">Locked until your profile is complete</em></b></div>
+                    <div class="uni__fact uni__fact--locked"><span>Your chances</span><b>${locked}</b></div>
                   </div>
                   <img class="uni__photo" src="${x.photo}" alt="" loading="eager">
                 </article>`).join("")}
             </div>
-            <div class="unis__dots" role="group" aria-label="Choose a university">
-              ${unis.map((x, i) => `<button type="button" class="unis__dot" data-go="${i}" aria-label="Show ${esc(x.uni)}"></button>`).join("")}
-            </div>
           </div>
         </div>
-        <h1 class="flow__title type-title flow__title--invite" tabindex="-1">Where students with <span class="flow__accent">profiles like yours</span> got in</h1>
-        <p class="flow__desc">Complete your profile to see where you stand.</p>
-        <div class="flow__actions">
-          <a class="ds-btn ds-btn--dark ds-btn--48 ds-btn--block" href="flow-dashboard.html?next=profile"><span class="ds-btn__face"><span class="ds-arrow-label">Complete profile${I.arrowRight}</span></span></a>
-          <a class="ds-btn ds-btn--white ds-btn--48 ds-btn--block" href="flow-dashboard.html"><span class="ds-btn__face"><span>Continue to dashboard</span></span></a>
-        </div>`;
+        ${words(undefined, undefined, "flow__title--invite")}
+        ${buttons}`;
     },
     wire(form) {
       const root = form.querySelector("[data-unis]");
-      const cards = [...root.querySelectorAll(".uni")], dots = [...root.querySelectorAll(".unis__dot")];
+      if (!root) return () => true;
+      const cards = [...root.querySelectorAll(".uni")];
       const n = cards.length;
       let cur = 0, hold = false;
       const paint = () => {
@@ -415,10 +477,8 @@ const SCREENS = {
           c.classList.toggle("is-wrap", Math.abs(o - was) > 1);
           c.inert = o !== 0;
         });
-        dots.forEach((d, k) => { d.classList.toggle("is-current", k === cur); d.setAttribute("aria-current", k === cur ? "true" : "false"); });
       };
       const go = (k) => { cur = ((k % n) + n) % n; paint(); };
-      dots.forEach((d) => d.addEventListener("click", () => go(Number(d.dataset.go))));
       // Side cards step forward when tapped; a swipe moves too.
       cards.forEach((c, k) => c.addEventListener("click", () => { if (k !== cur) go(k); }));
       let sx = null;
@@ -461,6 +521,9 @@ function single(form, ready, key) {
   paint();
   return () => !!state[key];
 }
+
+// The prototype bar's "got in" versions: draw this screen again in the one picked.
+addEventListener("proto:invite", () => { if (first === "invite") render("invite"); });
 
 // ---------- Rendering ----------
 let first = null;   // the step on screen

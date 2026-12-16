@@ -5,6 +5,8 @@
 const MAP_KEY = "ambitio-proto-map";
 const LOGOS_KEY = "ambitio-proto-logos";
 const LAYOUT_KEY = "ambitio-proto-layout";
+const INVITE_KEY = "ambitio-proto-invite";
+const INVITES = [["cards", "Cards", "The Figma carousel, without dots"], ["shortlist", "Shortlist", "Three matched universities, chances locked"], ["unlock", "Unlock", "The profile at 40% and what finishing it opens"], ["spotlight", "Spotlight", "One best match, large"]];
 const LAYOUTS = [["centred", "Centred", "Each step in the middle; the column glides between steps"], ["steady", "Steady", "The question stays on one line; the step grows down"], ["anchored", "Anchored", "The main button held at the foot, as in the mobile app"]];
 const FLOW_KEY = "ambitio-flow";
 const MAPS = [
@@ -45,6 +47,11 @@ let layout = params.get("layout") || read(LAYOUT_KEY);
 if (!LAYOUTS.some(([id]) => id === layout)) layout = "centred";
 store(LAYOUT_KEY, layout);
 if (flowPage) document.body.dataset.layout = layout;
+// The "got in" screen's four versions (shown in the bar only on that screen)
+let invite = params.get("got") || read(INVITE_KEY);
+if (!INVITES.some(([id]) => id === invite)) invite = "cards";
+store(INVITE_KEY, invite);
+if (flowPage) document.body.dataset.invite = invite;
 
 // ---------- Where the university logos go: in the story cards (A) or on the map (B) ----------
 let logos = params.get("logos") || read(LOGOS_KEY);
@@ -101,6 +108,10 @@ function build() {
       <div class="proto__seg proto__seg--layout" role="group" aria-label="Layout">
         ${LAYOUTS.map(([id, name, tip]) => `<button type="button" data-layout="${id}" aria-pressed="${layout === id}" title="${tip}">${name}</button>`).join("")}
       </div>` : ""}
+      ${flowPage ? `<span class="proto__sep proto__sep--invite" aria-hidden="true"></span>
+      <div class="proto__seg proto__seg--invite" role="group" aria-label="Got in screen version">
+        ${INVITES.map(([id, name, tip]) => `<button type="button" data-invite="${id}" aria-pressed="${invite === id}" title="${tip}">${name}</button>`).join("")}
+      </div>` : ""}
       ${onDash ? `<span class="proto__sep" aria-hidden="true"></span>
       <div class="proto__seg" role="group" aria-label="Dashboard design">
         <button type="button" data-view="ours" aria-pressed="${!live}">Ours</button>
@@ -152,6 +163,13 @@ function build() {
       const u = new URL(location.href); u.searchParams.set("layout", b.dataset.layout);
       history.replaceState(history.state, "", u);
       bar.querySelectorAll("[data-layout]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    } else if (b.dataset.invite) {
+      store(INVITE_KEY, b.dataset.invite);
+      document.body.dataset.invite = b.dataset.invite;
+      const u = new URL(location.href); u.searchParams.set("got", b.dataset.invite);
+      history.replaceState(history.state, "", u);
+      bar.querySelectorAll("[data-invite]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      window.dispatchEvent(new CustomEvent("proto:invite"));
     } else if (b.dataset.view) {
       // Ours, or the dashboard as the GitHub code builds it: the same screen, side by side.
       const u = new URL(location.href);

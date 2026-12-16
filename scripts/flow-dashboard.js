@@ -60,7 +60,6 @@ const I = {
 const ELITE = `<svg class="elite" viewBox="0 0 24 24" aria-label="Ambitio student" role="img"><path fill="url(#dash-red)" d="M10.75 2.45c.69-.59 1.82-.59 2.52 0l1.58 1.36c.3.26.86.47 1.26.47h1.7c1.06 0 1.93.87 1.93 1.93v1.7c0 .39.21.96.47 1.26l1.36 1.58c.59.69.59 1.82 0 2.52l-1.36 1.58c-.26.3-.47.86-.47 1.26v1.7c0 1.06-.87 1.93-1.93 1.93h-1.7c-.39 0-.96.21-1.26.47l-1.58 1.36c-.69.59-1.82.59-2.52 0l-1.58-1.36c-.3-.26-.86-.47-1.26-.47H6.18c-1.06 0-1.93-.87-1.93-1.93v-1.71c0-.39-.21-.95-.46-1.25l-1.35-1.59c-.58-.69-.58-1.81 0-2.5l1.35-1.59c.25-.3.46-.86.46-1.25V6.2c0-1.06.87-1.93 1.93-1.93h1.73c.39 0 .96-.21 1.26-.47z"/><path d="M8.38 12l2.41 2.42 4.83-4.84" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 // The design system's empty-state icon (a bank: universities), Grey 300
 const BANK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#C4C4C4" d="M12.4 2.1l8.6 3.6c.6.2 1 .8 1 1.4v.9c0 .8-.7 1.5-1.5 1.5h-17C2.7 9.5 2 8.8 2 8V7.1c0-.6.4-1.2 1-1.4l8.6-3.6c.3-.1.5-.1.8 0zM4 11h2.5v7H4zm4.5 0H11v7H8.5zM13 11h2.5v7H13zm4.5 0H20v7h-2.5zM3 19.5h18c.6 0 1 .4 1 1v.5c0 .6-.4 1-1 1H3c-.6 0-1-.4-1-1v-.5c0-.6.4-1 1-1z"/></svg>`;
-const GLOW = (cls = "") => `<span class="glow ${cls}" aria-hidden="true"><i></i><i></i><i></i></span>`;
 const DEFS = `<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><linearGradient id="dash-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b1060f"/><stop offset="1" stop-color="#4b0306"/></linearGradient></defs></svg>`;
 
 // ---------- The answers, in words ----------
@@ -126,7 +125,7 @@ document.querySelector("[data-side]").innerHTML = `
   </div>
   <div class="side__foot">
     <div class="upsell">
-      ${LIVE ? `<span class="upsell__glows" aria-hidden="true"><span class="upsell__glow upsell__glow--a"></span><span class="upsell__glow upsell__glow--b"></span></span>` : GLOW("glow--small")}
+      <span class="upsell__glows" aria-hidden="true"><span class="upsell__glow upsell__glow--a"></span><span class="upsell__glow upsell__glow--b"></span></span>
       <span class="upsell__icon">${I.crown}</span>
       <p class="upsell__title">${LIVE ? "Reach Your Dream School" : "Reach your dream school"}</p>
       <p class="upsell__text">${LIVE ? "Expert guidance that actually makes a difference." : "Work one to one with an Ambitio expert."}</p>
@@ -177,7 +176,7 @@ const sectionHead = (ic, title, id, link) => `
 
 const hero = `
   <section class="hero r16 ds-enter${focus ? " is-focus" : ""}" id="profile" ${at()} aria-labelledby="hero-title">
-    ${GLOW()}
+    <span class="hero__glow" aria-hidden="true"></span>
     <div class="hero__top">
       <div class="hero__copy">
         <p class="hero__hi">${I.cap}<span>Welcome to Ambitio, ${esc(first)}</span></p>

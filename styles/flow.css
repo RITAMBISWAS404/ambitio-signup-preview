@@ -159,14 +159,11 @@
 .uni__fact span { font-size: 12px; line-height: 18px; color: var(--fg-secondary); }
 .uni__fact b { display: flex; align-items: center; gap: 6px; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; }
 .uni__fact--locked b { color: var(--fg-faint); }
-.uni__fact--locked i { display: block; width: 44px; height: 8px; border-radius: 999px; background: var(--grey-200); }
-.uni__fact--locked svg { width: 14px; height: 14px; flex: none; }
+/* A locked chance: a short grey bar and a lock, the same in every version */
+.locked { display: inline-flex; align-items: center; gap: 6px; color: var(--fg-faint); }
+.locked i { display: block; width: 44px; height: 8px; border-radius: 999px; background: var(--grey-200); }
+.locked svg { width: 14px; height: 14px; flex: none; }
 .uni__photo { display: block; width: calc(100% + 16px); height: var(--photo); margin: 12px -8px 0; object-fit: cover; border-radius: calc(8px * var(--corner-scale)); background: var(--grey-100); }
-.unis__dots { display: flex; justify-content: center; margin-top: 16px; }
-.unis__dot { position: relative; width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: var(--grey-300); cursor: pointer; transition: background-color 200ms ease; }
-.unis__dot::after { content: ""; position: absolute; inset: -18px -8px; }
-.unis__dot.is-current { background: var(--red-500); }
-.unis__dots { gap: 8px; }
 @media (prefers-reduced-motion: reduce) { .uni { transition: none; animation: ds-fade 200ms ease backwards; } }
 
 /* ---------- A message for links that lead outside the prototype ---------- */
@@ -206,3 +203,56 @@
 
 /* Search found nothing: the note sits on its own line under any picked countries */
 .flow__none { flex-basis: 100%; margin: 4px 0 0; text-align: center; }
+
+/* ---------- "Got in", the other three versions ----------
+   All on the design system's card (20px room, corner 16), dashed dividers, 14/20 and 12/18 type.
+   Rows arrive one after another (60ms apart) after the card. */
+.flow__actions--invite { gap: 12px; }
+@keyframes got-row { from { opacity: 0; translate: 0 6px; } }
+
+/* Shortlist: three universities, each with the person's chances locked */
+.matches { width: 100%; margin: 28px 0 0; padding: 4px 20px; list-style: none; text-align: left; animation: ds-fade 300ms ease-out backwards, ds-rise 420ms var(--ease-out) backwards; }
+.match { display: flex; align-items: center; gap: 12px; padding: 16px 0; animation: got-row 360ms var(--ease-out) backwards; }
+.match__logo { display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 6px; border-radius: calc(12px * var(--corner-scale)); box-shadow: inset 0 0 0 1px var(--edge-default); background: var(--white); }
+.match__logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.match__text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.match__text b { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; }
+.match__text span, .match__chance > span { font-size: 12px; line-height: 18px; color: var(--fg-secondary); }
+.match__chance { display: grid; justify-items: end; gap: 2px; flex: none; }
+
+/* Unlock: the profile so far, and what finishing it opens */
+.unlock { width: 100%; margin-top: 28px; text-align: left; animation: ds-fade 300ms ease-out backwards, ds-rise 420ms var(--ease-out) backwards; }
+.unlock__top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.unlock__top b { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; }
+.unlock__top span { font-size: 12px; line-height: 18px; color: var(--fg-secondary); }
+.unlock__bar > i { width: 40%; animation: got-fill 900ms var(--ease-out) 300ms backwards; }
+@keyframes got-fill { from { transform: translateX(-101%); } }
+.unlock__list { list-style: none; margin: 20px 0 0; padding: 8px 0 0; }
+.unlock__list li { display: flex; align-items: center; gap: 12px; padding: 12px 0 0; animation: got-row 360ms var(--ease-out) backwards; }
+.unlock__icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: calc(10px * var(--corner-scale)); box-shadow: inset 0 0 0 1px var(--edge-default); color: var(--fg-primary); }
+.unlock__icon svg { width: 20px; height: 20px; }
+.unlock__text { flex: 1; min-width: 0; display: grid; }
+.unlock__text b { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; }
+.unlock__text span { font-size: 12px; line-height: 18px; color: var(--fg-secondary); }
+.unlock__lock { display: flex; color: var(--fg-faint); }
+.unlock__lock svg { width: 16px; height: 16px; }
+
+/* Spotlight: the best match, large, and where else students like them got in */
+.spot { width: 100%; padding: 8px 8px 16px; text-align: left; animation: ds-drop 420ms var(--ease-out) backwards; }
+.spot__media { position: relative; }
+.spot__photo { display: block; width: 100%; height: clamp(88px, calc(100dvh - 720px), 180px); object-fit: cover; border-radius: calc(8px * var(--corner-scale)); background: var(--grey-100); }
+.spot__logo { position: absolute; left: 12px; bottom: 12px; display: flex; align-items: center; height: 44px; padding: 0 12px; border-radius: calc(12px * var(--corner-scale)); background: var(--white); box-shadow: var(--shadow-card); }
+.spot__logo img { height: 28px; max-width: 160px; object-fit: contain; }
+.spot__facts { margin: 16px 8px 0; padding-top: 0; }
+.spot__more { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; margin-top: 16px; text-align: left; animation: ds-fade 300ms ease-out 200ms backwards; }
+.spot__more > span:first-child { font-size: 12px; line-height: 18px; color: var(--fg-secondary); }
+.spot__logos { display: flex; gap: 8px; }
+.spot__chip { display: grid; place-items: center; width: 40px; height: 40px; padding: 6px; border-radius: calc(10px * var(--corner-scale)); background: var(--white); box-shadow: inset 0 0 0 1px var(--edge-default); }
+.spot__chip img { max-width: 100%; max-height: 100%; object-fit: contain; }
+@supports (corner-shape: superellipse(2)) { .match__logo, .unlock__icon, .spot__photo, .spot__logo, .spot__chip { corner-shape: superellipse(1.8); } }
+@media (prefers-reduced-motion: reduce) { .match, .unlock__list li, .matches, .unlock, .spot, .spot__more { animation: ds-fade 200ms ease backwards; } }
+@media (max-width: 600px) {
+  .matches { padding: 0 16px; }
+  .match__chance > span { display: none; }
+  .spot__photo { height: clamp(88px, calc(100dvh - 660px), 160px); }
+}

@@ -126,18 +126,15 @@
 .home__main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 32px; }
 .home__side { flex: 0 0 360px; min-width: 0; position: sticky; top: 80px; }
 
-/* The design system's brand glow (components/shared/glow/Glow.js, tone "brand"). A card narrower
-   than the 390px it was drawn for shows it smaller (--s), whole. */
-.glow { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; --s: 1; }
-.glow > i { position: absolute; left: 50%; border-radius: 50%; translate: -50% 0; }
-.glow > i:nth-child(1) { width: calc(572px * var(--s)); height: calc(591px * var(--s)); top: calc(-443px * var(--s)); background: linear-gradient(320deg, var(--yellow-500) 0%, var(--red-500) 48%); opacity: 0.45; filter: blur(calc(50px * var(--s))); }
-.glow > i:nth-child(2) { width: calc(104px * var(--s)); height: calc(103px * var(--s)); top: calc(-94px * var(--s)); background: var(--red-500); opacity: 0.5; filter: blur(calc(14px * var(--s))); }
-.glow > i:nth-child(3) { width: calc(412px * var(--s)); height: calc(473px * var(--s)); top: calc(-380px * var(--s)); background: var(--white); opacity: 0.45; filter: blur(calc(20px * var(--s))); }
-.glow--small { --s: 0.62; }
-@supports (corner-shape: superellipse(2)) { .glow { corner-shape: superellipse(1.8); } }
-
 /* The profile card: the first thing on Home, carried on from the signup */
 .hero { position: relative; isolation: isolate; padding: 20px; background: var(--white); box-shadow: var(--shadow-card); }
+/* The glow from the dashboard's own profile card (TimelineCardBG): a soft warm light rising from
+   the card's foot, at 60%, over a near-white ground. Quiet enough to keep the words first. */
+.hero__glow {
+  position: absolute; inset: 0; z-index: -1; border-radius: inherit; overflow: hidden; pointer-events: none;
+  background: url("../assets/card-glow.svg") center / 100% 100% no-repeat; opacity: 0.6;
+}
+@supports (corner-shape: superellipse(2)) { .hero__glow { corner-shape: superellipse(1.8); } }
 .hero__bg, .lv-pb .hero__bg {
   position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
   background:
