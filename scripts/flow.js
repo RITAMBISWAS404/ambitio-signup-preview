@@ -78,9 +78,28 @@ const ADMITS = [
 ];
 
 const ORDER = ["phone", "otp", "name", "email", "degree", "countries", "field", "intake", "invite"];
-// The progress bar: the phone and its code are one step; the last screen has none.
-const STEP_NO = { phone: 1, otp: 1, name: 2, email: 3, degree: 4, countries: 5, field: 6, intake: 7 };
-const STEPS = 7;
+// The progress bar. Signing in (the number and its code) is not part of the onboarding, so by
+// default the bar is hidden there and starts at the first question: six steps. The prototype
+// settings can count the sign-in as step one instead (body[data-progress-mode="all"], seven steps).
+const STEP_NO = {
+  questions: { phone: 0, otp: 0, name: 1, email: 2, degree: 3, countries: 4, field: 5, intake: 6 },
+  all: { phone: 1, otp: 1, name: 2, email: 3, degree: 4, countries: 5, field: 6, intake: 7 },
+};
+const progressMode = () => (document.body.dataset.progressMode === "all" ? "all" : "questions");
+const stepsNow = () => (progressMode() === "all" ? 7 : 6);
+// The code that verifies in this prototype; any other is wrong. Three wrong codes lock the boxes.
+const RIGHT_CODE = "123456";
+const CODE_TRIES = 3;
+const OFFLINE = "You’re offline. Check your connection, then try again.";
+// Common slips in email domains, offered back as a suggestion under the field.
+const TYPOS = {
+  "gmial.com": "gmail.com", "gmai.com": "gmail.com", "gamil.com": "gmail.com", "gnail.com": "gmail.com", "gmal.com": "gmail.com",
+  "gmail.co": "gmail.com", "gmail.con": "gmail.com", "gmail.cm": "gmail.com", "gmaill.com": "gmail.com",
+  "hotmial.com": "hotmail.com", "hotmal.com": "hotmail.com", "hotmail.co": "hotmail.com",
+  "yaho.com": "yahoo.com", "yahoo.co": "yahoo.com", "yahooo.com": "yahoo.com",
+  "outlok.com": "outlook.com", "outloo.com": "outlook.com", "outlook.co": "outlook.com",
+  "iclod.com": "icloud.com", "icloud.co": "icloud.com", "rediffmail.co": "rediffmail.com",
+};
 
 const load = () => {
   try { return JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch { return {}; }
@@ -101,13 +120,22 @@ let timer = null;
 // The progress bar stays on screen across the steps (it lives in flow.html), so each step only
 // moves it on: the next segment fills from the left, as one continuous bar.
 const progressEl = document.querySelector("[data-progress]");
-progressEl.innerHTML = Array.from({ length: STEPS }, () => "<i></i>").join("");
-const setProgress = (id) => {
-  const n = id === "invite" ? STEPS : STEP_NO[id] || 1;
-  [...progressEl.children].forEach((seg, i) => seg.classList.toggle("is-on", i < n));
-  progressEl.setAttribute("aria-valuenow", String(n));
-  progressEl.setAttribute("aria-label", id === "invite" ? "All steps done" : `Step ${n} of ${STEPS}`);
+const buildProgress = () => {
+  const total = stepsNow();
+  progressEl.innerHTML = Array.from({ length: total }, () => "<i></i>").join("");
+  progressEl.setAttribute("aria-valuemax", String(total));
 };
+const setProgress = (id) => {
+  const total = stepsNow();
+  if (progressEl.children.length !== total) buildProgress();
+  const n = id === "invite" ? total : STEP_NO[progressMode()][id] ?? 1;
+  [...progressEl.children].forEach((seg, i) => seg.classList.toggle("is-on", i < n));
+  // Hidden while signing in (CSS fades it out on body[data-step=phone|otp]); out of the reading order too.
+  if (n === 0) progressEl.setAttribute("aria-hidden", "true"); else progressEl.removeAttribute("aria-hidden");
+  progressEl.setAttribute("aria-valuenow", String(Math.max(n, 1)));
+  progressEl.setAttribute("aria-label", id === "invite" ? "All steps done" : `Step ${n} of ${total}`);
+};
+addEventListener("proto:progress", () => { buildProgress(); setProgress(first); });
 const head = (id, title, desc) => `
   <h1 class="flow__title type-title" tabindex="-1">${title}</h1>
   ${desc ? `<p class="flow__desc">${desc}</p>` : ""}`;
@@ -127,10 +155,10 @@ const actions = (label, { back: hasBack = true, extra = "", arrow = !/^(Send|Fin
     ${extra}
   </div>`;
 
-const field = ({ id, type = "text", placeholder, value = "", auto = "", mode = "", label, lead = "" }) => `
+const field = ({ id, type = "text", placeholder, value = "", auto = "", mode = "", label, lead = "", attrs = "" }) => `
   <div class="ds-field" data-field>
     ${lead}
-    <input id="f-${id}" name="${id}" type="${type}" placeholder="${placeholder}" value="${esc(value)}" autocomplete="${auto}" ${mode ? `inputmode="${mode}"` : ""} aria-label="${label}" spellcheck="false">
+    <input id="f-${id}" name="${id}" type="${type}" placeholder="${placeholder}" value="${esc(value)}" autocomplete="${auto}" ${mode ? `inputmode="${mode}"` : ""} aria-label="${label}" spellcheck="false" ${attrs}>
   </div>`;
 
 const chip = (value, label, { on = false, multi = false, lead = "" } = {}) => `
@@ -191,13 +219,20 @@ const SCREENS = {
     wire(form) {
       const box = form.querySelector("[data-field]"), input = box.querySelector("input");
       input.addEventListener("input", () => {
-        const d = input.value.replace(/\D/g, "").slice(0, 10);
-        input.value = fmtPhone(d);
+        let d = input.value.replace(/\D/g, "");
+        // A pasted number often carries the country code (+91) or a leading 0: keep the 10 digits.
+        if (d.length > 10 && d.startsWith("91")) d = d.slice(2);
+        else if (d.length > 10 && d.startsWith("0")) d = d.slice(1);
+        input.value = fmtPhone(d.slice(0, 10));
         clearError(box);
       });
       return () => {
         const d = input.value.replace(/\D/g, "");
-        if (!/^[6-9]\d{9}$/.test(d)) { showError(box, d.length ? "Enter a 10-digit mobile number." : "Enter your mobile number."); input.focus(); return false; }
+        const why = !d.length ? "Enter your mobile number."
+          : d.length < 10 ? "Enter all 10 digits of your mobile number."
+          : !/^[6-9]/.test(d) ? "Indian mobile numbers start with 6, 7, 8 or 9."
+          : "";
+        if (why) { showError(box, why); input.focus(); return false; }
         state.phone = d;
         return true;
       };
@@ -206,62 +241,131 @@ const SCREENS = {
 
   otp: {
     html: () => `
-      ${head("otp", "Check your phone for a code", `We sent a 6-digit code to <b class="flow__nowrap">+91 ${esc(fmtPhone(state.phone || "9876543210"))}</b>.`)}
+      ${head("otp", "Check your phone for a code", `We sent a 6-digit code to <b class="flow__nowrap">+91 ${esc(fmtPhone(state.phone || "9876543210"))}</b>. <button class="ds-link ds-link--ink flow__change" type="button" data-back>Change number</button>`)}
       <div class="flow__body">
         <div class="code" data-code>
           ${Array.from({ length: 6 }, () => `<span class="code__box r12" aria-hidden="true"></span>`).join("")}
-          <input class="code__input" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" aria-label="6-digit code">
+          <input class="code__input" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" aria-label="6-digit code" aria-describedby="code-msg">
         </div>
-        <p class="flow__note" data-resend></p>
-        <p class="flow__hint">Prototype: any 6 digits work.</p>
+        <div class="code__line">
+          <p class="flow__note" data-resend></p>
+          <p class="code__msg" id="code-msg" data-code-msg aria-live="assertive"></p>
+        </div>
+        <p class="flow__hint">Prototype: the right code is ${RIGHT_CODE}.</p>
       </div>
       ${actions("Verify and continue")}`,
-    loading: 600,
+    // The states, in order: typing (the next box has a Black edge), checking (the button spins,
+    // the boxes hold), then either right (every box green, "Number verified", on to the next step)
+    // or wrong (every box red, a small shake, how many tries are left). Typing again clears the
+    // red. After three wrong codes the boxes lock until a new code is sent.
     wire(form, ready, submit) {
       const wrap = form.querySelector("[data-code]"), input = wrap.querySelector("input"), boxes = [...wrap.querySelectorAll(".code__box")];
+      const line = form.querySelector(".code__line"), msg = form.querySelector("[data-code-msg]"), note = form.querySelector("[data-resend]");
+      let tries = 0, left = 45;
       const paint = () => {
         const v = input.value, focused = document.activeElement === input;
         boxes.forEach((b, i) => {
           b.textContent = v[i] || "";
-          b.classList.toggle("is-next", focused && i === Math.min(v.length, 5));
+          b.classList.toggle("is-next", focused && !input.disabled && i === Math.min(v.length, 5));
         });
-        ready(v.length === 6);
+        ready(v.length === 6 && !wrap.classList.contains("is-wrong") && !input.disabled && !input.readOnly);
       };
+      const say = (html, tone) => {
+        msg.innerHTML = html;
+        msg.className = `code__msg${tone ? ` is-${tone}` : ""}`;
+        line.classList.toggle("has-msg", !!html);
+      };
+      const clearWrong = () => {
+        if (!wrap.classList.contains("is-wrong")) return;
+        wrap.classList.remove("is-wrong");
+        input.removeAttribute("aria-invalid");
+        say("");
+      };
+      // Typing over a wrong code starts again from the first box, so there is nothing to delete.
+      input.addEventListener("beforeinput", () => { if (wrap.classList.contains("is-wrong")) { input.value = ""; clearWrong(); } });
       input.addEventListener("input", () => {
         input.value = input.value.replace(/\D/g, "").slice(0, 6);
+        clearWrong();
         paint();
         if (input.value.length === 6) submit();
       });
       input.addEventListener("focus", paint);
       input.addEventListener("blur", paint);
-      // the resend timer
-      const note = form.querySelector("[data-resend]");
-      let left = 45;
+
+      // The resend timer: 45 seconds, then a link. Locked out, the link shows at once.
       const tick = () => {
         if (left > 0) { note.innerHTML = `Resend code in <span class="flow__nowrap">0:${String(left).padStart(2, "0")}</span>`; left--; }
         else { note.innerHTML = `Didn’t get it? <button class="ds-link ds-link--ink" type="button" data-resend-now>Resend code</button>`; clearInterval(timer); }
       };
-      clearInterval(timer); tick(); timer = setInterval(tick, 1000);
-      note.addEventListener("click", (e) => {
-        if (!e.target.closest("[data-resend-now]")) return;
-        toast("We’ve sent a new code."); left = 45; tick(); timer = setInterval(tick, 1000);
-      });
+      const restart = () => { clearInterval(timer); left = 45; tick(); timer = setInterval(tick, 1000); };
+      const resend = () => {
+        if (!navigator.onLine) { toast(OFFLINE); return; }
+        tries = 0;
+        input.value = ""; input.disabled = false; input.readOnly = false;
+        wrap.classList.remove("is-wrong", "is-locked");
+        input.removeAttribute("aria-invalid");
+        say("");
+        restart();
+        paint();
+        toast(`We’ve sent a new code to +91 ${fmtPhone(state.phone || "9876543210")}.`);
+        if (!isPhone()) input.focus({ preventScroll: true });
+      };
+      form.addEventListener("click", (e) => { if (e.target.closest("[data-resend-now]")) resend(); });
+      restart();
       paint();
-      return () => input.value.length === 6;
+
+      return () => {
+        if (input.value.length !== 6 || input.disabled || input.readOnly) return false;
+        const code = input.value;
+        input.readOnly = true;   // hold the boxes while the code is checked (read-only keeps a phone's keyboard up)
+        paint();
+        return wait(700).then(() => {
+          if (code === RIGHT_CODE) {
+            wrap.classList.add("is-right");
+            say(`${I.tick}<span>Number verified</span>`, "ok");
+            clearInterval(timer);
+            return wait(650).then(() => true);
+          }
+          tries++;
+          const out = tries >= CODE_TRIES;
+          wrap.classList.add("is-wrong");
+          input.setAttribute("aria-invalid", "true");
+          if (!matchMedia("(prefers-reduced-motion: reduce)").matches) wrap.animate(
+            [{ translate: "0 0" }, { translate: "-6px 0" }, { translate: "5px 0" }, { translate: "-3px 0" }, { translate: "2px 0" }, { translate: "0 0" }],
+            { duration: 360, easing: "cubic-bezier(0.36, 0.07, 0.19, 0.97)" });
+          input.readOnly = false;
+          if (out) {
+            input.disabled = true;
+            wrap.classList.add("is-locked");
+            clearInterval(timer); note.innerHTML = "";
+            say(`${I.danger}<span>Too many tries.</span> <button class="ds-link ds-link--ink" type="button" data-resend-now>Send a new code</button>`, "error");
+          } else {
+            const n = CODE_TRIES - tries;
+            say(`${I.danger}<span>That code isn’t right. ${n} ${n === 1 ? "try" : "tries"} left.</span>`, "error");
+            if (document.activeElement !== input && !isPhone()) input.focus({ preventScroll: true });
+          }
+          paint();
+          return false;
+        });
+      };
     },
   },
 
   name: {
     html: () => `
       ${head("name", "What should we call you?", "This helps us personalise your experience.")}
-      <div class="flow__body">${field({ id: "name", placeholder: "Your first name", auto: "given-name", label: "First name", value: state.name })}</div>
+      <div class="flow__body">${field({ id: "name", placeholder: "Your first name", auto: "given-name", label: "First name", value: state.name, attrs: 'maxlength="40" autocapitalize="words"' })}</div>
       ${actions("Next")}`,
     wire(form) {
       const box = form.querySelector("[data-field]"), input = box.querySelector("input");
       input.addEventListener("input", () => clearError(box));
       return () => {
-        const v = input.value.trim();
-        if (v.length < 2) { showError(box, "Enter your first name."); input.focus(); return false; }
+        const v = input.value.trim().replace(/\s+/g, " ");
+        const why = !v ? "Enter your first name."
+          : /[^\p{L}\p{M}\s'’.-]/u.test(v) ? "Use letters only, no numbers or symbols."
+          : v.replace(/[^\p{L}]/gu, "").length < 2 ? "Enter at least 2 letters."
+          : "";
+        if (why) { showError(box, why); input.focus(); return false; }
         state.name = v;
         return true;
       };
@@ -271,16 +375,38 @@ const SCREENS = {
   email: {
     html: () => `
       ${head("email", `What’s your email${firstName() ? `, ${esc(firstName())}` : ""}?`, "We’ll use it for your account and updates.")}
-      <div class="flow__body">${field({ id: "email", type: "email", mode: "email", placeholder: "you@example.com", auto: "email", label: "Email address", value: state.email })}</div>
+      <div class="flow__body">
+        ${field({ id: "email", type: "email", mode: "email", placeholder: "you@example.com", auto: "email", label: "Email address", value: state.email, attrs: 'maxlength="254" autocapitalize="off"' })}
+        <p class="flow__suggest" data-suggest aria-live="polite"></p>
+      </div>
       ${actions("Next")}`,
+    // A hint, not an error: a likely slip in the domain is offered back, one tap to take it.
+    // Checking: the button spins while the address is looked up; one already in use is an error.
     wire(form) {
-      const box = form.querySelector("[data-field]"), input = box.querySelector("input");
-      input.addEventListener("input", () => clearError(box));
+      const box = form.querySelector("[data-field]"), input = box.querySelector("input"), hint = form.querySelector("[data-suggest]");
+      const suggest = () => {
+        const v = input.value.trim().toLowerCase(), at = v.lastIndexOf("@");
+        const fix = at > 0 && TYPOS[v.slice(at + 1)];
+        hint.innerHTML = fix ? `Did you mean <button class="ds-link ds-link--ink" type="button" data-fix="${esc(v.slice(0, at + 1) + fix)}">${esc(v.slice(0, at + 1) + fix)}</button>?` : "";
+      };
+      input.addEventListener("input", () => { clearError(box); suggest(); });
+      hint.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-fix]");
+        if (!b) return;
+        input.value = b.dataset.fix; hint.innerHTML = ""; clearError(box);
+        input.focus({ preventScroll: true });
+      });
+      suggest();
       return () => {
         const v = input.value.trim();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { showError(box, v ? "Enter a valid email address, like name@example.com." : "Enter your email address."); input.focus(); return false; }
-        state.email = v;
-        return true;
+        input.readOnly = true;
+        return wait(600).then(() => {
+          input.readOnly = false;
+          if (/^taken@/i.test(v)) { showError(box, "This email is already linked to another account. Try a different one."); input.focus(); return false; }
+          state.email = v;
+          return true;
+        });
       };
     },
   },
@@ -605,20 +731,42 @@ function render(id, dir = 1) {
   if (field && !isPhone()) field.focus({ preventScroll: true });
   else form.querySelector(".flow__title").focus({ preventScroll: true });
 
-  form.addEventListener("submit", (e) => {
+  // Submitting. Offline, nothing moves and a message says why. A check that answers later (the
+  // code, the email) gets a Promise back: the button spins until it says yes or no. A plain step
+  // with a short wait (sending the code, finishing) spins for that wait, then moves on.
+  const spin = (on) => {
+    if (!next) return;
+    next.classList.toggle("is-loading", on);
+    if (on) next.setAttribute("aria-busy", "true"); else next.removeAttribute("aria-busy");
+  };
+  let busy = false;
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (!valid()) return;
-    save();
-    const go = () => to(ORDER[ORDER.indexOf(screen) + 1]);
+    if (busy) return;
+    if (!navigator.onLine) { toast(OFFLINE); return; }
+    const r = valid();
+    if (!r) return;
+    const go = () => { save(); to(ORDER[ORDER.indexOf(screen) + 1]); };
+    if (r instanceof Promise) {
+      busy = true; spin(true);
+      const ok = await r;
+      if (first !== screen) return;   // left the step meanwhile
+      if (!ok) { busy = false; spin(false); return; }
+      return go();
+    }
     if (!s.loading) return go();
-    next.classList.add("is-loading");
-    next.setAttribute("aria-busy", "true");
+    busy = true; spin(true);
     setTimeout(go, s.loading);
   });
-  form.querySelector("[data-back]")?.addEventListener("click", () => to(ORDER[Math.max(0, ORDER.indexOf(screen) - 1)]));
+  form.querySelectorAll("[data-back]").forEach((b) => b.addEventListener("click", () => to(ORDER[Math.max(0, ORDER.indexOf(screen) - 1)])));
 }
 
 function to(id) { location.hash = id; }
+function wait(ms) { return new Promise((r) => setTimeout(r, ms)); }
+
+// Losing the connection, and getting it back, is said once each.
+addEventListener("offline", () => toast(OFFLINE));
+addEventListener("online", () => toast("You’re back online."));
 
 let last = location.hash.slice(1) || "phone";
 window.addEventListener("hashchange", () => {

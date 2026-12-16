@@ -21,8 +21,12 @@
   padding: 40px 48px;
   place-items: initial;
 }
-/* 60/40: the questions get the larger share; the map tells its story beside them. */
-@media (min-width: 861px) { .flow-page .showcase__page { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+/* 60/40: the questions get the larger share; the map tells its story beside them. The prototype
+   settings can split it 50/50 instead (body[data-split="half"]). */
+@media (min-width: 861px) {
+  .flow-page .showcase__page { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .flow-page[data-split="half"] .showcase__page { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
 /* Shorter laptop screens (720px): less room around the column, so no step needs a scroll */
 @media (min-width: 861px) and (max-height: 800px) {
   .flow-page .flow-main { padding-top: 24px; padding-bottom: 24px; }
@@ -54,8 +58,12 @@
 .flow__legal-link { color: var(--fg-secondary); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--grey-300); }
 .flow__legal-link:hover { color: var(--fg-primary); }
 
-/* ---------- Progress: one bar of seven, staying put; each step fills the next segment ---------- */
-.flow__progress { display: flex; gap: 4px; margin-bottom: 40px; }
+/* ---------- Progress: one bar, staying put; each step fills the next segment ----------
+   Signing in (the number and its code) is not part of the onboarding: there the bar keeps its
+   place but is hidden, and it fades in with the first question. */
+.flow__progress { display: flex; gap: 4px; margin-bottom: 40px; transition: opacity 300ms ease, visibility 0s; }
+[data-progress-mode="questions"][data-step="phone"] .flow__progress,
+[data-progress-mode="questions"][data-step="otp"] .flow__progress { opacity: 0; visibility: hidden; transition: opacity 160ms ease, visibility 0s 160ms; }
 .flow__progress i { position: relative; width: 24px; height: 4px; border-radius: 999px; background: var(--grey-200); overflow: hidden; }
 .flow__progress i::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--black);
@@ -149,6 +157,26 @@
   transition: border-color 150ms ease-out;
 }
 .code__box.is-next { border-color: var(--fg-primary); }
+/* The code's states (the design system's CodeField, plus a right state from its success colours):
+   wrong, every edge Error 500; right, every box Success 50 with a Success 500 edge; locked after
+   too many tries, at half opacity. One line under the boxes says what happened; it sits where the
+   resend timer is, so nothing below moves. */
+.code__box { transition: border-color 150ms ease-out, background-color 150ms ease-out, color 150ms ease-out; }
+.code.is-wrong .code__box { border-color: var(--error-500); }
+.code.is-right .code__box { border-color: var(--success-500); background: var(--success-50); color: var(--success-600); }
+.code.is-locked .code__box { opacity: 0.5; }
+.code.is-locked .code__input { cursor: not-allowed; }
+.code__line { display: grid; justify-items: center; width: 100%; min-height: 20px; }
+.code__line > * { grid-area: 1 / 1; }
+.code__line.has-msg > .flow__note { visibility: hidden; }
+.code__msg { display: none; margin: 0; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 6px; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; text-align: center; animation: ds-fade 200ms ease-out; }
+.code__msg.is-error, .code__msg.is-ok { display: flex; }
+.code__msg.is-error { color: var(--error-600); }
+.code__msg.is-ok { color: var(--success-600); font-weight: 500; }
+.code__msg svg { width: 16px; height: 16px; flex: none; }
+.flow__change { font-size: inherit; line-height: inherit; white-space: nowrap; }
+/* A likely slip in an email's domain, offered back under the field (a hint, so it keeps its line) */
+.flow__suggest { width: 100%; min-height: 20px; margin: -8px 0 0; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--fg-secondary); text-align: center; overflow-wrap: anywhere; }
 .code__input {
   position: absolute; inset: 0; width: 100%; height: 100%;
   border: 0; outline: 0; background: transparent; color: transparent; caret-color: transparent;
@@ -241,18 +269,18 @@
 .flow-glow { display: none; }
 @media (max-width: 860px) {
   .flow-glow {
-    display: block; position: fixed; left: 0; right: 0; bottom: 0; height: 56dvh; z-index: 0;
+    display: block; position: fixed; left: 0; right: 0; bottom: 0; height: min(26dvh, 220px); z-index: 0;
     overflow: hidden; pointer-events: none;
-    -webkit-mask-image: linear-gradient(to top, #000 30%, transparent); mask-image: linear-gradient(to top, #000 30%, transparent);
+    -webkit-mask-image: linear-gradient(to top, #000 35%, transparent); mask-image: linear-gradient(to top, #000 35%, transparent);
   }
   .flow-glow i {
-    position: absolute; bottom: -48vw; width: 120vw; height: 120vw; border-radius: 50%;
+    position: absolute; bottom: -78vw; width: 120vw; height: 120vw; border-radius: 50%;
     transform: translate3d(var(--x, 0), var(--y, 0), 0) scale(var(--s, 1));
     transition: transform 1600ms var(--ease-out);
   }
   .flow-glow i:nth-child(1) { left: -62vw; background: radial-gradient(closest-side, rgb(214 104 110 / 0.5), rgb(214 104 110 / 0)); }
   .flow-glow i:nth-child(2) { right: -62vw; background: radial-gradient(closest-side, rgb(240 176 84 / 0.55), rgb(240 176 84 / 0)); }
-  .flow-glow i:nth-child(3) { left: 14vw; bottom: -58vw; width: 72vw; height: 72vw; background: radial-gradient(closest-side, rgb(236 150 138 / 0.42), rgb(236 150 138 / 0)); }
+  .flow-glow i:nth-child(3) { left: 14vw; bottom: -50vw; width: 72vw; height: 72vw; background: radial-gradient(closest-side, rgb(236 150 138 / 0.42), rgb(236 150 138 / 0)); }
 }
 @media (max-width: 860px) and (prefers-reduced-motion: reduce) { .flow-glow i { transition: none; } }
 
@@ -344,4 +372,19 @@
   .stack__card:nth-child(3) { --x: -2px; --r: -0.4deg; }
   .match__chance > span:first-child { display: none; }   /* the label goes; the locked bar stays */
   .spot__photo { height: clamp(88px, calc(100dvh - 660px), 160px); }
+}
+
+/* ---------- Phones: laid out as the mobile app (Figma "Onboarding") ----------
+   The logo, then the question at the top; Back and the main button held at the foot of the
+   screen, over the glow. Every signup layout looks like this on a phone. */
+@media (max-width: 600px) {
+  .flow-page .flow-main { padding: calc(20px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom)); }
+  .flow-page .flow-main .flow { align-self: stretch; padding: 36px 0 0; }
+  .flow-page .flow__host { flex: 1; display: flex; flex-direction: column; }
+  .flow-page .flow__step { flex: 1; }
+  .flow-page .flow__step > :first-child { margin-top: 0; }
+  .flow-page .flow__step > .flow__actions { margin-top: auto; padding-top: 24px; }
+  .flow-page .flow__step.is-leaving { bottom: 0; }
+  .flow-page .flow__aside { margin-top: 16px; }
+  .flow-page .flow-main__foot { margin-top: 12px; }
 }

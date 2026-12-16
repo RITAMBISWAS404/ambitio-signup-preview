@@ -25,6 +25,9 @@
 .story-card__logos { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-shrink: 0; max-width: 38%; }
 .story-card__logos .story-card__logo { max-width: 100%; }
 .story-card__logos--pair .story-card__logo { height: 18px; max-width: calc(50% - 5px); }
+/* Beside the map the logo is in full colour (the website's cards grey it out): it is the same logo
+   as the pop-up over the city, so the card and the map read as one story. */
+.mapstories .story-card__logo { filter: none; opacity: 1; }
 
 /* ---------- City pins: a round flag in a white ring, a soft halo, the city under it ---------- */
 .mapstories__pins { position: absolute; inset: 0; z-index: 1; pointer-events: none; }

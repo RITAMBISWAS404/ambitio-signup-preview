@@ -8,6 +8,8 @@ const LOGOS_KEY = "ambitio-proto-logos";
 const LAYOUT_KEY = "ambitio-proto-layout";
 const INVITE_KEY = "ambitio-proto-invite";
 const FILL_KEY = "ambitio-proto-fill";
+const SPLIT_KEY = "ambitio-proto-split";
+const PROGRESS_KEY = "ambitio-proto-progress";
 const FLOW_KEY = "ambitio-flow";
 
 // [id, name, what it does]
@@ -15,6 +17,16 @@ const LAYOUTS = [
   ["centred", "Centred", "Each step sits in the middle. The column glides when a step is taller or shorter."],
   ["steady", "Steady", "The question stays on one line. Longer steps grow downwards, so nothing moves."],
   ["anchored", "Anchored", "The question in the middle, the buttons held at the foot, as in the mobile app."],
+];
+const SPLITS = [
+  ["sixty", "60/40", "The questions take 60% of the screen, the map 40%."],
+  ["half", "50/50", "The questions and the map share the screen equally."],
+];
+// Signing in (the number and its code) is not part of the onboarding, so by default the progress
+// bar waits for the first question. The other option counts the sign-in as step one.
+const PROGRESSES = [
+  ["questions", "From the questions", "Hidden while signing in (number and code). It starts at the first question, so six steps."],
+  ["all", "Every step", "Signing in counts as the first step, so seven steps."],
 ];
 const INVITES = [
   ["stack", "Stack", "Three matches, each its own card, laid over one another."],
@@ -36,8 +48,19 @@ const FILLS = [
   ["halftone", "Halftone", "Print dots, largest at the city."],
 ];
 const LOGOS = [
-  ["card", "In the cards", "Each university's logo sits in its story card."],
-  ["map", "On the map", "The logos move from the cards onto the map."],
+  ["both", "Card and map", "The logo sits in the story card, and in a pop-up with a small arrow above the city."],
+  ["map", "Map only", "The logos leave the cards; the pop-up above the city is the only place they show."],
+];
+// Edge cases the team can try on the signup, and how to reach each one.
+const TRIES = [
+  ["Wrong code", "any code but 123456"],
+  ["Right code", "123456"],
+  ["Too many tries", "three wrong codes in a row"],
+  ["Phone error", "a number starting with 1 to 5"],
+  ["Email taken", "taken@example.com"],
+  ["Email typo", "you@gmial.com"],
+  ["Name error", "digits or symbols"],
+  ["Offline", "turn off the internet, then press Next"],
 ];
 const VIEWS = [
   ["ours", "Ours", "The live dashboard's structure on our design system."],
@@ -83,9 +106,11 @@ const state = {
   layout: pick(LAYOUTS, LAYOUT_KEY, "layout", "centred"),
   invite: pick(INVITES, INVITE_KEY, "got", "stack"),
   fill: pick(FILLS, FILL_KEY, "fill", "dots"),
-  logos: pick(LOGOS, LOGOS_KEY, "logos", "card"),
+  logos: pick(LOGOS, LOGOS_KEY, "logos", "both"),
+  split: pick(SPLITS, SPLIT_KEY, "split", "sixty"),
+  progress: pick(PROGRESSES, PROGRESS_KEY, "progress", "questions"),
 };
-if (flowPage) { document.body.dataset.layout = state.layout; document.body.dataset.invite = state.invite; }
+if (flowPage) Object.assign(document.body.dataset, { layout: state.layout, invite: state.invite, split: state.split, progressMode: state.progress });
 document.body.dataset.fill = state.fill;
 const setLogos = (v) => document.body.classList.toggle("logos-map", !!panel && v === "map");
 setLogos(state.logos);
@@ -152,7 +177,9 @@ function build() {
           </div>
           <div class="pset__steps">${STEPS.map(([id, name], i) => `<button type="button" class="pset__chip" data-step="${id}"><span>${i + 1}</span>${name}</button>`).join("")}</div>
         </section>
+        ${flowPage ? seg("split", "Split", SPLITS, state.split, "pset__sec--map") : ""}
         ${flowPage ? seg("layout", "Signup layout", LAYOUTS, state.layout) : ""}
+        ${flowPage ? seg("progress", "Progress bar", PROGRESSES, state.progress) : ""}
         ${flowPage ? seg("invite", "“Got in” screen", INVITES, state.invite) : ""}
         ${panel ? seg("map", "Map", MAPS, mapNow, "pset__sec--map") : ""}
         ${panel && mapNow === "atlas" ? seg("fill", "Country fill", FILLS, state.fill, "pset__sec--map") : ""}
@@ -168,6 +195,10 @@ function build() {
           </div>
           <p class="pset__tip">Fills the signup, so every screen has content.</p>
         </section>
+        ${flowPage ? `<section class="pset__sec">
+          <h3 class="pset__label">States to try</h3>
+          <dl class="pset__tries">${TRIES.map(([what, how]) => `<div><dt>${what}</dt><dd>${how}</dd></div>`).join("")}</dl>
+        </section>` : ""}
         <a class="pset__all" href="index.html">All signup variants ${I.out}</a>
       </div>
     </div>
@@ -208,7 +239,7 @@ function build() {
   document.addEventListener("pointerdown", (e) => { if (!root.contains(e.target)) open(false); });
 
   // Mark the chosen option and say what it does.
-  const LISTS = { layout: LAYOUTS, invite: INVITES, map: MAPS, fill: FILLS, logos: LOGOS, view: VIEWS };
+  const LISTS = { layout: LAYOUTS, invite: INVITES, map: MAPS, fill: FILLS, logos: LOGOS, view: VIEWS, split: SPLITS, progress: PROGRESSES };
   const choose = (key, b) => {
     root.querySelectorAll(`[data-${key}]`).forEach((x) => x.setAttribute("aria-checked", String(x === b)));
     const tip = root.querySelector(`[data-tip="${key}"]`);
@@ -224,6 +255,12 @@ function build() {
       if (STEPS[i]) go(STEPS[i][0], fill());
     } else if (d.step) {
       open(false); go(d.step, fill());
+    } else if (d.split) {
+      // The map listens for its own size, so it redraws as the halves change.
+      choose("split", b); store(SPLIT_KEY, d.split); document.body.dataset.split = d.split; setParam("split", d.split);
+    } else if (d.progress) {
+      choose("progress", b); store(PROGRESS_KEY, d.progress); document.body.dataset.progressMode = d.progress; setParam("progress", d.progress);
+      window.dispatchEvent(new CustomEvent("proto:progress"));
     } else if (d.layout) {
       choose("layout", b); store(LAYOUT_KEY, d.layout); document.body.dataset.layout = d.layout; setParam("layout", d.layout);
     } else if (d.invite) {

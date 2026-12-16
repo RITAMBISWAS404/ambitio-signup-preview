@@ -91,6 +91,12 @@
 .pset button:focus-visible, .pset a:focus-visible { outline: 2px solid #212121; outline-offset: 2px; }
 .pset__fab:focus-visible { outline-color: #212121; }
 
+/* States to try: what each edge case is, and how to reach it */
+.pset__tries { margin: 0; display: grid; }
+.pset__tries div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 12px; line-height: 18px; letter-spacing: 0; }
+.pset__tries dt { flex: none; color: #212121; font-weight: 500; }
+.pset__tries dd { margin: 0; color: #7a7a7a; text-align: right; }
+
 /* The map switches only matter where the map shows: not on phones, where there is no map */
 @media (max-width: 860px) { .pset__sec--map { display: none; } }
 
@@ -108,6 +114,8 @@
   .pset__seg button, .pset__chip, .pset__icon { height: 40px; }
   .pset__icon { width: 40px; }
 }
+/* On a phone's signup the foot holds Back and Next, so the button moves to the top left corner */
+@media (max-width: 600px) { body.flow-page .pset__fab { top: calc(16px + env(safe-area-inset-top)); bottom: auto; } }
 /* On the dashboard, sit above the phone tab bar */
 @media (max-width: 960px) { body.dash:not(.is-live) .pset__fab { bottom: calc(80px + env(safe-area-inset-bottom)); } }
 
