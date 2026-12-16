@@ -8,7 +8,7 @@
 // - Live today (?view=live): what a new student sees in the live dashboard now, rebuilt from its
 //   code (its own sizes, flat buttons and Title Case), with sample content, for comparison.
 // Reads the answers saved by the flow; opened directly, it uses sample answers.
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=96";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=97";
 
 const KEY = "ambitio-flow";
 const SAMPLE = { name: "Aarav", degree: "Master’s", countries: ["us", "gb", "de"], field: "Computer Science", intake: "Fall 2027" };
@@ -111,7 +111,7 @@ document.querySelector("[data-side]").innerHTML = `
       <p class="upsell__text">${LIVE ? "Expert guidance that actually makes a difference." : "Work one to one with an Ambitio expert."}</p>
       ${LIVE
         ? `<button class="lv-btn lv-btn--line" type="button" ${soon("Elite")}>Upgrade to Elite</button>`
-        : `<a class="ds-btn ds-btn--white ds-btn--36 ds-btn--block" href="#" ${soon("Elite")}><span class="ds-btn__face"><span class="ds-arrow-label">Upgrade to Elite${I.arrow}</span></span></a>`}
+        : `<a class="ds-btn ds-btn--white ds-btn--block" href="#" ${soon("Elite")}><span class="ds-btn__face"><span class="ds-arrow-label">Upgrade to Elite${I.arrow}</span></span></a>`}
     </div>
   </div>`;
 
@@ -156,15 +156,13 @@ const greet = `<p class="greet ds-enter" ${at()}>Hey, <span>${esc(first)}</span>
 const quick = `
   <nav class="quick ds-enter" ${at()} aria-label="Quick actions">
     ${[["Explore", "explore", finder], ["Shortlist", "shortlist", "Manage Shortlist"], ["Applications", "applications", "Manage Applications"]]
-      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=96" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
+      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=97" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
   </nav>`;
 
-// The profile card, kept as simple as the live one: a tag, a heading, one line under it, and one
-// button at the bottom left.
+// The profile card, kept simple: a heading, one line under it, and one button at the bottom left.
 const banner = `
   <section class="banner r16 ds-enter${focus ? " is-focus" : ""}" id="profile" ${at()} aria-labelledby="banner-title">
     <div class="banner__text">
-      <p class="banner__eyebrow">${I.capOn}<span>${isPhD ? "Research profile audit" : "Profile analysis"}</span></p>
       <h2 class="banner__title" id="banner-title"><span class="banner__accent">Complete your profile</span> to see where you stand for ${isPhD ? "funded PhD programs" : `${esc(degreeWord)} programs`}</h2>
       <p class="banner__sub">${isPhD ? "Get an expert breakdown of your research strength, positioning gaps and funding potential." : "Get personalised program matches and see where your profile is strongest."}</p>
     </div>
@@ -276,13 +274,13 @@ const sectionBody = (key, state) => {
       <span class="sec__note-icon r10" aria-hidden="true">${I[s.icon]}</span>
       <p class="sec__note-title">${title}</p>
       <p class="sec__note-text">${text}</p>
-      <a class="ds-btn ds-btn--white ds-btn--32" href="#" ${soon(cta.replace("Open ", ""))}><span class="ds-btn__face">${cta}</span></a>
+      <a class="ds-btn ds-btn--white" href="#" ${soon(cta.replace("Open ", ""))}><span class="ds-btn__face">${cta}</span></a>
     </div>`;
   }
   if (state === "error") return `<div class="sec__error r16" role="alert">
       <span class="sec__error-icon" aria-hidden="true">${I.dangerOn}</span>
       <p class="sec__error-text"><b>We couldn’t load your ${s.what}.</b><span>Check your connection, then try again.</span></p>
-      <button class="ds-btn ds-btn--white ds-btn--32" type="button" data-retry="${key}"><span class="ds-btn__face">Try again</span></button>
+      <button class="ds-btn ds-btn--white" type="button" data-retry="${key}"><span class="ds-btn__face">Try again</span></button>
     </div>`;
   return s.ready();
 };
