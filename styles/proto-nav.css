@@ -109,3 +109,7 @@ body[data-step="invite"] .proto__sep--invite { display: block; }
 body[data-step="invite"] .proto__seg--logos, body[data-step="invite"] .proto__sep--logos,
 body[data-step="invite"] .proto__seg--layout, body[data-step="invite"] .proto__sep--layout { display: none; }
 @media (max-width: 600px) { body[data-step="invite"] .proto__seg--invite, body[data-step="invite"] .proto__sep--invite { display: none; } }
+
+/* The country fill switch: a smaller second row under the bar, over the map (Atlas only) */
+.proto__sub { width: max-content; margin: 6px auto 0; gap: 8px; padding: 4px 4px 4px 12px; }
+@media (max-width: 860px) { .proto__sub { display: none; } }

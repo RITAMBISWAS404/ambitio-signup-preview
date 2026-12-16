@@ -551,7 +551,39 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
         ctx.strokeStyle = "rgba(33, 33, 33, 0.14)"; ctx.lineWidth = 0.8 / m.k; ctx.lineJoin = "round"; ctx.stroke(LAND_PATH);
         m.toPx();
       },
-      country() {},
+      // The country being visited takes a soft red, spreading out from the city once the dot lands
+      // and draining back when the story moves on. Four looks, picked in the prototype bar
+      // (body[data-fill]):
+      //   wash     a flat 8% red, with a fine red border
+      //   glow     red at the city, fading towards the borders; no border
+      //   outline  a crisp red border, with the faintest tint
+      //   dots     a fine grid of red dots, like a printed map, with a faint border
+      country(m, sh, R, Rmax, moving, alpha) {
+        const look = document.body.dataset.fill || "wash";
+        const t = R >= Rmax ? 1 : Math.max(0, R / Rmax);
+        ctx.save(); clipCountry(sh, m); ctx.globalAlpha = alpha;
+        if (R < Rmax) { discs(sh, Math.max(0, R), m); ctx.clip(); }
+        if (look === "glow") {
+          const [cx, cy] = m.P(sh.city[0], sh.city[1]);
+          const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Rmax);
+          g.addColorStop(0, rgba(RED, 0.2)); g.addColorStop(0.55, rgba(RED, 0.08)); g.addColorStop(1, rgba(RED, 0.025));
+          ctx.fillStyle = g;
+        } else if (look === "dots") {
+          ctx.fillStyle = rgba(RED, 0.035); ctx.fillRect(0, 0, W, H);
+          const gap = 6, ox = ((m.px(0) % gap) + gap) % gap, oy = ((m.py(0) % gap) + gap) % gap;
+          const pat = ctx.createPattern(dotTile(gap), "repeat");
+          pat.setTransform(new DOMMatrix().translateSelf(ox, oy).scaleSelf(1 / dpr));
+          ctx.fillStyle = pat;
+        } else ctx.fillStyle = rgba(RED, look === "outline" ? 0.03 : 0.08);
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+        const edge = { wash: [0.35, 1], glow: [0, 1], outline: [0.85, 1.25], dots: [0.25, 1] }[look] || [0.35, 1];
+        if (edge[0]) {
+          ctx.save(); ctx.globalAlpha = alpha * Math.min(1, t * 1.4);
+          m.toMapT(); ctx.strokeStyle = rgba(RED, edge[0]); ctx.lineWidth = edge[1] / m.k; ctx.lineJoin = "round"; ctx.stroke(sh.path);
+          ctx.restore(); m.toPx();
+        }
+      },
       pulse() {},
       over(m, now) {
         // Home: a white ring in red with a soft halo and an "India" tag, as on the success page,
@@ -577,6 +609,16 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     },
   };
   const HOME = toMap([77.21, 28.61]);   // New Delhi: where the routes start
+  // One dot of the "dots" fill, drawn once at the screen's sharpness and repeated as a pattern.
+  let dotCanvas = null;
+  const dotTile = (gap) => {
+    if (dotCanvas && dotCanvas.width === Math.round(gap * dpr)) return dotCanvas;
+    dotCanvas = document.createElement("canvas");
+    dotCanvas.width = dotCanvas.height = Math.round(gap * dpr);
+    const c = dotCanvas.getContext("2d");
+    c.fillStyle = rgba(RED, 0.5); c.beginPath(); c.arc(gap * dpr / 2, gap * dpr / 2, 0.9 * dpr, 0, 6.2832); c.fill();
+    return dotCanvas;
+  };
   const ST = STYLES[STYLE] || STYLES.redprint;
   // Blueprint: the place and its coordinates, set small in the top left corner like a printed atlas.
   const meta = STYLE === "redprint" ? root.appendChild(el("div", "mapstories__meta")) : null;

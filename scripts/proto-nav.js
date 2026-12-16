@@ -6,6 +6,8 @@ const MAP_KEY = "ambitio-proto-map";
 const LOGOS_KEY = "ambitio-proto-logos";
 const LAYOUT_KEY = "ambitio-proto-layout";
 const INVITE_KEY = "ambitio-proto-invite";
+const FILL_KEY = "ambitio-proto-fill";
+const FILLS = [["wash", "Wash", "A flat soft red, with a fine red border"], ["glow", "Glow", "Red at the city, fading towards the borders"], ["outline", "Outline", "A crisp red border, the faintest tint"], ["dots", "Dots", "A fine grid of red dots, like a printed map"]];
 const INVITES = [["cards", "Cards", "The Figma carousel, without dots"], ["shortlist", "Shortlist", "Three matched universities, chances locked"], ["unlock", "Unlock", "The profile at 40% and what finishing it opens"], ["spotlight", "Spotlight", "One best match, large"]];
 const LAYOUTS = [["centred", "Centred", "Each step in the middle; the column glides between steps"], ["steady", "Steady", "The question stays on one line; the step grows down"], ["anchored", "Anchored", "The main button held at the foot, as in the mobile app"]];
 const FLOW_KEY = "ambitio-flow";
@@ -52,6 +54,11 @@ let invite = params.get("got") || read(INVITE_KEY);
 if (!INVITES.some(([id]) => id === invite)) invite = "cards";
 store(INVITE_KEY, invite);
 if (flowPage) document.body.dataset.invite = invite;
+// How the visited country is filled on the Atlas map
+let fillLook = params.get("fill") || read(FILL_KEY);
+if (!FILLS.some(([id]) => id === fillLook)) fillLook = "wash";
+store(FILL_KEY, fillLook);
+document.body.dataset.fill = fillLook;
 
 // ---------- Where the university logos go: in the story cards (A) or on the map (B) ----------
 let logos = params.get("logos") || read(LOGOS_KEY);
@@ -117,7 +124,13 @@ function build() {
         <button type="button" data-view="ours" aria-pressed="${!live}">Ours</button>
         <button type="button" data-view="live" aria-pressed="${live}" title="The dashboard as the GitHub code builds it, with sample content">GitHub version</button>
       </div>` : ""}
-    </div>`;
+    </div>
+    ${panel && mapNow === "atlas" ? `<div class="proto__bar proto__sub">
+      <span class="proto__tag">Country fill</span>
+      <div class="proto__seg" role="group" aria-label="How the visited country is filled">
+        ${FILLS.map(([id, name, tip]) => `<button type="button" data-fill="${id}" aria-pressed="${fillLook === id}" title="${tip}">${name}</button>`).join("")}
+      </div>
+    </div>` : ""}`;
   document.body.append(bar);
 
   const pop = bar.querySelector(".proto__panel");
@@ -163,6 +176,13 @@ function build() {
       const u = new URL(location.href); u.searchParams.set("layout", b.dataset.layout);
       history.replaceState(history.state, "", u);
       bar.querySelectorAll("[data-layout]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    } else if (b.dataset.fill) {
+      // The map reads this every frame, so the fill changes in place.
+      store(FILL_KEY, b.dataset.fill);
+      document.body.dataset.fill = b.dataset.fill;
+      const u = new URL(location.href); u.searchParams.set("fill", b.dataset.fill);
+      history.replaceState(history.state, "", u);
+      bar.querySelectorAll("[data-fill]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     } else if (b.dataset.invite) {
       store(INVITE_KEY, b.dataset.invite);
       document.body.dataset.invite = b.dataset.invite;
