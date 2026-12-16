@@ -364,9 +364,9 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     const sh = SHAPES[i];
     const [x0, y0, x1, y1] = sh.box;
     const aspect = area.w / Math.max(1, area.h);
-    // Never closer than a region (about 16 degrees across), so a small country keeps its
-    // neighbours around it.
-    const w = Math.min(0.5, Math.max(0.05, (x1 - x0) * 2.1, (y1 - y0) * 2.1 * aspect));
+    // About a third closer than before: the country fills more of the map, and a small one
+    // still keeps a little of its neighbours around it.
+    const w = Math.min(0.36, Math.max(0.036, (x1 - x0) * 1.5, (y1 - y0) * 1.5 * aspect));
     return [(x0 + x1) / 2 * 0.7 + sh.city[0] * 0.3, (y0 + y1) / 2 * 0.7 + sh.city[1] * 0.3, w];
   };
 

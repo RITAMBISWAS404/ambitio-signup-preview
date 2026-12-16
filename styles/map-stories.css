@@ -168,7 +168,7 @@
   box-shadow: 0 0 0 1px rgb(33 33 33 / 0.05), 0 2px 4px 0 rgb(33 33 33 / 0.04), 0 8px 16px -4px rgb(33 33 33 / 0.06);
 }
 .mapstories .story-card.is-side { box-shadow: 0 0 0 1px rgb(33 33 33 / 0.04), 0 1px 2px 0 rgb(33 33 33 / 0.03), 0 4px 10px -2px rgb(33 33 33 / 0.03); }
-.mapstories .story-card__quote { font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: #212121; }
+.mapstories .story-card__quote { font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--fg-secondary); }
 .mapstories .story-card__author {
   padding-top: 16px; border-top: 0;
   background-image: repeating-linear-gradient(to right, #e7e7e7 0, #e7e7e7 8px, transparent 8px, transparent 12px);
