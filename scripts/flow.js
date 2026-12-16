@@ -65,11 +65,11 @@ const INTAKES = ["Spring 2027", "Fall 2027", "Spring 2028", "Later", "Not sure y
 
 // Real Ambitio students from the map stories, for the "see where students like you got in" screen.
 const ADMITS = [
-  { uni: "University of Cambridge", where: "Cambridge, UK", country: "gb", logo: "assets/stories/logo-cambridge-judge.png", student: "Ritvik", degree: "MBA" },
+  { uni: "University of Cambridge", where: "Cambridge, UK", country: "gb", logo: "assets/stories/logo-cambridge-judge.png", student: "Ritvik", degree: "MBA", photo: "assets/stories/cambridge.webp" },
   { uni: "Stanford University", where: "Stanford, USA", country: "us", logo: "assets/stories/logo-stanford.png", student: "Hiranmai", degree: "Master’s" },
-  { uni: "Max Planck Institute", where: "Marburg, Germany", country: "de", logo: "assets/stories/logo-max-planck.png", student: "Ankita", degree: "PhD" },
+  { uni: "Max Planck Institute", where: "Marburg, Germany", country: "de", logo: "assets/stories/logo-max-planck.png", student: "Ankita", degree: "PhD", photo: "assets/stories/max-planck.webp" },
   { uni: "Purdue University", where: "West Lafayette, USA", country: "us", logo: "assets/stories/logo-purdue.png", student: "Aadrit", degree: "Master’s" },
-  { uni: "University of Essex", where: "Colchester, UK", country: "gb", logo: "assets/stories/logo-essex.png", student: "Aishwarya", degree: "PhD" },
+  { uni: "University of Essex", where: "Colchester, UK", country: "gb", logo: "assets/stories/logo-essex.png", student: "Aishwarya", degree: "PhD", photo: "assets/stories/essex.webp" },
   { uni: "ETH Zürich", where: "Zürich, Switzerland", country: "ch", logo: "assets/stories/logo-eth-zurich.png", student: "Raunak", degree: "Master’s" },
   { uni: "TU Delft", where: "Delft, Netherlands", country: "nl", logo: "assets/stories/logo-tu-delft.png", student: "Raunak", degree: "Master’s" },
 ];
@@ -95,15 +95,17 @@ const foot = document.querySelector("[data-flow-foot]");
 let timer = null;
 
 // ---------- Pieces ----------
-const progress = (id) => {
-  const n = STEP_NO[id];
-  if (!n) return "";
-  return `<div class="flow__progress" role="progressbar" aria-label="Step ${n} of ${STEPS}" aria-valuemin="1" aria-valuemax="${STEPS}" aria-valuenow="${n}">
-    ${Array.from({ length: STEPS }, (_, i) => `<i class="${i < n - 1 ? "is-done" : i === n - 1 ? "is-now" : ""}"></i>`).join("")}
-  </div>`;
+// The progress bar stays on screen across the steps (it lives in flow.html), so each step only
+// moves it on: the next segment fills from the left, as one continuous bar.
+const progressEl = document.querySelector("[data-progress]");
+progressEl.innerHTML = Array.from({ length: STEPS }, () => "<i></i>").join("");
+const setProgress = (id) => {
+  const n = id === "invite" ? STEPS : STEP_NO[id] || 1;
+  [...progressEl.children].forEach((seg, i) => seg.classList.toggle("is-on", i < n));
+  progressEl.setAttribute("aria-valuenow", String(n));
+  progressEl.setAttribute("aria-label", id === "invite" ? "All steps done" : `Step ${n} of ${STEPS}`);
 };
 const head = (id, title, desc) => `
-  ${progress(id)}
   <h1 class="flow__title type-title" tabindex="-1">${title}</h1>
   ${desc ? `<p class="flow__desc">${desc}</p>` : ""}`;
 
@@ -355,36 +357,73 @@ const SCREENS = {
     wire: (form, ready) => single(form, ready, "intake"),
   },
 
-  // The middle state: optional, a nudge to complete the profile before the dashboard.
+  // The middle state, after Figma's last onboarding screen ("Instant Matches"): real Ambitio
+  // students' universities in a small carousel, and what the person's own chances would be,
+  // locked until the profile is complete. Optional: "Continue to dashboard" skips it.
   invite: {
     html: () => {
-      const picked = ADMITS.filter((a) => state.countries.includes(a.country));
-      const pool = picked.length >= 2 ? picked : ADMITS;
-      const list = [...pool.filter((a) => a.degree === state.degree), ...pool.filter((a) => a.degree !== state.degree)].slice(0, 3);
+      const score = (x) => (state.countries.includes(x.country) ? 2 : 0) + (x.degree === state.degree ? 1 : 0);
+      const unis = ADMITS.filter((x) => x.photo).sort((x, y) => score(y) - score(x));
       return `
-        <span class="flow__badge" aria-hidden="true">${I.tick}</span>
-        <h1 class="flow__title type-title" tabindex="-1">You’re all set${firstName() ? `, ${esc(firstName())}` : ""}</h1>
-        <p class="flow__desc">Complete your profile to see where students with profiles like yours got in.</p>
-        <div class="flow__body">
-          <div class="unlock">
-            <p class="unlock__head type-caption">Ambitio students who went to ${state.countries.length ? "the places you picked" : "study abroad"}</p>
-            <ul class="unlock__list">
-              ${list.map((a, i) => `
-                <li class="unlock__row ds-enter" style="animation-delay:${120 + i * 60}ms">
-                  <span class="unlock__logo r10"><img src="${a.logo}" alt=""></span>
-                  <span class="unlock__text"><b>${esc(a.uni)}</b><span>${flag(a.country)}${esc(a.where)}</span></span>
-                  <span class="unlock__locked" aria-label="Profile match locked"><i></i><i></i>${I.lock}</span>
-                </li>`).join("")}
-            </ul>
-            <p class="unlock__foot type-caption">${I.lock}<span>Their scores and profiles unlock when yours is complete.</span></p>
+        <h1 class="flow__title type-title" tabindex="-1">Where students with <span class="flow__accent">profiles like yours</span> got in</h1>
+        <p class="flow__desc">Complete your profile to see where you stand.</p>
+        <div class="flow__body flow__body--invite">
+          <div class="unis" data-unis role="region" aria-roledescription="carousel" aria-label="Universities Ambitio students got into">
+            <div class="unis__track">
+              ${unis.map((x, i) => `
+                <article class="uni" data-k="${i}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${unis.length}: ${esc(x.uni)}">
+                  <div class="uni__logo"><img src="${x.logo}" alt="${esc(x.uni)}"></div>
+                  <div class="uni__facts ds-dashed-t">
+                    <div class="uni__fact"><span>Got in</span><b>${esc(x.student)}, ${esc(x.degree)}</b></div>
+                    <div class="uni__fact uni__fact--locked"><span>Your chances</span><b><i aria-hidden="true"></i>${I.lock}<em class="visually-hidden">Locked until your profile is complete</em></b></div>
+                  </div>
+                  <img class="uni__photo" src="${x.photo}" alt="" loading="eager">
+                </article>`).join("")}
+            </div>
+            <div class="unis__dots" role="group" aria-label="Choose a university">
+              ${unis.map((x, i) => `<button type="button" class="unis__dot" data-go="${i}" aria-label="Show ${esc(x.uni)}"></button>`).join("")}
+            </div>
+          </div>
+          <div class="meter">
+            <div class="meter__top"><b>Your profile</b><span>2 of 5 done</span></div>
+            <div class="ds-bar meter__bar" role="progressbar" aria-label="Profile complete" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40"><i></i></div>
+            <p class="meter__note">About 5 minutes to finish. You can stop and come back anytime.</p>
           </div>
         </div>
         <div class="flow__actions">
-          <a class="ds-btn ds-btn--dark ds-btn--44 ds-btn--block" href="flow-dashboard.html?next=profile"><span class="ds-btn__face"><span class="ds-arrow-label">Complete my profile${I.arrowRight}</span></span></a>
-          <a class="ds-link flow__back" href="flow-dashboard.html">Skip for now</a>
+          <a class="ds-btn ds-btn--dark ds-btn--44 ds-btn--block" href="flow-dashboard.html?next=profile"><span class="ds-btn__face"><span class="ds-arrow-label">Complete profile${I.arrowRight}</span></span></a>
+          <a class="ds-btn ds-btn--white ds-btn--44 ds-btn--block" href="flow-dashboard.html"><span class="ds-btn__face"><span>Continue to dashboard</span></span></a>
         </div>`;
     },
-    wire: () => () => true,
+    wire(form) {
+      const root = form.querySelector("[data-unis]");
+      const cards = [...root.querySelectorAll(".uni")], dots = [...root.querySelectorAll(".unis__dot")];
+      const n = cards.length;
+      let cur = 0, hold = false;
+      const paint = () => {
+        cards.forEach((c, k) => {
+          let o = ((k - cur) % n + n) % n; if (o > n / 2) o -= n;
+          c.style.setProperty("--o", Math.max(-1, Math.min(1, o)));
+          c.style.setProperty("--ao", Math.min(1, Math.abs(o)));
+          c.classList.toggle("is-current", o === 0);
+          c.inert = o !== 0;
+        });
+        dots.forEach((d, k) => { d.classList.toggle("is-current", k === cur); d.setAttribute("aria-current", k === cur ? "true" : "false"); });
+      };
+      const go = (k) => { cur = ((k % n) + n) % n; paint(); };
+      dots.forEach((d) => d.addEventListener("click", () => go(Number(d.dataset.go))));
+      // Side cards step forward when tapped; a swipe moves too.
+      cards.forEach((c, k) => c.addEventListener("click", () => { if (k !== cur) go(k); }));
+      let sx = null;
+      root.addEventListener("pointerdown", (e) => { sx = e.clientX; });
+      root.addEventListener("pointerup", (e) => { if (sx !== null && Math.abs(e.clientX - sx) > 40) go(cur + (e.clientX < sx ? 1 : -1)); sx = null; });
+      root.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hold = true; });
+      root.addEventListener("pointerleave", () => { hold = false; });
+      paint();
+      // It turns on its own, slowly, unless the person is pointing at it or prefers less motion.
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) timer = setInterval(() => { if (!hold && !document.hidden) go(cur + 1); }, 3200);
+      return () => true;
+    },
   },
 };
 
@@ -417,6 +456,7 @@ function single(form, ready, key) {
 }
 
 // ---------- Rendering ----------
+let first = null;   // the step on screen
 function render(id, dir = 1) {
   const screen = SCREENS[id] ? id : "phone";
   const s = SCREENS[screen];
@@ -424,10 +464,27 @@ function render(id, dir = 1) {
   document.body.dataset.step = screen;
   document.title = `Ambitio · ${{ phone: "Create your account", otp: "Verify your number", name: "Your name", email: "Your email", degree: "Your degree", countries: "Where to study", field: "What to study", intake: "When to start", invite: "You’re all set" }[screen]}`;
 
-  host.innerHTML = `<form class="flow__step ds-enter${dir < 0 ? " is-back" : ""}" novalidate>${s.html()}</form>`;
+  setProgress(screen);
+  // The old step leaves fast (160ms) while the new one arrives from the direction of travel:
+  // forward comes in from the right, Back from the left, so the path in is the path out.
+  const old = host.querySelector(".flow__step:not(.is-leaving)");
+  host.querySelectorAll(".is-leaving").forEach((x) => x.remove());
+  if (old && !matchMedia("(prefers-reduced-motion: reduce)").matches && first !== screen) {
+    old.classList.add("is-leaving");
+    old.inert = true;
+    old.style.setProperty("--dir", dir);
+    old.addEventListener("animationend", () => old.remove(), { once: true });
+    setTimeout(() => old.remove(), 400);
+  } else old?.remove();
+  const form = document.createElement("form");
+  form.className = "flow__step";
+  form.noValidate = true;
+  form.style.setProperty("--dir", dir);
+  form.innerHTML = s.html();
+  host.append(form);
+  first = screen;
   foot.innerHTML = screen === "phone" ? `By continuing, you agree to Ambitio’s <a class="flow__legal-link" href="#" data-toast="Terms aren’t part of this prototype.">Terms</a> and <a class="flow__legal-link" href="#" data-toast="The privacy policy isn’t part of this prototype.">Privacy Policy</a>.` : "";
 
-  const form = host.querySelector("form");
   const next = form.querySelector('button[type="submit"]');
   const ready = (ok) => { if (next) next.disabled = !ok; };
   const submit = () => form.requestSubmit();
@@ -435,8 +492,8 @@ function render(id, dir = 1) {
 
   // Focus: the field if there is one (not on a phone, where the keyboard would cover the screen
   // before the person has read the question), otherwise the title.
-  const first = form.querySelector(".ds-field input:not([type=search]), .code__input");
-  if (first && !isPhone()) first.focus({ preventScroll: true });
+  const field = form.querySelector(".ds-field input:not([type=search]), .code__input");
+  if (field && !isPhone()) field.focus({ preventScroll: true });
   else form.querySelector(".flow__title").focus({ preventScroll: true });
 
   form.addEventListener("submit", (e) => {
@@ -460,7 +517,7 @@ window.addEventListener("hashchange", () => {
   const dir = ORDER.indexOf(id) < ORDER.indexOf(last) ? -1 : 1;
   last = id;
   render(id, dir);
-  window.scrollTo({ top: 0 });
+  if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
 // ---------- Links that lead outside the prototype ----------

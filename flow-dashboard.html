@@ -7,41 +7,28 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/tokens.css?v=65">
-  <link rel="stylesheet" href="styles/ds.css?v=65">
-  <link rel="stylesheet" href="styles/flow-dashboard.css?v=65">
-  <link rel="stylesheet" href="styles/proto-nav.css?v=65">
+  <link rel="stylesheet" href="styles/tokens.css?v=66">
+  <link rel="stylesheet" href="styles/ds.css?v=66">
+  <link rel="stylesheet" href="styles/flow-dashboard.css?v=66">
+  <link rel="stylesheet" href="styles/proto-nav.css?v=66">
 </head>
 <body class="dash">
-  <!-- A new student's first dashboard: the end of flow.html. The shell follows the live student
-       dashboard (sidebar on the grey ground, a white panel); the content follows the mobile app's
-       Home in Figma (greeting, profile analysis, quick actions, best-fit programs), in its first,
-       empty state. Every value comes from the Ambitio design system (styles/ds.css).
+  <!-- A new student's first dashboard: the end of flow.html.
+       Two views, switched in the prototype bar:
+       - Ours (default): the live student dashboard's layout and sections (sidebar, Home header,
+         profile card, success stories, programs, scholarships, timeline), built on the Ambitio
+         design system and carried on from the signup answers.
+       - Live today (?view=live): what a new student sees in the live dashboard now, rebuilt
+         from its code for side-by-side comparison, with sample content.
        It reads the answers from the flow; opened directly, it uses sample answers. -->
   <div class="dash__app">
-    <nav class="dash__side" aria-label="Main">
-      <a class="dash__logo" href="flow.html" aria-label="Ambitio, back to signup"><img src="assets/ambitio-wordmark-dot.svg" alt="Ambitio"></a>
-      <div class="dash__nav" data-nav></div>
-    </nav>
-
-    <main class="dash__panel r16">
-      <header class="dash__head ds-dashed-b">
-        <a class="dash__mark" href="flow.html" aria-label="Ambitio"><img src="assets/ambitio-wordmark-dot.svg" alt=""></a>
-        <h1 class="dash__title type-subheading">Home</h1>
-        <div class="dash__tools">
-          <button class="ds-icon-btn" type="button" data-toast="Search comes later in this prototype." aria-label="Search" data-i="search"></button>
-          <button class="ds-icon-btn dash__dot" type="button" data-toast="No notifications yet." aria-label="Notifications, 1 new" data-i="bell"></button>
-          <span class="dash__avatar r10" data-avatar aria-hidden="true"></span>
-        </div>
-      </header>
-      <div class="dash__body" data-body></div>
-    </main>
+    <nav class="dash__side" aria-label="Main" data-side></nav>
+    <main class="dash__panel" data-panel></main>
   </div>
-
   <nav class="dash__tabs" aria-label="Main" data-tabs></nav>
-  <div class="dash__layer" data-layer hidden></div>
+  <div class="dash__blocker" data-blocker hidden></div>
 
-  <script type="module" src="scripts/proto-nav.js?v=65"></script>
-  <script type="module" src="scripts/flow-dashboard.js?v=65"></script>
+  <script type="module" src="scripts/proto-nav.js?v=66"></script>
+  <script type="module" src="scripts/flow-dashboard.js?v=66"></script>
 </body>
 </html>

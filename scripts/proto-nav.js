@@ -38,9 +38,10 @@ const mapNow = panel ? panel.dataset.mapStyle : map || "atlas";
 
 // ---------- Where we are ----------
 const onDash = /flow-dashboard\.html$/.test(location.pathname);
+const live = onDash && params.get("view") === "live";
 const here = () => (onDash ? (params.get("next") === "profile" ? "dash-profile" : "dash") : location.hash.slice(1) || "phone");
 const hrefFor = (id) =>
-  id === "dash" ? "flow-dashboard.html" : id === "dash-profile" ? "flow-dashboard.html?next=profile" : `flow.html#${id}`;
+  id === "dash" ? `flow-dashboard.html${params.get("view") === "live" ? "?view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile" : `flow.html#${id}`;
 // (The flow keeps its answers in memory, so after filling them in it needs a reload.)
 const go = (id, filled) => {
   const inFlow = !id.startsWith("dash");
@@ -74,6 +75,11 @@ function build() {
       <button type="button" class="proto__btn" data-move="-1" aria-label="Previous screen">${icon('<path d="M15 6l-6 6 6 6"/>')}</button>
       <button type="button" class="proto__now" aria-expanded="false" aria-controls="proto-panel"><span class="proto__tag">Prototype</span><b data-now></b></button>
       <button type="button" class="proto__btn" data-move="1" aria-label="Next screen">${icon('<path d="M9 6l6 6-6 6"/>')}</button>
+      ${onDash ? `<span class="proto__sep" aria-hidden="true"></span>
+      <div class="proto__seg" role="group" aria-label="Dashboard design">
+        <button type="button" data-view="ours" aria-pressed="${!live}">Ours</button>
+        <button type="button" data-view="live" aria-pressed="${live}" title="The live dashboard today, with sample content">Live today</button>
+      </div>` : ""}
     </div>`;
   document.body.append(bar);
 
@@ -102,6 +108,11 @@ function build() {
       if (STEPS[i]) go(STEPS[i][0], fill());
     } else if (b.dataset.step) {
       open(false); go(b.dataset.step, fill());
+    } else if (b.dataset.view) {
+      // Ours, or the live dashboard as it is today: the same screen, side by side in time.
+      const u = new URL(location.href);
+      if (b.dataset.view === "live") u.searchParams.set("view", "live"); else u.searchParams.delete("view");
+      if (u.href !== location.href) location.replace(u);
     } else if (b.dataset.map) {
       store(MAP_KEY, b.dataset.map);
       const u = new URL(location.href); u.searchParams.set("map", b.dataset.map);

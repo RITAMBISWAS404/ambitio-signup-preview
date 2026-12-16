@@ -271,6 +271,9 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     const pins = s.places.map((p, pi) => {
       const pin = el("div", "mapstories__pin");
       pin.innerHTML = `<i class="mapstories__halo"></i><i class="mapstories__collar"></i><i class="mapstories__core"></i><b class="mapstories__flag">${(FLAGS[p.flag] || "").replaceAll("ID", `${si}-${pi}`)}</b>`;
+      // Atlas: the university's logo on a white tag above the dot, as on the success page's map.
+      const logo = s.logos[pi] || s.logos[0];
+      if (logo) { const tag = el("b", "mapstories__tag"); tag.innerHTML = `<img src="${logo.src}" alt="">`; pin.append(tag); }
       // One city: the label sits under the pin. Two cities: each label goes on its outer side
       // (west pin to the left, east pin to the right), so the pair never overlaps.
       const west = Math.min(...s.places.map((q) => q.at[0]));
@@ -331,6 +334,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
   let rest = null, landedAt = 0;  // the landed view, and when we landed (for the settle and the breath)
   let settle = { a: 0 };          // the quick part of the settle, sized from the flight's last speed
   let arc = null;                 // the string the dot travels along: { a, b, c } in map units
+  const hops = [];                // Atlas: where each story's route starts ({ a, home }): India first, then the last city
   let leaving = -1;               // the story whose pin is closing back into a dot
   let lastDot = "";               // the handover disc's scale, as last set
   let leftAt = 0;                 // when the leaving pin started to close
@@ -345,12 +349,12 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     // Never closer than a region (about 16 degrees across), so a small country keeps its
     // neighbours around it.
     const w = Math.min(0.5, Math.max(0.05, (x1 - x0) * 2.1, (y1 - y0) * 2.1 * aspect));
-    // Atlas: like the success page's map, pull out far enough to show the whole route from home
-    // (India) to the city, with room for the arc above it.
+    // Atlas: like the success page's map, pull out far enough to show the whole hop, from where
+    // the journey was (India at the start, then the last city) to this city, with room for the arc.
     if (STYLE === "atlas") {
-      const [hx, hy] = toMap([77.21, 28.61]);
+      const [hx, hy] = (hops[i] && hops[i].a) || toMap([77.21, 28.61]);
       const X0 = Math.min(x0, hx), X1 = Math.max(x1, hx), Y0 = Math.min(y0, hy) - (X1 - X0) * 0.12, Y1 = Math.max(y1, hy);
-      const wa = Math.min(0.95, Math.max(0.14, (X1 - X0) * 1.75, (Y1 - Y0) * 1.75 * aspect));
+      const wa = Math.min(0.95, Math.max(0.14, (X1 - X0) * 1.9, (Y1 - Y0) * 1.9 * aspect));
       return [(X0 + X1) / 2, (Y0 + Y1) / 2, wa];
     }
     return [(x0 + x1) / 2 * 0.7 + sh.city[0] * 0.3, (y0 + y1) / 2 * 0.7 + sh.city[1] * 0.3, w];
@@ -377,6 +381,11 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
   //   redprint  an editorial blueprint on light paper: grid, outlined land, the country
   //             hatched in red, with small region and coordinate notes
   const STYLE = root.dataset.mapStyle || "redprint";
+  // Atlas has no flag disc to grow, so its logo tag comes in soon after landing, and its flights
+  // and settle are shorter: the logo stays on screen for most of each story.
+  const ATLAS = STYLE === "atlas";
+  const OPEN = ATLAS ? 320 : OPEN_AT + GROW;
+  const PULSE_AT = ATLAS ? 700 : PULSE_START;
   const discs = (sh, R, m) => { ctx.beginPath(); sh.pins.forEach(([x, y]) => { const [a, b] = m.P(x, y); ctx.moveTo(a + R, b); ctx.arc(a, b, R, 0, 6.2832); }); };
   const clipCountry = (sh, m) => { m.toMapT(); ctx.clip(sh.path); m.toPx(); };
   const graticule = (m, step, color) => {
@@ -534,17 +543,28 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
       pulse() {},
       over(m, now) {
         const live = !reduce.matches;
-        // the route of the story on screen, or the last one fading while its pin closes
-        let si = -1, alpha = 1, t = 1;
-        if (story >= 0 && !fly) { si = story; t = live ? clamp01((now - landedAt - 200) / 1300) : 1; }
+        // The route of the story on screen (or the last one, fading while its pin closes). The first
+        // runs from India and grows out from it; later ones were flown by the travelling dot, so the
+        // trail simply stays behind, faint, as the journey goes on.
+        let si = -1, alpha = 1;
+        if (story >= 0 && !fly) si = story;
         else if (fly && prev >= 0 && live) { si = prev; alpha = 1 - clamp01((now - leftAt) / 420); }
-        if (si < 0 || alpha <= 0 || t <= 0) return;
+        const hop = hops[si];
+        if (si < 0 || !hop || alpha <= 0) return;
+        let t = 1;
+        if (si === story) {
+          if (hop.home) t = live ? clamp01((now - landedAt - 200) / 1300) : 1;
+          else alpha *= live ? easeOut(clamp01((now - landedAt) / 360)) : 1;
+        }
+        if (t <= 0 || alpha <= 0) return;
         const head = easeInOut(t);
-        const [hx, hy] = m.P(HOME[0], HOME[1]);
-        SHAPES[si].pins.forEach(([x, y], j) => {
-          if (j > 0 && SHAPES[si].pins.length > 1 && Math.hypot(x - SHAPES[si].pins[0][0], y - SHAPES[si].pins[0][1]) < 0.01) return;
+        const [hx, hy] = m.P(hop.a[0], hop.a[1]);
+        const seen = [];
+        SHAPES[si].pins.forEach(([x, y]) => {
+          if (seen.some(([sx, sy]) => Math.hypot(sx - x, sy - y) < 0.002)) return;
+          seen.push([x, y]);
           const [bx, by] = m.P(x, y), d = Math.hypot(bx - hx, by - hy);
-          if (d < 30) return;
+          if (d < 24) return;
           let nx = -(by - hy), ny = bx - hx; if (ny > 0) { nx = -nx; ny = -ny; }   // lifted towards the north
           const cx = (hx + bx) / 2 + (nx / d) * d * 0.2, cy = (hy + by) / 2 + (ny / d) * d * 0.2;
           const at = (u) => { const w = 1 - u; return [w * w * hx + 2 * w * u * cx + u * u * bx, w * w * hy + 2 * w * u * cy + u * u * by]; };
@@ -553,12 +573,12 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
           let [px0, py0] = at(0);
           for (let i = 1; i <= end; i++) {
             const u = i / N, [px1, py1] = at(Math.min(u, head));
-            // brighter towards the head: the tail fades back to home
-            ctx.strokeStyle = rgba(RED, alpha * (0.06 + 0.84 * Math.pow(u / Math.max(head, 0.001), 1.6)));
+            // brighter towards the city: the tail fades back to where the hop began
+            ctx.strokeStyle = rgba(RED, alpha * (0.05 + 0.75 * Math.pow(u / Math.max(head, 0.001), 1.6)));
             ctx.beginPath(); ctx.moveTo(px0, py0); ctx.lineTo(px1, py1); ctx.stroke();
             px0 = px1; py0 = py1;
           }
-          if (t < 1) {   // the travelling head, a small glowing dot
+          if (t < 1) {   // the travelling head on the first hop, a small glowing dot
             const [qx, qy] = at(head), gr = 10;
             const glow = ctx.createRadialGradient(qx, qy, 0, qx, qy, gr);
             glow.addColorStop(0, rgba(RED, 0.35 * alpha)); glow.addColorStop(1, rgba(RED, 0));
@@ -566,9 +586,10 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
             ctx.fillStyle = rgba(RED, alpha); ctx.beginPath(); ctx.arc(qx, qy, 3, 0, 6.2832); ctx.fill();
           }
         });
-        // home: a white ring in red with a soft halo and a small "India" tag, as on the success page
-        if (hx < -40 || hy < -40 || hx > W + 40 || hy > H + 40) return;
-        ctx.globalAlpha = alpha * Math.min(1, t * 3);
+        // Home, only where the journey starts: a white ring in red with a soft halo and an "India"
+        // tag, as on the success page.
+        if (!hop.home || hx < -40 || hy < -40 || hx > W + 40 || hy > H + 40) return;
+        ctx.globalAlpha = alpha * Math.min(1, t * 3 + (si === story ? 0 : 1));
         ctx.fillStyle = rgba(RED, 0.15); ctx.beginPath(); ctx.arc(hx, hy, 11, 0, 6.2832); ctx.fill();
         ctx.fillStyle = "rgba(255, 255, 255, 0.92)"; ctx.strokeStyle = rgba(RED, 1); ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(hx, hy, 5, 0, 6.2832); ctx.fill(); ctx.stroke();
@@ -619,7 +640,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     // flight's speed and a long one that is still (just) moving when the progress bar fills.
     if (!fly && rest && live) {
       const t = now - landedAt;
-      const g = settle.a * (1 - Math.exp(-t / SETTLE_FAST)) + SETTLE_ZOOM * (1 - Math.exp(-t / SETTLE_SLOW));
+      const g = (settle.a * (1 - Math.exp(-t / SETTLE_FAST)) + SETTLE_ZOOM * (1 - Math.exp(-t / SETTLE_SLOW))) * (ATLAS ? 0.35 : 1);
       const sc = Math.exp(-g);
       const [cx, cy] = SHAPES[story].city;
       view = [cx + (rest[0] - cx) * sc, cy + (rest[1] - cy) * sc, rest[2] * sc];
@@ -638,7 +659,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     const leaveK = prev >= 0 ? 1 - easeOut(clamp01((now - prevAt) / 500)) : 0;
     const since = now - shownAt;
     let rippling = false;
-    const sincePulse = !fly && live && story >= 0 ? now - landedAt - PULSE_START : -1;
+    const sincePulse = !fly && live && story >= 0 ? now - landedAt - PULSE_AT : -1;
     const phase = sincePulse >= 0 ? (sincePulse % PULSE) / PULSE : -1;
 
     const G = ST.globe ? globeView(v, k) : null;
@@ -696,9 +717,9 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
         const g = live ? easeOut(clamp01((tl - OPEN_AT) / GROW)) : 1;
         const bounce = !live ? 1 : 1 + 0.22 * Math.sin(Math.PI * easeOut(clamp01(tl / 750)));
         // Once the disc has covered it, the dot steps aside, so the collar's blur stays clean.
-        const covered = !live || tl > OPEN_AT + GROW + 60;
+        const covered = !live || tl > OPEN + 60;
         if (!covered) cityDot(sh, INKS, g, bounce);
-        if (tl < OPEN_AT + GROW) rippling = true;
+        if (tl < OPEN) rippling = true;
       }
     }
 
@@ -744,7 +765,7 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
 
     if (story >= 0) {
       const grp = pinGroups[story];
-      const open = !fly && (!live || now - landedAt >= OPEN_AT + GROW);
+      const open = !fly && (!live || now - landedAt >= OPEN);
       if (grp.g.classList.contains("is-open") !== open) grp.g.classList.toggle("is-open", open);
       const hs = phase >= 0 && open ? Math.min(1, phase / WAVE) : 1;
       SHAPES[story].pins.forEach(([x, y], j) => {
@@ -768,6 +789,15 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
   const showStory = (i) => {
     if (i === story) return;
     const now = performance.now();
+    if (STYLE === "atlas") {
+      // One journey: it starts in India, then each story flies on from the last city.
+      if (story < 0) hops[i] = { a: HOME, home: true };
+      else {
+        let best = SHAPES[story].pins[0], bd = Infinity;
+        SHAPES[story].pins.forEach((a) => SHAPES[i].pins.forEach((b) => { const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d < bd) { bd = d; best = a; } }));
+        hops[i] = { a: best, home: false };
+      }
+    }
     const target = rest = viewFor(i);
     // Only a pin that has landed closes into a dot and travels; an interrupted flight just turns.
     const settled = story >= 0 && !fly && !reduce.matches;
@@ -802,8 +832,8 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
       root.classList.add("is-landed");
     } else {
       const f = journey(view, target);
-      const dur = Math.min(2200, Math.max(950, Math.abs(f.S) * 1000 * 0.8));
-      fly = { f, t0: now + (settled ? COLLAPSE : 0), dur };
+      const dur = Math.min(ATLAS ? 1500 : 2200, Math.max(950, Math.abs(f.S) * 1000 * (ATLAS ? 0.6 : 0.8)));
+      fly = { f, t0: now + (settled ? (ATLAS ? 280 : COLLAPSE) : 0), dur };
       prevAt = fly.t0;          // the old country stays red while its flag closes
       shownAt = Infinity;       // the new one fills from the dot once it lands
     }
