@@ -48,6 +48,9 @@ const FLAG_ART = {
   se: cross("#006AA7", "#FECC00"),
   nz: `<rect width="20" height="14" fill="#012169"/><g transform="scale(.5)">${union}</g>${[[15, 3.5], [13, 7], [17, 6.5], [15, 11]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".9" fill="#fff"/><circle cx="${x}" cy="${y}" r=".5" fill="#C8102E"/>`).join("")}`,
   sg: `<rect width="20" height="7" fill="#EF3340"/><rect y="7" width="20" height="7" fill="#fff"/><circle cx="4.6" cy="3.5" r="2.2" fill="#fff"/><circle cx="5.4" cy="3.5" r="2.1" fill="#EF3340"/>`,
+  ae: stripes("h", ["#00732F", "#fff", "#000"]) + '<rect width="5.5" height="14" fill="#FF0000"/>',
+  jp: '<rect width="20" height="14" fill="#fff"/><circle cx="10" cy="7" r="4.2" fill="#BC002D"/>',
+  bd: '<rect width="20" height="14" fill="#006A4E"/><circle cx="9" cy="7" r="4" fill="#F42A41"/>',
 };
 const flag = (code) => `<svg class="flow-flag" viewBox="0 0 20 14" aria-hidden="true">${FLAG_ART[code] || ""}</svg>`;
 
@@ -57,7 +60,17 @@ const COUNTRIES = [
   ["us", "USA"], ["gb", "UK"], ["ca", "Canada"], ["au", "Australia"], ["ie", "Ireland"], ["de", "Germany"], ["fr", "France"],
   ["nl", "Netherlands"], ["ch", "Switzerland"], ["it", "Italy"], ["se", "Sweden"], ["nz", "New Zealand"], ["sg", "Singapore"],
 ];
-const FEATURED_COUNTRIES = 9;   // three full rows of the 3-column grid
+// How many popular answers show before a search: a list of six rows, or a grid of eight (four rows).
+const featured = () => (document.body.dataset.answers === "grid" ? 8 : 6);
+// Calling codes for the phone number, searchable by country or code (India first chosen).
+const DIALS = [
+  ["au", "Australia", "+61"], ["bd", "Bangladesh", "+880"], ["ca", "Canada", "+1"], ["fr", "France", "+33"],
+  ["de", "Germany", "+49"], ["in", "India", "+91"], ["ie", "Ireland", "+353"], ["it", "Italy", "+39"],
+  ["jp", "Japan", "+81"], ["nl", "Netherlands", "+31"], ["nz", "New Zealand", "+64"], ["sg", "Singapore", "+65"],
+  ["se", "Sweden", "+46"], ["ch", "Switzerland", "+41"], ["ae", "United Arab Emirates", "+971"],
+  ["gb", "United Kingdom", "+44"], ["us", "United States", "+1"],
+];
+const dialOf = (id) => DIALS.find(([c]) => c === id) || DIALS.find(([c]) => c === "in");
 const FIELDS = [
   "Engineering", "Computer Science", "Data Science & AI", "Design", "Life Sciences", "Arts & Humanities",
   "Business & Management", "Economics", "Law", "Medicine & Health", "Social Sciences", "Environmental Science",
@@ -67,6 +80,8 @@ const FEATURED_FIELDS = 6;
 const INTAKES = ["Spring 2027", "Fall 2027", "Spring 2028", "Later", "Not sure yet"];
 
 // Real Ambitio students from the map stories, for the "see where students like you got in" screen.
+// In a square, only the university's symbol (its crest, letter or torch), cut from the full logo.
+const mark = (src) => src.replace("/logo-", "/mark-");
 const ADMITS = [
   { uni: "University of Cambridge", where: "Cambridge, UK", country: "gb", logo: "assets/stories/logo-cambridge-judge.png", student: "Ritvik", degree: "MBA", photo: "assets/stories/cambridge.webp" },
   { uni: "Stanford University", where: "Stanford, USA", country: "us", logo: "assets/stories/logo-stanford.png", student: "Hiranmai", degree: "Master’s" },
@@ -104,11 +119,13 @@ const TYPOS = {
 const load = () => {
   try { return JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch { return {}; }
 };
-const state = { phone: "", name: "", email: "", degree: "", countries: [], field: "", intake: "", ...load() };
+const state = { dial: "in", phone: "", name: "", email: "", degree: "", countries: [], field: "", intake: "", ...load() };
 const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const fmtPhone = (d) => (d.length > 5 ? `${d.slice(0, 5)} ${d.slice(5)}` : d);
+// Indian numbers read 5 and 5; others as typed.
+const fmtPhone = (d, dial = state.dial) => (dial === "in" && d.length > 5 ? `${d.slice(0, 5)} ${d.slice(5)}` : d);
+const fullPhone = () => `${dialOf(state.dial)[2]} ${fmtPhone(state.phone || "9876543210")}`;
 const firstName = () => (state.name || "").trim().split(/\s+/)[0] || "";
 const isPhone = () => matchMedia("(max-width: 600px)").matches;
 
@@ -155,20 +172,26 @@ const actions = (label, { back: hasBack = true, extra = "", arrow = !/^(Send|Fin
     ${extra}
   </div>`;
 
+const dialButton = () => `${flag(state.dial)}<span>${dialOf(state.dial)[2]}</span>${I.chevronDown}`;
 const field = ({ id, type = "text", placeholder, value = "", auto = "", mode = "", label, lead = "", attrs = "" }) => `
   <div class="ds-field" data-field>
     ${lead}
     <input id="f-${id}" name="${id}" type="${type}" placeholder="${placeholder}" value="${esc(value)}" autocomplete="${auto}" ${mode ? `inputmode="${mode}"` : ""} aria-label="${label}" spellcheck="false" ${attrs}>
   </div>`;
 
+// The design system's TickCircle, Bold
+const TICK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.49 2 2 6.49 2 12s4.49 10 10 10 10-4.49 10-10S17.51 2 12 2Zm4.78 7.7-5.67 5.67a.75.75 0 0 1-1.06 0l-2.83-2.83a.754.754 0 0 1 0-1.06c.29-.29.77-.29 1.06 0l2.3 2.3 5.14-5.14c.29-.29.77-.29 1.06 0 .29.29.29.76 0 1.06Z"/></svg>`;
 const chip = (value, label, { on = false, multi = false, lead = "" } = {}) => `
-  <button class="ds-chip flow__tile${on ? " is-on" : ""}" type="button" role="${multi ? "checkbox" : "radio"}" aria-checked="${on}" data-value="${esc(value)}">${lead}<span>${esc(label)}</span></button>`;
+  <button class="ds-chip flow__tile${on ? " is-on" : ""}" type="button" role="${multi ? "checkbox" : "radio"}" aria-checked="${on}" data-value="${esc(value)}">${lead}<span>${esc(label)}</span><span class="flow__tick">${TICK}</span></button>`;
 
-const search = (placeholder) => `
-  <div class="ds-field flow__search">
-    <span class="ds-field__icon">${I.search}</span>
-    <input type="search" placeholder="${placeholder}" aria-label="${placeholder}" autocomplete="off" spellcheck="false" data-search>
-    <button class="ds-icon-btn ds-field__clear" type="button" aria-label="Clear search" data-clear hidden>${I.cross}</button>
+// A search that opens the design system's menu under it (a bottom sheet on a phone).
+const search = (placeholder, list) => `
+  <div class="flow__pick" data-pick>
+    <div class="ds-field flow__search">
+      <span class="ds-field__icon">${I.search}</span>
+      <input type="search" placeholder="${placeholder}" aria-label="${placeholder}" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="menu-${list}" aria-autocomplete="list" data-search>
+      <button class="ds-icon-btn ds-field__clear" type="button" aria-label="Clear search" data-clear hidden>${I.cross}</button>
+    </div>
   </div>`;
 
 // An error: the field's edge turns red and an icon at its end shows the message above it.
@@ -192,13 +215,154 @@ const clearError = (box) => {
   box.querySelector(".ds-field__error")?.remove();
 };
 
-// A search over chips: filters as you type; chosen chips always stay in view.
-const wireSearch = (form, paint) => {
-  const input = form.querySelector("[data-search]");
-  const clear = form.querySelector("[data-clear]");
-  const run = () => { clear.hidden = !input.value; paint(input.value.trim().toLowerCase()); };
-  input.addEventListener("input", run);
-  clear.addEventListener("click", () => { input.value = ""; run(); input.focus(); });
+// ---------- Menus: the design system's option panel ----------
+// On a computer the menu opens 8px under its field: the field is its search (countries, fields), or
+// the menu has its own (the calling code). On a phone it is a bottom sheet with its own search, Clear
+// and Done when several can be picked. Arrow keys move through the rows, Enter picks, Escape closes.
+// Options are { id, name, detail, lead, disabled }; pick(option) returns true to keep it open.
+let menuNow = null;
+const closeMenu = (instant) => menuNow?.close(instant);
+const matchOf = (o, q) => !q || `${o.name} ${o.detail || ""}`.toLowerCase().includes(q);
+function openMenu(o) {
+  closeMenu(true);
+  const phone = isPhone(), own = phone || !o.input;
+  const id = `menu-${o.list}`;
+  let active = null, closed = false;
+  const searchBox = () => `
+    <div class="ds-field">
+      <span class="ds-field__icon">${I.search}</span>
+      <input type="search" placeholder="Search" aria-label="Search ${esc(o.title.toLowerCase())}" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="${id}" aria-autocomplete="list">
+      <button class="ds-icon-btn ds-field__clear" type="button" aria-label="Clear search" hidden>${I.cross}</button>
+    </div>`;
+  let root, list, q;
+  if (phone) {
+    root = document.createElement("div");
+    root.className = "ds-sheet";
+    root.dataset.sheet = "";
+    root.innerHTML = `
+      <div class="ds-sheet__scrim" aria-hidden="true"></div>
+      <div class="ds-sheet__panel${o.multi ? " has-foot" : ""}" role="dialog" aria-modal="true" aria-label="${esc(o.title)}" tabindex="-1">
+        <div class="ds-sheet__grab"><i aria-hidden="true"></i>
+          <div class="ds-sheet__head"><p class="ds-sheet__title">${esc(o.title)}</p><button class="ds-sheet__close" type="button" aria-label="Close">${I.cross}</button></div>
+        </div>
+        <div class="ds-sheet__body"><div class="ds-sheet__search">${searchBox()}</div><ul class="ds-menu__list" role="listbox" id="${id}" aria-label="${esc(o.title)}"${o.multi ? ' aria-multiselectable="true"' : ""}></ul></div>
+        ${o.multi ? `<div class="ds-sheet__foot"><button class="ds-btn ds-btn--white ds-btn--44 ds-btn--block" type="button" data-sheet-clear><span class="ds-btn__face"><span>Clear</span></span></button><button class="ds-btn ds-btn--dark ds-btn--44 ds-btn--block" type="button" data-sheet-done><span class="ds-btn__face"><span>Done</span></span></button></div>` : ""}
+      </div>`;
+    document.body.append(root);
+    document.body.style.overflow = "hidden";
+    q = root.querySelector(".ds-sheet__search input");
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add("is-shown")));
+    root.querySelector(".ds-sheet__panel").focus({ preventScroll: true });
+  } else {
+    root = document.createElement("div");
+    root.className = "ds-menu";
+    root.innerHTML = `${own ? `<div class="ds-menu__search">${searchBox()}</div>` : ""}<ul class="ds-menu__list" role="listbox" id="${id}" aria-label="${esc(o.title)}"${o.multi ? ' aria-multiselectable="true"' : ""}></ul>`;
+    o.host.append(root);
+    q = own ? root.querySelector(".ds-menu__search input") : o.input;
+    if (own) q.focus({ preventScroll: true });
+    o.input?.setAttribute("aria-expanded", "true");
+  }
+  list = root.querySelector(".ds-menu__list");
+  const clearBtn = root.querySelector(".ds-field__clear");
+  const query = () => q.value.trim().toLowerCase();
+  const paint = () => {
+    const chosen = o.chosen(), shown = o.items().filter((x) => matchOf(x, query()));
+    if (!shown.some((x) => x.id === active)) active = null;
+    list.innerHTML = shown.length ? shown.map((x) => {
+      const on = chosen.includes(x.id);
+      return `<li><button class="ds-menu__row${x.id === active ? " is-active" : ""}" type="button" role="option" id="${id}-${x.id}" aria-selected="${on}" data-id="${esc(x.id)}"${x.disabled && !on ? " disabled" : ""}>${x.lead || ""}<span class="ds-menu__name">${esc(x.name)}</span>${x.detail ? `<span class="ds-menu__detail">${esc(x.detail)}</span>` : ""}${on ? `<span class="ds-menu__tick">${TICK}</span>` : ""}</button></li>`;
+    }).join("") : `<li class="ds-menu__empty">${esc(o.empty(query()))}</li>`;
+    if (clearBtn) clearBtn.hidden = !q.value;
+    if (active) q.setAttribute("aria-activedescendant", `${id}-${active}`); else q.removeAttribute("aria-activedescendant");
+  };
+  const pick = (x) => {
+    if (!x || (x.disabled && !o.chosen().includes(x.id))) return;
+    const stay = o.pick(x);
+    if (stay) { if (!phone) q.value = ""; paint(); if (!phone) q.focus({ preventScroll: true }); }
+    else close();
+  };
+  const move = (step) => {
+    const rows = [...list.querySelectorAll(".ds-menu__row:not(:disabled)")];
+    if (!rows.length) return;
+    const i = rows.findIndex((r) => r.dataset.id === active);
+    const n = rows[(i + step + rows.length) % rows.length];
+    active = n.dataset.id; paint();
+    list.querySelector(".is-active")?.scrollIntoView({ block: "nearest" });
+  };
+  const onKey = (e) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); move(1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
+    else if (e.key === "Enter") {
+      e.preventDefault();
+      // The highlighted row, else the first match not yet chosen (so Enter never quietly un-picks).
+      const rows = o.items().filter((x) => matchOf(x, query()) && !(x.disabled && !o.chosen().includes(x.id)));
+      pick(rows.find((x) => x.id === active) || rows.find((x) => !o.chosen().includes(x.id)) || (o.multi ? null : rows[0]));
+    } else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(true); (o.opener || q).focus({ preventScroll: true }); }
+  };
+  const onInput = () => { active = null; paint(); };
+  q.addEventListener("keydown", onKey);
+  q.addEventListener("input", onInput);
+  clearBtn?.addEventListener("click", () => { q.value = ""; paint(); q.focus({ preventScroll: true }); });
+  list.addEventListener("click", (e) => { const b = e.target.closest(".ds-menu__row"); if (b) pick(o.items().find((x) => x.id === b.dataset.id)); });
+  // Leaving: a press anywhere else (computer), the scrim, the cross, Done, or a drag down (phone).
+  const outside = (e) => { if (!root.contains(e.target) && !o.host.contains(e.target)) close(); };
+  if (!phone) setTimeout(() => document.addEventListener("pointerdown", outside, true), 0);
+  if (phone) {
+    const panel = root.querySelector(".ds-sheet__panel");
+    root.querySelector(".ds-sheet__scrim").addEventListener("click", () => close());
+    root.querySelector(".ds-sheet__close").addEventListener("click", () => close());
+    root.querySelector("[data-sheet-done]")?.addEventListener("click", () => close());
+    root.querySelector("[data-sheet-clear]")?.addEventListener("click", () => { o.clear?.(); paint(); });
+    root.addEventListener("keydown", (e) => { if (e.key === "Escape") close(true); });
+    const grab = root.querySelector(".ds-sheet__grab");
+    let y0 = null, dy = 0;
+    grab.addEventListener("pointerdown", (e) => { if (e.target.closest("button")) return; y0 = e.clientY; dy = 0; grab.setPointerCapture(e.pointerId); panel.classList.add("is-dragging"); });
+    grab.addEventListener("pointermove", (e) => { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); panel.style.transform = `translateY(${dy}px)`; });
+    const end = () => { if (y0 === null) return; y0 = null; panel.classList.remove("is-dragging"); panel.style.transform = ""; if (dy > 80) close(); };
+    grab.addEventListener("pointerup", end); grab.addEventListener("pointercancel", end);
+  }
+  function close(instant) {
+    if (closed) return;
+    closed = true;
+    if (menuNow === api) menuNow = null;
+    document.removeEventListener("pointerdown", outside, true);
+    o.input?.setAttribute("aria-expanded", "false");
+    o.input?.removeAttribute("aria-activedescendant");
+    if (o.input && !phone) { o.input.removeEventListener("keydown", onKey); o.input.removeEventListener("input", onInput); }
+    o.onClose?.();
+    if (phone) {
+      document.body.style.overflow = "";
+      if (instant) root.remove();
+      else { root.classList.remove("is-shown"); setTimeout(() => root.remove(), 220); }
+      o.opener?.focus({ preventScroll: true });
+    } else root.remove();
+  }
+  const api = { close, paint, own };
+  menuNow = api;
+  paint();
+  // A single choice opens with the chosen row in view (India sits in the middle of the list).
+  const row = !o.multi && list.querySelector('[aria-selected="true"]');
+  if (row) {
+    const sc = phone ? root.querySelector(".ds-sheet__body") : list;
+    sc.scrollTop += row.getBoundingClientRect().top - sc.getBoundingClientRect().top - (sc.clientHeight - row.offsetHeight) / 2;
+  }
+  return api;
+}
+
+// A search field that opens a menu of every option (countries, fields). On a phone the field only
+// opens the sheet, so the keyboard comes up inside the sheet, not on the page.
+const wirePicker = (form, o) => {
+  const wrap = form.querySelector("[data-pick]"), input = wrap.querySelector("[data-search]"), clear = wrap.querySelector("[data-clear]");
+  let m = null;
+  const open = () => {
+    if (m && menuNow === m) return;
+    m = openMenu({ ...o, host: wrap, input: isPhone() ? null : input, opener: input, onClose: () => { m = null; } });
+  };
+  input.readOnly = isPhone();
+  input.addEventListener("focus", () => { if (!isPhone()) open(); });
+  input.addEventListener("click", open);
+  input.addEventListener("input", () => { clear.hidden = !input.value; if (!m) open(); });
+  clear.addEventListener("click", () => { input.value = ""; clear.hidden = true; m?.paint(); input.focus(); });
 };
 
 // ---------- Screens ----------
@@ -207,30 +371,58 @@ const SCREENS = {
     html: () => `
       ${head("phone", "Let’s start with your number", "We’ll send you a code to verify it.")}
       <div class="flow__body">
-        ${field({
-          id: "phone", type: "tel", mode: "numeric", auto: "tel-national", placeholder: "Phone number", label: "Phone number",
-          value: fmtPhone(state.phone || ""),
-          lead: `<button class="ds-field__code" type="button" data-toast="Other country codes come later in this prototype." aria-label="Country code, India +91">+91${I.chevronDown}</button><span class="ds-field__rule" aria-hidden="true"></span>`,
-        })}
+        <div class="flow__pick" data-pick>
+          ${field({
+            id: "phone", type: "tel", mode: "numeric", auto: "tel-national", placeholder: "Phone number", label: "Phone number",
+            value: fmtPhone(state.phone || ""),
+            lead: `<button class="ds-field__code" type="button" aria-haspopup="listbox" aria-expanded="false" data-dial>${dialButton()}</button><span class="ds-field__rule" aria-hidden="true"></span>`,
+          })}
+        </div>
       </div>
-      ${actions("Send code", { back: false })}
-      <p class="flow__aside">Already have an account? <a class="ds-link ds-link--ink" href="#" data-toast="Sign in isn’t part of this prototype.">Sign in</a></p>`,
+      ${actions("Send code", { back: false, extra: `
+        <p class="flow__aside">Already have an account? <a class="ds-link ds-link--ink" href="#" data-toast="Sign in isn’t part of this prototype.">Sign in</a></p>
+        <p class="flow__legal">By continuing, you agree to Ambitio’s <a class="flow__legal-link" href="#" data-toast="Terms aren’t part of this prototype.">Terms</a> and <a class="flow__legal-link" href="#" data-toast="The privacy policy isn’t part of this prototype.">privacy policy</a>.</p>` })}`,
     loading: 700,
+    // The calling code opens a searchable menu of countries (by name or code): under the field on a
+    // computer, a bottom sheet on a phone. India's numbers are checked closely; others by length.
     wire(form) {
-      const box = form.querySelector("[data-field]"), input = box.querySelector("input");
+      const box = form.querySelector("[data-field]"), input = box.querySelector("input"), code = form.querySelector("[data-dial]");
+      const max = () => (state.dial === "in" ? 10 : 12);
+      const label = () => { const [, n, d] = dialOf(state.dial); code.setAttribute("aria-label", `Country code, ${n} ${d}`); code.innerHTML = dialButton(); };
+      label();
       input.addEventListener("input", () => {
         let d = input.value.replace(/\D/g, "");
-        // A pasted number often carries the country code (+91) or a leading 0: keep the 10 digits.
-        if (d.length > 10 && d.startsWith("91")) d = d.slice(2);
-        else if (d.length > 10 && d.startsWith("0")) d = d.slice(1);
-        input.value = fmtPhone(d.slice(0, 10));
+        // A pasted number often carries the country code or a leading 0: keep the number itself.
+        const cc = dialOf(state.dial)[2].slice(1);
+        if (d.length > max() && d.startsWith(cc)) d = d.slice(cc.length);
+        else if (d.length > max() && d.startsWith("0")) d = d.slice(1);
+        input.value = fmtPhone(d.slice(0, max()));
         clearError(box);
+      });
+      code.addEventListener("click", () => {
+        if (menuNow && code.getAttribute("aria-expanded") === "true") { closeMenu(); return; }
+        code.setAttribute("aria-expanded", "true");
+        openMenu({
+          list: "dial", title: "Country code", host: form.querySelector("[data-pick]"), opener: code,
+          items: () => DIALS.map(([c, n, d]) => ({ id: c, name: n, detail: d, lead: flag(c) })),
+          chosen: () => [state.dial],
+          pick: (x) => {
+            state.dial = x.id; save(); label();
+            input.value = fmtPhone(input.value.replace(/\D/g, "").slice(0, max()));
+            clearError(box);
+            if (!isPhone()) setTimeout(() => input.focus({ preventScroll: true }), 0);
+            return false;
+          },
+          empty: (q) => `No country or code matches “${q}”.`,
+          onClose: () => code.setAttribute("aria-expanded", "false"),
+        });
       });
       return () => {
         const d = input.value.replace(/\D/g, "");
         const why = !d.length ? "Enter your mobile number."
-          : d.length < 10 ? "Enter all 10 digits of your mobile number."
-          : !/^[6-9]/.test(d) ? "Indian mobile numbers start with 6, 7, 8 or 9."
+          : state.dial === "in" && d.length < 10 ? "Enter all 10 digits of your mobile number."
+          : state.dial === "in" && !/^[6-9]/.test(d) ? "Indian mobile numbers start with 6, 7, 8 or 9."
+          : d.length < 6 ? "Enter your full mobile number."
           : "";
         if (why) { showError(box, why); input.focus(); return false; }
         state.phone = d;
@@ -241,7 +433,7 @@ const SCREENS = {
 
   otp: {
     html: () => `
-      ${head("otp", "Check your phone for a code", `We sent a 6-digit code to <b class="flow__nowrap">+91 ${esc(fmtPhone(state.phone || "9876543210"))}</b>. <button class="ds-link ds-link--ink flow__change" type="button" data-back>Change number</button>`)}
+      ${head("otp", "Check your phone for a code", `We sent a 6-digit code to <b class="flow__nowrap">${esc(fullPhone())}</b>. <button class="ds-link ds-link--ink flow__change" type="button" data-back>Change number</button>`)}
       <div class="flow__body">
         <div class="code" data-code>
           ${Array.from({ length: 6 }, () => `<span class="code__box r12" aria-hidden="true"></span>`).join("")}
@@ -307,7 +499,7 @@ const SCREENS = {
         say("");
         restart();
         paint();
-        toast(`We’ve sent a new code to +91 ${fmtPhone(state.phone || "9876543210")}.`);
+        toast(`We’ve sent a new code to ${fullPhone()}.`);
         if (!isPhone()) input.focus({ preventScroll: true });
       };
       form.addEventListener("click", (e) => { if (e.target.closest("[data-resend-now]")) resend(); });
@@ -423,24 +615,37 @@ const SCREENS = {
     html: () => `
       ${head("countries", "Where do you want to study?", `Pick up to ${MAX_COUNTRIES} countries.`)}
       <div class="flow__body">
-        ${search("Search countries")}
+        ${search("Search all countries", "countries")}
         <div class="flow__chips flow__chips--countries" role="group" aria-label="Countries" data-chips></div>
         <p class="flow__note" data-count aria-live="polite"></p>
       </div>
       ${actions("Next")}`,
+    // The popular countries as answers; the search opens a menu of every country, flags included.
+    // A country picked from the menu joins the answers, chosen.
     wire(form, ready) {
       const list = form.querySelector("[data-chips]"), count = form.querySelector("[data-count]");
-      const paint = (q = "") => {
-        const shown = COUNTRIES.filter(([c, n], i) => state.countries.includes(c) || (q ? n.toLowerCase().includes(q) : i < FEATURED_COUNTRIES));
+      const paint = () => {
+        const shown = COUNTRIES.filter(([c], i) => state.countries.includes(c) || i < featured());
         const full = state.countries.length >= MAX_COUNTRIES;
-        const none = q && !COUNTRIES.some(([, n]) => n.toLowerCase().includes(q));
-        list.innerHTML = shown.map(([c, n]) => chip(c, n, { on: state.countries.includes(c), multi: true, lead: flag(c) })).join("")
-          + (none ? `<p class="flow__note flow__none">No country called “${esc(q)}” yet.</p>` : "");
+        list.innerHTML = shown.map(([c, n]) => chip(c, n, { on: state.countries.includes(c), multi: true, lead: flag(c) })).join("");
         list.querySelectorAll(".ds-chip").forEach((b) => { if (full && !b.classList.contains("is-on")) b.disabled = true; });
         const k = state.countries.length;
         count.textContent = k ? (full ? `${k} of ${MAX_COUNTRIES} picked. Remove one to change.` : `${k} of ${MAX_COUNTRIES} picked`) : "";
         ready(k > 0);
       };
+      const toggle = (c) => {
+        if (!state.countries.includes(c) && state.countries.length >= MAX_COUNTRIES) return;
+        state.countries = state.countries.includes(c) ? state.countries.filter((x) => x !== c) : [...state.countries, c];
+        save(); paint();
+      };
+      wirePicker(form, {
+        list: "countries", title: "Countries", multi: true,
+        items: () => COUNTRIES.map(([c, n]) => ({ id: c, name: n, lead: flag(c), disabled: state.countries.length >= MAX_COUNTRIES })),
+        chosen: () => state.countries,
+        pick: (x) => { toggle(x.id); return true; },
+        clear: () => { state.countries = []; save(); paint(); },
+        empty: (q) => `No country called “${q}” yet.`,
+      });
       list.addEventListener("click", (e) => {
         const b = e.target.closest(".ds-chip");
         if (!b || b.disabled) return;
@@ -454,7 +659,6 @@ const SCREENS = {
         count.textContent = k ? (full ? `${k} of ${MAX_COUNTRIES} picked. Remove one to change.` : `${k} of ${MAX_COUNTRIES} picked`) : "";
         ready(k > 0);
       });
-      wireSearch(form, paint);
       paint();
       return () => state.countries.length > 0;
     },
@@ -464,24 +668,29 @@ const SCREENS = {
     html: () => `
       ${head("field", state.degree === "PhD" ? "What’s your research area?" : "What do you want to study?", "Choose a broad field for now. You can narrow it later.")}
       <div class="flow__body">
-        ${search("Search fields")}
+        ${search("Search all fields", "fields")}
         <div class="flow__chips" role="radiogroup" aria-label="Field of study" data-chips></div>
       </div>
       ${actions("Next")}`,
     wire(form, ready) {
       const list = form.querySelector("[data-chips]");
-      const paint = (q = "") => {
-        const shown = FIELDS.filter((f, i) => f === state.field || (q ? f.toLowerCase().includes(q) : i < FEATURED_FIELDS));
-        list.innerHTML = shown.length ? shown.map((f) => chip(f, f, { on: state.field === f })).join("") : `<p class="flow__note">Nothing matches “${esc(q)}”. Try a broader word.</p>`;
+      const paint = () => {
+        const shown = FIELDS.filter((f, i) => f === state.field || i < FEATURED_FIELDS);
+        list.innerHTML = shown.map((f) => chip(f, f, { on: state.field === f })).join("");
         ready(!!state.field);
       };
       list.addEventListener("click", (e) => {
         const b = e.target.closest(".ds-chip");
         if (!b) return;
-        state.field = b.dataset.value; save();
-        paint(form.querySelector("[data-search]").value.trim().toLowerCase());
+        state.field = b.dataset.value; save(); paint();
       });
-      wireSearch(form, paint);
+      wirePicker(form, {
+        list: "fields", title: "Fields of study",
+        items: () => FIELDS.map((f) => ({ id: f, name: f })),
+        chosen: () => (state.field ? [state.field] : []),
+        pick: (x) => { state.field = x.id; save(); paint(); const i = form.querySelector("[data-search]"); i.value = ""; form.querySelector("[data-clear]").hidden = true; return false; },
+        empty: (q) => `Nothing matches “${q}”. Try a broader word.`,
+      });
       paint();
       return () => !!state.field;
     },
@@ -529,7 +738,7 @@ const SCREENS = {
         <ol class="stack" aria-label="Universities students like you got into">
           ${ranked.slice(0, 3).map((x, i) => `
             <li class="stack__card ds-card" style="--i:${i}">
-              <span class="match__logo"><img src="${x.logo}" alt=""></span>
+              <span class="match__logo"><img src="${mark(x.logo)}" alt=""></span>
               <span class="match__text"><b>${esc(x.uni)}</b><span>${esc(x.student)} got in, ${esc(x.degree)}</span></span>
               <span class="match__chance"><span>Your chances</span>${locked}</span>
             </li>`).join("")}
@@ -541,7 +750,7 @@ const SCREENS = {
         <ul class="matches ds-card" aria-label="Universities students like you got into">
           ${ranked.slice(0, 3).map((x, i) => `
             <li class="match${i ? " ds-dashed-t" : ""}" style="animation-delay:${120 + i * 60}ms">
-              <span class="match__logo"><img src="${x.logo}" alt=""></span>
+              <span class="match__logo"><img src="${mark(x.logo)}" alt=""></span>
               <span class="match__text"><b>${esc(x.uni)}</b><span>${esc(x.student)} got in, ${esc(x.degree)}</span></span>
               <span class="match__chance"><span>Your chances</span>${locked}</span>
             </li>`).join("")}
@@ -577,7 +786,7 @@ const SCREENS = {
               <div class="uni__fact uni__fact--locked"><span>Your chances</span><b>${locked}</b></div>
             </div>
           </article>
-          <div class="spot__more"><span>Students like you also got into</span><span class="spot__logos">${more.map((x) => `<span class="spot__chip"><img src="${x.logo}" alt="${esc(x.uni)}"></span>`).join("")}</span></div>
+          <div class="spot__more"><span>Students like you also got into</span><span class="spot__logos">${more.map((x) => `<span class="spot__chip"><img src="${mark(x.logo)}" alt="${esc(x.uni)}"></span>`).join("")}</span></div>
         </div>
         ${words(undefined, undefined, "flow__title--invite")}
         ${buttons}`;
@@ -667,6 +876,16 @@ function single(form, ready, key) {
 
 // The prototype bar's "got in" versions: draw this screen again in the one picked.
 addEventListener("proto:invite", () => { if (first === "invite") render("invite"); });
+// The answers' look (list or grid) changes how many popular answers show: draw the step again.
+addEventListener("proto:answers", () => { if (["degree", "countries", "field", "intake"].includes(first)) render(first); });
+
+// When a step is taller than the screen the page scrolls; the buttons then get a white fade behind
+// them, so the answers pass under cleanly (styles/flow.css, .flow-scrolls).
+const checkScroll = () => document.body.classList.toggle("flow-scrolls", document.documentElement.scrollHeight > innerHeight + 1);
+new ResizeObserver(checkScroll).observe(document.querySelector(".flow-main"));
+addEventListener("resize", checkScroll);
+document.fonts?.ready.then(checkScroll);
+document.querySelector(".flow__host")?.addEventListener("animationend", () => checkScroll());   // a step's 4px rise ends
 
 // ---------- Phones: no map, a soft warm glow at the foot that shifts a little on every step ----------
 // Each light drifts to a new place worked out from the step number, so Back returns it exactly.
@@ -689,6 +908,9 @@ function render(id, dir = 1) {
   document.body.dataset.step = screen;
   document.title = `Ambitio · ${{ phone: "Create your account", otp: "Verify your number", name: "Your name", email: "Your email", degree: "Your degree", countries: "Where to study", field: "What to study", intake: "When to start", invite: "You’re all set" }[screen]}`;
 
+  closeMenu(true);
+  // Check again once the new step is in, and once the old one has left.
+  setTimeout(() => checkScroll(), 0); setTimeout(() => checkScroll(), 700);
   setProgress(screen);
   moveGlow(ORDER.indexOf(screen));
   const column = host.parentElement, before = column.getBoundingClientRect().top;   // for the glide below
@@ -714,7 +936,7 @@ function render(id, dir = 1) {
     column.animate([{ transform: `translateY(${moved}px)` }, { transform: "none" }], { duration: 560, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
   }
   first = screen;
-  foot.innerHTML = screen === "phone" ? `By continuing, you agree to Ambitio’s <a class="flow__legal-link" href="#" data-toast="Terms aren’t part of this prototype.">Terms</a> and <a class="flow__legal-link" href="#" data-toast="The privacy policy isn’t part of this prototype.">privacy policy</a>.` : "";
+  foot.innerHTML = "";
 
   const next = form.querySelector('button[type="submit"]');
   const ready = (ok) => { if (next) next.disabled = !ok; };

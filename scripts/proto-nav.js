@@ -5,21 +5,31 @@
 
 const MAP_KEY = "ambitio-proto-map";
 const LOGOS_KEY = "ambitio-proto-logos";
-const LAYOUT_KEY = "ambitio-proto-layout";
+const LAYOUT_KEY = "ambitio-proto-layout-2";
+const BUTTONS_KEY = "ambitio-proto-buttons";
+const ANSWERS_KEY = "ambitio-proto-answers";
 const INVITE_KEY = "ambitio-proto-invite";
-const SPLIT_KEY = "ambitio-proto-split";
+const SPLIT_KEY = "ambitio-proto-split-2";
 const PROGRESS_KEY = "ambitio-proto-progress";
 const FLOW_KEY = "ambitio-flow";
 
 // [id, name, what it does]
 const LAYOUTS = [
+  ["anchored", "Top and bottom", "The question a set distance from the top, the buttons a set distance from the foot, the answers in between. The gaps grow with taller screens."],
   ["centred", "Centred", "Each step sits in the middle. The column glides when a step is taller or shorter."],
-  ["steady", "Steady", "The question stays on one line. Longer steps grow downwards, so nothing moves."],
-  ["anchored", "Anchored", "The question in the middle, the buttons held at the foot, as in the mobile app."],
+];
+const BUTTONS = [
+  ["row", "Side by side", "A square Back beside a wide Next, as in the mobile app."],
+  ["ends", "Column ends", "Back at the left end of the column, Next at its right."],
+  ["corners", "Page corners", "Back and Next in the bottom corners of the half, over a dashed line. Phones keep side by side."],
+];
+const ANSWERS = [
+  ["list", "List", "Every answer a full-width row, one under another, ticked when chosen."],
+  ["grid", "Grid", "Two answers to a row, words centred."],
 ];
 const SPLITS = [
-  ["sixty", "60/40", "The questions take 60% of the screen, the map 40%."],
   ["half", "50/50", "The questions and the map share the screen equally."],
+  ["sixty", "60/40", "The questions take 60% of the screen, the map 40%."],
 ];
 // Signing in (the number and its code) is not part of the onboarding, so by default the progress
 // bar waits for the first question. The other option counts the sign-in as step one.
@@ -49,6 +59,10 @@ const TRIES = [
   ["Right code", "123456"],
   ["Too many tries", "three wrong codes in a row"],
   ["Phone error", "a number starting with 1 to 5"],
+  ["Other country", "the +91 button, then search “44” or “Japan”"],
+  ["Country menu", "type in the country search; Enter picks the first"],
+  ["Five countries", "pick five: the rest grey out"],
+  ["No match", "search for “Atlantis”"],
   ["Email taken", "taken@example.com"],
   ["Email typo", "you@gmial.com"],
   ["Name error", "digits or symbols"],
@@ -111,13 +125,15 @@ const mapNow = panel ? panel.dataset.mapStyle : map || "atlas";
 // ---------- Everything else the panel switches ----------
 const flowPage = !!document.querySelector("[data-flow]");
 const state = {
-  layout: pick(LAYOUTS, LAYOUT_KEY, "layout", "centred"),
+  layout: pick(LAYOUTS, LAYOUT_KEY, "layout", "anchored"),
+  buttons: pick(BUTTONS, BUTTONS_KEY, "buttons", "row"),
+  answers: pick(ANSWERS, ANSWERS_KEY, "answers", "list"),
   invite: pick(INVITES, INVITE_KEY, "got", "stack"),
   logos: pick(LOGOS, LOGOS_KEY, "logos", "both"),
-  split: pick(SPLITS, SPLIT_KEY, "split", "sixty"),
+  split: pick(SPLITS, SPLIT_KEY, "split", "half"),
   progress: pick(PROGRESSES, PROGRESS_KEY, "progress", "questions"),
 };
-if (flowPage) Object.assign(document.body.dataset, { layout: state.layout, invite: state.invite, split: state.split, progressMode: state.progress });
+if (flowPage) Object.assign(document.body.dataset, { layout: state.layout, buttons: state.buttons, answers: state.answers, invite: state.invite, split: state.split, progressMode: state.progress });
 const setLogos = (v) => document.body.classList.toggle("logos-map", !!panel && v === "map");
 setLogos(state.logos);
 
@@ -185,6 +201,8 @@ function build() {
         </section>
         ${flowPage ? seg("split", "Split", SPLITS, state.split, "pset__sec--map") : ""}
         ${flowPage ? seg("layout", "Signup layout", LAYOUTS, state.layout) : ""}
+        ${flowPage ? seg("buttons", "Back and Next", BUTTONS, state.buttons) : ""}
+        ${flowPage ? seg("answers", "Answers", ANSWERS, state.answers) : ""}
         ${flowPage ? seg("progress", "Progress bar", PROGRESSES, state.progress) : ""}
         ${flowPage ? seg("invite", "“Got in” screen", INVITES, state.invite) : ""}
         ${panel ? seg("logos", "University logos", LOGOS, state.logos, "pset__sec--map") : ""}
@@ -244,7 +262,7 @@ function build() {
   document.addEventListener("pointerdown", (e) => { if (!root.contains(e.target)) open(false); });
 
   // Mark the chosen option and say what it does.
-  const LISTS = { layout: LAYOUTS, invite: INVITES, map: MAPS, logos: LOGOS, view: VIEWS, data: DATA, split: SPLITS, progress: PROGRESSES };
+  const LISTS = { layout: LAYOUTS, buttons: BUTTONS, answers: ANSWERS, invite: INVITES, map: MAPS, logos: LOGOS, view: VIEWS, data: DATA, split: SPLITS, progress: PROGRESSES };
   const choose = (key, b) => {
     root.querySelectorAll(`[data-${key}]`).forEach((x) => x.setAttribute("aria-checked", String(x === b)));
     const tip = root.querySelector(`[data-tip="${key}"]`);
@@ -268,6 +286,11 @@ function build() {
       window.dispatchEvent(new CustomEvent("proto:progress"));
     } else if (d.layout) {
       choose("layout", b); store(LAYOUT_KEY, d.layout); document.body.dataset.layout = d.layout; setParam("layout", d.layout);
+    } else if (d.buttons) {
+      choose("buttons", b); store(BUTTONS_KEY, d.buttons); document.body.dataset.buttons = d.buttons; setParam("buttons", d.buttons);
+    } else if (d.answers) {
+      choose("answers", b); store(ANSWERS_KEY, d.answers); document.body.dataset.answers = d.answers; setParam("answers", d.answers);
+      window.dispatchEvent(new CustomEvent("proto:answers"));
     } else if (d.invite) {
       choose("invite", b); store(INVITE_KEY, d.invite); document.body.dataset.invite = d.invite; setParam("got", d.invite);
       // Show the screen the choice is about.

@@ -1,53 +1,72 @@
-/* The full flow (flow.html): a centred column on the left 60%, the map stories on the right 40%.
+/* The full flow (flow.html): the questions on the left half, the map stories on the right half.
    Built on styles/ds.css (the Ambitio design system); only the layout of this page lives here.
    Sizes follow the mobile app's onboarding in Figma: 48px buttons and answers, 48px fields with
    16px words, a 48px square Back beside the main button. On phones there is no map: a soft warm
    glow sits at the foot instead.
 
-   Three layouts of the column, picked in the prototype bar (body[data-layout]):
-     centred   (default) each step sits in the middle of the half; when the next step is taller or
-               shorter, the column glides to its new centre (scripts/flow.js) rather than jumping.
-     steady    the progress bar and the question stay on one line a little above the middle; the
-               step grows downwards, so nothing moves between steps.
-     anchored  as in the mobile app: the question and its answers in the middle, the main button
-               held at the foot of the half. */
+   Every step has three parts: the question (title and one line), the answers, and the buttons.
+   Picked in the prototype settings:
+     body[data-layout]   anchored (default): the question at the top, a set distance under the
+                         logo; the answers a set distance under the question, in a middle that
+                         grows (and scrolls when it must); the buttons held at the foot.
+                         centred: each step sits in the middle of the half, the column gliding
+                         when the next step is taller or shorter.
+     body[data-buttons]  row (default): a 48px square Back beside a wide Next. ends: Back at the
+                         left end of the column, Next at its right. corners: Back and Next at the
+                         bottom corners of the half, over a dashed line.
+     body[data-answers]  list (default): each answer a full-width row, one under another.
+                         grid: two to a row.
+   The spacing steps up with the screen's height (2pt grid, no in-between values):
+     up to 760px tall  32 under the logo, 32 to the answers, 32 to the foot
+     761 to 960px      64, 40, 40
+     from 961px        96, 48, 48
+   and the column is 420px wide, 480 from 1600px wide, 520 from 1920px. */
 
-.flow-page { background: var(--surface-panel); color: var(--fg-primary); font-family: var(--font); }
+.flow-page {
+  --flow-w: 420px;
+  --flow-top: 64px; --flow-gap: 40px; --flow-foot: 40px;
+  background: var(--surface-panel); color: var(--fg-primary); font-family: var(--font);
+}
+@media (max-height: 760px) { .flow-page { --flow-top: 32px; --flow-gap: 32px; --flow-foot: 32px; } }
+@media (min-height: 961px) { .flow-page { --flow-top: 96px; --flow-gap: 48px; --flow-foot: 48px; } }
+@media (min-width: 1600px) { .flow-page { --flow-w: 480px; } }
+@media (min-width: 1920px) { .flow-page { --flow-w: 520px; } }
 
-/* ---------- The left half: logo, the question, the legal line ---------- */
+/* ---------- The left half: logo, the step, the legal line ---------- */
 .flow-page .flow-main {
   display: grid; grid-template-rows: auto 1fr auto; justify-items: center;
   min-height: 100vh; min-height: 100dvh;
   padding: 40px 48px;
   place-items: initial;
 }
-/* 60/40: the questions get the larger share; the map tells its story beside them. The prototype
-   settings can split it 50/50 instead (body[data-split="half"]). */
+/* 50/50: the questions and the map share the screen. The prototype settings can give the
+   questions 60% instead (body[data-split="sixty"]). The map stays put while the questions scroll. */
 @media (min-width: 861px) {
-  .flow-page .showcase__page { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
-  .flow-page[data-split="half"] .showcase__page { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .flow-page .showcase__page { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .flow-page[data-split="sixty"] .showcase__page { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .flow-page .showcase__panel { position: sticky; top: 16px; align-self: start; height: calc(100dvh - 32px); min-height: 0; }
 }
-/* Shorter laptop screens (720px): less room around the column, so no step needs a scroll */
-@media (min-width: 861px) and (max-height: 800px) {
-  .flow-page .flow-main { padding-top: 24px; padding-bottom: 24px; }
-  .flow-page .flow { padding: 16px 0; }
-  .flow-page .flow__progress { margin-bottom: 28px; }
-}
-.flow-main__logo { justify-self: center; display: inline-flex; padding: 4px; border-radius: 8px; }
+.flow-main__logo { justify-self: center; display: inline-flex; padding: 4px; border-radius: calc(8px * var(--corner-scale)); }
 .flow-main__logo img { height: 24px; width: auto; display: block; }
 .flow {
   align-self: center; justify-self: center;
-  width: min(420px, 100%);   /* one width for every step, however wide the column is */
+  width: min(var(--flow-w), 100%);   /* one width for every step, however wide the half is */
   padding: 32px 0;
   text-align: center;
   display: flex; flex-direction: column; align-items: center;
 }
-[data-layout="steady"] .flow { align-self: start; padding: max(32px, calc(50dvh - 300px)) 0 48px; }
-[data-layout="anchored"] .flow { align-self: stretch; padding: 32px 0 8px; }
+/* Anchored: the question at the top, the buttons at the foot, the answers in between. When a step
+   is taller than the screen, the page scrolls and the buttons stay at the foot (a white fade
+   behind them, so the answers pass under cleanly). */
+[data-layout="anchored"] .flow-main { padding-bottom: 0; }
+[data-layout="anchored"] .flow { align-self: stretch; padding: var(--flow-top) 0 0; }
 [data-layout="anchored"] .flow__host { flex: 1; display: flex; flex-direction: column; }
 [data-layout="anchored"] .flow__step { flex: 1; }
-[data-layout="anchored"] .flow__step > :first-child { margin-top: auto; }
-[data-layout="anchored"] .flow__step > .flow__actions { margin-top: auto; padding-top: 32px; }
+[data-layout="anchored"] .flow__step > .flow__actions {
+  position: sticky; bottom: 0; z-index: 2;
+  margin-top: auto; padding: 32px 0 var(--flow-foot);
+}
+.flow-scrolls[data-layout="anchored"] .flow__step > .flow__actions { background: linear-gradient(to bottom, rgb(255 255 255 / 0), var(--surface-panel) 32px); }
 [data-layout="anchored"] .flow__step.is-leaving { bottom: 0; }
 .flow__host { position: relative; width: 100%; }
 .flow-main__foot {
@@ -55,6 +74,8 @@
   font-size: 12px; line-height: 18px; color: var(--fg-faint);
 }
 .flow-main__foot:empty { display: none; }
+/* The legal line sits with the buttons on the first step */
+.flow__legal { max-width: 400px; margin: 0; font-size: 12px; line-height: 18px; color: var(--fg-faint); text-wrap: pretty; }
 .flow__legal-link { color: var(--fg-secondary); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--grey-300); }
 .flow__legal-link:hover { color: var(--fg-primary); }
 
@@ -96,7 +117,7 @@
 @media (min-width: 601px) { .flow__title.type-title { font-size: 32px; line-height: 40px; } }
 /* The fields and buttons keep one 420px width; a question may run a little wider (up to 480px,
    centred) so it stays on one line. */
-@media (min-width: 601px) { .flow__title { width: max-content; max-width: 480px; } }
+@media (min-width: 601px) { .flow__title { width: max-content; max-width: max(480px, var(--flow-w)); } }
 .flow__title:focus { outline: none; }
 .flow__accent { background: var(--gradient-brand); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .flow__desc {
@@ -107,25 +128,35 @@
 .flow__desc b { font-weight: 500; color: var(--fg-primary); }
 .flow__nowrap { white-space: nowrap; }
 
-.flow__body { width: 100%; margin-top: 32px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
-/* ---------- Answers: 48px tiles in a grid, as in the app (two columns; countries three) ---------- */
-.flow__chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
-.flow__chips > .flow__tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.flow__body { width: 100%; margin-top: var(--flow-gap); display: flex; flex-direction: column; align-items: center; gap: 16px; }
+/* ---------- Answers: the design system's choice chips at 48px (16px words, corner 12) ----------
+   Not chosen: a faint grey fading to white, a Grey 200 edge. Chosen: white, medium, a Black edge
+   with a 3.5px foot (the owner's number for 44px and up). The words never move between the two:
+   the room under them gives way to the thicker edge. Every answer, flags included, is one 48px
+   row: list (default) one to a row, words from the left, a tick on the chosen one; grid two to a
+   row, words centred. */
+.flow__chips { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: 100%; }
+[data-answers="grid"] .flow__chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[data-answers="grid"] .flow__chips > .flow__tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .flow__chips > .flow__note { grid-column: 1 / -1; text-align: center; }
 .flow .flow__tile {
-  width: 100%; min-height: 48px; height: auto; padding: 11px 16px;
+  width: 100%; min-height: 48px; height: auto; padding: 10px 24px 12px;
+  justify-content: flex-start; gap: 12px; text-align: left;
   border-radius: calc(12px * var(--corner-scale));
+  background: var(--gradient-chip);
   font-size: 16px; line-height: 24px; white-space: normal; text-wrap: balance;
 }
-.flow .flow__tile.is-on { padding-bottom: 10px; }   /* the chosen edge is 2px at the foot */
-/* Countries: three to a row, the flag before the name; in a narrow column the flag sits above it */
-.flow__chips--countries { grid-template-columns: repeat(3, minmax(0, 1fr)); container-type: inline-size; }
-.flow__chips--countries > .flow__tile:last-child:nth-child(odd) { grid-column: auto; }
-@container (max-width: 459px) {
-  .flow .flow__chips--countries .flow__tile { flex-direction: column; gap: 6px; min-height: 72px; padding: 11px 8px; }
-  .flow .flow__chips--countries .flow__tile.is-on { padding-bottom: 10px; }
-}
+.flow .flow__tile > span:not(.flow__tick) { flex: 1; min-width: 0; }
+.flow .flow__tile.is-on { background: var(--surface-panel); border-bottom-width: 3.5px; padding-bottom: 9.5px; }
+@media (hover: hover) { .flow .flow__tile:hover:not(:disabled):not(.is-on) { background: var(--surface-tile); } }
+[data-answers="grid"] .flow .flow__tile { justify-content: center; text-align: center; padding-left: 16px; padding-right: 16px; gap: 8px; }
+[data-answers="grid"] .flow .flow__tile > span:not(.flow__tick) { flex: none; }
+/* The tick: the design system's TickCircle (Bold), on the chosen row of a list */
+.flow__tick { display: none; flex: none; width: 20px; height: 20px; color: var(--fg-primary); }
+.flow__tick svg { display: block; width: 100%; height: 100%; }
+[data-answers="list"] .flow__tile.is-on .flow__tick { display: block; }
 .flow__search { max-width: 100%; }
+.flow__pick { position: relative; width: 100%; }
 .flow .ds-field__clear[hidden] { display: none; }   /* the clear cross shows only once there is a search */
 .flow-flag { width: 20px; height: 14px; flex: none; border-radius: 2px; box-shadow: 0 0 0 1px rgb(33 33 33 / 0.06); }
 
@@ -143,21 +174,43 @@
 .flow__note:empty { display: none; }
 .flow__hint { margin: -8px 0 0; font-size: 12px; line-height: 18px; color: var(--fg-faint); }
 
-.flow__actions { width: 100%; margin-top: 32px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.flow__actions { width: 100%; margin-top: var(--flow-gap); display: flex; flex-direction: column; align-items: center; gap: 16px; }
 /* Back and the main button on one row: a 48px square, then the rest of the width */
 .flow__nav { display: flex; gap: 12px; width: 100%; }
 .flow__nav > .ds-btn--block { flex: 1; width: auto; min-width: 0; }
-.flow__back { width: 48px; }
+.flow__back { width: 48px; flex: none; }
 .flow__back .ds-btn__face { padding: 0; color: var(--fg-primary); }
-.flow__aside { margin: 24px 0 0; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--fg-secondary); }
+.flow__aside { margin: 0; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--fg-secondary); }
 .flow__aside .ds-link { margin: -4px -4px; padding: 4px; }
+/* The other two button placements (computers and tablets; phones always use the row). */
+@media (min-width: 601px) {
+  /* Ends: Back at the column's left end, Next at its right, Next as wide as its words */
+  [data-buttons="ends"] .flow__nav, [data-buttons="corners"] .flow__nav { justify-content: space-between; }
+  [data-buttons="ends"] .flow__nav > .ds-btn--block, [data-buttons="corners"] .flow__nav > .ds-btn--block { flex: none; width: auto; min-width: 160px; margin-left: auto; }
+  [data-buttons="ends"] .flow__actions--invite, [data-buttons="corners"] .flow__actions--invite { flex-direction: row-reverse; justify-content: space-between; }
+  [data-buttons="ends"] .flow__actions--invite > .ds-btn--block, [data-buttons="corners"] .flow__actions--invite > .ds-btn--block { width: auto; }
+  /* Corners: the buttons leave the column for the half's bottom corners, over a dashed line that
+     runs edge to edge (as Airbnb's and Duolingo's step footers do) */
+  [data-buttons="corners"] .flow { width: 100%; }
+  [data-buttons="corners"] .flow__step > :not(.flow__actions):not(.flow__title) { width: min(var(--flow-w), 100%); }
+  [data-buttons="corners"] .flow__step > .flow__actions {
+    position: relative;
+    width: calc(100% + 96px); margin-left: -48px; margin-right: -48px; padding-left: 48px; padding-right: 48px;
+  }
+  [data-buttons="corners"][data-layout="anchored"] .flow__step > .flow__actions { position: sticky; padding-top: 24px; }
+  [data-buttons="corners"] .flow__step > .flow__actions::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px;
+    background-image: linear-gradient(to right, var(--grey-200) 8px, transparent 8px); background-size: 12px 1px;
+  }
+}
 
-/* ---------- The code: a box per digit over one real input (paste, autofill, Backspace) ---------- */
-.code { position: relative; display: flex; justify-content: center; gap: 10px; width: 100%; }
+/* ---------- The code: a box per digit over one real input (paste, autofill, Backspace) ----------
+   The design system's CodeField: each box 44 by 48, corner 12, 8 apart, the digit in 20px medium. */
+.code { position: relative; display: flex; justify-content: center; gap: 8px; width: 100%; }
 .code__box {
-  display: grid; place-items: center; width: 52px; height: 56px;
+  display: grid; place-items: center; width: 44px; height: 48px;
   background: var(--surface-panel); border: 1px solid var(--edge-default);
-  font-size: 24px; line-height: 32px; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--fg-primary);
+  font-size: 20px; line-height: 28px; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--fg-primary);
   transition: border-color 150ms ease-out;
 }
 .code__box.is-next { border-color: var(--fg-primary); }
@@ -260,11 +313,11 @@
 
 /* ---------- Smaller screens ---------- */
 @media (max-width: 860px) {
-  /* No map: the questions get the whole screen, over the glow below. The foot keeps room for
-     the prototype settings button. */
+  /* No map: the questions get the whole screen, over the glow below. */
   .flow-page .showcase__panel { display: none; }
-  .flow-page .flow-main { min-height: 100dvh; padding: 24px 20px 72px; }
+  .flow-page .flow-main { min-height: 100dvh; padding: 24px 20px; }
   .flow { padding: 32px 0 24px; }
+  .flow-page[data-layout="anchored"] .flow-main { padding-bottom: 0; }
 }
 
 /* ---------- Phones: the soft warm glow at the foot (the Lava split's palette) ----------
@@ -293,8 +346,6 @@
   .flow__progress { margin-bottom: 32px; }
   .flow-main__foot { padding: 0 4px; }
   .flow__nav { gap: 8px; }
-  .code { gap: 8px; }
-  .code__box { width: min(48px, calc((100% - 40px) / 6)); height: 56px; }
   .unis { --photo: clamp(88px, calc(100dvh - 690px), 140px); margin: 0 -20px; width: calc(100% + 40px); overflow-x: clip; }
   .uni { width: 236px; margin-left: -118px; --shift: 62%; }
 }
@@ -311,8 +362,8 @@
 /* Shortlist: three universities, each with the person's chances locked */
 .matches { width: 100%; margin: 28px 0 0; padding: 4px 20px; list-style: none; text-align: left; animation: ds-fade 300ms ease-out backwards, ds-rise 420ms var(--ease-out) backwards; }
 .match { display: flex; align-items: center; gap: 12px; padding: 16px 0; animation: got-row 360ms var(--ease-out) backwards; }
-.match__logo { display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 6px; border-radius: calc(12px * var(--corner-scale)); box-shadow: inset 0 0 0 1px var(--edge-default); background: var(--white); }
-.match__logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.match__logo { display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 8px; border-radius: calc(12px * var(--corner-scale)); box-shadow: inset 0 0 0 1px var(--edge-default); background: var(--white); }
+.match__logo img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .match__text { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .match__text b { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; }
 .match__text span, .match__chance > span { font-size: 12px; line-height: 18px; color: var(--fg-secondary); }
@@ -366,7 +417,7 @@
 .spot__more > span:first-child { font-size: 12px; line-height: 18px; color: var(--fg-secondary); }
 .spot__logos { display: flex; gap: 8px; }
 .spot__chip { display: grid; place-items: center; width: 40px; height: 40px; padding: 6px; border-radius: calc(10px * var(--corner-scale)); background: var(--white); box-shadow: inset 0 0 0 1px var(--edge-default); }
-.spot__chip img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.spot__chip img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 @supports (corner-shape: superellipse(2)) { .match__logo, .unlock__icon, .spot__photo, .spot__logo, .spot__chip { corner-shape: superellipse(1.8); } }
 @media (prefers-reduced-motion: reduce) { .match, .unlock__list li, .matches, .unlock, .spot, .spot__more { animation: ds-fade 200ms ease backwards; } }
 @media (max-width: 600px) {
@@ -382,13 +433,20 @@
    The logo, then the question at the top; Back and the main button held at the foot of the
    screen, over the glow. Every signup layout looks like this on a phone. */
 @media (max-width: 600px) {
-  .flow-page .flow-main { padding: calc(20px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom)); }
-  .flow-page .flow-main .flow { align-self: stretch; padding: 36px 0 0; }
+  .flow-page { --flow-top: 32px; --flow-gap: 32px; --flow-foot: 16px; }
+  .flow-page .flow-main { padding: calc(20px + env(safe-area-inset-top)) 20px 0; }
+  .flow-page .flow-main .flow { align-self: stretch; padding: var(--flow-top) 0 0; }
   .flow-page .flow__host { flex: 1; display: flex; flex-direction: column; }
   .flow-page .flow__step { flex: 1; }
   .flow-page .flow__step > :first-child { margin-top: 0; }
-  .flow-page .flow__step > .flow__actions { margin-top: auto; padding-top: 24px; }
+  .flow-page .flow__step > .flow__actions {
+    position: sticky; bottom: 0; z-index: 2;
+    margin-top: auto; padding: 24px 0 calc(var(--flow-foot) + env(safe-area-inset-bottom));
+  }
+  /* When the step scrolls, the fade behind the buttons runs edge to edge (no white box) */
+  .flow-page.flow-scrolls .flow__step > .flow__actions {
+    margin-left: -20px; margin-right: -20px; padding-left: 20px; padding-right: 20px; width: calc(100% + 40px);
+    background: linear-gradient(to bottom, rgb(255 255 255 / 0), var(--surface-panel) 24px);
+  }
   .flow-page .flow__step.is-leaving { bottom: 0; }
-  .flow-page .flow__aside { margin-top: 16px; }
-  .flow-page .flow-main__foot { margin-top: 12px; }
 }

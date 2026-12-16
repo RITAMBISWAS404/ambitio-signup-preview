@@ -20,7 +20,7 @@
 /* ---------- Sidebar ---------- */
 .dash__side { position: sticky; top: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; min-height: 0; }
 .side__logo { padding: 32px 20px 16px; }
-.side__logo a { display: inline-flex; border-radius: 6px; }
+.side__logo a { display: inline-flex; border-radius: calc(6px * var(--corner-scale)); }   /* 22px tall: a quarter, up to even */
 .side__logo img { height: 22px; width: auto; display: block; }
 .side__search {
   display: flex; align-items: center; gap: 8px; width: 100%; height: 44px; margin-top: 4px; padding: 0 24px;
@@ -193,8 +193,8 @@
 
 /* A program: the university's logo, the program and where it is; the fit stays locked */
 .prog { display: flex; align-items: center; gap: 12px; padding: 16px; color: inherit; text-decoration: none; }
-.prog__logo { display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 6px; border-radius: calc(12px * var(--corner-scale)); box-shadow: inset 0 0 0 1px var(--edge-default); background: var(--white); }
-.prog__logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.prog__logo { display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 8px; border-radius: calc(12px * var(--corner-scale)); box-shadow: inset 0 0 0 1px var(--edge-default); background: var(--white); }
+.prog__logo img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .prog__text { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .prog__text b { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; }
 .prog__text span, .prog__fit > span { font-size: 12px; line-height: 18px; color: var(--fg-secondary); }
@@ -233,7 +233,7 @@
 .jr__step { position: relative; }
 .jr__step + .jr__step::before { content: ""; position: absolute; left: 19.5px; bottom: 100%; width: 1px; height: 30px; background: repeating-linear-gradient(to bottom, var(--grey-200) 0, var(--grey-200) 3px, transparent 3px, transparent 5px); }
 .jr__row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; }
-button.jr__row { margin: -6px; width: calc(100% + 12px); padding: 6px; border-radius: calc(12px * var(--corner-scale)); cursor: pointer; transition: background-color 150ms ease-out; }
+button.jr__row { margin: -6px; width: calc(100% + 12px); padding: 6px; border-radius: calc(14px * var(--corner-scale));   /* 52px tall: a quarter, up to even */ cursor: pointer; transition: background-color 150ms ease-out; }
 @supports (corner-shape: superellipse(2)) { button.jr__row { corner-shape: superellipse(1.8); } }
 @media (hover: hover) { button.jr__row:hover { background: var(--surface-tile); } }
 button.jr__row:active { transform: scale(0.99); }
@@ -360,7 +360,7 @@ button.jr__row:active { transform: scale(0.99); }
 .nx::backdrop { background: rgb(33 33 33 / 0.4); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: ds-fade 240ms ease-out; }
 .nx__card {
   position: relative; padding: 56px; border-radius: calc(20px * var(--corner-scale));
-  background: url("../assets/dash/next-step-mountain.webp?v=100") right center / cover no-repeat, var(--white);
+  background: url("../assets/dash/next-step-mountain.webp?v=108") right center / cover no-repeat, var(--white);
   box-shadow: 0 0 0 1px rgb(33 33 33 / 0.04), 0 24px 68px rgb(47 48 55 / 0.16);
   animation: nx-in 320ms var(--ease-out);
 }

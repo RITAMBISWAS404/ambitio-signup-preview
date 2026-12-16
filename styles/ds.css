@@ -51,6 +51,8 @@
 
   --gradient-brand: linear-gradient(180deg, var(--red-500) 0%, var(--red-800) 100%);
   --gradient-dark-button: linear-gradient(180deg, var(--black) 0%, var(--grey-600) 100%);
+  /* a choice chip not chosen: half of Grey 50, fading down to white */
+  --gradient-chip: linear-gradient(180deg, color-mix(in srgb, var(--surface-tile) 50%, var(--surface-panel)) 0%, var(--surface-panel) 100%);
 
   --shadow-card: 0 0 0 1px rgb(33 33 33 / 0.04), 0 1px 2px 0 rgb(33 33 33 / 0.03), 0 4px 10px -2px rgb(33 33 33 / 0.03);
   --shadow-card-hover: 0 0 0 1px rgb(33 33 33 / 0.05), 0 2px 4px 0 rgb(33 33 33 / 0.04), 0 8px 16px -4px rgb(33 33 33 / 0.06);
@@ -248,11 +250,12 @@
 @supports (corner-shape: superellipse(2)) { .ds-field__tip, .ds-field__why { corner-shape: superellipse(1.8); } }
 .ds-field:focus-within .ds-field__tip, .ds-field__error:hover .ds-field__tip, .ds-field__error.is-open .ds-field__tip { display: block; }
 
-/* ---------- Choice chips: chosen has a Black edge with a 2px bottom ---------- */
+/* ---------- Choice chips: not chosen, a faint grey fading to white; chosen, white with a Black
+   edge and a heavier foot (2.5px up to 40px tall, 3.5px from 44px) ---------- */
 .ds-chip {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   height: 32px; padding: 0 14px; margin: 0;
-  background: var(--surface-panel); color: var(--fg-primary);
+  background: var(--gradient-chip); color: var(--fg-primary);
   border: 1px solid var(--edge-default);
   border-radius: calc(8px * var(--corner-scale));
   font: inherit; font-size: 14px; line-height: 20px; font-weight: 400; letter-spacing: -0.01em;
@@ -262,7 +265,7 @@
 @supports (corner-shape: superellipse(2)) { .ds-chip { corner-shape: superellipse(1.8); } }
 @media (hover: hover) { .ds-chip:hover:not(:disabled):not(.is-on) { background: var(--surface-tile); } }
 .ds-chip:active:not(:disabled) { transform: scale(0.97); }
-.ds-chip.is-on { border-color: var(--fg-primary); border-bottom-width: 2px; font-weight: 500; }
+.ds-chip.is-on { background: var(--surface-panel); border-color: var(--fg-primary); border-bottom-width: 2.5px; font-weight: 500; }
 .ds-chip:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* ---------- Cards ---------- */
@@ -304,6 +307,76 @@
 .ds-pill--grey { --tint: var(--grey-100); border-color: var(--grey-200); color: var(--grey-600); }
 .ds-pill--purple { --tint: var(--purple-50); border-color: var(--purple-100); color: var(--purple-600); }
 .ds-pill--info { --tint: var(--info-50); border-color: var(--info-100); color: var(--info-600); }
+
+/* ---------- Menus: the design system's option panel (OptionPanel.js) ----------
+   Under its field on a computer: white, corner 12, a Grey 200 edge, 4px of room, opening 8px under
+   the field. Rows have an 8px corner and 14px words starting where the field's words start; a
+   detail (a calling code) sits at the right in Grey 500; the chosen row is ticked. */
+.ds-menu {
+  position: absolute; left: 0; right: 0; top: 100%; margin-top: 8px; z-index: 40;
+  display: flex; flex-direction: column;
+  padding: 4px; background: var(--surface-panel); border: 1px solid var(--edge-default);
+  border-radius: calc(12px * var(--corner-scale));
+  text-align: left; transform-origin: top;
+  animation: ds-menu 300ms;
+}
+@keyframes ds-menu { 0% { transform: scaleY(0); } 80% { transform: scaleY(1.05); } 100% { transform: scaleY(1); } }
+.ds-field__clear[hidden] { display: none !important; }
+.ds-menu__search { padding: 4px 4px 8px; }
+.ds-menu__search .ds-field { height: 36px; border-radius: calc(10px * var(--corner-scale)); }
+.ds-menu__search .ds-field input { font-size: 14px; line-height: 20px; }
+.ds-menu__list { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow-y: auto; overscroll-behavior: contain; }
+.ds-menu__row {
+  display: flex; align-items: center; gap: 12px; width: 100%; margin: 0; padding: 10px 8px;
+  border: 0; border-radius: calc(8px * var(--corner-scale)); background: none; cursor: pointer;
+  font: inherit; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--fg-primary); text-align: left;
+}
+.ds-menu__row > .ds-menu__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.43; }
+.ds-menu__detail { flex: none; color: var(--fg-secondary); font-variant-numeric: tabular-nums; }
+.ds-menu__tick { display: flex; flex: none; width: 16px; height: 16px; }
+.ds-menu__tick svg { width: 100%; height: 100%; }
+@media (hover: hover) { .ds-menu__row:hover:not(:disabled) { background: var(--surface-hover); } }
+.ds-menu__row.is-active { background: var(--surface-hover); }
+.ds-menu__row:disabled { opacity: 0.5; cursor: not-allowed; }
+.ds-menu__empty { padding: 16px 8px; text-align: center; font-size: 14px; line-height: 20px; color: var(--fg-secondary); }
+@supports (corner-shape: superellipse(2)) { .ds-menu, .ds-menu__row { corner-shape: superellipse(1.8); } }
+
+/* ---------- The bottom sheet (BottomSheet.js): how a menu opens on a phone ----------
+   Full width, top corners 20, a grabber, the title in 16px medium, a 44px close button, the page
+   dimmed behind (Black at 40%). Up over 320ms on the fast curve, down over 220ms. Rows 48px with
+   16px words; a search at 44px. Closes on the cross, a tap on the dimmed page, Escape, or a drag
+   down of more than 80px. */
+.ds-sheet { position: fixed; inset: 0; z-index: 1300; display: flex; flex-direction: column; justify-content: flex-end; }
+.ds-sheet__scrim { position: fixed; inset: 0; background: var(--scrim); opacity: 0; transition: opacity 220ms ease; }
+.ds-sheet__panel {
+  position: relative; display: flex; flex-direction: column; max-height: 85%;
+  background: var(--surface-panel); border-radius: calc(20px * var(--corner-scale)) calc(20px * var(--corner-scale)) 0 0; outline: none;
+  transform: translateY(100%); transition: transform 220ms var(--ease-out);
+}
+.ds-sheet.is-shown .ds-sheet__scrim { opacity: 1; transition-duration: 320ms; }
+.ds-sheet.is-shown .ds-sheet__panel { transform: translateY(0); transition-duration: 320ms; }
+.ds-sheet__panel.is-dragging { transition: none; }
+.ds-sheet__grab { flex: none; touch-action: none; user-select: none; }
+.ds-sheet__grab > i { display: block; width: 36px; height: 4px; margin: 8px auto 0; border-radius: 999px; background: var(--grey-300); }
+.ds-sheet__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 4px 4px 16px; }
+.ds-sheet__title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; }
+.ds-sheet__close { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: calc(12px * var(--corner-scale)); background: none; color: var(--fg-primary); cursor: pointer; }
+.ds-sheet__close svg { width: 20px; height: 20px; }
+.ds-sheet__body { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px max(16px, env(safe-area-inset-bottom)); }
+.ds-sheet__panel.has-foot .ds-sheet__body { padding-bottom: 12px; }
+.ds-sheet__search { position: sticky; top: 0; z-index: 1; padding-bottom: 8px; background: var(--surface-panel); }
+.ds-sheet__search .ds-field { height: 44px; }
+.ds-sheet .ds-menu__list { max-height: none; overflow: visible; }
+.ds-sheet .ds-menu__row { min-height: 48px; padding: 0 12px; border-radius: calc(12px * var(--corner-scale)); font-size: 16px; line-height: 24px; }
+.ds-sheet .ds-menu__tick { width: 20px; height: 20px; }
+.ds-sheet__foot { display: flex; gap: 12px; padding: 12px 16px max(16px, env(safe-area-inset-bottom)); border-top: 1px solid var(--edge-soft); }
+.ds-sheet__foot > * { flex: 1; }
+@supports (corner-shape: superellipse(2)) { .ds-sheet__panel, .ds-sheet__close { corner-shape: superellipse(1.8); } }
+@media (prefers-reduced-motion: reduce) {
+  .ds-menu { animation: ds-fade 200ms ease; }
+  .ds-sheet__panel, .ds-sheet.is-shown .ds-sheet__panel { transform: none; opacity: 0; transition: opacity 200ms ease; }
+  .ds-sheet.is-shown .ds-sheet__panel { opacity: 1; }
+}
 
 /* ---------- Motion: arrivals fade over 0.3s and rise 10px on the fast curve ---------- */
 @keyframes ds-fade { from { opacity: 0; } }
