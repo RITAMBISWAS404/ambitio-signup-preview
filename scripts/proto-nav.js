@@ -11,6 +11,8 @@ const ANSWERS_KEY = "ambitio-proto-answers";
 const INVITE_KEY = "ambitio-proto-invite";
 const SPLIT_KEY = "ambitio-proto-split-2";
 const PROGRESS_KEY = "ambitio-proto-progress";
+const PHONEBG_KEY = "ambitio-proto-phonebg";
+const TOP_KEY = "ambitio-proto-top";
 const FLOW_KEY = "ambitio-flow";
 
 // [id, name, what it does]
@@ -22,6 +24,22 @@ const BUTTONS = [
   ["row", "Side by side", "A square Back beside a wide Next, as in the mobile app."],
   ["ends", "Column ends", "Back at the left end of the column, Next at its right."],
   ["corners", "Page corners", "Back and Next in the bottom corners of the half, over a dashed line. Phones keep side by side."],
+  ["stack", "Stacked", "Next across the column, a white Back under it. Phones too."],
+  ["top", "Back on top", "A back arrow in the top left, Next across the column, as most phone apps do. Phones too."],
+  ["bleed", "Edge to edge", "The back arrow in the top left; Next spans the whole half over a line, like an app’s pinned button. Phones too."],
+];
+// Phones have no map: what sits behind the questions instead.
+const PHONEBGS = [
+  ["glow", "Foot glow", "A warm glow at the foot of the screen that shifts on every step."],
+  ["sunrise", "Top glow", "The same glow at the top, behind the logo and the question."],
+  ["band", "Colour band", "The brand’s deep red at the top with the progress on it; the step sits on a white sheet."],
+];
+// The phone dashboard's top section (phones only; open Phone screens to see them side by side).
+const TOPS = [
+  ["showcase", "Showcase", "A deep red top that shows off the Ambitio app, with a phone, the stores, and the profile card rising over its edge."],
+  ["spotlight", "Spotlight", "A dark top with the app icon in the middle, a cream store card, and the profile card on the dark."],
+  ["soft", "Soft", "A light page: the app in a white card with a phone peeking out, then the profile card."],
+  ["banner", "Banner", "The live code’s “Get the Ambitio app” row, then the profile card. The plainest."],
 ];
 const ANSWERS = [
   ["list", "List", "Every answer a full-width row, one under another, ticked when chosen."],
@@ -67,6 +85,7 @@ const TRIES = [
   ["Email typo", "you@gmial.com"],
   ["Name error", "digits or symbols"],
   ["Offline", "turn off the internet, then press Next"],
+  ["Menu open", "on a computer, open a country or field menu: the rest fades back"],
 ];
 // The same for the dashboard.
 const DASH_TRIES = [
@@ -77,6 +96,9 @@ const DASH_TRIES = [
   ["Ask AI, sending", "pick a question, then send"],
   ["Ask AI, offline", "turn off the internet, then send"],
   ["Locked stage", "a stage in the journey with a badge"],
+  ["Phone home", "a window under 600px wide, then Phone top"],
+  ["Header on scroll", "on a phone, scroll: clear, then glass, then white"],
+  ["Swipe rows", "on a phone, swipe Programs and Students like you"],
 ];
 const DATA = [
   ["ready", "Ready", "Every section shows its content."],
@@ -132,8 +154,10 @@ const state = {
   logos: pick(LOGOS, LOGOS_KEY, "logos", "both"),
   split: pick(SPLITS, SPLIT_KEY, "split", "half"),
   progress: pick(PROGRESSES, PROGRESS_KEY, "progress", "questions"),
+  phonebg: pick(PHONEBGS, PHONEBG_KEY, "bg", "glow"),
+  top: pick(TOPS, TOP_KEY, "top", "showcase"),
 };
-if (flowPage) Object.assign(document.body.dataset, { layout: state.layout, buttons: state.buttons, answers: state.answers, invite: state.invite, split: state.split, progressMode: state.progress });
+if (flowPage) Object.assign(document.body.dataset, { layout: state.layout, buttons: state.buttons, answers: state.answers, invite: state.invite, split: state.split, progressMode: state.progress, phonebg: state.phonebg });
 const setLogos = (v) => document.body.classList.toggle("logos-map", !!panel && v === "map");
 setLogos(state.logos);
 
@@ -169,10 +193,10 @@ function build() {
     out: icon('<path d="M5 12h14M13 6l6 6-6 6"/>'),
   };
   // A labelled group of choices, with a line under it saying what the chosen one does.
-  const seg = (key, label, list, now, cls = "") => `
+  const seg = (key, label, list, now, cls = "", cols = list.length > 4 ? 3 : list.length) => `
     <section class="pset__sec ${cls}">
       <h3 class="pset__label" id="pset-${key}">${label}</h3>
-      <div class="pset__seg" role="radiogroup" aria-labelledby="pset-${key}" style="--n:${list.length}">
+      <div class="pset__seg" role="radiogroup" aria-labelledby="pset-${key}" style="--n:${cols}">
         ${list.map(([id, name]) => `<button type="button" role="radio" aria-checked="${id === now}" data-${key}="${id}">${name}</button>`).join("")}
       </div>
       <p class="pset__tip" data-tip="${key}">${(list.find(([id]) => id === now) || list[0])[2]}</p>
@@ -203,10 +227,12 @@ function build() {
         ${flowPage ? seg("layout", "Signup layout", LAYOUTS, state.layout) : ""}
         ${flowPage ? seg("buttons", "Back and Next", BUTTONS, state.buttons) : ""}
         ${flowPage ? seg("answers", "Answers", ANSWERS, state.answers) : ""}
+        ${flowPage ? seg("phonebg", "Phone background", PHONEBGS, state.phonebg) : ""}
         ${flowPage ? seg("progress", "Progress bar", PROGRESSES, state.progress) : ""}
         ${flowPage ? seg("invite", "“Got in” screen", INVITES, state.invite) : ""}
         ${panel ? seg("logos", "University logos", LOGOS, state.logos, "pset__sec--map") : ""}
         ${onDash ? seg("view", "Dashboard", VIEWS, live ? "live" : "ours") : ""}
+        ${onDash && !live ? seg("top", "Phone top", TOPS, state.top, "", 2) : ""}
         ${onDash && !live ? seg("data", "Dashboard data", DATA, DATA.some(([id]) => id === params.get("data")) ? params.get("data") : "ready") : ""}
         <section class="pset__sec">
           <h3 class="pset__label">Sample answers</h3>
@@ -222,6 +248,7 @@ function build() {
           <h3 class="pset__label">States to try</h3>
           <dl class="pset__tries">${(onDash ? DASH_TRIES : TRIES).map(([what, how]) => `<div><dt>${what}</dt><dd>${how}</dd></div>`).join("")}</dl>
         </section>` : ""}
+        <a class="pset__all" href="phones.html">Phone screens, side by side ${I.out}</a>
         <a class="pset__all" href="index.html">All signup variants ${I.out}</a>
       </div>
     </div>
@@ -262,7 +289,7 @@ function build() {
   document.addEventListener("pointerdown", (e) => { if (!root.contains(e.target)) open(false); });
 
   // Mark the chosen option and say what it does.
-  const LISTS = { layout: LAYOUTS, buttons: BUTTONS, answers: ANSWERS, invite: INVITES, map: MAPS, logos: LOGOS, view: VIEWS, data: DATA, split: SPLITS, progress: PROGRESSES };
+  const LISTS = { layout: LAYOUTS, buttons: BUTTONS, answers: ANSWERS, invite: INVITES, map: MAPS, logos: LOGOS, view: VIEWS, data: DATA, split: SPLITS, progress: PROGRESSES, phonebg: PHONEBGS, top: TOPS };
   const choose = (key, b) => {
     root.querySelectorAll(`[data-${key}]`).forEach((x) => x.setAttribute("aria-checked", String(x === b)));
     const tip = root.querySelector(`[data-tip="${key}"]`);
@@ -288,6 +315,11 @@ function build() {
       choose("layout", b); store(LAYOUT_KEY, d.layout); document.body.dataset.layout = d.layout; setParam("layout", d.layout);
     } else if (d.buttons) {
       choose("buttons", b); store(BUTTONS_KEY, d.buttons); document.body.dataset.buttons = d.buttons; setParam("buttons", d.buttons);
+    } else if (d.phonebg) {
+      choose("phonebg", b); store(PHONEBG_KEY, d.phonebg); document.body.dataset.phonebg = d.phonebg; setParam("bg", d.phonebg);
+    } else if (d.top) {
+      choose("top", b); store(TOP_KEY, d.top); setParam("top", d.top);
+      window.dispatchEvent(new CustomEvent("proto:top", { detail: d.top }));
     } else if (d.answers) {
       choose("answers", b); store(ANSWERS_KEY, d.answers); document.body.dataset.answers = d.answers; setParam("answers", d.answers);
       window.dispatchEvent(new CustomEvent("proto:answers"));

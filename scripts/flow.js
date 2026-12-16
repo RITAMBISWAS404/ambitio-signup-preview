@@ -130,6 +130,10 @@ const firstName = () => (state.name || "").trim().split(/\s+/)[0] || "";
 const isPhone = () => matchMedia("(max-width: 600px)").matches;
 
 const host = document.querySelector("[data-flow]");
+// Back on top and Edge to edge (prototype settings): one back arrow in the top left, shown on every
+// step that has a Back. The Back in the step's own buttons is then hidden (styles/flow.css).
+const topBack = document.querySelector("[data-topback]");
+topBack?.addEventListener("click", () => { if (first && first !== "phone") to(ORDER[Math.max(0, ORDER.indexOf(first) - 1)]); });
 const foot = document.querySelector("[data-flow-foot]");
 let timer = null;
 
@@ -165,7 +169,8 @@ const button = (label, { arrow = true, tone = "dark", type = "submit", attrs = "
 // Back and the main button share one row, as in the mobile app (Figma "Onboarding"): a small
 // square white button with an arrow, and the dark button taking the rest of the width.
 // The hover arrow only on buttons that move on or open something, never on Send or Finish.
-const back = `<button class="ds-btn ds-btn--white ds-btn--48 flow__back" type="button" data-back aria-label="Back"><span class="ds-btn__face">${I.arrowLeft}</span></button>`;
+// Stacked (prototype settings), Back is a full-width white button and shows its word too.
+const back = `<button class="ds-btn ds-btn--white ds-btn--48 flow__back" type="button" data-back aria-label="Back"><span class="ds-btn__face">${I.arrowLeft}<span class="flow__back-word" aria-hidden="true">Back</span></span></button>`;
 const actions = (label, { back: hasBack = true, extra = "", arrow = !/^(Send|Finish)/.test(label) } = {}) => `
   <div class="flow__actions">
     <div class="flow__nav">${hasBack ? back : ""}${button(label, { arrow })}</div>
@@ -258,6 +263,10 @@ function openMenu(o) {
     root.className = "ds-menu";
     root.innerHTML = `${own ? `<div class="ds-menu__search">${searchBox()}</div>` : ""}<ul class="ds-menu__list" role="listbox" id="${id}" aria-label="${esc(o.title)}"${o.multi ? ' aria-multiselectable="true"' : ""}></ul>`;
     o.host.append(root);
+    // Everything under the menu in the step (answers, the count, the buttons) fades back while it is
+    // open, so the menu never sits on a jumble of rows and edges (styles/flow.css, .has-menu).
+    o.host.classList.add("is-open");
+    o.host.closest(".flow__step")?.classList.add("has-menu");
     q = own ? root.querySelector(".ds-menu__search input") : o.input;
     if (own) q.focus({ preventScroll: true });
     o.input?.setAttribute("aria-expanded", "true");
@@ -335,7 +344,11 @@ function openMenu(o) {
       if (instant) root.remove();
       else { root.classList.remove("is-shown"); setTimeout(() => root.remove(), 220); }
       o.opener?.focus({ preventScroll: true });
-    } else root.remove();
+    } else {
+      root.remove();
+      o.host.classList.remove("is-open");
+      o.host.closest(".flow__step")?.classList.remove("has-menu");
+    }
   }
   const api = { close, paint, own };
   menuNow = api;
@@ -937,6 +950,7 @@ function render(id, dir = 1) {
   }
   first = screen;
   foot.innerHTML = "";
+  if (topBack) { const on = !!form.querySelector(".flow__back"); topBack.classList.toggle("is-on", on); topBack.inert = !on; }
 
   const next = form.querySelector('button[type="submit"]');
   const ready = (ok) => { if (next) next.disabled = !ok; };

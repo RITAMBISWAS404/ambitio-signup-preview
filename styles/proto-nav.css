@@ -82,6 +82,7 @@
 .pset__chip:active { transform: scale(0.97); }
 .pset__chip[aria-current="true"] { border-color: #212121; box-shadow: inset 0 -1px 0 #212121; font-weight: 500; }
 
+.pset__all + .pset__all { margin-top: 12px; }
 .pset__all {
   display: flex; align-items: center; justify-content: space-between; padding-top: 16px;
   background-image: repeating-linear-gradient(to right, #e7e7e7 0 8px, transparent 8px 12px); background-size: 100% 1px; background-repeat: no-repeat;
@@ -112,11 +113,13 @@
   .pset__seg button, .pset__chip, .pset__icon { height: 40px; }
   .pset__icon { width: 40px; }
 }
-/* On the signup the foot holds Back and Next, so the button floats in the top left corner, clear
-   of every step (the logo is centred), and the panel opens down from it. Nothing makes room for it. */
-body.flow-page .pset__fab { top: calc(16px + env(safe-area-inset-top)); bottom: auto; }
+/* On the signup the foot holds Back and Next, and the top left can hold a back arrow (Back on
+   top), so the button floats in the top right corner (over the map's corner on a computer), clear of
+   every step, and the panel opens down from it. Nothing makes room for it. */
+body.flow-page .pset__fab { top: calc(16px + env(safe-area-inset-top)); bottom: auto; left: auto; right: 12px; }
 @media (min-width: 601px) {
-  body.flow-page .pset__panel { top: 64px; bottom: auto; transform-origin: top left; transform: translateY(-8px) scale(0.96); }
+  body.flow-page .pset__fab { top: 28px; right: 28px; }
+  body.flow-page .pset__panel { top: 76px; bottom: auto; left: auto; right: 28px; transform-origin: top right; transform: translateY(-8px) scale(0.96); }
   body.flow-page .pset__panel.is-open { transform: none; }
 }
 /* On a computer's dashboard the sidebar's card and its Upgrade button sit at the bottom left, so the

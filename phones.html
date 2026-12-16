@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ambitio · Phone screens, side by side</title>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/tokens.css?v=110">
+  <style>
+    /* Every phone option, side by side, so the team can pick. Each phone is the real page in a
+       390 by 844 frame (an iPhone 15), drawn at 72%. Press a phone to open it full size. */
+    :root { --s: 0.72; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f6f5f4; color: #212121; font-family: "Host Grotesk", system-ui, sans-serif; }
+    .wrap { max-width: 1600px; margin: 0 auto; padding: 40px 32px 80px; }
+    header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 40px; }
+    h1 { margin: 0; font-size: 32px; line-height: 40px; font-weight: 500; letter-spacing: -0.02em; }
+    header p { margin: 4px 0 0; font-size: 16px; line-height: 24px; color: #7a7a7a; }
+    header a { padding: 10px 16px; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1px #e7e7e7; color: inherit; font-size: 14px; line-height: 20px; font-weight: 500; text-decoration: none; }
+    header a:hover { background: #fafafa; }
+    section { margin-top: 56px; }
+    h2 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 500; letter-spacing: -0.02em; }
+    h2 + p { margin: 4px 0 0; max-width: 720px; font-size: 14px; line-height: 20px; color: #7a7a7a; }
+    .row { display: flex; gap: 32px; margin-top: 24px; padding: 8px 4px 24px; overflow-x: auto; }
+    figure { flex: none; margin: 0; }
+    figcaption { margin-top: 14px; font-size: 14px; line-height: 20px; font-weight: 500; }
+    figcaption small { display: block; font-size: 14px; line-height: 20px; max-width: calc(390px * var(--s) + 20px); font-weight: 400; color: #7a7a7a; }
+    .phone {
+      position: relative; display: block; width: calc(390px * var(--s) + 20px); height: calc(844px * var(--s) + 20px);
+      padding: 10px; border-radius: calc(56px * var(--s) + 10px); background: #1a1a1a;
+      box-shadow: inset 0 0 0 1px #3a3a3a, 0 24px 48px -24px rgb(0 0 0 / 0.35);
+      transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .phone:hover { transform: translateY(-4px); }
+    .phone:active { transform: translateY(-2px) scale(0.99); }
+    .phone__screen { position: relative; width: calc(390px * var(--s)); height: calc(844px * var(--s)); overflow: hidden; border-radius: calc(56px * var(--s)); background: #fff; }
+    .phone iframe { position: absolute; top: 0; left: 0; width: 390px; height: 844px; border: 0; transform: scale(var(--s)); transform-origin: 0 0; pointer-events: none; }
+    .tag { display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 999px; background: #f9ebec; color: #b1060f; font-size: 12px; line-height: 20px; font-weight: 500; vertical-align: 1px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Phone screens, side by side</h1>
+        <p>Every phone option in one place. Press a phone to open it full size; each opens with its option picked.</p>
+      </div>
+      <a href="index.html">All signup variants</a>
+    </header>
+
+    <section aria-labelledby="h-top">
+      <h2 id="h-top">Dashboard: the top of Home</h2>
+      <p>The app first, then the profile card, as asked. Prototype settings: Phone top.</p>
+      <div class="row" data-row="top"></div>
+    </section>
+
+    <section aria-labelledby="h-bg">
+      <h2 id="h-bg">Signup: the colour behind the form</h2>
+      <p>The map stays on computers; phones get a colour instead. Prototype settings: Phone background.</p>
+      <div class="row" data-row="bg"></div>
+    </section>
+
+    <section aria-labelledby="h-btn">
+      <h2 id="h-btn">Signup: Back and Next</h2>
+      <p>Where the two buttons sit. Prototype settings: Back and Next.</p>
+      <div class="row" data-row="btn"></div>
+    </section>
+  </div>
+
+  <script>
+    // Sample answers, so the signup steps and the dashboard read as a real student's (kept if this
+    // tab already has answers of its own).
+    try {
+      if (!sessionStorage.getItem("ambitio-flow")) sessionStorage.setItem("ambitio-flow", JSON.stringify({ dial: "in", phone: "9876543210", name: "Aarav Mehta", email: "aarav.mehta@example.com", degree: "Master’s", countries: ["us", "gb", "de"], field: "Computer Science", intake: "Fall 2027" }));
+    } catch {}
+    const ROWS = {
+      top: [
+        ["showcase", "Showcase", "A deep red top, the app in a phone, two lines beside it and both stores. Swiggy’s card page.", true],
+        ["spotlight", "Spotlight", "A dark top with the app icon, a cream store card and the profile on the dark. Zomato Gold."],
+        ["soft", "Soft", "Light. The app in a white card with a phone peeking out of its corner."],
+        ["banner", "Banner", "The live app’s own row, as it is today."],
+      ].map(([k, nm, d, pick]) => ({ href: `flow-dashboard.html?top=${k}`, nm, d, pick })),
+      bg: [
+        ["glow", "Foot glow", "Warm light rising from the foot, behind the buttons.", true],
+        ["sunrise", "Top glow", "The light at the top, behind the logo and the question."],
+        ["band", "Colour band", "A deep red page with the form on a white sheet."],
+      ].map(([k, nm, d, pick]) => ({ href: `flow.html?bg=${k}&buttons=top#degree`, nm, d, pick })),
+      btn: [
+        ["row", "Side by side", "Back and Next in one row."],
+        ["ends", "Ends", "Back at the left, Next at the right."],
+        ["corners", "Corners", "Next across the screen, Back small beside it."],
+        ["stack", "Stacked", "Next across the screen, Back across it underneath."],
+        ["top", "Back on top", "Back as an arrow by the logo; Next alone, across the screen.", true],
+        ["bleed", "Edge to edge", "Back on top; Next pinned to the foot, edge to edge."],
+      ].map(([k, nm, d, pick]) => ({ href: `flow.html?buttons=${k}&bg=glow#name`, nm, d, pick })),
+    };
+    for (const [row, items] of Object.entries(ROWS)) {
+      document.querySelector(`[data-row="${row}"]`).innerHTML = items.map((x) => `
+        <figure>
+          <a class="phone" href="${x.href}" target="_blank" rel="noopener" aria-label="Open ${x.nm} full size">
+            <span class="phone__screen"><iframe src="${x.href}" title="${x.nm}" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></span>
+          </a>
+          <figcaption>${x.nm}${x.pick ? '<b class="tag">Our pick</b>' : ""}<small>${x.d}</small></figcaption>
+        </figure>`).join("");
+    }
+  </script>
+</body>
+</html>

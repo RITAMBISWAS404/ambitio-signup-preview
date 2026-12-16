@@ -13,7 +13,13 @@
                          when the next step is taller or shorter.
      body[data-buttons]  row (default): a 48px square Back beside a wide Next. ends: Back at the
                          left end of the column, Next at its right. corners: Back and Next at the
-                         bottom corners of the half, over a dashed line.
+                         bottom corners of the half, over a dashed line. stack: Next across the
+                         column, a white Back under it. top: a back arrow in the top left, Next
+                         across the column. bleed: the back arrow in the top left, Next across the
+                         whole half over a dashed line. stack, top and bleed apply on phones too.
+     body[data-phonebg]  phones only (no map): glow (default) a warm glow at the foot; sunrise the
+                         glow at the top, behind the question; band a brand colour band at the top
+                         with the step on a white sheet.
      body[data-answers]  list (default): each answer a full-width row, one under another.
                          grid: two to a row.
    The spacing steps up with the screen's height (2pt grid, no in-between values):
@@ -34,6 +40,7 @@
 
 /* ---------- The left half: logo, the step, the legal line ---------- */
 .flow-page .flow-main {
+  position: relative; z-index: 1;
   display: grid; grid-template-rows: auto 1fr auto; justify-items: center;
   min-height: 100vh; min-height: 100dvh;
   padding: 40px 48px;
@@ -202,7 +209,45 @@
     content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px;
     background-image: linear-gradient(to right, var(--grey-200) 8px, transparent 8px); background-size: 12px 1px;
   }
+  /* Edge to edge: Next spans the whole half (as a phone app's pinned button does), over the same
+     dashed line; Back is the arrow in the top left */
+  [data-buttons="bleed"] .flow { width: 100%; }
+  [data-buttons="bleed"] .flow__step > :not(.flow__actions):not(.flow__title) { width: min(var(--flow-w), 100%); }
+  [data-buttons="bleed"] .flow__step > .flow__actions {
+    position: relative;
+    width: calc(100% + 96px); margin-left: -48px; margin-right: -48px; padding-left: 48px; padding-right: 48px;
+  }
+  [data-buttons="bleed"][data-layout="anchored"] .flow__step > .flow__actions { position: sticky; padding-top: 24px; }
+  [data-buttons="bleed"] .flow__step > .flow__actions::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px;
+    background-image: linear-gradient(to right, var(--grey-200) 8px, transparent 8px); background-size: 12px 1px;
+  }
 }
+/* Stacked: Next across the column, Back under it as a white button with its word */
+.flow__back-word { display: none; }
+[data-buttons="stack"] .flow__nav { flex-direction: column-reverse; gap: 12px; }
+[data-buttons="stack"] .flow__back, [data-buttons="stack"] .flow__nav > .ds-btn--block { flex: none; width: 100%; }
+[data-buttons="stack"] .flow__back .ds-btn__face { gap: 8px; }
+[data-buttons="stack"] .flow__back-word { display: inline; }
+/* Back on top and Edge to edge: the step's own Back goes; one back arrow sits in the top left, level
+   with the logo (by the column's left edge, or the half's for Edge to edge). It fades with the steps. */
+[data-buttons="top"] .flow__back, [data-buttons="bleed"] .flow__back { display: none; }
+.flow-topback {
+  position: absolute; top: 36px; left: max(48px, calc(50% - var(--flow-w) / 2)); z-index: 5;
+  width: 40px; display: none; opacity: 0;
+}
+.flow-topback .ds-btn__face { padding: 0; color: var(--fg-primary); }
+.flow-topback .ds-btn__face svg { width: 18px; height: 18px; }
+[data-buttons="top"] .flow-topback, [data-buttons="bleed"] .flow-topback { display: inline-flex; transition: opacity 200ms ease, transform 260ms var(--ease-smooth); }
+[data-buttons="bleed"] .flow-topback { left: 48px; }
+.flow-topback.is-on { opacity: 1; transition: opacity 360ms ease 90ms, transform 260ms var(--ease-smooth); }
+.flow-topback:not(.is-on) { pointer-events: none; }
+
+/* A menu open on a computer: the rest of the step (the answers under it, the count, the buttons)
+   fades back and can't be pressed, so the menu reads on its own instead of over a jumble of rows.
+   A press anywhere closes the menu first. */
+.flow__body > *, .flow__step > .flow__actions { transition: opacity 200ms ease; }
+.flow__step.has-menu .flow__body > :not(.is-open), .flow__step.has-menu > .flow__actions { opacity: 0.16; pointer-events: none; }
 
 /* ---------- The code: a box per digit over one real input (paste, autofill, Backspace) ----------
    The design system's CodeField: each box 44 by 48, corner 12, 8 apart, the digit in 20px medium. */
@@ -326,18 +371,25 @@
 .flow-glow { display: none; }
 @media (max-width: 860px) {
   .flow-glow {
-    display: block; position: fixed; left: 0; right: 0; bottom: 0; height: min(26dvh, 220px); z-index: 0;
+    display: block; position: fixed; left: 0; right: 0; bottom: 0; height: min(36dvh, 320px); z-index: 0;
     overflow: hidden; pointer-events: none;
-    -webkit-mask-image: linear-gradient(to top, #000 35%, transparent); mask-image: linear-gradient(to top, #000 35%, transparent);
+    -webkit-mask-image: linear-gradient(to top, #000 30%, transparent); mask-image: linear-gradient(to top, #000 30%, transparent);
   }
   .flow-glow i {
-    position: absolute; bottom: -78vw; width: 120vw; height: 120vw; border-radius: 50%;
+    position: absolute; bottom: -72vw; width: 120vw; height: 120vw; border-radius: 50%;
     transform: translate3d(var(--x, 0), var(--y, 0), 0) scale(var(--s, 1));
     transition: transform 1600ms var(--ease-out);
   }
-  .flow-glow i:nth-child(1) { left: -62vw; background: radial-gradient(closest-side, rgb(214 104 110 / 0.5), rgb(214 104 110 / 0)); }
-  .flow-glow i:nth-child(2) { right: -62vw; background: radial-gradient(closest-side, rgb(240 176 84 / 0.55), rgb(240 176 84 / 0)); }
-  .flow-glow i:nth-child(3) { left: 14vw; bottom: -50vw; width: 72vw; height: 72vw; background: radial-gradient(closest-side, rgb(236 150 138 / 0.42), rgb(236 150 138 / 0)); }
+  .flow-glow i:nth-child(1) { left: -62vw; background: radial-gradient(closest-side, rgb(214 104 110 / 0.58), rgb(214 104 110 / 0)); }
+  .flow-glow i:nth-child(2) { right: -62vw; background: radial-gradient(closest-side, rgb(240 176 84 / 0.62), rgb(240 176 84 / 0)); }
+  .flow-glow i:nth-child(3) { left: 10vw; bottom: -46vw; width: 80vw; height: 80vw; background: radial-gradient(closest-side, rgb(236 150 138 / 0.56), rgb(236 150 138 / 0)); }
+  /* Sunrise: the same three lights, at the top, behind the logo and the question */
+  [data-phonebg="sunrise"] .flow-glow { top: 0; bottom: auto; height: min(56dvh, 460px); -webkit-mask-image: linear-gradient(to bottom, #000 25%, transparent); mask-image: linear-gradient(to bottom, #000 25%, transparent); }
+  [data-phonebg="sunrise"] .flow-glow i { bottom: auto; top: -88vw; }
+  [data-phonebg="sunrise"] .flow-glow i:nth-child(3) { top: -52vw; }
+  [data-phonebg="sunrise"] .flow-glow i:nth-child(1) { background: radial-gradient(closest-side, rgb(214 104 110 / 0.42), rgb(214 104 110 / 0)); }
+  [data-phonebg="sunrise"] .flow-glow i:nth-child(2) { background: radial-gradient(closest-side, rgb(240 176 84 / 0.5), rgb(240 176 84 / 0)); }
+  [data-phonebg="sunrise"] .flow-glow i:nth-child(3) { background: radial-gradient(closest-side, rgb(236 150 138 / 0.36), rgb(236 150 138 / 0)); }
 }
 @media (max-width: 860px) and (prefers-reduced-motion: reduce) { .flow-glow i { transition: none; } }
 
@@ -449,4 +501,37 @@
     background: linear-gradient(to bottom, rgb(255 255 255 / 0), var(--surface-panel) 24px);
   }
   .flow-page .flow__step.is-leaving { bottom: 0; }
+
+  /* Band: the brand's deep red at the top (the mobile app's stage card colours), warm lights moving
+     in it on every step, the logo in white and the progress on the band; the step sits on a white
+     sheet (corner 20, as the design system's sheets) that rises over it and fills the screen. */
+  .flow-page[data-phonebg="band"] { background: #5c0409; }
+  .flow-page[data-phonebg="band"] .flow-glow {
+    top: 0; height: auto; -webkit-mask-image: none; mask-image: none;
+    background: linear-gradient(165deg, #2b0306 0%, #5c0409 40%, #9b050d 78%, #b1060f 100%);
+  }
+  .flow-page[data-phonebg="band"] .flow-glow i { bottom: auto; top: -84vw; }
+  .flow-page[data-phonebg="band"] .flow-glow i:nth-child(1) { background: radial-gradient(closest-side, rgb(255 120 110 / 0.34), rgb(255 120 110 / 0)); }
+  .flow-page[data-phonebg="band"] .flow-glow i:nth-child(2) { background: radial-gradient(closest-side, rgb(237 156 0 / 0.42), rgb(237 156 0 / 0)); }
+  .flow-page[data-phonebg="band"] .flow-glow i:nth-child(3) { top: -40vw; background: radial-gradient(closest-side, rgb(255 190 170 / 0.22), rgb(255 190 170 / 0)); }
+  .flow-page[data-phonebg="band"] .flow-main__logo img { filter: brightness(0) invert(1); }
+  .flow-page[data-phonebg="band"] .flow-main .flow { padding-top: 24px; }
+  .flow-page[data-phonebg="band"] .flow__progress { margin-bottom: 20px; }
+  .flow-page[data-phonebg="band"] .flow__progress i { background: rgb(255 255 255 / 0.22); }
+  .flow-page[data-phonebg="band"] .flow__progress i::after { background: var(--white); }
+  .flow-page[data-phonebg="band"] .flow__host {
+    width: calc(100% + 40px); margin: 0 -20px; padding: 28px 20px 0;
+    background: var(--surface-panel);
+    border-radius: calc(20px * var(--corner-scale)) calc(20px * var(--corner-scale)) 0 0;
+    box-shadow: 0 -12px 32px -12px rgb(0 0 0 / 0.35);
+  }
+  @supports (corner-shape: superellipse(2)) { .flow-page[data-phonebg="band"] .flow__host { corner-shape: superellipse(1.8); } }
+  /* Signing in has no progress bar: the sheet comes up a little higher */
+  .flow-page[data-phonebg="band"][data-progress-mode="questions"][data-step="phone"] .flow__progress,
+  .flow-page[data-phonebg="band"][data-progress-mode="questions"][data-step="otp"] .flow__progress { margin-bottom: -4px; }
+  .flow-page[data-phonebg="band"].flow-scrolls .flow__step > .flow__actions { background: linear-gradient(to bottom, rgb(255 255 255 / 0), var(--surface-panel) 24px); }
+
+  /* The back arrow on a phone: in the top left, level with the logo */
+  .flow-topback { top: calc(16px + env(safe-area-inset-top)); left: 20px; }
+  [data-buttons="bleed"] .flow-topback { left: 20px; }
 }
