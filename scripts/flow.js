@@ -4,7 +4,7 @@
 // Prototype only: no code is sent and any 6 digits work. Answers live in sessionStorage so the
 // dashboard can read them. Each screen has its own link (#otp, #name ...).
 
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=122";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=124";
 
 const KEY = "ambitio-flow";
 const MAX_COUNTRIES = 5;
@@ -745,7 +745,8 @@ const SCREENS = {
   invite: {
     // Five directions for this screen, picked in the prototype settings (body[data-invite]). None
     // has its own dots: the signup's progress bar and the map's pager are enough on one screen.
-    //   stack      (default) three matched universities, each its own card, laid over one another
+    //   stack      (default) three to five matched universities, each its own card, laid over one
+    //              another: as many as the free height holds, centred in it
     //   cards      the Figma carousel: the best match in front, two more peeking behind
     //   shortlist  three matched universities in a list, each with the person's chances locked
     //   unlock     the profile at 40%, and what finishing it unlocks
@@ -765,18 +766,22 @@ const SCREENS = {
           <a class="ds-btn ds-btn--white ds-btn--48 ds-btn--block" href="flow-dashboard.html"><span class="ds-btn__face"><span>Continue to dashboard</span></span></a>
         </div>`;
 
-      // Stack: the Shortlist's three rows, each lifted into its own card. They overlap a little and
-      // sit slightly off true, like cards laid on a table, then settle when pointed at.
+      // Stack: the Shortlist's rows, each lifted into its own card. They overlap a little and sit
+      // slightly off true, like cards laid on a table, then settle when pointed at. Five are drawn;
+      // the space between the words and the buttons shows three, four or five of them, whichever
+      // fit, centred in it (styles/flow.css, .stack-area).
       if (look === "stack") return `
         ${words()}
+        <div class="stack-area">
         <ol class="stack" aria-label="Universities students like you got into">
-          ${ranked.slice(0, 3).map((x, i) => `
+          ${ranked.slice(0, 5).map((x, i) => `
             <li class="stack__card ds-card" style="--i:${i}">
               <span class="match__logo"><img src="${mark(x.logo)}" alt=""></span>
               <span class="match__text"><b>${esc(x.uni)}</b><span>${esc(x.student)} got in, ${esc(x.degree)}</span></span>
               <span class="match__chance"><span>Your chances</span>${locked}</span>
             </li>`).join("")}
         </ol>
+        </div>
         ${buttons}`;
 
       if (look === "shortlist") return `

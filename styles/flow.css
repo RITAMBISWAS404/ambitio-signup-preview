@@ -449,7 +449,21 @@
 /* Stack: three matches, each its own card. They overlap by 10px and sit a little off true,
    alternating left and right, like cards laid on a table. Each drops into place 70ms after the
    last; pointing at one straightens and lifts it above the others. */
-.stack { width: 100%; margin: 32px 0 0; padding: 0; list-style: none; display: grid; text-align: left; }
+/* The free height between the words and the buttons. It takes all of it (the step reaches the
+   foot of the screen in the anchored layout and on phones) and shows as many cards as fit: three at
+   the least, five at the most, centred in it. A card is 80 tall and each laps the last by 10, so n
+   cards stand 70n + 10; a fourth or fifth shows only with 16 of air above and below it. Its top
+   margin matches the room the buttons keep above themselves (32, 24 on phones), so the cards sit
+   visibly midway between the words and the button. At the least it is three cards tall (220) and a
+   little air: the space the three took before, so short screens don't scroll. */
+.stack-area {
+  flex: 1 1 auto; width: 100%; min-height: 228px; margin-top: 32px;
+  display: flex; align-items: center; container-type: size; container-name: stack;
+}
+.stack { width: 100%; margin: 0; padding: 0; list-style: none; display: grid; text-align: left; }
+.stack__card:nth-child(n+4) { display: none; }
+@container stack (min-height: 322px) { .stack__card:nth-child(4) { display: flex; } }
+@container stack (min-height: 392px) { .stack__card:nth-child(5) { display: flex; } }
 .stack__card {
   --x: 0px; --r: 0deg;
   position: relative; display: flex; align-items: center; gap: 12px; padding: 16px;
@@ -462,8 +476,10 @@
 .stack__card:nth-child(1) { --x: -10px; --r: -1.4deg; z-index: 1; }
 .stack__card:nth-child(2) { --x: 12px; --r: 1.1deg; z-index: 2; }
 .stack__card:nth-child(3) { --x: -4px; --r: -0.6deg; z-index: 3; }
+.stack__card:nth-child(4) { --x: 8px; --r: 0.9deg; z-index: 4; }
+.stack__card:nth-child(5) { --x: -8px; --r: -1deg; z-index: 5; }
 @keyframes stack-in { from { opacity: 0; translate: 0 28px; rotate: 0deg; scale: 0.96; } }
-@media (hover: hover) { .stack__card:hover { z-index: 4; rotate: 0deg; translate: var(--x) -4px; } }
+@media (hover: hover) { .stack__card:hover { z-index: 6; rotate: 0deg; translate: var(--x) -4px; } }
 @media (prefers-reduced-motion: reduce) { .stack__card { animation: ds-fade 200ms ease backwards; transition: none; } }
 
 /* Unlock: the profile so far, and what finishing it opens */
@@ -502,6 +518,9 @@
   .stack__card:nth-child(1) { --x: -6px; --r: -1deg; }
   .stack__card:nth-child(2) { --x: 6px; --r: 0.8deg; }
   .stack__card:nth-child(3) { --x: -2px; --r: -0.4deg; }
+  .stack-area { margin-top: 24px; }
+  .stack__card:nth-child(4) { --x: 4px; --r: 0.6deg; }
+  .stack__card:nth-child(5) { --x: -4px; --r: -0.7deg; }
   .match__chance > span:first-child { display: none; }   /* the label goes; the locked bar stays */
   .spot__photo { height: clamp(88px, calc(100dvh - 660px), 160px); }
 }
