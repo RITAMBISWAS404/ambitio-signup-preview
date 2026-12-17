@@ -32,6 +32,7 @@ const BUTTONS = [
 ];
 // Phones have no map: what sits behind the questions instead.
 const PHONEBGS = [
+  ["sides", "Side glow", "Our pick. A soft curve of light down each edge, red on the left, yellow on the right."],
   ["glow", "Foot glow", "A warm glow at the foot of the screen that shifts on every step."],
   ["sunrise", "Top glow", "The same glow at the top, behind the logo and the question."],
 ];
@@ -157,7 +158,7 @@ const state = {
   logos: pick(LOGOS, LOGOS_KEY, "logos", "both"),
   split: pick(SPLITS, SPLIT_KEY, "split", "half"),
   progress: pick(PROGRESSES, PROGRESS_KEY, "progress", "questions"),
-  phonebg: pick(PHONEBGS, PHONEBG_KEY, "bg", "glow"),
+  phonebg: pick(PHONEBGS, PHONEBG_KEY, "bg", "sides"),
   top: pick(TOPS, TOP_KEY, "top", "hero"),
 };
 if (flowPage) Object.assign(document.body.dataset, { layout: state.layout, buttons: state.buttons, answers: state.answers, invite: state.invite, split: state.split, progressMode: state.progress, phonebg: state.phonebg });

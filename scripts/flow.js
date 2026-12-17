@@ -4,6 +4,8 @@
 // Prototype only: no code is sent and any 6 digits work. Answers live in sessionStorage so the
 // dashboard can read them. Each screen has its own link (#otp, #name ...).
 
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=119";
+
 const KEY = "ambitio-flow";
 const MAX_COUNTRIES = 5;
 
@@ -157,7 +159,26 @@ const setProgress = (id) => {
   progressEl.setAttribute("aria-label", id === "invite" ? "All steps done" : `Step ${n} of ${total}`);
 };
 addEventListener("proto:progress", () => { buildProgress(); setProgress(first); });
+// Each question's icon, as in the app (Figma "Onboarding": a 64px tile above the question). Phones
+// only. Filled and red, as the live dashboard's active icons: its own where it has one (the cap and
+// the book), the rest drawn here in the same style (Iconsax Bold shapes) with the same gradient.
+const red = (d) => `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">${d}</svg>`;
+const F = 'fill="url(#flow-icon-red)"';
+const STEP_ICON = {
+  phone: red(`<path ${F} d="M11.05 14.95L9.2 16.8c-.39.39-1.01.39-1.41.01-.11-.11-.22-.21-.33-.32a28.41 28.41 0 01-2.79-3.27c-.82-1.14-1.48-2.28-1.96-3.41C2.24 8.67 2 7.58 2 6.54c0-.68.12-1.33.36-1.93.24-.61.62-1.17 1.15-1.67C4.15 2.31 4.85 2 5.59 2c.28 0 .56.06.81.18.26.12.49.3.67.56l2.32 3.27c.18.25.31.48.4.7.09.21.14.42.14.61 0 .24-.07.48-.21.71-.13.23-.32.47-.56.71l-.76.79c-.11.11-.16.24-.16.4 0 .08.01.15.03.23.03.08.06.14.08.2.18.33.49.76.93 1.28.45.52.93 1.05 1.45 1.58.1.1.21.2.31.3.4.39.41 1.03.01 1.43z"/><path ${F} d="M21.97 18.33a2.54 2.54 0 01-.25 1.09c-.17.36-.39.7-.68 1.02-.49.54-1.03.93-1.64 1.18-.01 0-.02.01-.03.01-.59.24-1.23.37-1.92.37-1.02 0-2.11-.24-3.26-.73s-2.3-1.15-3.44-1.98c-.39-.29-.78-.58-1.15-.89l3.27-3.27c.28.21.53.37.74.48.05.02.11.05.18.08.08.03.16.04.25.04.17 0 .3-.06.41-.17l.76-.75c.25-.25.49-.44.72-.56.23-.14.46-.21.71-.21.19 0 .39.04.61.13.22.09.45.22.7.39l3.31 2.35c.26.18.44.39.55.64.1.25.16.5.16.78z"/>`),
+  otp: red(`<path d="M7.75 10V8a4.25 4.25 0 018.5 0v2" stroke="#B1060F" stroke-width="2" stroke-linecap="round"/><rect ${F} x="3.5" y="9.25" width="17" height="12.75" rx="4"/><circle cx="12" cy="15.6" r="1.8" fill="#fff"/>`),
+  name: red(`<circle ${F} cx="12" cy="7" r="5"/><path ${F} d="M12 13.5c-4.6 0-8.4 2.8-8.4 6.4 0 .6.5 1.1 1.1 1.1h14.6c.6 0 1.1-.5 1.1-1.1 0-3.6-3.8-6.4-8.4-6.4z"/>`),
+  email: red(`<path ${F} d="M17 3.5H7C4 3.5 2 5 2 8.5v7C2 19 4 20.5 7 20.5h10c3 0 5-1.5 5-5v-7c0-3.5-2-5-5-5z"/><path d="M7 9l3.13 2.5c1.03.82 2.72.82 3.75 0L17 9" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`),
+  degree: ICONS.capOn,
+  countries: red(`<circle ${F} cx="12" cy="12" r="10"/><path d="M12 2.6c-2.4 2.5-3.6 5.6-3.6 9.4s1.2 6.9 3.6 9.4M12 2.6c2.4 2.5 3.6 5.6 3.6 9.4s-1.2 6.9-3.6 9.4M2.8 12h18.4M3.6 7.6h16.8M3.6 16.4h16.8" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>`),
+  field: ICONS.bookOn,
+  intake: red(`<path ${F} d="M16.75 3.56V2a.75.75 0 00-1.5 0v1.5h-6.5V2a.75.75 0 00-1.5 0v1.56C4.55 3.81 3 5.37 3 8.5V17c0 3 1.5 5 5 5h8c3.5 0 5-2 5-5V8.5c0-3.13-1.55-4.69-4.25-4.94z"/><path d="M3.5 9.1h17" stroke="#fff" stroke-width="1.3"/><g fill="#fff"><circle cx="8.5" cy="13.5" r="1"/><circle cx="12" cy="13.5" r="1"/><circle cx="15.5" cy="13.5" r="1"/><circle cx="8.5" cy="17" r="1"/><circle cx="12" cy="17" r="1"/></g>`),
+};
+// The gradients, once per page: the live dashboard's, and this file's own (top to bottom, as theirs).
+document.body.insertAdjacentHTML("afterbegin", ICON_DEFS + '<svg class="icon-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="flow-icon-red" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#B1060F"/><stop offset="1" stop-color="#4B0306"/></linearGradient></defs></svg>');
+
 const head = (id, title, desc) => `
+  ${STEP_ICON[id] ? `<span class="flow__icon" aria-hidden="true">${STEP_ICON[id]}</span>` : ""}
   <h1 class="flow__title type-title" tabindex="-1">${title}</h1>
   ${desc ? `<p class="flow__desc">${desc}</p>` : ""}`;
 

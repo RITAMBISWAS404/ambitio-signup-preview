@@ -12,7 +12,7 @@
 //   phone it is the same web page, laid out to fit (the live code's separate phone Home is not
 //   shown: the team compares the web pages).
 // Reads the answers saved by the flow; opened directly, it uses sample answers.
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=118";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=119";
 
 const KEY = "ambitio-flow";
 const SAMPLE = { name: "Aarav", degree: "Master’s", countries: ["us", "gb", "de"], field: "Computer Science", intake: "Fall 2027" };
@@ -162,7 +162,7 @@ const greet = `<p class="greet ds-enter" ${at()}>Hey, <span>${esc(first)}</span>
 const quick = `
   <nav class="quick ds-enter" ${at()} aria-label="Quick actions">
     ${[["Explore", "explore", finder], ["Shortlist", "shortlist", "Manage Shortlist"], ["Applications", "applications", "Manage Applications"]]
-      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=118" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
+      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=119" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
   </nav>`;
 
 // The profile card, kept simple: a heading, one line under it, and one button at the bottom left.
@@ -396,7 +396,7 @@ const phoneMock = `
       <p class="pmock__hey">Hey, <b>${esc(first)}</b></p>
       <div class="pmock__stage"><span><small>Current stage</small><b>Onboarding</b></span><i class="pmock__ring"></i></div>
       <p class="pmock__label">Quick actions</p>
-      <div class="pmock__grid">${["explore", "shortlist", "applications"].map((k) => `<span><img src="assets/dash/quick-${k}.svg?v=118" alt=""></span>`).join("")}<span class="pmock__more"><i></i><i></i><i></i></span></div>
+      <div class="pmock__grid">${["explore", "shortlist", "applications"].map((k) => `<span><img src="assets/dash/quick-${k}.svg?v=119" alt=""></span>`).join("")}<span class="pmock__more"><i></i><i></i><i></i></span></div>
       <div class="pmock__call"><span class="pmock__av">${I.headphone}</span><span class="pmock__lines"><i></i><i></i></span></div>
     </div>
   </div>`;
@@ -426,7 +426,7 @@ const hero = () => `
       ${[[-10, 600], [14, 1700]].map(([y, d]) => `<i class="hero2__spark hero2__spark--out" style="--y:${y}px;--d:${d}ms"></i>`).join("")}
       ${HERO_IN.map(heroBit("l")).join("")}
       <span class="hero2__halo"></span>
-      <img class="hero2__icon" src="assets/dash/app-icon.png?v=118" alt="" width="88" height="88">
+      <img class="hero2__icon" src="assets/dash/app-icon.png?v=119" alt="" width="88" height="88">
       ${HERO_OUT.map(heroBit("r")).join("")}
     </div>
     <a class="ds-btn ds-btn--dark ds-btn--48 ds-btn--block hero2__cta" href="#" data-toast="Booking the call comes next in this prototype."><span class="ds-btn__face"><span class="ds-arrow-label">Book a free call${I.arrow}</span></span></a>
@@ -448,7 +448,7 @@ const APP = {
   card: () => `
     <section class="appcard ds-enter" aria-labelledby="app-title" style="animation-delay:60ms">
       <div class="appcard__text">
-        <img class="appcard__icon" src="assets/dash/app-icon.png?v=118" alt="" width="40" height="40">
+        <img class="appcard__icon" src="assets/dash/app-icon.png?v=119" alt="" width="40" height="40">
         <h2 class="appcard__title" id="app-title">Get the Ambitio app</h2>
         <p class="appcard__line">${APP_LINE}</p>
         <div class="appcard__stores">${myStores.map(storeLink).join("")}</div>
@@ -460,7 +460,7 @@ const APP = {
     <section class="hphone" aria-labelledby="hphone-title">
       <span class="hphone__glow" aria-hidden="true"></span>
       <div class="hphone__text">
-        <img class="hphone__icon" src="assets/dash/app-icon.png?v=118" alt="" width="48" height="48">
+        <img class="hphone__icon" src="assets/dash/app-icon.png?v=119" alt="" width="48" height="48">
         <h2 class="hphone__title" id="hphone-title">Get the Ambitio app</h2>
         <p class="hphone__line">${APP_LINE}</p>
         <div class="hphone__stores">${myStores.map(storeLink).join("")}</div>
@@ -470,13 +470,13 @@ const APP = {
   // Alert: the icon, a title, and the top of a phone where the app's alerts drop in.
   alert: () => `
     <section class="halert" aria-labelledby="halert-title">
-      <img class="halert__icon" src="assets/dash/app-icon.png?v=118" alt="" width="56" height="56">
+      <img class="halert__icon" src="assets/dash/app-icon.png?v=119" alt="" width="56" height="56">
       <h2 class="halert__title" id="halert-title">Get the Ambitio app</h2>
       <p class="halert__line">${APP_LINE}</p>
       <div class="halert__phone" aria-hidden="true">
         <div class="halert__screen">
           <span class="halert__time">9:41</span><span class="halert__island"></span>
-          ${ALERTS.map(([t, line], i) => `<span class="halert__note" style="--i:${i}"><img src="assets/dash/app-icon.png?v=118" alt="" width="32" height="32"><span><b>${t}</b><span>${line}</span></span></span>`).join("")}
+          ${ALERTS.map(([t, line], i) => `<span class="halert__note" style="--i:${i}"><img src="assets/dash/app-icon.png?v=119" alt="" width="32" height="32"><span><b>${t}</b><span>${line}</span></span></span>`).join("")}
         </div>
       </div>
       <div class="halert__stores" style="--n:${myStores.length}">${myStores.map(storeLink).join("")}</div>
@@ -484,7 +484,7 @@ const APP = {
   // The live code's row (GetAppBanner.js), as it is today.
   banner: () => `
     <a class="getapp ds-enter" href="${appHref}" target="_blank" rel="noopener" style="animation-delay:60ms">
-      <img src="assets/dash/app-icon.png?v=118" alt="" width="48" height="48">
+      <img src="assets/dash/app-icon.png?v=119" alt="" width="48" height="48">
       <span class="getapp__text"><b>Get the Ambitio app</b><span>${APP_LINE}</span></span>
       <span class="getapp__chev" aria-hidden="true">${I.chevRight}</span>
     </a>`,
