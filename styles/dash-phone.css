@@ -11,9 +11,11 @@
 
 /* A critically damped spring (no bounce, response 0.45s), sampled for linear(); older browsers
    get the nearest curve. */
-.dash { --spring: cubic-bezier(0.22, 1, 0.36, 1); }
+.dash, .asheet { --spring: cubic-bezier(0.22, 1, 0.36, 1); }
+/* Warm light rising from a card's foot, so its top stays white */
+.dash { --glow-foot: radial-gradient(70% 90% at 50% 130%, rgb(237 156 0 / 0.12), rgb(237 156 0 / 0) 70%), radial-gradient(44% 70% at 18% 120%, rgb(177 6 15 / 0.07), rgb(177 6 15 / 0) 70%); }
 @supports (animation-timing-function: linear(0, 1)) {
-  .dash { --spring: linear(0, 0.032 3%, 0.108 6.1%, 0.205 9.1%, 0.307 12.1%, 0.407 15.2%, 0.542 19.7%, 0.654 24.2%, 0.768 30.3%, 0.848 36.4%, 0.902 42.4%, 0.944 50%, 0.969 57.6%, 0.985 66.7%, 0.993 75.8%, 0.997 87.9%, 1); }
+  .dash, .asheet { --spring: linear(0, 0.032 3%, 0.108 6.1%, 0.205 9.1%, 0.307 12.1%, 0.407 15.2%, 0.542 19.7%, 0.654 24.2%, 0.768 30.3%, 0.848 36.4%, 0.902 42.4%, 0.944 50%, 0.969 57.6%, 0.985 66.7%, 0.993 75.8%, 0.997 87.9%, 1); }
 }
 
 /* ---------- The app's icon, in our own container (every look uses it) ----------
@@ -41,42 +43,6 @@
 .store b { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; }
 @media (hover: hover) { .store:hover { background: var(--surface-tile); } }
 .store:active { transform: scale(0.97); }
-
-/* ---------- The app, drawn small: its Home on a phone, upright, cut off by the card's foot ---------- */
-.pmock {
-  position: absolute; right: 20px; top: 24px; width: 152px; height: 308px; padding: 6px; border-radius: 32px;
-  scale: 0.82; transform-origin: top right; text-align: left;
-  background: #1c1c1c;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), 0 20px 40px -20px rgb(0 0 0 / 0.35);
-  animation: pmock-peek 700ms var(--ease-out) 160ms backwards;
-}
-@keyframes pmock-peek { from { opacity: 0; translate: 0 24px; } }
-.pmock__screen { position: relative; height: 100%; padding: 30px 10px 10px; border-radius: 26px; background: var(--white); color: var(--fg-primary); overflow: hidden; }
-.pmock__island { position: absolute; top: 8px; left: 50%; width: 46px; height: 14px; margin-left: -23px; border-radius: 999px; background: #121212; }
-.pmock__hey { margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: -0.02em; }
-.pmock__hey b { font-weight: 500; color: var(--red-500); }
-/* The live app's stage card colours (MobileStageCard.js), drawn small */
-.pmock__stage {
-  display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 8px; padding: 10px;
-  border-radius: 10px; color: var(--white);
-  background: linear-gradient(149deg, #260000 7%, #270101 26%, #990000 68%, #ffd2d2 108%);
-}
-.pmock__stage > span { display: grid; }
-.pmock__stage small { font-size: 8px; line-height: 10px; opacity: 0.8; }
-.pmock__stage b { font-size: 10px; line-height: 14px; font-weight: 500; }
-.pmock__ring { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 3px solid rgb(255 255 255 / 0.22); border-top-color: var(--white); rotate: 20deg; }
-.pmock__label { margin: 10px 0 6px; font-size: 8px; line-height: 10px; color: var(--grey-600); }
-.pmock__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.pmock__grid > span { display: grid; place-items: center; height: 40px; border-radius: 8px; box-shadow: inset 0 0 0 1px #ececec, 1px 1px 6px rgb(0 0 0 / 0.05); }
-.pmock__grid img { width: 22px; height: 22px; }
-.pmock__more { grid-auto-flow: column; gap: 3px; }
-.pmock__more i { width: 4px; height: 4px; border-radius: 50%; background: var(--grey-300); }
-.pmock__call { display: flex; align-items: center; gap: 6px; margin-top: 8px; padding: 8px; border-radius: 8px; box-shadow: inset 0 0 0 1px #ececec; }
-.pmock__av { display: grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 5px; background: var(--red-50); color: var(--red-500); }
-.pmock__av svg { width: 10px; height: 10px; }
-.pmock__lines { flex: 1; display: grid; gap: 3px; }
-.pmock__lines i { display: block; height: 4px; width: 80%; border-radius: 2px; background: var(--grey-200); }
-.pmock__lines i + i { width: 50%; background: var(--grey-100); }
 
 /* ---------- Hero (our pick): a free profile audit ----------
    The poster's form (finqube): one beam of light through the app. The questions sit on the left,
@@ -207,7 +173,7 @@
   -webkit-mask-image: linear-gradient(#000 76%, transparent 100%); mask-image: linear-gradient(#000 76%, transparent 100%);   /* two alerts clear, the third fading */
   animation: halert-rise 900ms var(--ease-out) 160ms backwards;
 }
-.halert__screen { position: relative; height: 100%; overflow: hidden; border-radius: 38px 38px 0 0; background: linear-gradient(var(--red-25), var(--yellow-50)); }
+.halert__screen { position: relative; height: 100%; overflow: hidden; border-radius: 38px 38px 0 0; background: linear-gradient(var(--white) 10%, var(--red-25) 50%, var(--yellow-50)); }
 /* The wallpaper: two soft curves of light sweeping across the screen, red into amber, drifting slowly.
    Each is the edge of a big circle, so it bends; the clock sits on the pale space between them. */
 .halert__wall {
@@ -275,7 +241,7 @@
 .slots__sub, .audb__sub { max-width: 300px; margin: 8px auto 0; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: balance; animation: ds-fade 400ms ease-out 80ms backwards; }
 .slots__card, .audb__card {
   position: relative; margin-top: 24px; padding: 16px; text-align: left;
-  border-radius: calc(16px * var(--corner-scale)); background: var(--glow-warm), var(--white); box-shadow: var(--shadow-card);
+  border-radius: calc(16px * var(--corner-scale)); background: var(--glow-foot), var(--white); box-shadow: var(--shadow-card);
   animation: ds-fade 400ms ease-out 140ms backwards, ask-rise 700ms var(--spring) 140ms backwards;
 }
 @keyframes ask-rise { from { transform: translateY(16px); } }
@@ -321,12 +287,6 @@
   min-height: 44px; padding: 0 8px; border: 0; background: none; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500;
   color: var(--fg-primary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
 }
-.slots__done { display: grid; justify-items: center; gap: 4px; min-height: 160px; align-content: center; text-align: center; animation: ds-fade 300ms ease-out backwards; }
-.slots__tick { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 8px; border-radius: 50%; color: var(--white); background: var(--success-500); animation: slots-pop 520ms var(--spring) backwards; }
-.slots__tick svg { width: 24px; height: 24px; stroke-width: 2; }
-.slots__done-title { margin: 0; font-size: 18px; line-height: 28px; font-weight: 500; letter-spacing: -0.02em; }
-.slots__done-text { margin: 0; font-size: 14px; line-height: 20px; color: var(--fg-secondary); }
-@keyframes slots-pop { from { opacity: 0; transform: scale(0.8); } }
 .slots__foot { margin-top: 12px; animation: ds-fade 400ms ease-out 240ms backwards; }
 
 /* ---------- Audit: what the free audit covers, its scores frosted until the call ----------
@@ -402,12 +362,12 @@
 .mq__text b { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; }
 .mq__text span { font-size: 12px; line-height: 18px; color: var(--fg-secondary); }
 .mq__card .sk--photo { width: 44px; height: 44px; border-radius: calc(12px * var(--corner-scale)); }
-@supports (corner-shape: superellipse(2)) { .mq__card, .mq__photo, .mq__badge, .slots__card, .audb__card, .slots__time, .slots__seg, .slots__thumb, .slots__pick, .audb__tile, .asheet__panel, .anote { corner-shape: superellipse(1.8); } }
+@supports (corner-shape: superellipse(2)) { .mq__card, .mq__photo, .mq__badge, .slots__card, .audb__card, .slots__time, .slots__seg, .slots__thumb, .slots__pick, .audb__tile, .asheet__panel, .anote,
+  .msg__note, .pen__paper, .pen__av, .rad__card, .rad__av, .rad__tag, .rad__call, .rad__tile, .spk__card, .spk__box, .spk__send, .bk__icon, .pop__tile, .pop__photo, .asheet__x { corner-shape: superellipse(1.8); } }
 
-/* ---------- The app, offered once a visit, apart from the page ----------
-   Phones: a sheet over the lower part of the screen, rising on the iOS sheet's curve. It follows a
-   finger down and closes past a third, or on a flick. The app on a phone at its top, cut by a soft
-   foot; the stores are its one dark button. */
+/* ---------- Sheets, apart from the page: the booking, the free call and the app ----------
+   Phones: over the lower part of the screen, rising on the iOS sheet's curve. It follows a finger
+   down and closes past a third, or on a flick. */
 .asheet { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; overflow: hidden; }
 .asheet::backdrop { background: rgb(33 33 33 / 0.32); animation: ds-fade 400ms ease-out; }
 .asheet.is-closing::backdrop { animation: asheet-out 300ms ease forwards; }
@@ -420,23 +380,6 @@
 }
 @keyframes asheet-up { from { transform: translateY(100%); } }
 .asheet__grab { width: 36px; height: 4px; border-radius: 2px; background: var(--grey-300); }
-.asheet__art {
-  position: relative; width: calc(100% + 48px); height: 176px; margin: 8px -24px 0; overflow: hidden;
-  background: radial-gradient(220px 150px at 50% 100%, rgb(237 156 0 / 0.24), rgb(237 156 0 / 0) 70%), radial-gradient(180px 140px at 36% 86%, rgb(177 6 15 / 0.12), rgb(177 6 15 / 0) 70%);
-  -webkit-mask-image: linear-gradient(#000 64%, transparent); mask-image: linear-gradient(#000 64%, transparent);
-}
-.asheet .pmock { left: 50%; right: auto; top: 24px; margin-left: -76px; transform-origin: top center; animation: pmock-peek 760ms var(--ease-out) 220ms backwards; }
-.asheet__title { margin: 12px 0 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; }
-.asheet__line { max-width: 280px; margin: 8px 0 0; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: balance; }
-.asheet__stores { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 8px; width: 100%; margin-top: 24px; }
-.asheet .store { height: 48px; color: var(--white); background: var(--fg-primary); box-shadow: none; }
-.asheet .store b { font-size: 16px; line-height: 24px; }
-@media (hover: hover) { .asheet .store:hover { background: var(--black); } }
-.asheet__later {
-  min-height: 44px; margin-top: 8px; padding: 0 16px; border: 0; background: none; font: inherit; font-size: 16px; line-height: 24px;
-  color: var(--fg-secondary); cursor: pointer; -webkit-tap-highlight-color: transparent;
-}
-
 /* Computers: a small notice in the top right, under the header. It slides in from the right and
    leaves the same way, on its own after a while, unless the pointer rests on it. */
 .anote {
@@ -463,20 +406,359 @@
 @media (hover: hover) { .anote__x:hover { background: var(--surface-tile); color: var(--fg-primary); } }
 @media (prefers-reduced-transparency: reduce) { .anote { background: var(--white); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 
+/* ---------- Four illustrated looks: the picture, then the words, then the free call ----------
+   One drawing on a warm wash. The wash rises from below the drawing and fades out on every side,
+   so the top of the look (under the white header) is white. Ink and white carry the drawing; red
+   and amber mark only the one thing that matters. Each plays once as it opens, then keeps a
+   little life of its own; only opacity and transforms move. */
+.ill { position: relative; margin: 0; text-align: center; }
+.ill__art { position: relative; isolation: isolate; display: block; height: 256px; margin: 0 -16px; overflow-x: clip; }
+.ill__art::before {
+  content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(44% 40% at 50% 60%, rgb(237 156 0 / 0.18), rgb(237 156 0 / 0)),
+    radial-gradient(28% 30% at 36% 68%, rgb(177 6 15 / 0.08), rgb(177 6 15 / 0));
+  animation: ds-fade 900ms ease-out backwards;
+}
+@media (max-width: 389px) { .ill__art > * { zoom: 0.92; } }
+@media (max-width: 349px) { .ill__art > * { zoom: 0.84; } }
+.ill__pill {
+  display: inline-flex; align-items: center; height: 28px; margin-top: 8px; padding: 0 12px; border-radius: 999px;
+  font-size: 12px; line-height: 18px; font-weight: 500; color: var(--fg-primary); box-shadow: inset 0 0 0 1px var(--fg-primary);
+  animation: ds-fade 400ms ease-out 120ms backwards;
+}
+.ill__title { margin: 12px 0 0; font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; animation: ds-fade 400ms ease-out 160ms backwards, ds-rise 500ms var(--ease-out) 160ms backwards; }
+.ill--msg .ill__title { margin-top: 4px; }
+.ill__sub { max-width: 300px; margin: 8px auto 0; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: balance; animation: ds-fade 400ms ease-out 220ms backwards; }
+.ill__cta { margin-top: 24px; animation: ds-fade 400ms ease-out 280ms backwards; }
+.rad__star svg, .spk__wand svg { fill: currentColor; }
+
+/* ---------- Messages (Apple's alert screen) ----------
+   A pale phone stands behind, soft at its foot, on a warm glow; messages arrive over it one at a
+   time (scripts: wireMsgs), the newest on top, the oldest fading out below; students like you
+   float underneath. The messages are wider than the phone, as on the reference. */
+.msg { position: relative; isolation: isolate; display: block; height: 352px; margin: 0 -16px; overflow: hidden; }
+.msg__glow {
+  position: absolute; z-index: -1; left: 50%; top: 80px; width: 400px; height: 264px; margin-left: -200px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgb(237 156 0 / 0.24), rgb(177 6 15 / 0.08) 64%, rgb(177 6 15 / 0));
+  animation: ds-fade 1000ms ease-out backwards, msg-breathe 6s ease-in-out 1s infinite alternate;
+}
+@keyframes msg-breathe { to { opacity: 0.7; transform: scale(1.06); } }
+.msg__phone {
+  position: absolute; left: 50%; top: 16px; width: 216px; height: 360px; margin-left: -108px; padding: 6px; border-radius: 44px;
+  background: linear-gradient(160deg, var(--grey-100), var(--white) 44%, var(--grey-50));
+  box-shadow: inset 0 0 0 1px rgb(33 33 33 / 0.08), 0 24px 48px -24px rgb(177 6 15 / 0.22);
+  -webkit-mask-image: linear-gradient(#000 48%, transparent 84%); mask-image: linear-gradient(#000 48%, transparent 84%);
+  animation: ds-fade 700ms ease-out 80ms backwards, msg-rise 900ms var(--spring) 80ms backwards;
+}
+@keyframes msg-rise { from { transform: translateY(24px); } }
+.msg__screen { position: relative; display: block; height: 100%; overflow: hidden; border-radius: 38px; background: linear-gradient(var(--white) 8%, var(--red-25) 46%, var(--yellow-50)); box-shadow: inset 0 0 0 1px rgb(33 33 33 / 0.04); }
+.msg__island { position: absolute; left: 50%; top: 10px; width: 72px; height: 22px; margin-left: -36px; border-radius: 11px; background: var(--fg-primary); }
+.msg__date { position: absolute; left: 0; right: 0; top: 44px; font-size: 12px; line-height: 18px; font-weight: 500; color: rgb(33 33 33 / 0.36); }
+.msg__clock { position: absolute; left: 0; right: 0; top: 60px; font-size: 56px; line-height: 64px; font-weight: 600; letter-spacing: -0.02em; color: rgb(33 33 33 / 0.12); }
+.msg__stack { position: absolute; left: 50%; top: 116px; width: min(344px, calc(100% - 32px)); height: 140px; transform: translateX(-50%); }
+.msg__note {
+  position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 12px; padding: 12px 14px 12px 12px; text-align: left;
+  border-radius: calc(16px * var(--corner-scale)); background: var(--white);
+  box-shadow: 0 0 0 1px rgb(33 33 33 / 0.04), 0 12px 28px -12px rgb(33 33 33 / 0.2);
+  opacity: 0; transform: translateY(-24px) scale(0.94);
+  transition: transform 760ms var(--spring), opacity 380ms ease;
+}
+.msg__note[data-pos="0"] { z-index: 2; opacity: 1; transform: none; }
+.msg__note[data-pos="1"] { z-index: 1; opacity: 1; transform: translateY(76px); }
+.msg__note[data-pos="2"] { opacity: 0; transform: translateY(148px) scale(0.94); }
+.msg__av--p {
+  position: relative; display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%;
+  font-size: 16px; line-height: 24px; font-weight: 600; color: var(--red-500); background: linear-gradient(var(--yellow-50), var(--red-50));
+}
+.msg__badge { position: absolute; right: -4px; bottom: -4px; box-shadow: 0 0 0 2px var(--white); }
+.msg__text { flex: 1; display: grid; min-width: 0; }
+.msg__text b { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; }
+.msg__text span { font-size: 14px; line-height: 20px; color: var(--fg-secondary); white-space: nowrap; }
+.msg__note small { align-self: flex-start; flex: none; font-size: 12px; line-height: 18px; color: var(--fg-faint); }
+.msg__faces { position: absolute; left: 0; right: 0; bottom: 0; height: 84px; }
+.msg__face {
+  position: absolute; left: 50%; bottom: var(--b); width: var(--s); height: var(--s); margin-left: var(--x); padding: 3px; border-radius: 50%;
+  background: var(--white); box-shadow: 0 0 0 1px rgb(33 33 33 / 0.05), 0 10px 20px -10px rgb(177 6 15 / 0.4);
+  animation: hero2-pop 640ms var(--spring) var(--d) backwards, msg-bob var(--t) ease-in-out var(--d) infinite alternate;
+}
+.msg__face img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.msg__face--0 { --s: 64px; --x: -32px; --b: 10px; --d: 700ms; --t: 5s; }
+.msg__face--1 { --s: 44px; --x: -124px; --b: 22px; --d: 800ms; --t: 6s; }
+.msg__face--2 { --s: 48px; --x: 72px; --b: 20px; --d: 860ms; --t: 5.5s; }
+.msg__face--3 { --s: 36px; --x: -172px; --b: 4px; --d: 920ms; --t: 6.5s; }
+.msg__face--4 { --s: 40px; --x: 134px; --b: 0px; --d: 980ms; --t: 7s; }
+@keyframes msg-bob { to { translate: 0 -6px; } }
+
+/* ---------- Pen (editorial covers): an expert's pen marking your profile ----------
+   A sheet of paper, turned a little, another behind it; both fade out at their foot. The pen
+   writes along two lines, marking each (amber, then red), tags the second "Fix first", rests,
+   and starts again. 8 seconds a round; the pen and its marks share the clock. */
+.pen__paper {
+  position: absolute; left: 50%; top: 20px; width: 216px; height: 232px; margin-left: -108px;
+  border-radius: calc(16px * var(--corner-scale)); background: var(--white);
+  box-shadow: 0 0 0 1px rgb(33 33 33 / 0.05), 0 24px 40px -24px rgb(177 6 15 / 0.3);
+  -webkit-mask-image: linear-gradient(#000 66%, transparent); mask-image: linear-gradient(#000 66%, transparent);
+}
+.pen__paper--back { rotate: 6deg; translate: 20px 4px; opacity: 0.7; animation: ds-fade 700ms ease-out 60ms backwards; }
+.pen__sheet { position: absolute; left: 50%; top: 20px; width: 216px; height: 232px; margin-left: -108px; rotate: -4deg; animation: ds-fade 500ms ease-out 120ms backwards, pen-in 900ms var(--spring) 120ms backwards; }
+.pen__sheet .pen__paper { top: 0; left: 0; margin: 0; }
+@keyframes pen-in { from { translate: 0 20px; } }
+.pen__head { position: absolute; left: 20px; top: 20px; display: flex; align-items: center; gap: 10px; }
+.pen__av { display: grid; place-items: center; width: 32px; height: 32px; border-radius: calc(8px * var(--corner-scale)); font-style: normal; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--fg-primary); background: var(--grey-100); }
+.pen__hl { display: grid; gap: 6px; }
+.pen__hl i { display: block; width: 84px; height: 8px; border-radius: 4px; background: var(--grey-200); }
+.pen__hl i + i { width: 56px; background: var(--grey-100); }
+.pen__line { position: absolute; left: 20px; top: var(--y); width: calc(176px * var(--f, 1)); height: 8px; border-radius: 4px; background: var(--grey-100); }
+.pen__mark { position: absolute; left: -4px; right: -4px; top: -4px; bottom: -4px; border-radius: 6px; transform-origin: left center; animation: pen-mark-a 8s linear 900ms infinite backwards; }
+.pen__mark--a { background: rgb(237 156 0 / 0.36); }
+.pen__mark--b { background: rgb(177 6 15 / 0.16); animation-name: pen-mark-b; }
+.pen__tag {
+  position: absolute; left: 140px; top: 132px; padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+  font-size: 12px; line-height: 18px; font-weight: 500; color: var(--red-500); background: var(--white);
+  box-shadow: 0 0 0 1px rgb(177 6 15 / 0.16), 0 8px 16px -8px rgb(177 6 15 / 0.4);
+  animation: pen-tag 8s var(--ease-out) 900ms infinite backwards;
+}
+/* The pen: its nib (red into amber) at the point it writes, its body up and to the right */
+.pen__pen { position: absolute; left: 0; top: 0; width: 0; height: 0; animation: pen-move 8s ease-in-out 900ms infinite backwards; }
+.pen__pen svg { position: absolute; left: 0; top: -12px; width: 132px; height: 24px; transform-origin: 0 12px; rotate: -38deg; filter: drop-shadow(0 12px 10px rgb(33 33 33 / 0.22)); }
+@keyframes pen-move {
+  0% { opacity: 0; transform: translate(232px, 40px); }
+  6% { opacity: 1; transform: translate(20px, 96px); animation-timing-function: linear; }
+  24% { transform: translate(175px, 96px); }
+  30% { transform: translate(20px, 118px); animation-timing-function: linear; }
+  48% { transform: translate(185px, 118px); }
+  54%, 82% { opacity: 1; transform: translate(196px, 92px); }
+  90%, 100% { opacity: 0; transform: translate(232px, 40px); }
+}
+@keyframes pen-mark-a { 0%, 6% { transform: scaleX(0); } 24%, 84% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; transform: none; } }
+@keyframes pen-mark-b { 0%, 30% { transform: scaleX(0); } 48%, 84% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; transform: none; } }
+@keyframes pen-tag { 0%, 49% { opacity: 0; transform: translateY(6px) scale(0.9); } 54%, 84% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; transform: none; } }
+
+/* ---------- Radar (a profile card): your profile's shape under a slow sweep ----------
+   The shape grows from the middle as the card opens, then breathes; a sweep of amber turns under
+   it. The free call waits beside the card, and a pointer taps it every few seconds. No numbers
+   or labels: only a picture. */
+.rad__card {
+  position: absolute; left: 50%; top: 28px; display: grid; grid-template-columns: 76px 128px; gap: 20px; align-items: center; width: 272px; margin-left: -150px; padding: 20px 16px 16px;
+  border-radius: calc(16px * var(--corner-scale)); background: var(--white);
+  box-shadow: 0 0 0 1px rgb(33 33 33 / 0.05), 0 24px 40px -24px rgb(177 6 15 / 0.3);
+  animation: ds-fade 500ms ease-out 80ms backwards, pen-in 900ms var(--spring) 80ms backwards;
+}
+.rad__tag { position: absolute; left: 16px; top: -12px; height: 24px; padding: 3px 10px; border-radius: calc(6px * var(--corner-scale)); font-size: 12px; line-height: 18px; font-weight: 500; color: var(--white); background: var(--red-500); }
+.rad__who { display: grid; justify-items: start; gap: 4px; text-align: left; }
+.rad__av { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 4px; border-radius: calc(12px * var(--corner-scale)); font-style: normal; font-size: 20px; line-height: 28px; font-weight: 600; color: var(--red-500); background: linear-gradient(var(--yellow-50), var(--red-50)); }
+.rad__who b { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; }
+.rad__lines { display: grid; gap: 6px; width: 100%; }
+.rad__lines i { display: block; height: 6px; border-radius: 3px; background: var(--grey-200); }
+.rad__lines i + i { width: 64%; background: var(--grey-100); }
+.rad__chart { position: relative; display: block; width: 128px; height: 128px; }
+/* The sweep turns inside the outer ring's hexagon, cut by a still frame */
+.rad__clip { position: absolute; inset: 8px; clip-path: polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%); }
+.rad__sweep {
+  position: absolute; inset: -20%; pointer-events: none;
+  background: conic-gradient(rgb(237 156 0 / 0) 0 72%, rgb(237 156 0 / 0.24));
+  animation: ds-fade 600ms ease-out 900ms backwards, rad-turn 4s linear infinite;
+}
+@keyframes rad-turn { to { transform: rotate(1turn); } }
+.rad__svg { position: relative; display: block; width: 128px; height: 128px; overflow: visible; }
+.rad__shape { transform-box: view-box; transform-origin: 0 0; animation: rad-grow 1100ms var(--spring) 500ms backwards, rad-breathe 5s ease-in-out 1.6s infinite alternate; }
+@keyframes rad-grow { from { opacity: 0; transform: scale(0.2); } }
+@keyframes rad-breathe { to { transform: scale(1.05); } }
+.rad__call {
+  position: absolute; left: 50%; top: 172px; display: flex; align-items: center; gap: 10px; width: 176px; margin-left: -8px; padding: 10px 12px 10px 10px; text-align: left;
+  border-radius: calc(12px * var(--corner-scale)); background: var(--white);
+  box-shadow: 0 0 0 1px rgb(33 33 33 / 0.05), 0 16px 32px -12px rgb(33 33 33 / 0.24);
+  animation: ds-fade 500ms ease-out 700ms backwards, rad-press 6s ease-in-out 1.6s infinite;
+}
+.rad__call::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 2px rgb(177 6 15 / 0.3); opacity: 0; pointer-events: none; animation: rad-ring 6s ease-out 1.6s infinite; }
+.rad__call > span { display: grid; }
+.rad__call b { font-size: 12px; line-height: 18px; font-weight: 500; white-space: nowrap; }
+.rad__call small { font-size: 12px; line-height: 18px; color: var(--fg-secondary); white-space: nowrap; }
+.rad__tile { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: calc(8px * var(--corner-scale)); color: var(--red-500); background: var(--red-50); }
+.rad__tile svg { width: 18px; height: 18px; }
+.rad__cursor { position: absolute; left: calc(50% + 116px); top: 196px; width: 24px; height: 24px; pointer-events: none; animation: rad-cursor 6s ease-in-out 1.6s infinite backwards; }
+.rad__cursor svg { display: block; width: 24px; height: 24px; filter: drop-shadow(0 4px 6px rgb(33 33 33 / 0.25)); }
+@keyframes rad-cursor {
+  0% { opacity: 0; transform: translate(56px, 48px); }
+  12% { opacity: 1; }
+  40% { transform: none; }
+  46% { transform: scale(0.84); }
+  52% { opacity: 1; transform: none; }
+  72%, 100% { opacity: 0; transform: translate(40px, 56px); }
+}
+@keyframes rad-press { 0%, 42% { transform: none; } 46% { transform: scale(0.97); } 52%, 100% { transform: none; } }
+@keyframes rad-ring { 0%, 44% { opacity: 0; transform: none; } 48% { opacity: 1; } 64%, 100% { opacity: 0; transform: scale(1.08, 1.3); } }
+.rad__star { position: absolute; left: calc(50% + var(--x)); top: var(--y); width: var(--s); height: var(--s); color: var(--yellow-500); animation: rad-twinkle 2.4s ease-in-out var(--d) infinite alternate backwards; }
+.rad__star svg { display: block; width: 100%; height: 100%; }
+.rad__star--0 { --x: 116px; --y: 12px; --s: 18px; --d: 1.0s; }
+.rad__star--1 { --x: 142px; --y: 40px; --s: 10px; --d: 1.6s; color: var(--red-500); }
+.rad__star--2 { --x: 96px; --y: 0px; --s: 10px; --d: 2.2s; }
+@keyframes rad-twinkle { from { opacity: 0.25; transform: scale(0.6) rotate(-20deg); } to { opacity: 1; transform: none; } }
+
+/* ---------- Spark (a composer): a question typed and sent, the answer drafted ----------
+   Words appear in the box one by one; it's sent; the answer's lines draw in under a large
+   four-pointed star, red into amber, that sways slowly and brightens as the answer starts. Then
+   it clears and starts again. 8 seconds a round. The star sits beside the card, not above it, so
+   the top stays white. */
+.spk__card {
+  position: absolute; left: 50%; top: 24px; display: grid; gap: 12px; width: 264px; margin-left: -156px; padding: 16px; text-align: left;
+  border-radius: calc(16px * var(--corner-scale)); background: var(--white);
+  box-shadow: 0 0 0 1px rgb(33 33 33 / 0.05), 0 24px 40px -24px rgb(177 6 15 / 0.3);
+  animation: ds-fade 500ms ease-out 80ms backwards, pen-in 900ms var(--spring) 80ms backwards;
+}
+.spk__top { display: flex; align-items: center; gap: 12px; color: var(--grey-600); }
+.spk__top svg { width: 18px; height: 18px; }
+.spk__top i { display: block; width: 96px; height: 10px; border-radius: 5px; background: var(--grey-100); }
+.spk__chips { display: flex; gap: 6px; }
+.spk__chips i { display: block; width: 32px; height: 12px; border-radius: 6px; background: var(--grey-100); }
+.spk__chips i + i { width: 64px; background: var(--red-50); }
+.spk__lines { display: grid; gap: 8px; padding-bottom: 4px; }
+.spk__lines i { display: block; width: var(--w); height: 10px; overflow: hidden; border-radius: 5px; background: var(--grey-100); }
+.spk__lines b { display: block; height: 100%; background: linear-gradient(90deg, var(--grey-300), var(--grey-200)); transform-origin: left center; animation: spk-line 8s var(--ease-out) calc(800ms + var(--i) * 400ms) infinite backwards; }
+.spk__box {
+  display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 6px 0 12px; border-top: 0;
+  border-radius: calc(12px * var(--corner-scale)); background: var(--grey-50); box-shadow: inset 0 0 0 1px var(--grey-100);
+}
+.spk__wand { display: flex; flex: none; width: 16px; height: 16px; color: var(--red-500); }
+.spk__wand svg { width: 16px; height: 16px; }
+.spk__q { flex: 1; min-width: 0; font-size: 12px; line-height: 18px; color: var(--fg-primary); white-space: nowrap; }
+.spk__q span { display: inline-block; animation: spk-word 8s ease-out calc(400ms + var(--i) * 260ms) infinite backwards; }
+.spk__send { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: calc(8px * var(--corner-scale)); color: var(--white); background: var(--fg-primary); animation: spk-send 8s ease-in-out 400ms infinite; }
+.spk__send svg { width: 16px; height: 16px; }
+.spk__glow { position: absolute; z-index: -1; left: calc(50% + 52px); top: 64px; width: 136px; height: 136px; border-radius: 50%; background: radial-gradient(closest-side, rgb(237 156 0 / 0.32), rgb(177 6 15 / 0.1) 60%, rgb(177 6 15 / 0)); animation: ds-fade 900ms ease-out 400ms backwards, msg-breathe 5s ease-in-out 1.4s infinite alternate; }
+.spk__star {
+  position: absolute; left: calc(50% + 76px); top: 88px; width: 88px; height: 88px;
+  background: linear-gradient(140deg, var(--red-500) 10%, var(--yellow-500) 90%);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0c.7 6.4 5.6 11.3 12 12-6.4.7-11.3 5.6-12 12-.7-6.4-5.6-11.3-12-12C6.4 11.3 11.3 6.4 12 0z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0c.7 6.4 5.6 11.3 12 12-6.4.7-11.3 5.6-12 12-.7-6.4-5.6-11.3-12-12C6.4 11.3 11.3 6.4 12 0z'/%3E%3C/svg%3E") center / contain no-repeat;
+  animation: hero2-pop 800ms var(--spring) 300ms backwards, spk-sway 7s ease-in-out 1.2s infinite alternate, spk-bright 8s ease-in-out 400ms infinite;
+}
+.spk__star svg { display: none; }
+@keyframes spk-sway { from { rotate: -8deg; } to { rotate: 8deg; } }
+@keyframes spk-bright { 0%, 34% { scale: 1; } 40% { scale: 1.12; } 50%, 100% { scale: 1; } }
+@keyframes spk-word { 0% { opacity: 0; transform: translateY(4px); } 3%, 36% { opacity: 1; transform: none; } 40%, 100% { opacity: 0; transform: none; } }
+@keyframes spk-send { 0%, 32% { transform: none; } 35% { transform: scale(0.86); } 39%, 100% { transform: none; } }
+@keyframes spk-line { 0%, 38% { opacity: 1; transform: scaleX(0); } 52%, 88% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; transform: none; } }
+
+/* ---------- Sheets: the booking, the free call and the app ----------
+   Phones: over the lower part of the screen (above). Computers: a card in the middle of the
+   screen, settling in from a little smaller, leaving quicker than it came. */
+.asheet__body { width: 100%; }
+.asheet__x { display: none; }
+@media (hover: hover) { .asheet__x:hover { color: var(--fg-primary); background: var(--surface-tile); } }
+@media (min-width: 601px) {
+  .asheet[open] { display: grid; place-items: center; padding: 24px; }
+  .asheet__panel {
+    position: relative; left: auto; right: auto; bottom: auto; width: 100%; max-width: 440px; max-height: calc(100vh - 48px); overflow-y: auto;
+    padding: 0 32px 32px; border-radius: calc(20px * var(--corner-scale)); touch-action: auto;
+    box-shadow: 0 0 0 1px rgb(33 33 33 / 0.06), 0 24px 64px -16px rgb(33 33 33 / 0.24);
+    animation: asheet-pop 420ms var(--spring);
+  }
+  .asheet__grab { display: none; }
+  .bk { padding-top: 16px; }
+  /* The way out, top right, on white or over the pop-up's picture */
+  .asheet__x {
+    position: absolute; z-index: 1; top: 12px; right: 12px; display: grid; place-items: center; width: 32px; height: 32px; border: 0;
+    border-radius: calc(8px * var(--corner-scale)); color: var(--grey-600); background: rgb(255 255 255 / 0.86); cursor: pointer;
+  }
+  .asheet__x svg { width: 16px; height: 16px; }
+  .asheet.is-closing .asheet__panel { animation: asheet-pop-out 180ms ease forwards; }
+}
+@keyframes asheet-pop { from { opacity: 0; transform: translateY(8px) scale(0.96); } }
+@keyframes asheet-pop-out { to { opacity: 0; transform: scale(0.98); } }
+.asheet__later {
+  min-height: 44px; margin-top: 8px; padding: 0 16px; border: 0; background: none; font: inherit; font-size: 16px; line-height: 24px;
+  color: var(--fg-secondary); cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.asheet__stores { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 8px; width: 100%; margin-top: 24px; }
+.asheet .store { height: 48px; color: var(--white); background: var(--fg-primary); box-shadow: none; }
+.asheet .store b { font-size: 16px; line-height: 24px; }
+@media (hover: hover) { .asheet .store:hover { background: var(--black); } }
+
+/* Booking: the free call's day and time, then the booked state with Add to calendar and Done */
+.bk__head, .bk__done { display: grid; justify-items: center; text-align: center; padding-top: 16px; }
+.bk__icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: calc(12px * var(--corner-scale)); color: var(--red-500); background: linear-gradient(var(--yellow-50), var(--red-50)); }
+.bk__icon svg { width: 24px; height: 24px; }
+.bk__title { margin: 16px 0 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; }
+.bk__sub { max-width: 320px; margin: 8px 0 0; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: balance; }
+.bk__pick { margin-top: 24px; }
+.bk__foot { margin-top: 16px; }
+.bk__done { padding-top: 24px; animation: ds-fade 300ms ease-out backwards; }
+.bk__tick { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; color: var(--white); background: var(--success-500); animation: slots-pop 560ms var(--spring) backwards; }
+.bk__tick svg { width: 28px; height: 28px; stroke-width: 2; }
+.bk__pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; margin-top: 24px; }
+.bk__pair .ds-btn__face { padding: 0 16px; }
+.bk__link {
+  min-height: 44px; margin-top: 8px; padding: 0 8px; border: 0; background: none; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500;
+  color: var(--fg-secondary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+@keyframes slots-pop { from { opacity: 0; transform: scale(0.8); } }
+
+/* The free call, as a pop-up. Phones: the messages over a phone (above), the words, the free call,
+   Not now. Computers: students like you drifting past in two tilted rows at the card's top, soft
+   on every side; the app's icon over their foot; a tag, two lines, Maybe later and the free call. */
+.pop { position: relative; display: grid; justify-items: center; text-align: center; }
+.pop--phone .msg { width: calc(100% + 48px); height: 340px; margin: 0 -24px; }
+.pop__title { margin: 16px 0 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+.pop--phone .pop__title { margin-top: 0; }
+.pop__accent { color: var(--red-500); }
+.pop__sub { max-width: 320px; margin: 8px 0 0; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: balance; }
+.pop__cta { margin-top: 24px; }
+.pop__art {
+  position: relative; display: block; width: calc(100% + 64px); height: 208px; margin: 0 -32px; overflow: hidden;
+  background: radial-gradient(60% 70% at 50% 60%, rgb(237 156 0 / 0.14), rgb(237 156 0 / 0));
+  -webkit-mask-image: linear-gradient(rgb(0 0 0 / 0.2), #000 24%, #000 56%, transparent 94%), linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(rgb(0 0 0 / 0.2), #000 24%, #000 56%, transparent 94%), linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-composite: intersect;
+}
+.pop__tilt { position: absolute; left: 50%; top: 44%; display: grid; gap: 12px; width: 760px; margin-left: -380px; transform: translateY(-50%) rotate(-8deg); }
+.pop__row { display: block; }
+.pop__run { display: flex; gap: 12px; width: max-content; animation: mq-run 48s linear infinite; }
+.pop__row--b .pop__run { animation-direction: reverse; animation-duration: 56s; translate: -80px 0; }
+.pop__tile {
+  display: flex; align-items: center; gap: 10px; height: 64px; padding: 8px 14px 8px 8px; white-space: nowrap; text-align: left;
+  border-radius: calc(16px * var(--corner-scale)); background: var(--white); box-shadow: var(--shadow-card);
+}
+.pop__tile--logo { justify-content: center; width: 128px; padding: 0 16px; }
+.pop__tile--logo img { max-width: 96px; max-height: 32px; object-fit: contain; }
+.pop__photo { width: 48px; height: 48px; border-radius: calc(12px * var(--corner-scale)); object-fit: cover; }
+.pop__who { display: grid; }
+.pop__who b { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; }
+.pop__who small { font-size: 12px; line-height: 18px; color: var(--fg-secondary); }
+.pop__icon { margin-top: -28px; box-shadow: 0 0 0 4px var(--white), 0 16px 32px -12px rgb(177 6 15 / 0.45); animation: hero2-pop 600ms var(--spring) 200ms backwards; }
+.pop .ill__pill { margin-top: 16px; }
+.pop__ctas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; margin-top: 24px; }
+.pop__ctas .ds-btn__face { padding: 0 16px; }
+
+/* Slots on Home: today's free times; each opens the booking sheet with it picked */
+.slots__label { margin: 0 0 8px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--fg-secondary); }
+
 /* ---------- The profile card on a phone: the computer's, its glow drawn at a computer's width ----------
    Squeezed into a narrow card the glow would thicken; at about the computer's width it stays as
    faint as it is there. */
 body.is-phone .banner { background-position: 32% bottom; background-size: 640px 100%; scroll-margin-top: 96px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .pmock { animation: ds-fade 200ms ease backwards; }
+  /* The illustrated looks arrive with a fade and show their last frame: the marks made, the shape
+     drawn, the answer written; nothing loops */
+  .ill__art::before, .ill__pill, .ill__title, .ill__sub, .ill__cta, .msg__glow, .msg__phone, .msg__face, .pen__paper--back, .pen__sheet,
+  .rad__card, .rad__call, .rad__sweep, .spk__card, .spk__glow, .spk__star, .pop__icon { animation: ds-fade 200ms ease backwards; }
+  .msg__note { transition: opacity 200ms ease; }
+  .msg__note[data-pos="1"] { transform: translateY(76px); }
+  .pen__mark, .pen__tag, .spk__lines b, .spk__q span { animation: none; }
+  .pen__pen { animation: none; transform: translate(196px, 92px); }
+  .rad__shape, .rad__star, .spk__send { animation: none; }
+  .rad__sweep { opacity: 0; }
+  .rad__cursor, .rad__call::after { display: none; }
+  .pop__run { animation: none; }
+  .asheet__panel, .asheet.is-closing .asheet__panel { animation: ds-fade 200ms ease; }
   /* Nothing drifts, floats, turns or loops: the looks arrive with a fade and stay still */
   .hero2__float, .halert__wall, .slots__now { animation: none; }
   .hero2__icon::after, .audb__frost::after { animation: none; opacity: 0; }
   .audb__bar b { animation: none; }
   .hero2__title, .hero2__sub, .hero2__sel, .hero2__h, .hero2__beam, .hero2__line, .hero2__aurora, .hero2__halo, .hero2__icon, .hero2__bit, .hero2__cta,
   .halert__title, .halert__line, .halert__phone, .halert__cta,
-  .slots__title, .slots__sub, .slots__card, .slots__foot, .slots__tick, .audb__title, .audb__sub, .audb__card, .audb__frost, .audb__lock, .audb__cta, .mq { animation: ds-fade 200ms ease backwards; }
+  .slots__title, .slots__sub, .slots__card, .slots__foot, .bk__tick, .audb__title, .audb__sub, .audb__card, .audb__frost, .audb__lock, .audb__cta, .mq { animation: ds-fade 200ms ease backwards; }
   .halert__note { animation: none; transform: translateY(calc((2 - var(--i)) * 64px)); opacity: calc(0.4 + var(--i) * 0.3); }   /* the newest on top */
   .slots__thumb, .slots__pick, .slots__time { transition: none; }
   /* The strip stands still and scrolls by hand, a card at a time */
@@ -485,6 +767,5 @@ body.is-phone .banner { background-position: 32% bottom; background-size: 640px 
   .mq__view::-webkit-scrollbar { display: none; }
   .mq__group[aria-hidden] { display: none; }
   .mq__card { scroll-snap-align: start; }
-  .asheet__panel { animation: ds-fade 200ms ease; }
   .anote, .anote.is-on { transform: none; transition: opacity 200ms ease; }
 }

@@ -16,6 +16,7 @@ const PROGRESS_KEY = "ambitio-proto-progress";
 const PHONEBG_KEY = "ambitio-proto-phonebg";
 const TOP_KEY = "ambitio-proto-top";
 const APP_KEY = "ambitio-proto-app";
+const POP_KEY = "ambitio-proto-pop";
 const FLOW_KEY = "ambitio-flow";
 
 // [id, name, what it does]
@@ -41,16 +42,24 @@ const PHONEBGS = [
 // the profile card (phones only; open Phone screens to see them side by side).
 const TOPS = [
   ["hero", "Hero", "Our pick. A free profile audit on a beam of light: questions go into the app, answers come out."],
-  ["slots", "Slots", "Pick a time now, today or tomorrow, as the live call-back does. The button follows the pick."],
+  ["slots", "Slots", "Today’s free times on Home. A time opens the booking sheet with it picked."],
   ["audit", "Audit", "A preview of the audit: its scores fill in, then frost over until the call."],
   ["alert", "Alerts", "The app’s alerts about the audit arrive on a phone’s lock screen."],
+  ["messages", "Messages", "Messages about the call arrive over a pale phone; students like you float underneath."],
+  ["pen", "Pen", "Your profile on paper; an expert’s pen marks what to fix first."],
+  ["radar", "Radar", "Your profile’s shape, drawn under a slow sweep; a pointer taps the free call."],
+  ["spark", "Spark", "A question is typed and sent; the answer is drafted under a red and amber star."],
 ];
-// The app is never part of the page: it's offered once a visit, apart from it. Phones get a sheet,
-// computers a small notice in the top right.
+// A pop-up once a visit, apart from the page: the free call (the page's goal) or the app.
+const POPS = [
+  ["call", "Free call", "Phones: messages over a phone, then Book a free call. Computers: a card in the middle of the screen."],
+  ["app", "App", "Phones: the app’s messages over a phone, then the store. Computers: a small notice in the top right."],
+];
+// When the pop-up shows.
 const APPS = [
-  ["landing", "On landing", "Shows a moment after Home opens. Phones: a sheet; computers: a notice that leaves on its own."],
-  ["scroll", "After a scroll", "Waits until the student has scrolled past the ask, so the call is seen first. Gentler; worth testing."],
-  ["off", "Off", "No app prompt."],
+  ["landing", "On landing", "Shows a moment after Home opens."],
+  ["scroll", "After a scroll", "Waits until the student has scrolled past the ask. Gentler; worth testing."],
+  ["off", "Off", "No pop-up."],
 ];
 const ANSWERS = [
   ["list", "List", "Every answer a full-width row, one under another, ticked when chosen."],
@@ -107,12 +116,12 @@ const DASH_TRIES = [
   ["Ask AI, sending", "pick a question, then send"],
   ["Ask AI, offline", "turn off the internet, then send"],
   ["Locked stage", "a stage in the journey with a badge"],
-  ["Phone top", "Mobile, then Phone top: Hero, Slots, Audit or Alerts"],
-  ["Booking a time", "Slots: pick a day and a time, then Book; Change the time goes back"],
-  ["No times today", "Slots, then Dashboard data: Empty"],
-  ["Times fail", "Slots, then Dashboard data: Error, then Try again"],
+  ["Phone top", "Mobile, then Phone top: eight looks, from Hero to Spark"],
+  ["Booking", "any Book button opens the sheet: pick a day and a time, Book, then Done or Change the time; on a phone, swipe it down"],
+  ["No times today", "Dashboard data: Empty, then Book (or Slots on Home)"],
+  ["Times fail", "Dashboard data: Error, then Book, then Try again"],
   ["Students strip", "hover, or touch and hold, to stop it; Loading shows it still; Empty or Error hides it"],
-  ["App prompt", "pick On landing or After a scroll to see it again; on a phone, swipe the sheet down"],
+  ["Pop-up", "Free call or App; pick one (or On landing, After a scroll) to see it again"],
   ["Still hero", "turn on reduce motion: everything arrives with a fade and stays still"],
   ["Live and ours", "Side by side, by the Prototype button, then PC or Mobile"],
 ];
@@ -173,6 +182,7 @@ const state = {
   phonebg: pick(PHONEBGS, PHONEBG_KEY, "bg", "sides"),
   top: pick(TOPS, TOP_KEY, "top", "hero"),
   app: pick(APPS, APP_KEY, "app", "landing"),
+  pop: pick(POPS, POP_KEY, "pop", "call"),
 };
 if (flowPage) Object.assign(document.body.dataset, { layout: state.layout, buttons: state.buttons, answers: state.answers, invite: state.invite, split: state.split, progressMode: state.progress, phonebg: state.phonebg });
 const setLogos = (v) => document.body.classList.toggle("logos-map", !!panel && v === "map");
@@ -389,7 +399,8 @@ function build() {
         ${panel ? seg("logos", "University logos", LOGOS, state.logos, "pset__sec--map") : ""}
         ${onDash && !cmp ? seg("view", "Dashboard", VIEWS, live ? "live" : "ours") : ""}
         ${onDash && (!live || cmp) ? seg("top", "Phone top", TOPS, state.top) : ""}
-        ${onDash && (!live || cmp) ? seg("app", "App prompt", APPS, state.app) : ""}
+        ${onDash && (!live || cmp) ? seg("pop", "Pop-up", POPS, state.pop) : ""}
+        ${onDash && (!live || cmp) ? seg("app", "Pop-up shows", APPS, state.app) : ""}
         ${onDash && (!live || cmp) ? seg("data", "Dashboard data", DATA, DATA.some(([id]) => id === params.get("data")) ? params.get("data") : "ready") : ""}
         <section class="pset__sec">
           <h3 class="pset__label">Sample answers</h3>
@@ -471,7 +482,7 @@ function build() {
   document.addEventListener("pointerdown", (e) => { if (!root.contains(e.target)) open(false); });
 
   // Mark the chosen option and say what it does.
-  const LISTS = { device: DEVICES, zoom: ZOOMS, compare: COMPARES, layout: LAYOUTS, buttons: BUTTONS, answers: ANSWERS, invite: INVITES, map: MAPS, logos: LOGOS, view: VIEWS, data: DATA, split: SPLITS, progress: PROGRESSES, phonebg: PHONEBGS, top: TOPS, app: APPS };
+  const LISTS = { device: DEVICES, zoom: ZOOMS, compare: COMPARES, layout: LAYOUTS, buttons: BUTTONS, answers: ANSWERS, invite: INVITES, map: MAPS, logos: LOGOS, view: VIEWS, data: DATA, split: SPLITS, progress: PROGRESSES, phonebg: PHONEBGS, top: TOPS, app: APPS, pop: POPS };
   const choose = (key, b) => {
     root.querySelectorAll(`[data-${key}]`).forEach((x) => x.setAttribute("aria-checked", String(x === b)));
     const tip = root.querySelector(`[data-tip="${key}"]`);
@@ -515,6 +526,10 @@ function build() {
       choose("app", b); store(APP_KEY, d.app); setParam("app", d.app);
       open(false);
       emit("proto:app", d.app);
+    } else if (d.pop) {
+      choose("pop", b); store(POP_KEY, d.pop); setParam("pop", d.pop);
+      open(false);
+      emit("proto:pop", d.pop);
     } else if (d.answers) {
       choose("answers", b); store(ANSWERS_KEY, d.answers); document.body.dataset.answers = d.answers; setParam("answers", d.answers);
       emit("proto:answers");

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ambitio · Phone screens, side by side</title>
   <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/tokens.css?v=130">
+  <link rel="stylesheet" href="styles/tokens.css?v=131">
   <style>
     /* Every phone option, side by side, so the team can pick. Each phone is the real page in a
        390 by 844 frame (an iPhone 15), drawn at 72%. Press a phone to open it full size. */
@@ -76,9 +76,13 @@
     const ROWS = {
       top: [
         ["hero", "Hero", "A free profile audit on a beam of light: questions go into the app, answers come out.", true],
-        ["slots", "Slots", "Pick a time now, today or tomorrow. The button follows the pick."],
-        ["audit", "Audit", "A preview of the audit, its scores frosted until the call."],
-        ["alert", "Alerts", "The app’s alerts about the audit arrive on a lock screen."],
+        ["slots", "Slots", "Today’s free times. A time opens the booking sheet with it picked."],
+        ["audit", "Audit", "A preview of the audit: its scores fill in, then frost over until the call."],
+        ["alert", "Alerts", "The app’s alerts about the audit arrive on a phone’s lock screen."],
+        ["messages", "Messages", "Messages about the call arrive over a pale phone; students like you float underneath."],
+        ["pen", "Pen", "Your profile on paper; an expert’s pen marks what to fix first."],
+        ["radar", "Radar", "Your profile’s shape under a slow sweep; a pointer taps the free call."],
+        ["spark", "Spark", "A question is sent; the answer is drafted under a red and amber star."],
       ].map(([k, nm, d, pick]) => ({ href: `flow-dashboard.html?top=${k}`, nm, d, pick })),
       bg: [
         ["sides", "Side glow", "A soft curve of light down each edge, red on the left, yellow on the right.", true],
