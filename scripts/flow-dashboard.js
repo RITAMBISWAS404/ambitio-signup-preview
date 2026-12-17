@@ -12,8 +12,8 @@
 //   phone it is the same web page, laid out to fit (the live code's separate phone Home is not
 //   shown: the team compares the web pages).
 // Reads the answers saved by the flow; opened directly, it uses sample answers.
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=146";
-import { matchAdmits, logoSrc, markSrc, photoSrc, who } from "./admits.js?v=146";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=147";
+import { matchAdmits, logoSrc, markSrc, photoSrc, who } from "./admits.js?v=147";
 
 const KEY = "ambitio-flow";
 const SAMPLE = { name: "Aarav", degree: "Master’s", countries: ["us", "gb", "de"], field: "Computer Science", intake: "Fall 2027" };
@@ -155,7 +155,7 @@ const sectionHead = (ic, title, id, link) => `
 const quick = `
   <nav class="quick ds-enter" ${at()} aria-label="Quick actions">
     ${[["Explore", "explore", finder], ["Shortlist", "shortlist", "Manage Shortlist"], ["Applications", "applications", "Manage Applications"]]
-      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=146" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
+      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=147" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
   </nav>`;
 
 // The profile card, kept simple: a heading, one line under it, and one button at the bottom left.
@@ -338,7 +338,7 @@ let data = DATA.includes(params.get("data")) ? params.get("data") : "ready";
 const dataKeys = ["programs", isPhD ? "supervisors" : "stories"];
 // On a phone the strip of similar students under the ask already shows their stories.
 const keysHere = () => dataKeys.filter((k) => !(PHONE.matches && k === "stories"));
-const ours = () => `
+const ours = () => (appHome() ? phoneHome() : `
   <div class="home">
     <div class="home__main">
       ${top()}
@@ -349,7 +349,7 @@ const ours = () => `
     <aside class="home__side" aria-label="Your journey">${journey}${guidance}</aside>
   </div>
   <a class="help-fab" href="#" aria-label="Help and support" ${soon("Support chat")}>${I.headphone}</a>
-  ${nextStep}`;
+  ${nextStep}`);
 
 
 // ---------- Phones (ours): the top of Home ----------
@@ -370,8 +370,8 @@ const ours = () => `
 // The warm light sits only in the middle of each look and fades out towards the top: the header
 // above stays on white. Red leads; amber is only a hint. Gradients move, slowly.
 const PHONE = matchMedia("(max-width: 600px)");
-const TOPS = ["hero", "audit", "messages", "radar"];
-let topLook = (() => { let v = params.get("top"); try { v = v || sessionStorage.getItem("ambitio-proto-top"); } catch {} return TOPS.includes(v) ? v : "hero"; })();
+const TOPS = ["app", "hero", "audit", "messages", "radar"];
+let topLook = (() => { let v = params.get("top"); try { v = v || sessionStorage.getItem("ambitio-proto-top-2"); } catch {} return TOPS.includes(v) ? v : "app"; })();
 
 // The stores, as the live code links them (GetAppBanner.js). The phone's own store comes first; a
 // computer shows both. The marks are drawn here, simplified.
@@ -393,7 +393,7 @@ const APP_LINE = "Chat with your expert and join calls on the go.";
 // The app's icon in our own container. The store art has rounder corners of its own baked in, so
 // it is drawn a little larger and cut by a corner from our scale (a quarter of its size, rounded up
 // to even), as every tile is. Sizes: 28 to 88.
-const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=146" alt="" width="${s}" height="${s}"></span>`;
+const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=147" alt="" width="${s}" height="${s}"></span>`;
 
 // Hero (our pick): a free profile audit. One beat runs it all: every 4.5s one thing the student brings
 // goes into the app and becomes the task in the middle of the stack on the right.
@@ -631,6 +631,78 @@ const BACKDROPS = ["fade", "white"];
 let backdrop = (() => { let v = params.get("backdrop"); try { v = v || sessionStorage.getItem("ambitio-proto-backdrop"); } catch {} return BACKDROPS.includes(v) ? v : "fade"; })();
 const top = () => (!PHONE.matches ? banner() : `<div class="lead lead--${backdrop}" data-lead>${APP[topLook]()}</div><div class="mq-slot" data-mq-slot>${marquee(data)}</div>${banner(false)}`);
 
+// ---------- Phones (ours), App: Home as the way to the app (Phone top: App, our pick) ----------
+// Most of the dashboard is built for a computer, so on a phone Home sends people on: into the app,
+// or to a bigger screen, and keeps the free call close. In this order:
+//   1. the app, as its store card, over most of the first screen: students like you drift up and
+//      down behind its icon, on white that turns the faintest grey towards its foot
+//   2. students like you got in, a row to swipe, and View all (the success stories page: the team
+//      will send its link; until then it says it comes next)
+//   3. the three shortcuts, as in the app
+//   4. a link to open Ambitio on a computer
+//   5. the free call, at the foot, for whoever closed the pop-up
+// The pop-up (Pop-up: Free call) still comes once a visit. Dashboard data: loading shows the row's
+// placeholders; empty or error leaves out the students (the row, and the cards behind the icon).
+const appHome = () => !LIVE && PHONE.matches && topLook === "app";
+// The success stories page: the team will send its address. Put it here and View all opens it;
+// until then View all says the page comes next.
+const STORIES_URL = "";
+const storiesAll = () => (STORIES_URL ? `<a class="sec__all" href="${STORIES_URL}">View all${I.chevRight}</a>` : `<a class="sec__all" href="#" data-toast="The success stories page comes next in this prototype.">View all${I.chevRight}</a>`);
+const hasStories = (state) => state !== "empty" && state !== "error" && similar.length > 0;
+const heroCols = () => [0, 1, 2].map((c) => [0, 1, 2, 3, 4].map((k) => similar[(c * 3 + k) % similar.length]));
+const appHero = (state) => `
+  <section class="apphero" aria-labelledby="apphero-title">
+    <div class="apphero__art" aria-hidden="true">
+      ${hasStories(state) ? `<span class="apphero__cols">${heroCols().map((col, c) => `<span class="apphero__col apphero__col--${c}"><span class="apphero__track">${[...col, ...col].map(appCard).join("")}</span></span>`).join("")}</span>` : ""}
+      <span class="apphero__halo"></span>
+      <span class="apphero__aura"></span>
+      ${appIcon(88, "apphero__icon")}
+    </div>
+    <span class="pop__pill apphero__pill">On iPhone and Android</span>
+    <h2 class="apphero__title" id="apphero-title">Your expert, <span class="pop__accent">in your pocket</span></h2>
+    <p class="apphero__sub">${APP_LINE}</p>
+    <div class="apphero__stores">${storeOrder.map((k, i) => storeCta(k, i === 0)).join("")}</div>
+  </section>`;
+const storiesRow = (state) => (!hasStories(state) ? "" : `
+  <section class="ss" aria-labelledby="ss-title"${state === "loading" ? ' aria-busy="true"' : ""}>
+    <div class="ss__head">
+      <h2 class="ss__title" id="ss-title">Students like you got in</h2>
+      ${storiesAll()}
+    </div>
+    <ul class="ss__row ss__row--${stripLook}" role="list">${state === "loading" ? MQ_SK[stripLook].repeat(3) : similar.map(MQ_CARD[stripLook]).join("")}</ul>
+  </section>`);
+const MONITOR = svg('<path d="M6.44 2h11.11C21.11 2 22 2.89 22 6.43v6.33c0 3.55-.89 4.43-4.44 4.43H6.44C2.89 17.2 2 16.32 2 12.77V6.43C2 2.89 2.89 2 6.44 2zM12 17.2V22M2 13h20M7.5 22h9"/>');
+const DESK_URL = "https://dashboard.ambitio.club";
+const deskCard = `
+  <section class="desk r16" aria-labelledby="desk-title">
+    ${itile(MONITOR)}
+    <div class="desk__text">
+      <h2 class="desk__title" id="desk-title">Open Ambitio on a computer</h2>
+      <p class="desk__line">Your shortlist, applications and timeline have more room on a bigger screen.</p>
+      <button class="ds-btn ds-btn--white ds-btn--44 desk__cta" type="button" data-copy-link><span class="ds-btn__face">Copy link</span></button>
+    </div>
+  </section>`;
+const callCard = `
+  <section class="callcard r20" aria-labelledby="callcard-title">
+    ${itile(I.headphone, 48)}
+    <span class="pop__pill">Free expert call</span>
+    <h2 class="callcard__title" id="callcard-title">Start with a free call</h2>
+    <p class="callcard__sub">An expert goes through your profile with you and plans your next steps.</p>
+    ${bookBtn("Book a free call", "ds-btn--48 ds-btn--block callcard__cta")}
+  </section>`;
+const phoneHome = () => `
+  <div class="home home--app">
+    <div class="home__main">
+      ${appHero(data)}
+      ${storiesRow(data)}
+      ${quick}
+      ${deskCard}
+      ${callCard}
+    </div>
+  </div>
+  <a class="help-fab" href="#" aria-label="Help and support" ${soon("Support chat")}>${I.headphone}</a>
+  ${nextStep}`;
+
 
 // ---------- Live today: the live dashboard's free PG home, rebuilt from its code ----------
 // Sample content only (made-up students, sample programs), to compare the look.
@@ -762,6 +834,7 @@ if (!LIVE) {
     dataKeys.forEach((k) => setSection(k, data));
     const strip = document.querySelector("[data-mq-slot]");
     if (strip) { strip.innerHTML = marquee(data); wireMarquee(); }
+    if (appHome()) draw();
     slotState = data; bookDraw("times");
   });
   // Banner backdrop, from the prototype panel: only the ask's backdrop changes.
@@ -777,6 +850,7 @@ if (!LIVE) {
     stripLook = e.detail;
     const strip = document.querySelector("[data-mq-slot]");
     if (strip) { strip.innerHTML = marquee(data); wireMarquee(); }
+    if (appHome()) draw();
   });
   // Phone top, from the prototype panel: draw the phone home again in the look picked.
   window.addEventListener("proto:top", (e) => { if (TOPS.includes(e.detail)) { topLook = e.detail; if (PHONE.matches) { draw(); scrollTo(0, 0); } } });
@@ -856,6 +930,10 @@ if (!LIVE) {
 function wireOurs() {
   // Ask me anything: send stays off until there is a question; offline shows an error under the box.
   const form = document.querySelector("[data-ask]");
+  if (form) wireAsk(form);
+  wireNx();
+}
+function wireAsk(form) {
   const box = form.querySelector("textarea");
   const send = form.querySelector(".ask__send");
   const msg = document.querySelector("#ask-msg");
@@ -882,8 +960,10 @@ function wireOurs() {
     note("");
     toast("Ask AI isn’t part of this prototype yet.");
   });
-
+}
+function wireNx() {
   const nx = document.querySelector("[data-nx]");
+  if (!nx) return;
   const closeNx = () => {
     if (!nx.open || nx.classList.contains("is-closing")) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { nx.close(); return; }
@@ -1124,7 +1204,8 @@ function offerApp(force) {
   if (!force && (appPrompt === "off" || ss.get(OFFERED_KEY))) return;
   if (Object.values(sheets).some((d) => d.open)) return;   // never over a sheet the student opened
   ss.set(OFFERED_KEY, "1");
-  if (popWhat === "call") openSheet("call", callBody(), "pop-title");
+  // On the App Home the app is already the top of the page, so the pop-up offers the free call.
+  if (popWhat === "call" || appHome()) openSheet("call", callBody(), "pop-title");
   else if (PHONE.matches) openSheet("app", appBody(), "app-title");
   else showNote();
 }
@@ -1149,8 +1230,12 @@ if (!LIVE) {
 // window) draws it again.
 function draw() {
   document.body.classList.toggle("is-phone", !LIVE && PHONE.matches);
+  document.body.classList.toggle("is-apphome", appHome());
   panelEl.innerHTML = header + `<div class="dash__body">${LIVE ? live : ours()}</div>`;
   if (!LIVE) { wireOurs(); wireMarquee(); wireAllMsgs(panelEl); }
+  // The cards behind the app's icon rest while the top is off screen.
+  const hero = panelEl.querySelector(".apphero");
+  if (hero) new IntersectionObserver(([en]) => hero.classList.toggle("is-away", !en.isIntersecting)).observe(hero);
 }
 PHONE.addEventListener("change", () => { if (!LIVE) { closeAll(); hideNote(true); draw(); } });
 draw();
@@ -1163,6 +1248,13 @@ const toProfile = (smooth) => {
   el.classList.remove("is-focus"); void el.offsetWidth; el.classList.add("is-focus");
 };
 if (focus) toProfile(false);
+
+// Copy link (phones, App): the dashboard's address, to open on a computer.
+document.addEventListener("click", async (e) => {
+  if (!e.target.closest("[data-copy-link]")) return;
+  try { await navigator.clipboard.writeText(DESK_URL); toast("Link copied. Open it on your computer."); }
+  catch { toast("Couldn’t copy. On your computer, go to dashboard.ambitio.club"); }
+});
 
 document.addEventListener("click", (e) => {
   const jump = e.target.closest("[data-jump]");

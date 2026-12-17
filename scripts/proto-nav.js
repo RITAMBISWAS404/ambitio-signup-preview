@@ -17,7 +17,7 @@ const INVITE_KEY = "ambitio-proto-invite";
 const SPLIT_KEY = "ambitio-proto-split-2";
 const PROGRESS_KEY = "ambitio-proto-progress";
 const PHONEBG_KEY = "ambitio-proto-phonebg-2";
-const TOP_KEY = "ambitio-proto-top";
+const TOP_KEY = "ambitio-proto-top-2";
 const APP_KEY = "ambitio-proto-app";
 const POP_KEY = "ambitio-proto-pop";
 const STRIP_KEY = "ambitio-proto-strip";
@@ -45,7 +45,8 @@ const PHONEBGS = [
 // The ask at the top of the phone dashboard: the free call, then similar students on a strip, then
 // the profile card (phones only; open Phone screens to see them side by side).
 const TOPS = [
-  ["hero", "Hero", "Our pick. What you bring flows into the app; the audit’s answers come out, one after another."],
+  ["app", "App", "Our pick. Home as the way to the app: its store card over most of the first screen, students like you drifting behind it, then the students to swipe, the shortcuts, a link for a computer and the free call at the foot."],
+  ["hero", "Hero", "The free call first. What you bring flows into the app; the audit’s answers come out, one after another."],
   ["audit", "Audit", "A preview of the audit: its scores fill in, then frost over until the call."],
   ["messages", "Messages", "Messages about the call arrive over a pale phone, as on Apple’s alert screens."],
   ["radar", "Radar", "Your profile’s shape under a slow sweep, the free call on its corner."],
@@ -136,6 +137,8 @@ if (locks.phonebg === "sides" || locks.answers === "list") {
   if (locks.answers === "list") delete locks.answers;
   try { localStorage.setItem(LOCKS_KEY, JSON.stringify(locks)); } catch {}
 }
+// 18 Dec: the phone Home now leads with the app (Phone top: App). A lock on an older top goes.
+if (locks.top && locks.top !== "app") { delete locks.top; try { localStorage.setItem(LOCKS_KEY, JSON.stringify(locks)); } catch {} }
 // Forget a lock on an option that no longer exists.
 Object.keys(locks).forEach((k) => { const d = DECIDE.find(([key]) => key === k); if (!d || !d[2].some(([id]) => id === locks[k])) delete locks[k]; });
 const saveLocks = () => { try { localStorage.setItem(LOCKS_KEY, JSON.stringify(locks)); } catch {} };
@@ -173,7 +176,9 @@ const DASH_TRIES = [
   ["Ask AI, sending", "pick a question, then send"],
   ["Ask AI, offline", "turn off the internet, then send"],
   ["Locked stage", "a stage in the journey with a badge"],
-  ["Phone top", "Mobile, then Phone top: Hero, Audit, Messages or Radar"],
+  ["Phone top", "Mobile, then Phone top: App (the new Home), or Hero, Audit, Messages or Radar"],
+  ["App Home", "Mobile: the store buttons open the stores; swipe the students; View all says the success stories page comes next; Copy link copies the dashboard’s address (blocked copying says where to go); Book a free call at the foot"],
+  ["App Home, no students", "Dashboard data: Empty or Error: the row and the drifting cards step aside; Loading shows the row’s placeholders"],
   ["Banner backdrop", "Fade (white into the faintest grey) or White"],
   ["Students strip", "Roomy, Photo or University cards"],
   ["Booking", "any Book button opens the sheet: pick a day and a time, Book, then Done or Change the time; on a phone, swipe it down"],
@@ -246,7 +251,7 @@ const state = {
   panel: pick(PANELS, PANEL_KEY, "panel", "atlas", "panel"),
   progress: pick(PROGRESSES, PROGRESS_KEY, "progress", "questions", "progress"),
   phonebg: pick(PHONEBGS, PHONEBG_KEY, "bg", "glow", "phonebg"),
-  top: pick(TOPS, TOP_KEY, "top", "hero", "top"),
+  top: pick(TOPS, TOP_KEY, "top", "app", "top"),
   app: pick(APPS, APP_KEY, "app", "landing", "app"),
   pop: pick(POPS, POP_KEY, "pop", "call", "pop"),
   strip: pick(STRIPS, STRIP_KEY, "strip", "roomy", "strip"),

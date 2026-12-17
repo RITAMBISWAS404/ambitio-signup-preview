@@ -677,12 +677,107 @@
    faint as it is there. */
 body.is-phone .banner { background-position: 32% bottom; background-size: 640px 100%; scroll-margin-top: 96px; }
 
+/* ---------- Phones, App (Phone top: App, our pick): Home as the way to the app ----------
+   The app's store card first, over most of the first screen (the students below peek in): white
+   at the top, under the header, turning the faintest grey at its foot, where the rest of Home
+   sits. Students like you drift up and down in three columns behind the app's icon (the middle
+   one the other way), soft on every side. Then the words and both stores, the phone's own first
+   and dark (the one dark button on that screen). Below: the students to swipe, the shortcuts, a
+   link for a computer and the free call. Cards stay white on the grey. */
+body.is-apphome .dash__panel { background: var(--grey-100); }
+.home--app { align-items: stretch; }
+.home--app .home__main { width: 100%; gap: 24px; }
+.home--app .ss { margin-bottom: -12px; }   /* the row's room for shadows is part of the gap */
+.apphero {
+  position: relative; isolation: isolate;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  min-height: max(560px, calc(100svh - 60px - 136px));
+  margin: -16px -16px 0; padding: 0 20px 24px;
+  background: linear-gradient(180deg, var(--white) 0%, var(--white) 22%, var(--grey-50) 54%, var(--grey-100) 100%);
+  overflow-x: clip;
+}
+.apphero__art { position: relative; isolation: isolate; flex: 1 1 auto; align-self: stretch; min-height: 264px; margin: 0 -20px; }
+.apphero__cols {
+  position: absolute; inset: 0; display: flex; justify-content: center; gap: 10px; overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent 2%, #000 36%, #000 56%, transparent 90%), linear-gradient(90deg, transparent 0, #000 22%, #000 78%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(transparent 2%, #000 36%, #000 56%, transparent 90%), linear-gradient(90deg, transparent 0, #000 22%, #000 78%, transparent 100%);
+  mask-composite: intersect;
+  animation: ds-fade 900ms ease-out 120ms backwards;
+}
+.apphero__col { flex: none; width: 152px; }
+.apphero__track { display: grid; gap: 10px; padding-bottom: 10px; animation: apb-up 36s linear infinite; }   /* the padding makes each half one step long, so the loop never jumps */
+.apphero.is-away .apphero__track, .apphero.is-away .apphero__aura { animation-play-state: paused; }
+.apphero__col--1 .apphero__track { margin-top: -40px; animation-name: apb-down; animation-duration: 42s; }
+.apphero__col--2 .apphero__track { margin-top: -18px; animation-duration: 32s; }
+.apphero__halo { position: absolute; left: 50%; bottom: -72px; width: 320px; height: 240px; margin-left: -160px; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, var(--white) 34%, rgb(255 255 255 / 0.7) 58%, rgb(255 255 255 / 0)); }
+.apphero__aura {
+  position: absolute; left: 50%; bottom: -16px; width: 184px; height: 184px; margin-left: -92px; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(rgb(177 6 15 / 0.34), rgb(237 156 0 / 0.1) 24%, rgb(177 6 15 / 0) 42%, rgb(177 6 15 / 0.22) 66%, rgb(177 6 15 / 0) 84%, rgb(177 6 15 / 0.34));
+  filter: blur(24px); opacity: 0.6;
+  animation: ds-fade 1200ms ease-out 300ms backwards, hero2-turn 14s linear infinite;
+}
+.apphero__icon {
+  position: absolute; left: 50%; bottom: 8px; margin-left: -44px;
+  box-shadow: 0 0 0 1px rgb(33 33 33 / 0.06), 0 0 0 6px rgb(255 255 255 / 0.92), 0 18px 36px -14px rgb(177 6 15 / 0.45);
+  animation: hero2-pop 700ms var(--spring) 200ms backwards;
+}
+.apphero__pill { margin-top: 24px; }
+.apphero__title { margin: 12px 0 0; font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+.apphero__sub { max-width: 320px; margin: 8px 0 0; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: balance; }
+.apphero__stores { display: grid; gap: 8px; width: 100%; margin-top: 24px; }
+.apphero__pill, .apphero__title, .apphero__sub, .apphero__stores { animation: ds-fade 360ms ease-out backwards, ds-rise 640ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.apphero__title { animation-delay: 60ms; }
+.apphero__sub { animation-delay: 110ms; }
+.apphero__stores { animation-delay: 160ms; }
+.apphero .store { height: 48px; color: var(--white); background: var(--fg-primary); box-shadow: none; }
+.apphero .store b { font-size: 16px; line-height: 24px; }
+.apphero .store.store--white { color: var(--fg-primary); background: var(--white); box-shadow: inset 0 0 0 1px var(--edge-default); }
+@media (hover: hover) {
+  .apphero .store:hover { background: var(--black); }
+  .apphero .store.store--white:hover { background: var(--surface-tile); }
+}
+
+/* Students like you got in: a row to swipe, a card at a time; its cards are the strip's (Students
+   strip). The row runs edge to edge; room under it keeps the cards' shadows whole. */
+.ss { margin: 0 -16px; animation: ds-fade 500ms ease-out 200ms backwards; }
+.ss__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px; }
+.ss__title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; }
+.ss__row {
+  display: flex; gap: 12px; margin: 8px 0 0; padding: 4px 16px 12px; list-style: none;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; scrollbar-width: none;
+}
+.ss__row::-webkit-scrollbar { display: none; }
+.ss__row > li { flex: none; scroll-snap-align: start; }
+.ss__row--roomy > li { max-width: calc(100vw - 64px); }
+
+/* Open on a computer: a quiet card, its button white */
+.desk { display: flex; align-items: flex-start; gap: 12px; padding: 16px; background: var(--white); box-shadow: var(--shadow-card); }
+@supports (corner-shape: superellipse(2)) { .desk, .callcard { corner-shape: superellipse(1.8); } }
+.desk__text { min-width: 0; }
+.desk__title { margin: 8px 0 0; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; }
+.desk__line { margin: 4px 0 0; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--fg-secondary); }
+.desk__cta { margin-top: 16px; }
+.desk__cta .ds-btn__face { padding: 0 24px; }
+
+/* The free call, at the foot of Home: for whoever closed the pop-up */
+.callcard {
+  display: grid; justify-items: center; text-align: center; padding: 28px 20px 20px;
+  background: var(--glow-foot), var(--white); box-shadow: var(--shadow-card);
+}
+.callcard .pop__pill { margin-top: 16px; }
+.callcard__title { margin: 12px 0 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+.callcard__sub { max-width: 300px; margin: 8px 0 0; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: balance; }
+.callcard__cta { margin-top: 24px; }
+
 @media (prefers-reduced-motion: reduce) {
   /* Nothing drifts, floats, turns or loops: the looks arrive with a fade and show one still frame */
   .look__title, .look__sub, .look__cta, .look__art::before, .msg::before, .hero2__sel, .hero2__h, .hero2__lines, .hero2__line, .hero2__aurora, .hero2__halo,
   .hero2__icon, .hero2__out, .audb__card, .audb__frost, .audb__lock, .msg__phone, .rad__card, .rad__call, .rad__shape--a, .bk__tick, .pop__icon, .mq { animation: ds-fade 200ms ease backwards; }
   .hero2__icon::after, .audb__frost::after, .audb__bar b::after, .rad__sweep { animation: none; opacity: 0; }
   .msg__wall, .slots__now, .rad__shape--b, .rad__go, .pop__run, .apb__track, .apb__aura { animation: none; }
+  .apphero__track, .apphero__aura { animation: none; }
+  .apphero__icon, .apphero__pill, .apphero__title, .apphero__sub, .apphero__stores { animation: ds-fade 200ms ease backwards; }
   .hero2__in { animation: none; opacity: 1; transform: translate(-48px, var(--y)); }
   .hero2__in--more { display: none; }
   .hero2__oc, .hero2__oc::after, .hero2__oc .hero2__wait, .hero2__oc .hero2__done, .hero2__spin, .hero2__arc b, .hero2__arc b::after, .hero2__tick, .hero2__tick::after { animation: none; }
