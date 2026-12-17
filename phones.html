@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ambitio · Phone screens, side by side</title>
   <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/tokens.css?v=144">
+  <link rel="stylesheet" href="styles/tokens.css?v=145">
   <style>
     /* Every phone option, side by side, so the team can pick. Each phone is the real page in a
        390 by 844 frame (an iPhone 15), drawn at 72%. Press a phone to open it full size. */
@@ -102,8 +102,8 @@
         ["uni", "University", "The university first, its full logo, then the student small under it."],
       ].map(([k, nm, d, pick]) => ({ href: `flow-dashboard.html?strip=${k}`, nm, d, pick })),
       bg: [
-        ["sides", "Side glow", "A soft curve of light down each edge, red on the left, yellow on the right.", true],
-        ["glow", "Foot glow", "Warm light rising from the foot, behind the buttons."],
+        ["glow", "Foot glow", "The team's pick. Warm light rising from the foot, behind the buttons.", true],
+        ["sides", "Side glow", "A soft curve of light down each edge, red on the left, yellow on the right."],
       ].map(([k, nm, d, pick]) => ({ href: `flow.html?bg=${k}&buttons=top#degree`, nm, d, pick })),
       btn: [
         ["row", "Side by side", "Back and Next in one row."],
@@ -112,7 +112,7 @@
         ["stack", "Stacked", "Next across the screen, Back across it underneath."],
         ["top", "Back on top", "Back as an arrow by the logo; Next alone, across the screen.", true],
         ["bleed", "Edge to edge", "Back on top; Next pinned to the foot, edge to edge."],
-      ].map(([k, nm, d, pick]) => ({ href: `flow.html?buttons=${k}&bg=sides#name`, nm, d, pick })),
+      ].map(([k, nm, d, pick]) => ({ href: `flow.html?buttons=${k}&bg=glow#name`, nm, d, pick })),
     };
     for (const [row, items] of Object.entries(ROWS)) {
       document.querySelector(`[data-row="${row}"]`).innerHTML = items.map((x) => `

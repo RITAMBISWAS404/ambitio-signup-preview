@@ -17,11 +17,12 @@
                          column, a white Back under it. top: a back arrow in the top left, Next
                          across the column. bleed: the back arrow in the top left, Next across the
                          whole half over a dashed line. stack, top and bleed apply on phones too.
-     body[data-phonebg]  phones only (no map): the warm yellow and red glow. sides (default): a soft
-                         curve down each edge, red left, yellow right. glow at the foot, behind the
-                         buttons. Both breathe while nothing happens and swell on every step.
-     body[data-answers]  list (default): each answer a full-width row, one under another.
-                         grid: two to a row.
+     body[data-phonebg]  phones only (no map): the warm red and yellow glow. glow (default, the
+                         team's pick): at the foot, behind the buttons. sides: a soft curve down
+                         each edge. Both breathe while nothing happens and swell on every step.
+     body[data-answers]  grid (default, the team's pick): two to a row wherever every answer fits on
+                         one line in half the width; a step whose answers don't goes one to a row
+                         (scripts/flow.js, fitTwo). list: each answer a full-width row.
    The spacing steps up with the screen's height (2pt grid, no in-between values):
      up to 760px tall  32 under the logo, 32 to the answers, 32 to the foot
      761 to 960px      64, 40, 40
@@ -73,7 +74,15 @@
   position: sticky; bottom: 0; z-index: 2;
   margin-top: auto; padding: 32px 0 var(--flow-foot);
 }
-.flow-scrolls[data-layout="anchored"] .flow__step > .flow__actions { background: linear-gradient(to bottom, rgb(255 255 255 / 0), var(--surface-panel) 32px); }
+/* While the page scrolls and there is more below, a 72px fade runs up from the buttons, so the
+   answers visibly carry on under them; at the end it goes (scripts/flow.js, checkScroll). */
+.flow-scrolls[data-layout="anchored"] .flow__step > .flow__actions { background: var(--surface-panel); }
+.flow-scrolls[data-layout="anchored"] .flow__step > .flow__actions::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 72px; pointer-events: none;
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0), rgb(255 255 255 / 0.72) 50%, var(--surface-panel));
+  transition: opacity 240ms ease;
+}
+.flow-scrolls.flow-at-end[data-layout="anchored"] .flow__step > .flow__actions::after { opacity: 0; }
 [data-layout="anchored"] .flow__step.is-leaving { bottom: 0; }
 .flow__host { position: relative; width: 100%; }
 .flow-main__foot {
@@ -150,6 +159,11 @@
   }
   .flow__icon svg { width: 32px; height: 32px; }
 }
+/* Short phones (an older 360 by 640 Android): the icon steps down to 48 so the answers keep room */
+@media (max-width: 600px) and (max-height: 700px) {
+  .flow__icon { width: 48px; height: 48px; margin-bottom: 16px; border-radius: calc(12px * var(--corner-scale)); }
+  .flow__icon svg { width: 24px; height: 24px; }
+}
 @supports (corner-shape: superellipse(2)) { .flow__icon { corner-shape: superellipse(1.8); } }
 .icon-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
 
@@ -167,6 +181,12 @@
   text-wrap: pretty;
 }
 .flow__desc b { font-weight: 500; color: var(--fg-primary); }
+/* Next pressed too soon: the line says what is missing, in the error colour (scripts/flow.js, need) */
+.flow__desc.is-need { color: var(--error-600); animation: ds-fade 200ms ease-out; }
+.flow__need { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.flow__need svg { width: 18px; height: 18px; flex: none; }
+.flow__note { transition: color 200ms ease; }
+.flow__note.is-warn { color: var(--error-600); }
 .flow__nowrap { white-space: nowrap; }
 
 .flow__body { width: 100%; margin-top: var(--flow-gap); display: flex; flex-direction: column; align-items: center; gap: 16px; }
@@ -177,8 +197,8 @@
    row: list (default) one to a row, words from the left, a tick on the chosen one; grid two to a
    row, words centred. */
 .flow__chips { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: 100%; }
-[data-answers="grid"] .flow__chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-[data-answers="grid"] .flow__chips > .flow__tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+[data-answers="grid"] .flow__chips:not(.is-one) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[data-answers="grid"] .flow__chips:not(.is-one) > .flow__tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .flow__chips > .flow__note { grid-column: 1 / -1; text-align: center; }
 .flow .flow__tile {
   width: 100%; min-height: 48px; height: auto; padding: 10px 24px 12px;
@@ -190,12 +210,12 @@
 .flow .flow__tile > span:not(.flow__tick) { flex: 1; min-width: 0; }
 .flow .flow__tile.is-on { background: var(--surface-panel); border-bottom-width: 3.5px; padding-bottom: 9.5px; }
 @media (hover: hover) { .flow .flow__tile:hover:not(:disabled):not(.is-on) { background: var(--surface-tile); } }
-[data-answers="grid"] .flow .flow__tile { justify-content: center; text-align: center; padding-left: 16px; padding-right: 16px; gap: 8px; }
-[data-answers="grid"] .flow .flow__tile > span:not(.flow__tick) { flex: none; }
+[data-answers="grid"] .flow .flow__chips:not(.is-one) .flow__tile { justify-content: center; text-align: center; padding-left: 16px; padding-right: 16px; gap: 8px; }
+[data-answers="grid"] .flow .flow__chips:not(.is-one) .flow__tile > span:not(.flow__tick) { flex: none; }
 /* The tick: the design system's TickCircle (Bold), on the chosen row of a list */
 .flow__tick { display: none; flex: none; width: 20px; height: 20px; color: var(--fg-primary); }
 .flow__tick svg { display: block; width: 100%; height: 100%; }
-[data-answers="list"] .flow__tile.is-on .flow__tick { display: block; }
+[data-answers="list"] .flow__tile.is-on .flow__tick, .flow__chips.is-one .flow__tile.is-on .flow__tick { display: block; }
 .flow__search { max-width: 100%; }
 .flow__pick { position: relative; width: 100%; }
 .flow .ds-field__clear[hidden] { display: none; }   /* the clear cross shows only once there is a search */
@@ -414,7 +434,7 @@
 .flow-glow { display: none; }
 @media (max-width: 860px) {
   .flow-glow {
-    display: block; position: fixed; left: 0; right: 0; bottom: 0; height: min(36dvh, 320px); z-index: 0;
+    display: block; position: fixed; left: 0; right: 0; bottom: 0; height: min(40dvh, 360px); z-index: 0;
     overflow: hidden; pointer-events: none;
     -webkit-mask-image: linear-gradient(to top, #000 30%, transparent); mask-image: linear-gradient(to top, #000 30%, transparent);
   }
@@ -427,11 +447,11 @@
   .flow-glow i:nth-child(2) b { animation-duration: 12.4s; animation-delay: -4.6s; }
   .flow-glow i:nth-child(3) b { animation-duration: 11.2s; animation-delay: -7.8s; }
   .flow-glow i:nth-child(1) { left: -62vw; }
-  .flow-glow i:nth-child(1) b { background: radial-gradient(closest-side, rgb(214 104 110 / 0.62), rgb(214 104 110 / 0)); }
+  .flow-glow i:nth-child(1) b { background: radial-gradient(closest-side, rgb(214 104 110 / 0.74), rgb(214 104 110 / 0.3) 56%, rgb(214 104 110 / 0)); }
   .flow-glow i:nth-child(2) { right: -62vw; }
-  .flow-glow i:nth-child(2) b { background: radial-gradient(closest-side, rgb(240 176 84 / 0.62), rgb(240 176 84 / 0)); }
+  .flow-glow i:nth-child(2) b { background: radial-gradient(closest-side, rgb(240 176 84 / 0.56), rgb(240 176 84 / 0.2) 56%, rgb(240 176 84 / 0)); }
   .flow-glow i:nth-child(3) { left: 10vw; bottom: -46vw; width: 80vw; height: 80vw; }
-  .flow-glow i:nth-child(3) b { background: radial-gradient(closest-side, rgb(236 150 138 / 0.58), rgb(236 150 138 / 0)); }
+  .flow-glow i:nth-child(3) b { background: radial-gradient(closest-side, rgb(232 136 132 / 0.6), rgb(232 136 132 / 0.24) 56%, rgb(232 136 132 / 0)); }
   /* Sides: a tall, narrow band of light down each edge, red on the left and yellow on the right.
      It runs from under the logo to the buttons, fading at both ends, and reaches only a fifth of
      the way in, so the middle stays white for the words. Two tall, thin ovals, mostly off screen:
@@ -607,5 +627,26 @@
   .flow-page .flow__chips { gap: 12px; }
   .flow-page .flow .flow__tile { min-height: 54px; padding: 13px 24px 15px; border-radius: calc(14px * var(--corner-scale)); }
   .flow-page .flow .flow__tile.is-on { padding-bottom: 12.5px; }
+  .flow-page[data-answers="grid"] .flow .flow__chips:not(.is-one) .flow__tile { padding-left: 12px; padding-right: 12px; }
   .flow-page .code__box { width: 48px; height: 54px; border-radius: calc(14px * var(--corner-scale)); }
+
+  /* Steps with answers to pick: the screen holds still and only the answers scroll, between the
+     question and the buttons, so nothing passes behind Back and Next. While there is more below,
+     the list fades out over its last 72px (more above: its first 24px), so it plainly goes on;
+     the fade is a mask, not white paint, so the glow at the foot shows through untouched. The
+     list has 8px of room round it so a chosen answer's foot and a press are never cut. */
+  .flow-page:is([data-step="degree"], [data-step="countries"], [data-step="field"], [data-step="intake"]) .flow-main { height: 100dvh; min-height: 0; overflow: hidden; }
+  .flow-page:is([data-step="degree"], [data-step="countries"], [data-step="field"], [data-step="intake"]) :is(.flow, .flow__host, .flow__step) { min-height: 0; }
+  .flow-page:is([data-step="degree"], [data-step="countries"], [data-step="field"], [data-step="intake"]) .flow__step > .flow__body:not(.flow__body--invite) {
+    flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+    width: calc(100% + 16px); margin: calc(var(--flow-gap) - 8px) -8px 0; padding: 8px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-t), #000 calc(100% - var(--fade-b)), transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-t), #000 calc(100% - var(--fade-b)), transparent);
+    transition: --fade-b 280ms var(--ease-out), --fade-t 280ms var(--ease-out);
+  }
+  .flow-page .flow__body.is-more-below { --fade-b: 72px; }
+  .flow-page .flow__body.is-more-above { --fade-t: 24px; }
+  .flow-page:is([data-step="degree"], [data-step="countries"], [data-step="field"], [data-step="intake"]) .flow__step > .flow__actions { padding-top: 16px; }
 }
+@property --fade-b { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --fade-t { syntax: "<length>"; inherits: false; initial-value: 0px; }

@@ -11,11 +11,11 @@ const MAP_KEY = "ambitio-proto-map";
 const LOGOS_KEY = "ambitio-proto-logos";
 const LAYOUT_KEY = "ambitio-proto-layout-2";
 const BUTTONS_KEY = "ambitio-proto-buttons";
-const ANSWERS_KEY = "ambitio-proto-answers";
+const ANSWERS_KEY = "ambitio-proto-answers-2";
 const INVITE_KEY = "ambitio-proto-invite";
 const SPLIT_KEY = "ambitio-proto-split-2";
 const PROGRESS_KEY = "ambitio-proto-progress";
-const PHONEBG_KEY = "ambitio-proto-phonebg";
+const PHONEBG_KEY = "ambitio-proto-phonebg-2";
 const TOP_KEY = "ambitio-proto-top";
 const APP_KEY = "ambitio-proto-app";
 const POP_KEY = "ambitio-proto-pop";
@@ -38,8 +38,8 @@ const BUTTONS = [
 ];
 // Phones have no map: what sits behind the questions instead.
 const PHONEBGS = [
-  ["sides", "Side glow", "Our pick. A soft curve of light down each edge, red on the left, yellow on the right. It breathes, and swells on every step."],
-  ["glow", "Foot glow", "A warm glow at the foot of the screen. It breathes, and swells and shifts on every step."],
+  ["glow", "Foot glow", "The team's pick. A warm glow at the foot, behind the buttons. It breathes, and swells and shifts on every step."],
+  ["sides", "Side glow", "A soft curve of light down each edge, red on the left, yellow on the right. It breathes, and swells on every step."],
 ];
 // The ask at the top of the phone dashboard: the free call, then similar students on a strip, then
 // the profile card (phones only; open Phone screens to see them side by side).
@@ -72,8 +72,8 @@ const APPS = [
   ["off", "Off", "No pop-up."],
 ];
 const ANSWERS = [
+  ["grid", "Two columns", "The team's pick. Two answers to a row, words centred; a step whose answers are too long for half the width goes one to a row."],
   ["list", "List", "Every answer a full-width row, one under another, ticked when chosen."],
-  ["grid", "Grid", "Two answers to a row, words centred."],
 ];
 const SPLITS = [
   ["half", "50/50", "The questions and the map share the screen equally."],
@@ -123,6 +123,12 @@ const DECIDE = [
 const LOCKS_KEY = "ambitio-proto-locks";
 const isTop = window.self === window.top;
 let locks = (() => { try { const o = JSON.parse(localStorage.getItem(LOCKS_KEY)); return o && typeof o === "object" ? o : {}; } catch { return {}; } })();
+// 18 Dec: the team picked the foot glow and two columns. A lock still holding the old pick goes.
+if (locks.phonebg === "sides" || locks.answers === "list") {
+  if (locks.phonebg === "sides") delete locks.phonebg;
+  if (locks.answers === "list") delete locks.answers;
+  try { localStorage.setItem(LOCKS_KEY, JSON.stringify(locks)); } catch {}
+}
 // Forget a lock on an option that no longer exists.
 Object.keys(locks).forEach((k) => { const d = DECIDE.find(([key]) => key === k); if (!d || !d[2].some(([id]) => id === locks[k])) delete locks[k]; });
 const saveLocks = () => { try { localStorage.setItem(LOCKS_KEY, JSON.stringify(locks)); } catch {} };
@@ -136,7 +142,12 @@ const TRIES = [
   ["Phone error", "a number starting with 1 to 5"],
   ["Other country", "the +91 button, then search “44” or “Japan”"],
   ["Country menu", "type in the country search; Enter picks the first"],
-  ["Five countries", "pick five: the rest grey out"],
+  ["Five countries", "pick five, then a sixth: the count turns red and shakes (nothing greys out)"],
+  ["Next too soon", "press Next before answering: the line under the question says what is missing"],
+  ["Code too short", "press Verify with fewer than 6 digits"],
+  ["Long list, phone", "Mobile, then Countries on a short phone: the answers scroll and fade above the buttons"],
+  ["Schools by degree", "a PhD, MBA or Bachelor’s sample, then Got in or the dashboard: only schools that took Ambitio students for that degree, your countries first"],
+  ["One to a row", "Mobile on a 360 phone, then Field: answers too long for half the width go one to a row"],
   ["No match", "search for “Atlantis”"],
   ["Email taken", "taken@example.com"],
   ["Email typo", "you@gmial.com"],
@@ -185,6 +196,7 @@ const SAMPLES = {
   masters: { phone: "9876543210", name: "Aarav", email: "aarav@example.com", degree: "Master’s", countries: ["us", "gb", "de"], field: "Computer Science", intake: "Fall 2027" },
   phd: { phone: "9876543210", name: "Meera", email: "meera@example.com", degree: "PhD", countries: ["de", "nl", "ch"], field: "Life Sciences", intake: "Fall 2027" },
   mba: { phone: "9876543210", name: "Kabir", email: "kabir@example.com", degree: "MBA", countries: ["gb", "us"], field: "Business & Management", intake: "Spring 2027" },
+  bachelors: { phone: "9876543210", name: "Isha", email: "isha@example.com", degree: "Bachelor’s", countries: ["gb", "us", "ca"], field: "Economics", intake: "Fall 2027" },
 };
 
 const params = new URLSearchParams(location.search);
@@ -219,12 +231,12 @@ const flowPage = !!document.querySelector("[data-flow]");
 const state = {
   layout: pick(LAYOUTS, LAYOUT_KEY, "layout", "anchored", "layout"),
   buttons: pick(BUTTONS, BUTTONS_KEY, "buttons", "row", "buttons"),
-  answers: pick(ANSWERS, ANSWERS_KEY, "answers", "list", "answers"),
+  answers: pick(ANSWERS, ANSWERS_KEY, "answers", "grid", "answers"),
   invite: pick(INVITES, INVITE_KEY, "got", "stack", "invite"),
   logos: pick(LOGOS, LOGOS_KEY, "logos", "both", "logos"),
   split: pick(SPLITS, SPLIT_KEY, "split", "half", "split"),
   progress: pick(PROGRESSES, PROGRESS_KEY, "progress", "questions", "progress"),
-  phonebg: pick(PHONEBGS, PHONEBG_KEY, "bg", "sides", "phonebg"),
+  phonebg: pick(PHONEBGS, PHONEBG_KEY, "bg", "glow", "phonebg"),
   top: pick(TOPS, TOP_KEY, "top", "hero", "top"),
   app: pick(APPS, APP_KEY, "app", "landing", "app"),
   pop: pick(POPS, POP_KEY, "pop", "call", "pop"),
@@ -488,6 +500,7 @@ function build() {
             <button type="button" class="pset__chip" data-sample="masters">Master’s</button>
             <button type="button" class="pset__chip" data-sample="phd">PhD</button>
             <button type="button" class="pset__chip" data-sample="mba">MBA</button>
+            <button type="button" class="pset__chip" data-sample="bachelors">Bachelor’s</button>
             <button type="button" class="pset__chip" data-sample="clear">Clear answers</button>
           </div>
           <p class="pset__tip">Fills the signup, so every screen has content.</p>

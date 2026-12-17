@@ -4,7 +4,8 @@
 // Prototype only: no code is sent and any 6 digits work. Answers live in sessionStorage so the
 // dashboard can read them. Each screen has its own link (#otp, #name ...).
 
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=144";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=145";
+import { matchAdmits, markSrc, logoSrc, campusSrc } from "./admits.js?v=145";
 
 const KEY = "ambitio-flow";
 const MAX_COUNTRIES = 5;
@@ -81,18 +82,9 @@ const FEATURED_FIELDS = 6;
 // Figma shows Fall 2026, which has already started, so the list starts at Spring 2027.
 const INTAKES = ["Spring 2027", "Fall 2027", "Spring 2028", "Later", "Not sure yet"];
 
-// Real Ambitio students from the map stories, for the "see where students like you got in" screen.
-// In a square, only the university's symbol (its crest, letter or torch), cut from the full logo.
-const mark = (src) => src.replace("/logo-", "/mark-");
-const ADMITS = [
-  { uni: "University of Cambridge", where: "Cambridge, UK", country: "gb", logo: "assets/stories/logo-cambridge-judge.png", student: "Ritvik", degree: "MBA", photo: "assets/stories/cambridge.webp" },
-  { uni: "Stanford University", where: "Stanford, USA", country: "us", logo: "assets/stories/logo-stanford.png", student: "Hiranmai", degree: "Master’s" },
-  { uni: "Max Planck Institute", where: "Marburg, Germany", country: "de", logo: "assets/stories/logo-max-planck.png", student: "Ankita", degree: "PhD", photo: "assets/stories/max-planck.webp" },
-  { uni: "Purdue University", where: "West Lafayette, USA", country: "us", logo: "assets/stories/logo-purdue.png", student: "Aadrit", degree: "Master’s" },
-  { uni: "University of Essex", where: "Colchester, UK", country: "gb", logo: "assets/stories/logo-essex.png", student: "Aishwarya", degree: "PhD", photo: "assets/stories/essex.webp" },
-  { uni: "ETH Zürich", where: "Zürich, Switzerland", country: "ch", logo: "assets/stories/logo-eth-zurich.png", student: "Raunak", degree: "Master’s" },
-  { uni: "TU Delft", where: "Delft, Netherlands", country: "nl", logo: "assets/stories/logo-tu-delft.png", student: "Raunak", degree: "Master’s" },
-];
+// "See where students like you got in": real Ambitio admits for the degree picked, the picked
+// countries first (scripts/admits.js). The line under each school: the student and their program.
+const gotIn = (x) => (x.name ? `${x.name}, ${x.course}` : x.course);
 
 const ORDER = ["phone", "otp", "name", "email", "degree", "countries", "field", "intake", "invite"];
 // The progress bar. Signing in (the number and its code) is not part of the onboarding, so by
@@ -239,6 +231,34 @@ const clearError = (box) => {
   box.classList.remove("is-error");
   box.querySelector("input").removeAttribute("aria-invalid");
   box.querySelector(".ds-field__error")?.remove();
+};
+
+// Next never greys out (the design system has no inactive look for it, and half opacity read as
+// broken). Pressed too soon, it says what is missing: the line under the question turns into the
+// reason, in the error colour, and the answers give a small shake, the same "no" as a wrong code.
+// The line goes back to itself as soon as the step is ready.
+const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const shake = (el) => {
+  if (!el || still()) return;
+  el.animate([{ translate: "0 0" }, { translate: "-6px 0" }, { translate: "5px 0" }, { translate: "-3px 0" }, { translate: "2px 0" }, { translate: "0 0" }],
+    { duration: 360, easing: "cubic-bezier(0.36, 0.07, 0.19, 0.97)" });
+};
+const need = (form, msg, target) => {
+  const d = form.querySelector(".flow__desc");
+  if (d) {
+    if (d.dataset.was === undefined) { d.dataset.was = d.innerHTML; d.style.minHeight = `${d.offsetHeight}px`; }   // the line keeps its height: nothing below moves
+    d.setAttribute("aria-live", "assertive");
+    d.innerHTML = `<span class="flow__need">${I.danger}<span>${msg}</span></span>`;
+    d.classList.remove("is-need"); void d.offsetWidth; d.classList.add("is-need");
+  }
+  shake(target || form.querySelector(".flow__chips"));
+  return false;
+};
+const unneed = (form) => {
+  const d = form.querySelector(".flow__desc");
+  if (!d || d.dataset.was === undefined) return;
+  d.innerHTML = d.dataset.was; delete d.dataset.was; d.style.minHeight = "";
+  d.classList.remove("is-need");
 };
 
 // ---------- Menus: the design system's option panel ----------
@@ -518,6 +538,7 @@ const SCREENS = {
       input.addEventListener("input", () => {
         input.value = input.value.replace(/\D/g, "").slice(0, 6);
         clearWrong();
+        if (msg.classList.contains("is-error") && !input.disabled) say("");   // "enter all 6 digits" goes once typing starts
         paint();
         if (input.value.length === 6) submit();
       });
@@ -547,7 +568,14 @@ const SCREENS = {
       paint();
 
       return () => {
-        if (input.value.length !== 6 || input.disabled || input.readOnly) return false;
+        if (input.disabled) { shake(wrap); return false; }
+        if (input.readOnly) return false;
+        if (input.value.length !== 6) {
+          say(`${I.danger}<span>Enter all 6 digits of the code.</span>`, "error");
+          shake(wrap);
+          if (!isPhone()) input.focus({ preventScroll: true });
+          return false;
+        }
         const code = input.value;
         input.readOnly = true;   // hold the boxes while the code is checked (read-only keeps a phone's keyboard up)
         paint();
@@ -648,7 +676,7 @@ const SCREENS = {
       ${head("degree", "Which degree are you planning?", "We’ll shape Ambitio around it.")}
       <div class="flow__body"><div class="flow__chips" role="radiogroup" aria-label="Intended degree">${DEGREES.map((d) => chip(d, d, { on: state.degree === d })).join("")}</div></div>
       ${actions("Next")}`,
-    wire: (form, ready) => single(form, ready, "degree"),
+    wire: (form, ready) => single(form, ready, "degree", "Choose a degree to go on."),
   },
 
   countries: {
@@ -668,19 +696,21 @@ const SCREENS = {
         const shown = COUNTRIES.filter(([c], i) => state.countries.includes(c) || i < featured());
         const full = state.countries.length >= MAX_COUNTRIES;
         list.innerHTML = shown.map(([c, n]) => chip(c, n, { on: state.countries.includes(c), multi: true, lead: flag(c) })).join("");
-        list.querySelectorAll(".ds-chip").forEach((b) => { if (full && !b.classList.contains("is-on")) b.disabled = true; });
+        fitTwo(list);
         const k = state.countries.length;
         count.textContent = k ? (full ? `${k} of ${MAX_COUNTRIES} picked. Remove one to change.` : `${k} of ${MAX_COUNTRIES} picked`) : "";
         ready(k > 0);
       };
+      // Full: nothing greys out; a sixth tap says why (the count turns red and shakes).
+      const tooMany = () => { count.classList.remove("is-warn"); void count.offsetWidth; count.classList.add("is-warn"); shake(count); };
       const toggle = (c) => {
-        if (!state.countries.includes(c) && state.countries.length >= MAX_COUNTRIES) return;
+        if (!state.countries.includes(c) && state.countries.length >= MAX_COUNTRIES) { toast(`You can pick up to ${MAX_COUNTRIES}. Remove one to add another.`); return; }
         state.countries = state.countries.includes(c) ? state.countries.filter((x) => x !== c) : [...state.countries, c];
         save(); paint();
       };
       wirePicker(form, {
         list: "countries", title: "Countries", multi: true,
-        items: () => COUNTRIES.map(([c, n]) => ({ id: c, name: n, lead: flag(c), disabled: state.countries.length >= MAX_COUNTRIES })),
+        items: () => COUNTRIES.map(([c, n]) => ({ id: c, name: n, lead: flag(c) })),
         chosen: () => state.countries,
         pick: (x) => { toggle(x.id); return true; },
         clear: () => { state.countries = []; save(); paint(); },
@@ -688,19 +718,20 @@ const SCREENS = {
       });
       list.addEventListener("click", (e) => {
         const b = e.target.closest(".ds-chip");
-        if (!b || b.disabled) return;
+        if (!b) return;
         const c = b.dataset.value;
+        if (!state.countries.includes(c) && state.countries.length >= MAX_COUNTRIES) { tooMany(); return; }
+        count.classList.remove("is-warn");
         state.countries = state.countries.includes(c) ? state.countries.filter((x) => x !== c) : [...state.countries, c];
         save();
         const on = state.countries.includes(c), full = state.countries.length >= MAX_COUNTRIES, k = state.countries.length;
         b.classList.toggle("is-on", on);
         b.setAttribute("aria-checked", String(on));
-        list.querySelectorAll(".ds-chip").forEach((x) => { x.disabled = full && !x.classList.contains("is-on"); });
         count.textContent = k ? (full ? `${k} of ${MAX_COUNTRIES} picked. Remove one to change.` : `${k} of ${MAX_COUNTRIES} picked`) : "";
         ready(k > 0);
       });
       paint();
-      return () => state.countries.length > 0;
+      return () => state.countries.length > 0 || need(form, "Pick at least one country to go on.");
     },
   },
 
@@ -717,6 +748,7 @@ const SCREENS = {
       const paint = () => {
         const shown = FIELDS.filter((f, i) => f === state.field || i < FEATURED_FIELDS);
         list.innerHTML = shown.map((f) => chip(f, f, { on: state.field === f })).join("");
+        fitTwo(list);
         ready(!!state.field);
       };
       list.addEventListener("click", (e) => {
@@ -732,7 +764,7 @@ const SCREENS = {
         empty: (q) => `Nothing matches “${q}”. Try a broader word.`,
       });
       paint();
-      return () => !!state.field;
+      return () => !!state.field || need(form, "Choose a field to go on.");
     },
   },
 
@@ -742,7 +774,7 @@ const SCREENS = {
       <div class="flow__body"><div class="flow__chips" role="radiogroup" aria-label="Intake">${INTAKES.map((d) => chip(d, d, { on: state.intake === d })).join("")}</div></div>
       ${actions("Finish")}`,
     loading: 900,
-    wire: (form, ready) => single(form, ready, "intake"),
+    wire: (form, ready) => single(form, ready, "intake", "Choose when you plan to start."),
   },
 
   // The middle state, after Figma's last onboarding screen ("Instant Matches"): real Ambitio
@@ -758,10 +790,12 @@ const SCREENS = {
     //   unlock     the profile at 40%, and what finishing it unlocks
     //   spotlight  one best match, large, with a row of where else students like them got in
     html: () => {
-      const look = document.body.dataset.invite || "stack";
-      const score = (x) => (state.countries.includes(x.country) ? 2 : 0) + (x.degree === state.degree ? 1 : 0);
-      const ranked = ADMITS.slice().sort((x, y) => score(y) - score(x));
-      const withPhoto = ranked.filter((x) => x.photo);
+      const ranked = matchAdmits(state.degree, state.countries);
+      const withPhoto = ranked.filter((x) => x.campus);
+      // Spotlight and Cards stand on a campus image. Where this degree has too few of them (only
+      // MBA and PhD have any so far), the Stack shows instead.
+      let look = document.body.dataset.invite || "stack";
+      if ((look === "spotlight" && !withPhoto.length) || (look === "cards" && withPhoto.length < 2)) look = "stack";
       const locked = `<span class="locked"><i aria-hidden="true"></i>${I.lock}<em class="visually-hidden">Locked until your profile is complete</em></span>`;
       const words = (title = `Where students with <span class="flow__accent">profiles like yours</span> got in`, desc = "Complete your profile to see where you stand.", cls = "") => `
         <h1 class="flow__title type-title ${cls}" tabindex="-1">${title}</h1>
@@ -782,8 +816,8 @@ const SCREENS = {
         <ol class="stack" aria-label="Universities students like you got into">
           ${ranked.slice(0, 5).map((x, i) => `
             <li class="stack__card ds-card">
-              <span class="match__logo"><img src="${mark(x.logo)}" alt=""></span>
-              <span class="match__text"><b>${esc(x.uni)}</b><span>${esc(x.student)} got in, ${esc(x.degree)}</span></span>
+              <span class="match__logo"><img src="${markSrc(x.logo)}" alt=""></span>
+              <span class="match__text"><b>${esc(x.uni)}</b><span>${esc(gotIn(x))}</span></span>
               <span class="match__chance"><span>Your chances</span>${locked}</span>
             </li>`).join("")}
         </ol>
@@ -795,15 +829,15 @@ const SCREENS = {
         <ul class="matches ds-card" aria-label="Universities students like you got into">
           ${ranked.slice(0, 3).map((x, i) => `
             <li class="match${i ? " ds-dashed-t" : ""}" style="animation-delay:${120 + i * 60}ms">
-              <span class="match__logo"><img src="${mark(x.logo)}" alt=""></span>
-              <span class="match__text"><b>${esc(x.uni)}</b><span>${esc(x.student)} got in, ${esc(x.degree)}</span></span>
+              <span class="match__logo"><img src="${markSrc(x.logo)}" alt=""></span>
+              <span class="match__text"><b>${esc(x.uni)}</b><span>${esc(gotIn(x))}</span></span>
               <span class="match__chance"><span>Your chances</span>${locked}</span>
             </li>`).join("")}
         </ul>
         ${buttons}`;
 
       if (look === "unlock") {
-        const names = ranked.slice(0, 2).map((x) => x.uni.replace(/^University of | University$/g, "")).join(", ");
+        const names = ranked.slice(0, 2).map((x) => x.short).join(", ");
         return `
         ${words(`Finish your profile to <span class="flow__accent">see where you stand</span>`, "Your signup answers already count towards it.")}
         <div class="unlock ds-card">
@@ -823,15 +857,15 @@ const SCREENS = {
         <div class="flow__body flow__body--invite">
           <article class="spot ds-card">
             <div class="spot__media">
-              <img class="spot__photo" src="${best.photo}" alt="">
-              <span class="spot__logo"><img src="${best.logo}" alt="${esc(best.uni)}"></span>
+              <img class="spot__photo" src="${campusSrc(best)}" alt="">
+              <span class="spot__logo"><img src="${logoSrc(best.logo)}" alt="${esc(best.uni)}"></span>
             </div>
             <div class="uni__facts spot__facts">
-              <div class="uni__fact"><span>Got in</span><b>${esc(best.student)}, ${esc(best.degree)}</b></div>
+              <div class="uni__fact"><span>Got in</span><b>${esc(gotIn(best))}</b></div>
               <div class="uni__fact uni__fact--locked"><span>Your chances</span><b>${locked}</b></div>
             </div>
           </article>
-          <div class="spot__more"><span>Students like you also got into</span><span class="spot__logos">${more.map((x) => `<span class="spot__chip"><img src="${mark(x.logo)}" alt="${esc(x.uni)}"></span>`).join("")}</span></div>
+          <div class="spot__more"><span>Students like you also got into</span><span class="spot__logos">${more.map((x) => `<span class="spot__chip"><img src="${markSrc(x.logo)}" alt="${esc(x.uni)}"></span>`).join("")}</span></div>
         </div>
         ${words(undefined, undefined, "flow__title--invite")}
         ${buttons}`;
@@ -843,12 +877,12 @@ const SCREENS = {
             <div class="unis__track">
               ${withPhoto.map((x, i) => `
                 <article class="uni" data-k="${i}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${withPhoto.length}: ${esc(x.uni)}">
-                  <div class="uni__logo"><img src="${x.logo}" alt="${esc(x.uni)}"></div>
+                  <div class="uni__logo"><img src="${logoSrc(x.logo)}" alt="${esc(x.uni)}"></div>
                   <div class="uni__facts ds-dashed-t">
-                    <div class="uni__fact"><span>Got in</span><b>${esc(x.student)}, ${esc(x.degree)}</b></div>
+                    <div class="uni__fact"><span>Got in</span><b>${esc(gotIn(x))}</b></div>
                     <div class="uni__fact uni__fact--locked"><span>Your chances</span><b>${locked}</b></div>
                   </div>
-                  <img class="uni__photo" src="${x.photo}" alt="" loading="eager">
+                  <img class="uni__photo" src="${campusSrc(x)}" alt="" loading="eager">
                 </article>`).join("")}
             </div>
           </div>
@@ -905,8 +939,9 @@ const SCREENS = {
 };
 
 // One answer from a few chips.
-function single(form, ready, key) {
+function single(form, ready, key, missing) {
   const group = form.querySelector(".flow__chips");
+  fitTwo(group);
   const paint = () => {
     group.querySelectorAll(".ds-chip").forEach((b) => {
       const on = b.dataset.value === state[key];
@@ -929,8 +964,36 @@ function single(form, ready, key) {
     n.focus(); n.click();
   });
   paint();
-  return () => !!state[key];
+  return () => !!state[key] || need(form, missing);
 }
+
+// Two to a row (the grid, our pick) wherever every answer fits on one line in half the width;
+// otherwise this step's answers go one to a row, as the list. Measured from the words themselves
+// (at the chosen weight, the widest), so the choice never flips back and forth as it changes.
+const measure = document.createElement("canvas").getContext("2d");
+function fitTwo(group) {
+  if (!group) return;
+  const check = () => {
+    if (document.body.dataset.answers !== "grid" || !group.isConnected) { group.classList.remove("is-one"); return; }
+    const tiles = [...group.querySelectorAll(".flow__tile")];
+    if (!tiles.length || !group.clientWidth) return;
+    const gap = parseFloat(getComputedStyle(group).columnGap) || 8;
+    const col = (group.clientWidth - gap) / 2;
+    const cs = getComputedStyle(tiles[0]);
+    measure.font = `500 ${cs.fontSize} ${cs.fontFamily}`;
+    const room = col - 2 * (isPhone() ? 12 : 16) - 2;   // the grid's sides (12 on a phone, 16 elsewhere) and the 1px edges
+    const fits = tiles.every((t) => {
+      const words = t.querySelector("span:not(.flow__tick)")?.textContent || "";
+      const lead = t.querySelector(".flow-flag") ? 20 + 8 : 0;
+      return lead + measure.measureText(words).width <= room;
+    });
+    group.classList.toggle("is-one", !fits);
+  };
+  check();
+  document.fonts?.load('500 16px "Host Grotesk"').then(check, () => {});   // measured again in the real font
+  if (!group._fit) { group._fit = new ResizeObserver(check); group._fit.observe(group); }
+}
+addEventListener("proto:answers", () => document.querySelectorAll(".flow__chips").forEach(fitTwo));
 
 // The prototype bar's "got in" versions: draw this screen again in the one picked.
 addEventListener("proto:invite", () => { if (first === "invite") render("invite"); });
@@ -939,9 +1002,32 @@ addEventListener("proto:answers", () => { if (["degree", "countries", "field", "
 
 // When a step is taller than the screen the page scrolls; the buttons then get a white fade behind
 // them, so the answers pass under cleanly (styles/flow.css, .flow-scrolls).
-const checkScroll = () => document.body.classList.toggle("flow-scrolls", document.documentElement.scrollHeight > innerHeight + 1);
+// The fade shows only while there is more below; scrolled to the end, it goes.
+const checkScroll = () => {
+  const root = document.documentElement, more = root.scrollHeight - innerHeight;
+  document.body.classList.toggle("flow-scrolls", more > 1);
+  document.body.classList.toggle("flow-at-end", more <= 1 || scrollY >= more - 2);
+};
 new ResizeObserver(checkScroll).observe(document.querySelector(".flow-main"));
 addEventListener("resize", checkScroll);
+addEventListener("scroll", checkScroll, { passive: true });
+
+// Phones: a step's answers scroll on their own, between the question and the buttons, so nothing
+// ever passes behind Back and Next. While there is more below, the list fades out over its last
+// 72px (more above, over its first 24px): plain to see that it goes on, and the glow at the foot
+// shows through, never painted over by a white box (styles/flow.css, .flow__body.is-more-below).
+const edgeFade = (b) => {
+  const set = () => {
+    const more = b.scrollHeight - b.clientHeight;
+    b.classList.toggle("is-more-below", more > 2 && b.scrollTop < more - 2);
+    b.classList.toggle("is-more-above", more > 2 && b.scrollTop > 2);
+  };
+  b.addEventListener("scroll", set, { passive: true });
+  const ro = new ResizeObserver(set);
+  ro.observe(b); [...b.children].forEach((c) => ro.observe(c));
+  new MutationObserver(() => { [...b.children].forEach((c) => ro.observe(c)); set(); }).observe(b, { childList: true, subtree: true });
+  set();
+};
 document.fonts?.ready.then(checkScroll);
 document.querySelector(".flow__host")?.addEventListener("animationend", () => checkScroll());   // a step's 4px rise ends
 
@@ -1036,12 +1122,13 @@ function render(id, dir = 1) {
   // A step that becomes ready to go on gives the glow a smaller pulse (not on arrival).
   let wasReady = null;
   const ready = (ok) => {
-    if (next) next.disabled = !ok;
+    if (ok) unneed(form);
     if (ok && wasReady === false) pulseGlow(0.6);
     wasReady = !!ok;
   };
   const submit = () => form.requestSubmit();
   const valid = s.wire(form, ready, submit);
+  form.querySelectorAll(".flow__body:not(.flow__body--invite)").forEach(edgeFade);
 
   // Focus: the field if there is one (not on a phone, where the keyboard would cover the screen
   // before the person has read the question), otherwise the title.

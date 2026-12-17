@@ -12,7 +12,8 @@
 //   phone it is the same web page, laid out to fit (the live code's separate phone Home is not
 //   shown: the team compares the web pages).
 // Reads the answers saved by the flow; opened directly, it uses sample answers.
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=144";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=145";
+import { matchAdmits, logoSrc, markSrc, photoSrc, who } from "./admits.js?v=145";
 
 const KEY = "ambitio-flow";
 const SAMPLE = { name: "Aarav", degree: "Master’s", countries: ["us", "gb", "de"], field: "Computer Science", intake: "Fall 2027" };
@@ -46,6 +47,8 @@ document.body.insertAdjacentHTML("afterbegin", ICON_DEFS);
 
 // ---------- The answers, in words ----------
 const COUNTRY = { us: "USA", gb: "UK", ca: "Canada", au: "Australia", ie: "Ireland", de: "Germany", fr: "France", nl: "Netherlands", ch: "Switzerland", it: "Italy", se: "Sweden", nz: "New Zealand", sg: "Singapore" };
+// Countries a school can be in that the signup does not offer.
+const PLACE = { ...COUNTRY, ae: "UAE", at: "Austria" };
 const COUNTRY_LONG = { us: "United States", gb: "United Kingdom", nl: "Netherlands" };
 const THE = { us: "the USA", gb: "the UK", nl: "the Netherlands" };
 const list = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
@@ -56,21 +59,17 @@ const degreeWord = a.degree || "study abroad";
 const intake = /\d/.test(a.intake || "") ? a.intake : "";
 const finder = isPhD ? "PhD Finder" : "Course Finder";
 
-// Real Ambitio students, from the success stories on the map.
-const STORIES = [
-  { short: "Ritvik F.", photo: "ritvik", degree: "MBA", prog: "MBA, Cambridge Judge Business School", country: "gb", logos: ["cambridge-judge"] },
-  { short: "Hiranmai M.", photo: "hiranmai", degree: "Master’s", prog: "Master’s, Stanford University", country: "us", logos: ["stanford"] },
-  { short: "Ankita S.", photo: "ankita", degree: "PhD", prog: "PhD, Max Planck Institute", country: "de", logos: ["max-planck"] },
-  { short: "Aadrit A.", photo: "aadrit", degree: "Master’s", prog: "Master’s, Purdue University", country: "us", logos: ["purdue", "nyu"] },
-  { short: "Aishwarya", photo: "aishwarya", degree: "PhD", prog: "PhD, University of Essex", country: "gb", logos: ["essex"] },
-  { short: "Raunak G.", photo: "raunak", degree: "Master’s", prog: "Master’s, ETH Zürich", country: "ch", logos: ["eth-zurich", "tu-delft"] },
-];
-const LOGO_ALT = { "cambridge-judge": "Cambridge Judge Business School", stanford: "Stanford University", "max-planck": "Max Planck Institute", purdue: "Purdue University", nyu: "New York University", essex: "University of Essex", "eth-zurich": "ETH Zürich", "tu-delft": "TU Delft" };
-const logo = (k) => `assets/stories/logo-${k}.png`;
-// In a square, only the university's symbol (its crest, letter or torch), cut from the full logo.
-const mark = (k) => `assets/stories/mark-${k}.png`;
-const score = (x) => (countries.includes(x.country) ? 2 : 0) + (x.degree === a.degree ? 1 : 0);
-const stories = [...STORIES].sort((x, y) => score(y) - score(x)).slice(0, 4);
+// Real Ambitio admits for this degree only, the picked countries first (scripts/admits.js): an MBA
+// student never sees a PhD lab, a PhD student never sees a business school's MBA.
+const matched = matchAdmits(a.degree, countries);
+const logo = logoSrc;
+// In a square, only the school's symbol (its crest, letter or shield), cut from the full logo.
+const mark = markSrc;
+const stories = matched.slice(0, 4);
+// The student's photo, or where the map has none, their school's symbol on a white tile.
+const face = (x, cls) => (x.photo ? `<img class="${cls}" src="${photoSrc(x)}" alt="">` : `<span class="${cls} face-mark"><img src="${mark(x.logo)}" alt=""></span>`);
+// Who got in, in a word: the student's name, else the school.
+const byline = (x) => who(x) || x.short;
 
 // ---------- The menu, as in the live dashboard's sidebar (its items, order and icons) ----------
 // [name, icon at rest, icon when on, on now?, locked?]
@@ -156,7 +155,7 @@ const sectionHead = (ic, title, id, link) => `
 const quick = `
   <nav class="quick ds-enter" ${at()} aria-label="Quick actions">
     ${[["Explore", "explore", finder], ["Shortlist", "shortlist", "Manage Shortlist"], ["Applications", "applications", "Manage Applications"]]
-      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=144" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
+      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=145" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
   </nav>`;
 
 // The profile card, kept simple: a heading, one line under it, and one button at the bottom left.
@@ -193,11 +192,11 @@ const ask = `
 // The data sections: each draws its content, its placeholders while loading, an empty note or an
 // error with Try again (prototype panel: Dashboard data).
 const subject = a.field || (isPhD ? "Life Sciences" : "Computer Science");
-const PROGRAMS = isPhD
-  ? [[`PhD in ${subject}`, "max-planck", "Max Planck Institute", "Germany"], [`PhD in ${subject}`, "eth-zurich", "ETH Zürich", "Switzerland"], [`PhD in ${subject}`, "tu-delft", "TU Delft", "Netherlands"], [`PhD in ${subject}`, "essex", "University of Essex", "UK"]]
-  : a.degree === "MBA"
-    ? [["MBA", "cambridge-judge", "Cambridge Judge Business School", "UK"], ["MBA", "stanford", "Stanford University", "USA"], ["MBA", "nyu", "New York University", "USA"], ["MBA", "purdue", "Purdue University", "USA"]]
-    : [[`MS in ${subject}`, "purdue", "Purdue University", "USA"], [`MSc in ${subject}`, "eth-zurich", "ETH Zürich", "Switzerland"], [`MS in ${subject}`, "nyu", "New York University", "USA"], [`MSc in ${subject}`, "tu-delft", "TU Delft", "Netherlands"]];
+// The program, named for the degree: no MS at a business school, no MBA at a research institute.
+const progTitle = (x) => (isPhD ? `PhD in ${subject}` : a.degree === "MBA" ? "MBA" : a.degree === "Bachelor’s" ? `Bachelor’s in ${subject}` : `${x.country === "us" ? "MS" : "MSc"} in ${subject}`);
+// Programs at schools that took students with this degree, one per school.
+const schools = matched.filter((x, i) => matched.findIndex((y) => y.logo === x.logo) === i);
+const PROGRAMS = schools.slice(0, 4).map((x) => [progTitle(x), x.logo, x.uni, PLACE[x.country]]);
 
 // PhD: supervisors whose research matches the field (made-up sample people). Their numbers and
 // the fit stay locked until the audit.
@@ -215,16 +214,16 @@ const SUPERVISORS = [["Dr Lena Hoffmann", "Max Planck Institute"], ["Prof. Piete
 const admitCard = (x) => `
   <a class="admit ds-card ds-card--tap" href="#" ${soon("Admit Finder")}>
     <div class="admit__top">
-      <img class="admit__photo r8" src="assets/stories/${x.photo}.jpg" alt="">
+      ${face(x, "admit__photo r8")}
       <div class="admit__who">
-        <p class="admit__name"><b>${esc(x.short)}</b>${ELITE}</p>
-        <p class="admit__prog">${esc(x.prog)}</p>
+        <p class="admit__name"><b>${esc(byline(x))}</b>${ELITE}</p>
+        <p class="admit__prog">${esc(x.course)}, ${esc(x.uni)}</p>
       </div>
-      <span class="ds-pill ds-pill--grey admit__tag">${esc(COUNTRY[x.country])}</span>
+      <span class="ds-pill ds-pill--grey admit__tag">${esc(PLACE[x.country])}</span>
     </div>
     <div class="admit__foot ds-dashed-t">
       <span>Got into</span>
-      <span class="admit__logos">${x.logos.map((k) => `<img src="${logo(k)}" alt="${esc(LOGO_ALT[k])}">`).join("")}</span>
+      <span class="admit__logos">${[x.logo, ...(x.others || [])].map((k) => `<img src="${logo(k)}" alt="">`).join("")}</span>
     </div>
   </a>`;
 
@@ -394,7 +393,7 @@ const APP_LINE = "Chat with your expert and join calls on the go.";
 // The app's icon in our own container. The store art has rounder corners of its own baked in, so
 // it is drawn a little larger and cut by a corner from our scale (a quarter of its size, rounded up
 // to even), as every tile is. Sizes: 28 to 88.
-const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=144" alt="" width="${s}" height="${s}"></span>`;
+const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=145" alt="" width="${s}" height="${s}"></span>`;
 
 // Hero (our pick): a free profile audit. One beat runs it all: every 4.5s one thing the student brings
 // goes into the app and becomes the task in the middle of the stack on the right.
@@ -579,29 +578,28 @@ const APP = { hero, audit, messages, radar };
 // and hold, to stop it; it also rests while off screen. With reduced motion it stands still and
 // scrolls by hand. Dashboard data: loading shows still placeholders; with no stories, or when they
 // fail to load, it steps aside (a strip of proof with nothing in it helps no one).
-const similar = [...STORIES].sort((x, y) => score(y) - score(x));
+const similar = matched.slice(0, 8);
 // Three looks for its cards (prototype settings: Students strip):
 //   roomy  the photo, the university's mark on it, the name and the program, with room around them
 //   photo  a portrait card: the photo large, then the name and the university's mark
 //   uni    the university first, its full logo, then the student small under it
 const STRIPS = ["roomy", "photo", "uni"];
 let stripLook = (() => { let v = params.get("strip"); try { v = v || sessionStorage.getItem("ambitio-proto-strip"); } catch {} return STRIPS.includes(v) ? v : "roomy"; })();
-const progParts = (x) => { const [deg, ...rest] = x.prog.split(", "); return [deg, rest.join(", ") || deg]; };
 const MQ_CARD = {
   roomy: (x) => `
   <li class="mq__card mq__card--roomy">
-    <span class="mq__who"><img class="mq__photo" src="assets/stories/${x.photo}.jpg" alt=""><span class="mq__badge"><img src="${mark(x.logos[0])}" alt=""></span></span>
-    <span class="mq__text"><b>${esc(x.short)}</b><span>${esc(progParts(x)[0])}</span><span>${esc(progParts(x)[1])}</span></span>
+    <span class="mq__who">${face(x, "mq__photo")}${x.photo ? `<span class="mq__badge"><img src="${mark(x.logo)}" alt=""></span>` : ""}</span>
+    <span class="mq__text"><b>${esc(byline(x))}</b><span>${esc(x.course)}</span><span>${esc(who(x) ? x.uni : PLACE[x.country])}</span></span>
   </li>`,
   photo: (x) => `
   <li class="mq__card mq__card--photo">
-    <img class="mq__pic" src="assets/stories/${x.photo}.jpg" alt="">
-    <span class="mq__foot"><span class="mq__text"><b>${esc(x.short)}</b><span>${esc(progParts(x)[0])}</span></span><span class="mq__mark"><img src="${mark(x.logos[0])}" alt=""></span></span>
+    ${face(x, "mq__pic")}
+    <span class="mq__foot"><span class="mq__text"><b>${esc(byline(x))}</b><span>${esc(x.course)}</span></span>${x.photo ? `<span class="mq__mark"><img src="${mark(x.logo)}" alt=""></span>` : ""}</span>
   </li>`,
   uni: (x) => `
   <li class="mq__card mq__card--uni">
-    <span class="mq__logo"><img src="${logo(x.logos[0])}" alt="${esc(LOGO_ALT[x.logos[0]] || "")}"></span>
-    <span class="mq__by"><img class="mq__face" src="assets/stories/${x.photo}.jpg" alt=""><span class="mq__text"><b>${esc(x.short)}</b><span>${esc(progParts(x)[0])}</span></span></span>
+    <span class="mq__logo"><img src="${logo(x.logo)}" alt="${esc(x.uni)}"></span>
+    <span class="mq__by">${x.photo ? `<img class="mq__face" src="${photoSrc(x)}" alt="">` : ""}<span class="mq__text"><b>${esc(who(x) || x.course)}</b><span>${esc(who(x) ? x.course : PLACE[x.country])}</span></span></span>
   </li>`,
 };
 const MQ_SK = {
@@ -645,17 +643,14 @@ const INTAKE_PILL = {   // the live dashboard's intakeDetailsMap
 };
 const pill = (t) => { const p = INTAKE_PILL[t.split(" ")[0]] || INTAKE_PILL.Fall; return `<span class="lv-intake" style="color:${p.text};border-color:${p.border};background:linear-gradient(to bottom, ${p.from}, #fff)">${I[p.icon]}${t}</span>`; };
 const field = a.field || "Computer Science";
+// Sample people, at schools that took students with this degree.
+const lvAt = (k) => schools[k % schools.length];
 const LV_ADMITS = [
-  { who: "Ananya R.", prog: `MS in ${field}, Purdue University`, intake: "Fall 2025", others: ["stanford", "nyu"] },
-  { who: "Kunal S.", prog: `MSc ${field}, TU Delft`, intake: "Spring 2025", others: ["eth-zurich", "essex"] },
+  { who: "Ananya R.", prog: `${progTitle(lvAt(0))}, ${lvAt(0).uni}`, intake: "Fall 2025", others: [lvAt(2).logo, lvAt(3).logo] },
+  { who: "Kunal S.", prog: `${progTitle(lvAt(1))}, ${lvAt(1).uni}`, intake: "Spring 2025", others: [lvAt(4).logo, lvAt(5).logo] },
 ];
-const LV_PROGRAMS = [
-  [`MS in ${field}`, "purdue", "West Lafayette, United States"],
-  [`MSc ${field}`, "eth-zurich", "Zurich, Switzerland"],
-  [`MS in ${field}`, "nyu", "New York, United States"],
-  [`MSc ${field}`, "tu-delft", "Delft, Netherlands"],
-];
-const LV_SCH = [["Merit Scholarship for International Students", "stanford"], ["Graduate Excellence Scholarship", "essex"]];
+const LV_PROGRAMS = [0, 1, 2, 3].map((k) => [progTitle(lvAt(k)), lvAt(k).logo, COUNTRY_LONG[lvAt(k).country] || PLACE[lvAt(k).country]]);
+const LV_SCH = [["Merit Scholarship for International Students", lvAt(0).logo], ["Graduate Excellence Scholarship", lvAt(1).logo]];
 const lvSection = (ic, title, body) => `
   <section class="lv-sec">
     <div class="lv-sec__head">
@@ -716,7 +711,7 @@ const live = `
     </div>
     <aside class="home__side">
       <section class="lv-tl">
-        <div class="lv-tl__head"><p>Your Masters Timeline</p><span class="lv-status">On Track</span></div>
+        <div class="lv-tl__head"><p>Your ${{ "PhD": "PhD", "MBA": "MBA", "Bachelor’s": "Bachelors" }[a.degree] || "Masters"} Timeline</p><span class="lv-status">On Track</span></div>
         <div class="lv-tl__filters">
           <span class="lv-select">${esc(intake || "Fall 2027")}${I.chevDown}</span>
           <span class="lv-select">${esc(COUNTRY_LONG[countries[0]] || COUNTRY[countries[0]] || "United States")}${I.chevDown}</span>
@@ -1027,9 +1022,9 @@ async function openBook() {
 // The free call, offered once a visit (prototype settings: Pop-up). Phones: the messages over a
 // phone, as Apple's alert screens do. Computers: a card in the middle of the screen, students like
 // you drifting past at its top, the app's icon, one line, and the free call.
-const popTiles = (xs) => xs.map((x, i) => (i % 2
-  ? `<span class="pop__tile pop__tile--logo"><img src="${logo(x.logos[0])}" alt=""></span>`
-  : `<span class="pop__tile"><img class="pop__photo" src="assets/stories/${x.photo}.jpg" alt=""><span class="pop__who"><b>${esc(x.short)}</b><small>${esc(x.prog.split(", ")[1] || x.prog)}</small></span></span>`)).join("");
+const popTiles = (xs) => xs.map((x, i) => (i % 2 || !x.photo
+  ? `<span class="pop__tile pop__tile--logo"><img src="${logo(x.logo)}" alt=""></span>`
+  : `<span class="pop__tile"><img class="pop__photo" src="${photoSrc(x)}" alt=""><span class="pop__who"><b>${esc(who(x))}</b><small>${esc(x.uni)}</small></span></span>`)).join("");
 const popRow = (xs, cls) => `<span class="pop__row ${cls}"><span class="pop__run">${popTiles(xs)}${popTiles(xs)}</span></span>`;
 const callBody = () => (PHONE.matches
   ? `<div class="pop pop--phone">
@@ -1055,7 +1050,7 @@ const callBody = () => (PHONE.matches
 // glow; a tag, the words, both stores (the phone's own first, the one dark button). The way out is
 // the quiet cross in the corner, still a full 44px tap, or a swipe down, or a tap outside.
 const APP_COLS = [0, 1, 2].map((c) => [0, 1, 2, 3].map((k) => similar[(c * 2 + k) % similar.length]));
-const appCard = (x) => `<span class="apc"><img class="apc__photo" src="assets/stories/${x.photo}.jpg" alt=""><span class="apc__text"><b>${esc(x.short)}</b><span>${esc(progParts(x)[1])}</span></span></span>`;
+const appCard = (x) => `<span class="apc">${face(x, "apc__photo")}<span class="apc__text"><b>${esc(byline(x))}</b><span>${esc(who(x) ? x.short : x.course)}</span></span></span>`;
 const storeCta = (k, dark) => { const s = STORES[k]; return `<a class="store store--cta${dark ? "" : " store--white"}" href="${s.href}" target="_blank" rel="noopener">${s.mark}<b>${s.small} ${s.name}</b></a>`; };
 const appBody = () => `
   <div class="apb">
