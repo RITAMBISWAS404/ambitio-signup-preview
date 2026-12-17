@@ -39,10 +39,10 @@ const PHONEBGS = [
 // The top of the phone dashboard: the Ambitio app, then the profile card (phones only; open
 // Phone screens to see them side by side).
 const TOPS = [
-  ["hero", "Hero", "Our pick. The free call first, the app second, all moving. No profile card under it."],
+  ["hero", "Hero", "Our pick. A free profile audit on one beam of light: questions go into the app, answers come out. No profile card under it."],
   ["card", "App card", "The app in a white card, with both stores and the app peeking out of its corner."],
   ["phone", "Phone", "A big title and the stores, with the app on a tilted phone."],
-  ["alert", "Alerts", "The app’s alerts dropping in at the top of a phone."],
+  ["alert", "Alerts", "Get your profile audited: the app’s alerts arrive on a phone, then the free call and the app. No profile card under it."],
   ["banner", "App row", "The live code’s “Get the Ambitio app” row. The plainest."],
 ];
 const ANSWERS = [

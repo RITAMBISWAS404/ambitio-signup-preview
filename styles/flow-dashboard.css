@@ -268,10 +268,8 @@ button.jr__row:active { transform: scale(0.99); }
 @media (hover: hover) { .help-fab:hover { transform: scale(1.06); } }
 .help-fab:active { transform: scale(0.95); transition-duration: 120ms; }
 
-/* Phones only: a greeting and the app's quick actions (the desktop has its sidebar) */
-.greet, .quick { display: none; }
-.greet { margin: 0; font-size: 24px; line-height: 32px; font-weight: 500; letter-spacing: -0.02em; }
-.greet span { color: var(--brand-primary); }
+/* Phones only: the app's quick actions (the desktop has its sidebar) */
+.quick { display: none; }
 .quick { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .quick__item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 104px; padding: 16px 8px; color: var(--fg-secondary); text-decoration: none; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; -webkit-tap-highlight-color: transparent; }
 .quick__item img { width: 44px; height: 44px; }
@@ -360,7 +358,7 @@ button.jr__row:active { transform: scale(0.99); }
 .nx::backdrop { background: rgb(33 33 33 / 0.4); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: ds-fade 240ms ease-out; }
 .nx__card {
   position: relative; padding: 56px; border-radius: calc(20px * var(--corner-scale));
-  background: url("../assets/dash/next-step-mountain.webp?v=119") right center / cover no-repeat, var(--white);
+  background: url("../assets/dash/next-step-mountain.webp?v=120") right center / cover no-repeat, var(--white);
   box-shadow: 0 0 0 1px rgb(33 33 33 / 0.04), 0 24px 68px rgb(47 48 55 / 0.16);
   animation: nx-in 320ms var(--ease-out);
 }
@@ -494,7 +492,6 @@ button.jr__row:active { transform: scale(0.99); }
   .help-fab { bottom: calc(80px + env(safe-area-inset-bottom)); }   /* above the tab bar */
   .head__mark { display: inline-flex; }
   .dash:not(.is-live) .head__title { display: none; }
-  .greet { display: block; margin-bottom: -16px; }
   .quick { display: grid; }
   .home { flex-direction: column; }
   .home__side { flex: none; width: 100%; position: static; }

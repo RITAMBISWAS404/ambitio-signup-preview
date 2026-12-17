@@ -12,7 +12,7 @@
 //   phone it is the same web page, laid out to fit (the live code's separate phone Home is not
 //   shown: the team compares the web pages).
 // Reads the answers saved by the flow; opened directly, it uses sample answers.
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=119";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=120";
 
 const KEY = "ambitio-flow";
 const SAMPLE = { name: "Aarav", degree: "Master’s", countries: ["us", "gb", "de"], field: "Computer Science", intake: "Fall 2027" };
@@ -157,12 +157,12 @@ const sectionHead = (ic, title, id, link) => `
     <a class="sec__all" href="#" ${soon(link)}>View all${I.chevRight}</a>
   </div>`;
 
-// Phones: a greeting and the app's quick actions, where the desktop has its sidebar.
-const greet = `<p class="greet ds-enter" ${at()}>Hey, <span>${esc(first)}</span></p>`;
+// Phones: the app's quick actions, where the desktop has its sidebar. No greeting: the screen's
+// height goes to the ask at the top.
 const quick = `
   <nav class="quick ds-enter" ${at()} aria-label="Quick actions">
     ${[["Explore", "explore", finder], ["Shortlist", "shortlist", "Manage Shortlist"], ["Applications", "applications", "Manage Applications"]]
-      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=119" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
+      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=120" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
   </nav>`;
 
 // The profile card, kept simple: a heading, one line under it, and one button at the bottom left.
@@ -343,7 +343,6 @@ const dataKeys = ["programs", isPhD ? "supervisors" : "stories"];
 const ours = () => `
   <div class="home">
     <div class="home__main">
-      ${heroOn() ? "" : greet}
       ${top()}
       ${quick}
       ${ask}
@@ -359,12 +358,14 @@ const ours = () => `
 // On a phone people mostly decide whether to talk to us, so the top of Home asks for one thing.
 // The rest of the page stays as it is. Five looks (prototype settings: Phone top):
 //   hero    our pick: the free call first (a profile audit with an expert), the app second. A busy
-//           plan drifts into the app and a clear one comes out. It holds the greeting, and the
-//           profile card steps aside, so the screen keeps one dark button.
+//           plan rides into the app along a beam of light and a clear one rides out. The profile
+//           card steps aside, so the screen keeps one dark button.
 //   card    the app in a white card, the app peeking out; then the profile card
 //   phone   the app on a tilted phone, both stores; then the profile card
-//   alert   the app's alerts dropping in; then the profile card
+//   alert   "Get your profile audited": a phone's lock screen getting the app's alerts about the
+//           audit, the free call, then the app in a plain card. The profile card steps aside.
 //   banner  the live code's row (GetAppBanner.js); then the profile card
+// No greeting on any of them: the height goes to the ask.
 // The warm light sits only in the middle of each look: the header above and the tab bar below
 // stay on white.
 const PHONE = matchMedia("(max-width: 600px)");
@@ -396,38 +397,73 @@ const phoneMock = `
       <p class="pmock__hey">Hey, <b>${esc(first)}</b></p>
       <div class="pmock__stage"><span><small>Current stage</small><b>Onboarding</b></span><i class="pmock__ring"></i></div>
       <p class="pmock__label">Quick actions</p>
-      <div class="pmock__grid">${["explore", "shortlist", "applications"].map((k) => `<span><img src="assets/dash/quick-${k}.svg?v=119" alt=""></span>`).join("")}<span class="pmock__more"><i></i><i></i><i></i></span></div>
+      <div class="pmock__grid">${["explore", "shortlist", "applications"].map((k) => `<span><img src="assets/dash/quick-${k}.svg?v=120" alt=""></span>`).join("")}<span class="pmock__more"><i></i><i></i><i></i></span></div>
       <div class="pmock__call"><span class="pmock__av">${I.headphone}</span><span class="pmock__lines"><i></i><i></i></span></div>
     </div>
   </div>`;
 
-// Hero: the bits that drift in (a busy plan) and the ones that come out (a clear one). Sample
-// content; the plan chip uses the student's own answers.
-const HERO_IN = [
-  ["12px", "8px", "-7deg", 120, `<span class="hero2__note">Which unis?<br>IELTS or TOEFL?<br>Deadlines??</span>`],
-  ["4px", "124px", "4deg", 220, `<span class="hero2__chat"><span>Is my profile good enough?</span></span>`],
-  ["40px", "196px", "-3deg", 320, `<span class="hero2__file">${I.docText}<span>unis_final_v3.xlsx</span></span>`],
+// The app's icon in our own container. The store art has rounder corners of its own baked in, so
+// it is drawn a little larger and cut by a corner from our scale (a quarter of its size, rounded up
+// to even), as every tile is. Sizes: 28 to 88.
+const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=120" alt="" width="${s}" height="${s}"></span>`;
+
+// The app, in one plain white card: the icon, a title, one line, a chevron. It opens the phone's
+// own store.
+const getApp = (line, cls = "") => `
+  <a class="getapp${cls ? ` ${cls}` : ""}" href="${appHref}" target="_blank" rel="noopener">
+    ${appIcon(48)}
+    <span class="getapp__text"><b>Get the Ambitio app</b><span>${line}</span></span>
+    <span class="getapp__chev" aria-hidden="true">${I.chevRight}</span>
+  </a>`;
+
+// Hero: a free profile audit, in the poster's form (finqube): one beam of light through the app.
+// Two curved rails run in from the left edge and two run out to the right one. A busy plan sits on
+// the left, a clear one on the right, mirrored, so the picture has one shape and nothing is strewn.
+// It plays once as it opens: the light opens from the app, the questions slide in, the answers come
+// out of the app. Then only light moves, along the rails. Sample content.
+const RAIL = 120;   // how far from the middle the rails are at the screen's edges (px)
+const sheetCells = ["", "", "a", "", "", "r", "", "a"].map((c) => `<i${c ? ` class="is-${c}"` : ""}></i>`).join("");
+const HERO_BITS = [
+  ["l", "up", 560, `<span class="hero2__chat">Is my profile good enough?</span>`],
+  ["l", "down", 660, `<span class="hero2__sheet"><span class="hero2__file">${I.docText}<span>unis_v3.xlsx</span></span><span class="hero2__grid">${sheetCells}</span></span>`],
+  ["r", "up", 1060, `<span class="hero2__card"><i class="hero2__ring"></i><span><small>Profile audit</small><b>Ready</b></span></span>`],
+  ["r", "down", 1160, `<span class="hero2__card"><i class="hero2__tile">${I.headphone}</i><span><small>Expert call</small><b>Thu, 5 pm</b></span></span>`],
 ];
-const HERO_OUT = [
-  ["10px", "14px", "5deg", 620, `<span class="hero2__card"><i class="hero2__ring"></i><span><small>Profile audit</small><b>Ready</b></span></span>`],
-  ["4px", "100px", "-3deg", 720, `<span class="hero2__card"><i class="hero2__tile">${I.headphone}</i><span><small>Expert call</small><b>Thu, 5:00 pm</b></span></span>`],
-  ["28px", "190px", "4deg", 820, `<span class="hero2__card hero2__card--chip">${I.tick}<b>${esc(degreeWord)}${intake ? ` · ${esc(intake)}` : ""}</b></span>`],
-];
-const heroBit = (side) => ([x, y, r, d, html]) => `<span class="hero2__bit hero2__bit--${side}" style="--x:${x};--y:${y};--r:${r};--d:${d}ms">${html}</span>`;
+const heroBit = ([side, row, d, html]) => `<span class="hero2__bit hero2__bit--${side} hero2__bit--${row}" style="--d:${d}ms"><span class="hero2__float">${html}</span></span>`;
+// Light along the rails: in on the left, out on the right. Across moves at an even pace, up or down
+// eases, so each point follows its rail's curve.
+const heroLight = [["in", "up", 0], ["in", "down", 1.6], ["out", "up", 0.8], ["out", "down", 2.4]]
+  .map(([dir, row, d]) => `<span class="hero2__px hero2__px--${dir}" style="--d:${d}s"><i style="--py:${row === "up" ? -RAIL : RAIL}px"><b></b></i></span>`).join("");
+// The beam: two horns of light between the rails (red coming in, amber going out) and the rails as
+// dots; then a thin bright line through the app (outside the drawing, so it moves on its own).
+const rail = (sx) => `M${sx * 220} ${-RAIL}Q${sx * 110} 0 0 0Q${sx * 110} 0 ${sx * 220} ${RAIL}`;
+const horn = (sx, k) => `M${sx * 220} ${-RAIL * k}Q${sx * 110} 0 0 0Q${sx * 110} 0 ${sx * 220} ${RAIL * k}Z`;
+const heroBeam = `
+  <svg class="hero2__beam" viewBox="-220 -140 440 280" aria-hidden="true">
+    <defs>
+      <linearGradient id="h2-in" x1="-220" x2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#B1060F" stop-opacity="0"/><stop offset=".5" stop-color="#B1060F" stop-opacity=".16"/><stop offset="1" stop-color="#ED9C00" stop-opacity=".5"/></linearGradient>
+      <linearGradient id="h2-out" x1="220" x2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#ED9C00" stop-opacity="0"/><stop offset=".5" stop-color="#ED9C00" stop-opacity=".22"/><stop offset="1" stop-color="#ED9C00" stop-opacity=".55"/></linearGradient>
+      <filter id="h2-soft" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
+    </defs>
+    <g class="hero2__horns" filter="url(#h2-soft)">
+      <path fill="url(#h2-in)" d="${horn(-1, 1.6)}" opacity=".45"/><path fill="url(#h2-out)" d="${horn(1, 1.6)}" opacity=".45"/>
+      <path fill="url(#h2-in)" d="${horn(-1, 1)}"/><path fill="url(#h2-out)" d="${horn(1, 1)}"/>
+    </g>
+    <g class="hero2__rails" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="0 6">
+      <path stroke="#B1060F" stroke-opacity=".22" d="${rail(-1)}"/><path stroke="#ED9C00" stroke-opacity=".45" d="${rail(1)}"/>
+    </g>
+  </svg>
+  <span class="hero2__line"></span>`;
 const hero = () => `
   <section class="hero2" aria-labelledby="hero2-title">
-    <p class="hero2__hey">Hey, <span>${esc(first)}</span></p>
     <h2 class="hero2__title" id="hero2-title">Get a free <span class="hero2__mark"><span class="hero2__sel" aria-hidden="true"><i class="hero2__h hero2__h--a"></i><i class="hero2__h hero2__h--b"></i></span>profile audit</span></h2>
     <p class="hero2__sub">An expert looks at your profile and tells you what to do next.</p>
     <div class="hero2__stage" aria-hidden="true">
-      <span class="hero2__glow"><i></i><i></i></span>
-      <i class="hero2__beam hero2__beam--in"></i><i class="hero2__beam hero2__beam--out"></i>
-      ${[[-18, 0], [6, 1100], [22, 2100]].map(([y, d]) => `<i class="hero2__spark" style="--y:${y}px;--d:${d}ms"></i>`).join("")}
-      ${[[-10, 600], [14, 1700]].map(([y, d]) => `<i class="hero2__spark hero2__spark--out" style="--y:${y}px;--d:${d}ms"></i>`).join("")}
-      ${HERO_IN.map(heroBit("l")).join("")}
+      ${heroBeam}
+      ${heroLight}
       <span class="hero2__halo"></span>
-      <img class="hero2__icon" src="assets/dash/app-icon.png?v=119" alt="" width="88" height="88">
-      ${HERO_OUT.map(heroBit("r")).join("")}
+      ${appIcon(80, "hero2__icon")}
+      ${HERO_BITS.map(heroBit).join("")}
     </div>
     <a class="ds-btn ds-btn--dark ds-btn--48 ds-btn--block hero2__cta" href="#" data-toast="Booking the call comes next in this prototype."><span class="ds-btn__face"><span class="ds-arrow-label">Book a free call${I.arrow}</span></span></a>
     <div class="hero2__app">
@@ -436,19 +472,35 @@ const hero = () => `
     </div>
   </section>`;
 
-// Alert: the app's alerts, dropping in one after another. Sample content.
+// Alert: get your profile audited. A real phone's lock screen, where the app's alerts about the
+// audit arrive in order (the invite, the call, the audit), then clear together and start again; then
+// the free call, and the app in one plain card. Sample content, short enough for one line each.
 const ALERTS = [
-  ["Your call is booked", "Thu, 5:00 pm with your expert"],
-  ["Your expert replied", "Let’s start with your profile."],
-  ["Profile audit ready", "See what to work on first."],
+  ["Free profile audit", "Pick a time to talk."],
+  ["Call booked for 5 pm", "Join from the app."],
+  ["Your audit is ready", "See what to work on first."],
 ];
+const STATUS = `<svg viewBox="0 0 17 11" aria-hidden="true"><rect x="0" y="7" width="3" height="4" rx=".8"/><rect x="4.6" y="5" width="3" height="6" rx=".8"/><rect x="9.2" y="2.6" width="3" height="8.4" rx=".8"/><rect x="13.8" y="0" width="3" height="11" rx=".8"/></svg><svg viewBox="0 0 15 11" aria-hidden="true"><path d="M7.5 2.3c2 0 3.8.8 5.2 2.1l1.1-1.1A8.8 8.8 0 007.5.7 8.8 8.8 0 001.2 3.3l1.1 1.1A7.3 7.3 0 017.5 2.3zm0 3.2c1.1 0 2.1.4 2.9 1.1l1.1-1.1a5.8 5.8 0 00-8 0l1.1 1.1c.8-.7 1.8-1.1 2.9-1.1zm0 3.1c-.4 0-.8.2-1.1.5L7.5 10.2l1.1-1.1c-.3-.3-.7-.5-1.1-.5z"/></svg><svg viewBox="0 0 26 12" aria-hidden="true"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="2" y="2" width="19" height="8" rx="2"/><path d="M24 4v4c.8-.3 1.3-1.1 1.3-2S24.8 4.3 24 4z" fill-opacity=".4"/></svg>`;
+const lockScreen = `
+  <div class="halert__phone" aria-hidden="true">
+    <div class="halert__screen">
+      <span class="halert__wall"></span>
+      <span class="halert__island"></span>
+      <span class="halert__status">${STATUS}</span>
+      <span class="halert__date">Thursday</span>
+      <span class="halert__clock">9:41</span>
+      ${ALERTS.map(([t, line], i) => `<span class="halert__note halert__note--${i}" style="--i:${i}">${appIcon(32)}<span class="halert__text"><span class="halert__row"><b>${t}</b><small>now</small></span><span>${line}</span></span></span>`).join("")}
+    </div>
+  </div>`;
 
 const APP = {
+  // Our pick: the free call first, the app second, moving. No profile card under it.
+  hero,
   // A card: the app icon, one line, the two stores, and the app peeking out of the corner.
   card: () => `
     <section class="appcard ds-enter" aria-labelledby="app-title" style="animation-delay:60ms">
       <div class="appcard__text">
-        <img class="appcard__icon" src="assets/dash/app-icon.png?v=119" alt="" width="40" height="40">
+        ${appIcon(40, "appcard__icon")}
         <h2 class="appcard__title" id="app-title">Get the Ambitio app</h2>
         <p class="appcard__line">${APP_LINE}</p>
         <div class="appcard__stores">${myStores.map(storeLink).join("")}</div>
@@ -460,40 +512,31 @@ const APP = {
     <section class="hphone" aria-labelledby="hphone-title">
       <span class="hphone__glow" aria-hidden="true"></span>
       <div class="hphone__text">
-        <img class="hphone__icon" src="assets/dash/app-icon.png?v=119" alt="" width="48" height="48">
+        ${appIcon(48, "hphone__icon")}
         <h2 class="hphone__title" id="hphone-title">Get the Ambitio app</h2>
         <p class="hphone__line">${APP_LINE}</p>
         <div class="hphone__stores">${myStores.map(storeLink).join("")}</div>
       </div>
       <div class="hphone__device" aria-hidden="true">${phoneMock}</div>
     </section>`,
-  // Alert: the icon, a title, and the top of a phone where the app's alerts drop in.
+  // Alert: get your profile audited, the alerts arriving on a phone, the free call, then the app.
+  // No profile card under it.
   alert: () => `
     <section class="halert" aria-labelledby="halert-title">
-      <img class="halert__icon" src="assets/dash/app-icon.png?v=119" alt="" width="56" height="56">
-      <h2 class="halert__title" id="halert-title">Get the Ambitio app</h2>
-      <p class="halert__line">${APP_LINE}</p>
-      <div class="halert__phone" aria-hidden="true">
-        <div class="halert__screen">
-          <span class="halert__time">9:41</span><span class="halert__island"></span>
-          ${ALERTS.map(([t, line], i) => `<span class="halert__note" style="--i:${i}"><img src="assets/dash/app-icon.png?v=119" alt="" width="32" height="32"><span><b>${t}</b><span>${line}</span></span></span>`).join("")}
-        </div>
-      </div>
-      <div class="halert__stores" style="--n:${myStores.length}">${myStores.map(storeLink).join("")}</div>
+      <h2 class="halert__title" id="halert-title">Get your profile audited</h2>
+      <p class="halert__line">An expert looks at your profile and tells you what to do next.</p>
+      ${lockScreen}
+      <a class="ds-btn ds-btn--dark ds-btn--48 ds-btn--block halert__cta" href="#" data-toast="Booking the call comes next in this prototype."><span class="ds-btn__face"><span class="ds-arrow-label">Book a free call${I.arrow}</span></span></a>
+      ${getApp("On the App Store and Google Play", "halert__app")}
     </section>`,
   // The live code's row (GetAppBanner.js), as it is today.
-  banner: () => `
-    <a class="getapp ds-enter" href="${appHref}" target="_blank" rel="noopener" style="animation-delay:60ms">
-      <img src="assets/dash/app-icon.png?v=119" alt="" width="48" height="48">
-      <span class="getapp__text"><b>Get the Ambitio app</b><span>${APP_LINE}</span></span>
-      <span class="getapp__chev" aria-hidden="true">${I.chevRight}</span>
-    </a>`,
+  banner: () => getApp(APP_LINE, "ds-enter"),
 };
 
-// The top of Home: on phones the hero alone, or the app then the profile card (the computer's, as
-// it is); elsewhere the profile card alone.
-const heroOn = () => PHONE.matches && topLook === "hero";
-const top = () => (!PHONE.matches ? banner : heroOn() ? hero() : APP[topLook]() + banner);
+// The top of Home: on phones the chosen look, then the profile card (the computer's, as it is),
+// except under the two that ask for the call: one dark button a screen. Elsewhere the card alone.
+const SOLO = ["hero", "alert"];
+const top = () => (!PHONE.matches ? banner : APP[topLook]() + (SOLO.includes(topLook) ? "" : banner));
 
 
 // ---------- Live today: the live dashboard's free PG home, rebuilt from its code ----------
