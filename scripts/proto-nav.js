@@ -62,7 +62,7 @@ const STRIPS = [
 // A pop-up once a visit, apart from the page: the free call (the page's goal) or the app.
 const POPS = [
   ["call", "Free call", "Phones: messages over a phone, then Book a free call. Computers: a card in the middle of the screen."],
-  ["app", "App", "Phones: the app’s messages over a phone, then the store. Computers: a small notice in the top right."],
+  ["app", "App", "Phones: a store card, students like you drifting behind the app’s icon, both stores. Computers: a small notice in the top right."],
 ];
 // When the pop-up shows.
 const APPS = [

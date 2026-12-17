@@ -12,7 +12,7 @@
 //   phone it is the same web page, laid out to fit (the live code's separate phone Home is not
 //   shown: the team compares the web pages).
 // Reads the answers saved by the flow; opened directly, it uses sample answers.
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=135";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=136";
 
 const KEY = "ambitio-flow";
 const SAMPLE = { name: "Aarav", degree: "Master’s", countries: ["us", "gb", "de"], field: "Computer Science", intake: "Fall 2027" };
@@ -156,7 +156,7 @@ const sectionHead = (ic, title, id, link) => `
 const quick = `
   <nav class="quick ds-enter" ${at()} aria-label="Quick actions">
     ${[["Explore", "explore", finder], ["Shortlist", "shortlist", "Manage Shortlist"], ["Applications", "applications", "Manage Applications"]]
-      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=135" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
+      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=136" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
   </nav>`;
 
 // The profile card, kept simple: a heading, one line under it, and one button at the bottom left.
@@ -394,7 +394,7 @@ const APP_LINE = "Chat with your expert and join calls on the go.";
 // The app's icon in our own container. The store art has rounder corners of its own baked in, so
 // it is drawn a little larger and cut by a corner from our scale (a quarter of its size, rounded up
 // to even), as every tile is. Sizes: 28 to 88.
-const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=135" alt="" width="${s}" height="${s}"></span>`;
+const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=136" alt="" width="${s}" height="${s}"></span>`;
 
 // Hero (our pick): a free profile audit. What the student brings flows in from the left and into
 // the app; the app takes each one in with a small pulse and answers on the right, one answer after
@@ -521,12 +521,6 @@ const MSGS = {
     ["Meera, your expert", "Looking forward to our call.", "2m"],
     ["Your audit is ready", "See what to work on first.", "now"],
     ["Your plan is ready", "Three things to do this month.", "1h"],
-  ],
-  app: [
-    ["Meera sent you a message", "Tap to reply.", "now"],
-    ["Your call starts soon", "Join from the app.", "10m"],
-    ["New programs for you", "Matched to your profile.", "1h"],
-    ["Your shortlist is ready", "Have a look before your call.", "2h"],
   ],
 };
 const msgArt = (kind) => `
@@ -1049,14 +1043,25 @@ const callBody = () => (PHONE.matches
         ${bookBtn("Book a free call", "ds-btn--48")}
       </div>
     </div>`);
-// The app, on phones: the same phone, with the app's messages, and the store.
+// The app, on phones, as a store card: students like you drifting past in three columns (the
+// middle one the other way), soft on every side; the app's icon over their foot on a slow warm
+// glow; a tag, the words, both stores (the phone's own first, the one dark button). The way out is
+// the quiet cross in the corner, still a full 44px tap, or a swipe down, or a tap outside.
+const APP_COLS = [0, 1, 2].map((c) => [0, 1, 2, 3].map((k) => similar[(c * 2 + k) % similar.length]));
+const appCard = (x) => `<span class="apc"><img class="apc__photo" src="assets/stories/${x.photo}.jpg" alt=""><span class="apc__text"><b>${esc(x.short)}</b><span>${esc(progParts(x)[1])}</span></span></span>`;
+const storeCta = (k, dark) => { const s = STORES[k]; return `<a class="store store--cta${dark ? "" : " store--white"}" href="${s.href}" target="_blank" rel="noopener">${s.mark}<b>${s.small} ${s.name}</b></a>`; };
 const appBody = () => `
-  <div class="pop pop--phone">
-    ${msgArt("app")}
-    <h2 class="pop__title" id="app-title">Get the Ambitio app</h2>
+  <div class="apb">
+    <div class="apb__art" aria-hidden="true">
+      <span class="apb__cols">${APP_COLS.map((col, c) => `<span class="apb__col apb__col--${c}"><span class="apb__track">${[...col, ...col].map(appCard).join("")}</span></span>`).join("")}</span>
+      <span class="apb__halo"></span>
+      <span class="apb__aura"></span>
+      ${appIcon(72, "apb__icon")}
+    </div>
+    <span class="pop__pill">On iPhone and Android</span>
+    <h2 class="apb__title" id="app-title">Your expert, <span class="pop__accent">in your pocket</span></h2>
     <p class="pop__sub">${APP_LINE}</p>
-    <div class="asheet__stores" style="--n:${myStores.length}">${myStores.map(storeLink).join("")}</div>
-    <button class="asheet__later" type="button" data-asheet-close data-autofocus>Not now</button>
+    <div class="apb__stores">${storeOrder.map((k, i) => storeCta(k, i === 0)).join("")}</div>
   </div>`;
 
 // The app, on computers: a small notice in the top right that leaves on its own unless the pointer
