@@ -116,6 +116,23 @@
 }
 @keyframes flow-in { from { opacity: 0; translate: 0 4px; } }
 @keyframes flow-out { to { opacity: 0; } }
+/* Phones and tablets (where the glow shows): the move has more life, in the same character as the
+   rest, quick off the mark with a long soft landing. The old step goes first (180ms: it fades and
+   lifts 8px), so the two never show at once. Then the new one arrives in parts, top to bottom,
+   45ms apart: each fades in and rises 14px into place (640ms, expo out). Going back, both move the
+   other way. The glow swells as it happens (scripts/flow.js). */
+@media (max-width: 860px) and (prefers-reduced-motion: no-preference) {
+  .flow__step { animation: none; }
+  .flow__step > * { animation: flow-rise 640ms cubic-bezier(0.16, 1, 0.3, 1) calc(150ms + var(--k, 0) * 45ms) backwards; }
+  .flow__step > :nth-child(2) { --k: 1; }
+  .flow__step > :nth-child(3) { --k: 2; }
+  .flow__step > :nth-child(4) { --k: 3; }
+  .flow__step > :nth-child(n + 5) { --k: 4; }
+  .flow__step.is-leaving { animation: flow-leave 180ms cubic-bezier(0.33, 1, 0.68, 1) forwards; }
+  .flow__step.is-leaving > * { animation: none; }
+}
+@keyframes flow-rise { from { opacity: 0; translate: 0 calc(var(--dir, 1) * 14px); } }
+@keyframes flow-leave { to { opacity: 0; translate: 0 calc(var(--dir, 1) * -8px); } }
 @media (prefers-reduced-motion: reduce) {
   .flow__step { animation: ds-fade 200ms ease backwards; }
   .flow__progress i::after { transition: none; }
@@ -415,18 +432,18 @@
   .flow-glow i:nth-child(2) b { background: radial-gradient(closest-side, rgb(240 176 84 / 0.62), rgb(240 176 84 / 0)); }
   .flow-glow i:nth-child(3) { left: 10vw; bottom: -46vw; width: 80vw; height: 80vw; }
   .flow-glow i:nth-child(3) b { background: radial-gradient(closest-side, rgb(236 150 138 / 0.58), rgb(236 150 138 / 0)); }
-  /* Sides: a soft curve of light down each edge, red on the left and yellow on the right, widest
-     beside the answers. It starts under the question and ends above the buttons, so the top and
-     the foot stay clear. The middle stays white for the words. Two tall ovals, mostly off screen:
+  /* Sides: a tall, narrow band of light down each edge, red on the left and yellow on the right.
+     It runs from under the logo to the buttons, fading at both ends, and reaches only a fifth of
+     the way in, so the middle stays white for the words. Two tall, thin ovals, mostly off screen:
      their edges make the curve; a fuller body (the stop at 52%) makes it read stronger. */
   [data-phonebg="sides"] .flow-glow {
     top: 0; height: auto;
-    -webkit-mask-image: linear-gradient(transparent 12%, #000 32%, #000 68%, transparent 90%); mask-image: linear-gradient(transparent 12%, #000 32%, #000 68%, transparent 90%);
+    -webkit-mask-image: linear-gradient(transparent 6%, #000 22%, #000 80%, transparent 96%); mask-image: linear-gradient(transparent 6%, #000 22%, #000 80%, transparent 96%);
   }
-  [data-phonebg="sides"] .flow-glow i { top: 18dvh; bottom: auto; width: 66vw; height: 66dvh; }
-  [data-phonebg="sides"] .flow-glow i:nth-child(1) { left: -38vw; }
+  [data-phonebg="sides"] .flow-glow i { top: 10dvh; bottom: auto; width: 50vw; height: 80dvh; }
+  [data-phonebg="sides"] .flow-glow i:nth-child(1) { left: -30vw; }
   [data-phonebg="sides"] .flow-glow i:nth-child(1) b { background: radial-gradient(closest-side, rgb(214 104 110 / 0.74), rgb(214 104 110 / 0.4) 52%, rgb(214 104 110 / 0)); }
-  [data-phonebg="sides"] .flow-glow i:nth-child(2) { left: auto; right: -38vw; }
+  [data-phonebg="sides"] .flow-glow i:nth-child(2) { left: auto; right: -30vw; }
   [data-phonebg="sides"] .flow-glow i:nth-child(2) b { background: radial-gradient(closest-side, rgb(240 176 84 / 0.7), rgb(240 176 84 / 0.36) 52%, rgb(240 176 84 / 0)); }
   [data-phonebg="sides"] .flow-glow i:nth-child(3) { display: none; }
 }

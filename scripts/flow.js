@@ -4,7 +4,7 @@
 // Prototype only: no code is sent and any 6 digits work. Answers live in sessionStorage so the
 // dashboard can read them. Each screen has its own link (#otp, #name ...).
 
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=143";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=144";
 
 const KEY = "ambitio-flow";
 const MAX_COUNTRIES = 5;
@@ -949,9 +949,11 @@ document.querySelector(".flow__host")?.addEventListener("animationend", () => ch
 // Each light drifts to a new place worked out from the step number, so Back returns it exactly.
 const glow = document.querySelector("[data-glow]");
 // And it pulses: on every step (strength 1), when a step becomes ready to go on (0.6) and when an
-// answer is picked (0.4), each light swells, mostly inward and barely taller, brightens, then
-// settles slowly, like wax rising in a lava lamp. A new pulse starts from wherever the last one is,
-// so quick taps never jump. Reduced motion: only the brightening. Nothing on a computer (no glow).
+// answer is picked (0.4), each light swells, mostly inward and a little taller, and brightens:
+// quick off the mark (at its fullest in about a third of a second, expo out), then it settles
+// slowly, like wax rising in a lava lamp. The right side follows the left by 90ms, a soft wave.
+// A new pulse starts from wherever the last one is, so quick taps never jump. Reduced motion: only
+// the brightening. Nothing on a computer (no glow).
 const pulses = new WeakMap();
 let lastPulse = { at: -1e4, strength: 0 };
 function pulseGlow(strength = 1) {
@@ -962,24 +964,27 @@ function pulseGlow(strength = 1) {
   lastPulse = { at: t, strength };
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const sides = document.body.dataset.phonebg !== "glow";
-  const [gx, gy] = sides ? [0.34, 0.05] : [0.16, 0.1];   // the sides swell inward; the foot swells up and out
+  const [gx, gy] = sides ? [0.42, 0.08] : [0.16, 0.1];   // the sides swell inward and a little taller; the foot swells up and out
   glow.querySelectorAll("i").forEach((el, j) => {
-    const now = getComputedStyle(el);
+    // Where it is now, read before the last pulse is stopped
+    const now = getComputedStyle(el), from = { scale: now.scale === "none" ? "1" : now.scale, opacity: now.opacity };
     pulses.get(el)?.cancel();
     const at = (scale, opacity) => (still ? { opacity } : { scale, opacity });
     const peak = 0.88 + 0.12 * strength;
     pulses.set(el, el.animate([
-      { ...at(now.scale === "none" ? "1" : now.scale, now.opacity), easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
-      { ...at(`${(1 + gx * strength).toFixed(3)} ${(1 + gy * strength).toFixed(3)}`, String(peak)), offset: 0.26, easing: "cubic-bezier(0.45, 0, 0.55, 1)" },
+      { ...at(from.scale, from.opacity), easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
+      { ...at(`${(1 + gx * strength).toFixed(3)} ${(1 + gy * strength).toFixed(3)}`, String(peak)), offset: 0.18, easing: "cubic-bezier(0.37, 0, 0.63, 1)" },
       at("1", "0.88"),
-    ], { duration: (still ? 900 : 1600) + j * 140 }));
+    ], { duration: (still ? 900 : 1800) + j * 160, delay: still ? 0 : j * 90, fill: "backwards" }));
   });
 }
 function moveGlow(k) {
+  // The sides are narrow, so they shift less across and a little more up and down
+  const [ax, ay] = document.body.dataset.phonebg !== "glow" ? [3, 6] : [8, 5];
   glow?.querySelectorAll("i").forEach((b, j) => {
     const a = k * 0.9 + j * 2.1;
-    b.style.setProperty("--x", `${(Math.sin(a) * 8).toFixed(2)}vw`);
-    b.style.setProperty("--y", `${(Math.cos(a * 1.3) * 5).toFixed(2)}vw`);
+    b.style.setProperty("--x", `${(Math.sin(a) * ax).toFixed(2)}vw`);
+    b.style.setProperty("--y", `${(Math.cos(a * 1.3) * ay).toFixed(2)}vw`);
     b.style.setProperty("--s", (1 + Math.sin(a * 0.7) * 0.08).toFixed(3));
   });
 }
