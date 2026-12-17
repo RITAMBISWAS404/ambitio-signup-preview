@@ -221,6 +221,7 @@ const SHAPES = STORIES.map((s) => {
   const path = new Path2D();
   const used = new Set();
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, far = 0;
+  const pbox = [Infinity, Infinity, -Infinity, -Infinity];   // every ring drawn (for the dots)
   s.places.forEach((p, j) => {
     const c = BY_NAME.get(p.country || COUNTRY_OF[p.flag]);
     if (!c) return;
@@ -233,6 +234,7 @@ const SHAPES = STORIES.map((s) => {
       const near = inRing(r, qx, qy) || pins.some(([px, py]) => Math.hypot(cx - px, cy - py) < NEAR);
       if (!near) return;
       used.add(r);
+      pbox[0] = Math.min(pbox[0], b[0]); pbox[1] = Math.min(pbox[1], b[1]); pbox[2] = Math.max(pbox[2], b[2]); pbox[3] = Math.max(pbox[3], b[3]);
       path.moveTo(r[0], r[1]);
       for (let i = 2; i < r.length; i += 2) path.lineTo(r[i], r[i + 1]);
       path.closePath();
@@ -247,7 +249,7 @@ const SHAPES = STORIES.map((s) => {
     x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[2]); y1 = Math.max(y1, b[3]);
   });
   const cx = pins.reduce((a, p) => a + p[0], 0) / pins.length, cy = pins.reduce((a, p) => a + p[1], 0) / pins.length;
-  return { path, pins, box: [x0, y0, x1, y1], city: [cx, cy], far };
+  return { path, pins, box: [x0, y0, x1, y1], pbox, city: [cx, cy], far };
 });
 
 document.querySelectorAll("[data-map-stories]").forEach((root) => {
@@ -597,15 +599,57 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
   const onPx = (c) => c.setTransform(dpr, 0, 0, dpr, 0, 0);
   const clipIn = (c, m, sh) => { c.save(); onMap(c, m); c.clip(sh.path); onPx(c); };
   const edge = (c, m, sh, colour, width) => { c.save(); onMap(c, m); c.strokeStyle = colour; c.lineWidth = width / m.k; c.lineJoin = "round"; c.stroke(sh.path); c.restore(); };
-  const boxPx = (m, sh) => [m.px(sh.box[0]), m.py(sh.box[1]), m.px(sh.box[2]), m.py(sh.box[3])];
   // ---------- The fill: dots ----------
-  // A screen of fine red dots fixed to the map, inside the country, largest at the city. When the
+  // Fine red dots across the whole country, a little larger and deeper at the city. When the
   // pin lands the dots appear from that point outwards at one steady pace: each one fades in
   // softly as the front reaches it, with no popping or growing. Then the country pulses: every few
   // seconds a faint ring of slightly larger dots leaves the city. When the story moves on they
   // fade out. Nothing else moves.
   // The dots are drawn in 8 shades (and, while spreading, 6 steps of fade), so a frame is a few
   // dozen fills at most however many dots there are.
+  //
+  // Where the dots sit: a honeycomb (each row shifted half a step, so every dot has six equal
+  // neighbours), laid on the land once per country at the zoom it lands at, so the dots stay put
+  // on the land as the view settles. Every dot is whole, never cut by the coast: a dot is kept when
+  // any of 7 points across its cell is land, sits at the middle of those land points, and is
+  // smaller the less of its cell is land (as in halftone printing). So the coast, thin
+  // peninsulas and small islands are traced by smaller dots instead of sliced ones. (After the
+  // dotted-map library's diagonal grid and halftone mode, and ArcGIS keeping a whole symbol when
+  // its centre is inside the shape.)
+  const LATTICE = 6;   // px between neighbouring dots at the landing zoom
+  const HEX = [[0, 0], ...[0, 1, 2, 3, 4, 5].map((n) => [Math.cos((n * Math.PI) / 3) * 0.42, Math.sin((n * Math.PI) / 3) * 0.42])];
+  const lattices = new WeakMap();
+  const latticeFor = (sh, k, fresh) => {
+    const had = lattices.get(sh);
+    if (had && (!fresh || Math.abs(Math.log(k / had.k)) < 0.3)) return had;
+    const G = LATTICE / k, rowH = (G * Math.sqrt(3)) / 2;
+    const [x0, y0, x1, y1] = sh.pbox;
+    // The land as a mask, two mask pixels to a screen pixel (at most 2400 across).
+    const S = Math.min(2 * k, 2400 / Math.max(x1 - x0, y1 - y0));
+    const mw = Math.ceil((x1 - x0) * S) + 3, mh = Math.ceil((y1 - y0) * S) + 3;
+    const mk = document.createElement("canvas"); mk.width = mw; mk.height = mh;
+    const mc = mk.getContext("2d", { willReadFrequently: true });
+    mc.setTransform(S, 0, 0, S, 1 - x0 * S, 1 - y0 * S); mc.fill(sh.path);
+    const A = mc.getImageData(0, 0, mw, mh).data;
+    const land = (x, y) => {
+      const i = Math.round((x - x0) * S + 1), j = Math.round((y - y0) * S + 1);
+      return i >= 0 && j >= 0 && i < mw && j < mh && A[(j * mw + i) * 4 + 3] > 127;
+    };
+    const X = [], Y = [], F = [];
+    for (let j = Math.floor(y0 / rowH) - 1; j * rowH <= y1 + rowH; j++) {
+      const y = j * rowH, off = ((j % 2) + 2) % 2 ? G / 2 : 0;
+      for (let i = Math.floor((x0 - off) / G) - 1; i * G + off <= x1 + G; i++) {
+        const x = i * G + off;
+        let n = 0, sx = 0, sy = 0;
+        for (const [dx, dy] of HEX) { const qx = x + dx * G, qy = y + dy * G; if (land(qx, qy)) { n++; sx += qx; sy += qy; } }
+        if (!n) continue;
+        X.push(sx / n); Y.push(sy / n); F.push(0.5 + 0.5 * Math.sqrt(n / HEX.length));
+      }
+    }
+    const L = { k, X: Float32Array.from(X), Y: Float32Array.from(Y), F: Float32Array.from(F) };
+    lattices.set(sh, L);
+    return L;
+  };
   const restAt = new WeakMap();
   const restFor = (sh, R, Rmax) => {
     if (R < Rmax) { restAt.delete(sh); return -1; }
@@ -613,38 +657,45 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     return performance.now() - restAt.get(sh);
   };
   const SOFT = 120;  // px: how wide the soft front is
-  const dotField = (c, m, sh, Rmax, R, { gap, look }) => {
-    const pins = sh.pins.map(([x, y]) => m.P(x, y));
-    const [bx0, by0, bx1, by1] = boxPx(m, sh);
-    const mx = m.px(0), my = m.py(0);
-    const ox = ((mx % gap) + gap) % gap, oy = ((my % gap) + gap) % gap;
-    const x0 = Math.max(0, bx0) - gap, x1 = Math.min(W, bx1) + gap, y0 = Math.max(0, by0) - gap, y1 = Math.min(H, by1) + gap;
+  const dotField = (c, m, sh, Rmax, R, { look }) => {
     const growing = R < Rmax, front = (R / Rmax) * (Rmax + SOFT);
+    const L = latticeFor(sh, m.k, growing);
+    const zs = Math.min(1, m.k / L.k);   // zooming out (leaving), the dots shrink with the land
+    const pins = sh.pins.map(([x, y]) => m.P(x, y));
     const N = 8, FA = 6, shades = Array.from({ length: N * FA }, () => new Path2D());
-    for (let Y = Math.floor((y0 - oy) / gap) * gap + oy; Y < y1; Y += gap) {
-      for (let X = Math.floor((x0 - ox) / gap) * gap + ox; X < x1; X += gap) {
-        let d = Infinity; for (const [px, py] of pins) d = Math.min(d, Math.hypot(X - px, Y - py));
-        let f = FA - 1;
-        if (growing) {
-          let a = clamp01((front - d) / SOFT);
-          a = a * a * (3 - 2 * a);
-          f = Math.round(a * (FA - 1));
-          if (f === 0) continue;
-        }
-        const [r, v] = look(Math.max(0, 1 - d / (Rmax * 1.15)), d);
-        const k = Math.min(N - 1, Math.max(0, Math.round(v * (N - 1))));
-        const path = shades[k * FA + f];
-        path.moveTo(X + r, Y); path.arc(X, Y, r, 0, 6.2832);
+    for (let i = 0; i < L.X.length; i++) {
+      const X = m.px(L.X[i]), Y = m.py(L.Y[i]);
+      if (X < -8 || Y < -8 || X > W + 8 || Y > H + 8) continue;
+      let d = Infinity; for (const [px, py] of pins) d = Math.min(d, Math.hypot(X - px, Y - py));
+      let f = FA - 1;
+      if (growing) {
+        let a = clamp01((front - d) / SOFT);
+        a = a * a * (3 - 2 * a);
+        f = Math.round(a * (FA - 1));
+        if (f === 0) continue;
       }
+      const [r0, v] = look(Math.max(0, 1 - d / (Rmax * 1.15)), d);
+      const r = r0 * L.F[i] * zs;
+      const k = Math.min(N - 1, Math.max(0, Math.round(v * (N - 1))));
+      const path = shades[k * FA + f];
+      path.moveTo(X + r, Y); path.arc(X, Y, r, 0, 6.2832);
     }
-    const p = growing ? clamp01(R / Rmax) : 1;   // the tint and border come in with the dots
+    const p = growing ? clamp01(R / Rmax) : 1;   // the tint, warmth and border come in with the dots
+    // Under the dots: the faintest red tint, and a soft warmth around the city.
     clipIn(c, m, sh);
     c.fillStyle = rgba(RED, 0.025 * p); c.fillRect(0, 0, W, H);
+    const glow = Math.max(40, Rmax * 0.45);
+    pins.forEach(([px, py]) => {
+      const g = c.createRadialGradient(px, py, 0, px, py, glow);
+      g.addColorStop(0, rgba(RED, 0.06 * p)); g.addColorStop(1, rgba(RED, 0));
+      c.fillStyle = g; c.fillRect(px - glow, py - glow, glow * 2, glow * 2);
+    });
+    c.restore();
+    // The dots themselves are not clipped: each one is whole.
     shades.forEach((path, i) => {
       const k = Math.floor(i / FA), f = i % FA;
       if (f) { c.fillStyle = rgba(RED, (0.12 + 0.4 * (k / (N - 1))) * (f / (FA - 1))); c.fill(path); }
     });
-    c.restore();
     edge(c, m, sh, rgba(RED, 0.24 * p), 1);
   };
 
@@ -655,9 +706,11 @@ document.querySelectorAll("[data-map-stories]").forEach((root) => {
     const run = rest < 300 || reduce.matches ? 1 : (((rest - 300) / PULSE) % 1) / WAVE;
     const ring = expoOut(Math.min(1, run)) * (Rmax + 40);
     const life = run < 1 ? Math.pow(1 - run, 1.4) * Math.min(1, run * 8) : 0;
-    dotField(c, m, sh, Rmax, R, { gap: 6, look: (near, d) => {
+    // Every dot is at least 1.8px across, so the whole country reads as dotted; towards the city
+    // they grow to about 3.4px and deepen, like a halftone gradient.
+    dotField(c, m, sh, Rmax, R, { look: (near, d) => {
       const base = Math.pow(near, 1.2), swell = life ? life * Math.exp(-(((d - ring) / 30) ** 2)) : 0;
-      return [0.35 + 1.3 * base + 0.6 * swell, 0.28 + 0.46 * base + 0.3 * swell];
+      return [0.9 + 0.8 * base + 0.55 * swell, 0.34 + 0.42 * base + 0.3 * swell];
     } });
   };
 
