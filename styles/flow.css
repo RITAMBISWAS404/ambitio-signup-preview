@@ -483,7 +483,7 @@
    screen, over the glow. Every signup layout looks like this on a phone. */
 @media (max-width: 600px) {
   .flow-page { --flow-top: 32px; --flow-gap: 32px; --flow-foot: 16px; }
-  .flow-page .flow-main { padding: calc(20px + env(safe-area-inset-top)) 20px 0; }
+  .flow-page .flow-main { padding: calc(20px + env(safe-area-inset-top)) 24px 0; }
   .flow-page .flow-main .flow { align-self: stretch; padding: var(--flow-top) 0 0; }
   .flow-page .flow__host { flex: 1; display: flex; flex-direction: column; }
   .flow-page .flow__step { flex: 1; }
@@ -494,12 +494,21 @@
   }
   /* When the step scrolls, the fade behind the buttons runs edge to edge (no white box) */
   .flow-page.flow-scrolls .flow__step > .flow__actions {
-    margin-left: -20px; margin-right: -20px; padding-left: 20px; padding-right: 20px; width: calc(100% + 40px);
+    margin-left: -24px; margin-right: -24px; padding-left: 24px; padding-right: 24px; width: calc(100% + 48px);
     background: linear-gradient(to bottom, rgb(255 255 255 / 0), var(--surface-panel) 24px);
   }
   .flow-page .flow__step.is-leaving { bottom: 0; }
 
-  /* The back arrow on a phone: in the top left, level with the logo */
-  .flow-topback { top: calc(16px + env(safe-area-inset-top)); left: 20px; }
-  [data-buttons="bleed"] .flow-topback { left: 20px; }
+  /* The back arrow on a phone: in the top left, level with the logo, 44px (the least a tap gets) */
+  .flow-topback { top: calc(14px + env(safe-area-inset-top)); left: 24px; width: 44px; height: 44px; }
+  [data-buttons="bleed"] .flow-topback { left: 24px; }
+  .flow-topback .ds-btn__face { border-radius: calc(12px * var(--corner-scale)); }
+
+  /* The app's sizes (Figma "Onboarding"): 24px margins, fields and answers 54px tall and 12 apart,
+     16px words, 48px buttons. Corners take a quarter of the height: 14. Computers keep 48. */
+  .flow-page .flow .ds-field { height: 54px; border-radius: calc(14px * var(--corner-scale)); }
+  .flow-page .flow__chips { gap: 12px; }
+  .flow-page .flow .flow__tile { min-height: 54px; padding: 13px 24px 15px; border-radius: calc(14px * var(--corner-scale)); }
+  .flow-page .flow .flow__tile.is-on { padding-bottom: 12.5px; }
+  .flow-page .code__box { width: 48px; height: 54px; border-radius: calc(14px * var(--corner-scale)); }
 }

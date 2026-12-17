@@ -96,6 +96,7 @@ const DASH_TRIES = [
   ["Ask AI, offline", "turn off the internet, then send"],
   ["Locked stage", "a stage in the journey with a badge"],
   ["Phone top", "a window under 600px wide: the app, then the profile card"],
+  ["Live on a phone", "View as: iPhone 16, then Dashboard: Live today"],
 ];
 const DATA = [
   ["ready", "Ready", "Every section shows its content."],
@@ -181,14 +182,22 @@ const fill = () => {
 // ---------- See the page on a phone, without the browser's tools ----------
 // Picking an iPhone runs this same page again in a phone-sized frame (the same address, so the
 // same step and settings) and sets the page itself aside. The panel stays outside the phone and its
-// choices reach the page in the phone too. The frame is the screen at its real size in points,
-// drawn smaller when the window is short.
+// choices reach the page in the phone too. Phone size: Real size draws the screen at its true
+// size in points, as Figma does at 100% (scroll the window to reach the foot when it is short);
+// Fit window draws it smaller so the whole phone shows.
 const DEVICE_KEY = "ambitio-proto-device";
 const DEVICES = [
   ["computer", "Computer", "The page at this window’s own size."],
-  ["iphone16", "iPhone 16", "The page on an iPhone 16 screen, 393 × 852, drawn to fit the window."],
-  ["iphone16max", "Pro Max", "The page on an iPhone 16 Pro Max screen, 440 × 956, drawn to fit the window."],
+  ["iphone16", "iPhone 16", "The page on an iPhone 16 screen, 393 × 852."],
+  ["iphone16max", "Pro Max", "The page on an iPhone 16 Pro Max screen, 440 × 956."],
 ];
+const ZOOM_KEY = "ambitio-proto-zoom";
+const ZOOMS = [
+  ["real", "Real size", "The phone at its true size, as Figma shows it at 100%. On a short window, scroll to reach the foot."],
+  ["fit", "Fit window", "The whole phone in the window, drawn smaller when the window is short."],
+];
+let zoom = window.self === window.top ? pick(ZOOMS, ZOOM_KEY, "zoom", "real") : "real";
+let refit = () => {};
 const SIZES = { iphone16: { name: "iPhone 16", w: 393, h: 852, top: 54, r: 55 }, iphone16max: { name: "iPhone 16 Pro Max", w: 440, h: 956, top: 58, r: 62 } };
 const isTop = window.self === window.top;
 const device = isTop ? pick(DEVICES, DEVICE_KEY, "device", "computer") : "computer";
@@ -230,7 +239,12 @@ function stage(id) {
     <p class="pdev__cap">${s.name}<span>${s.w} × ${s.h}</span></p>`;
   document.body.append(el);
   frame = el.querySelector("iframe");
-  const fit = () => el.style.setProperty("--k", Math.min(1, (innerHeight - 104) / (s.h + 24), (innerWidth - 48) / (s.w + 24)).toFixed(4));
+  const fit = () => {
+    const wide = (innerWidth - 48) / (s.w + 24);
+    el.classList.toggle("pdev--real", zoom === "real");
+    el.style.setProperty("--k", Math.min(1, wide, zoom === "fit" ? (innerHeight - 104) / (s.h + 24) : 1).toFixed(4));
+  };
+  refit = fit;
   fit();
   addEventListener("resize", fit);
   frame.addEventListener("load", () => {
@@ -287,6 +301,7 @@ function build() {
       </header>
       <div class="pset__body">
         ${seg("device", "View as", DEVICES, device)}
+        ${device !== "computer" ? seg("zoom", "Phone size", ZOOMS, zoom) : ""}
         <section class="pset__sec">
           <h3 class="pset__label">Screen</h3>
           <div class="pset__now">
@@ -321,7 +336,7 @@ function build() {
           <h3 class="pset__label">States to try</h3>
           <dl class="pset__tries">${(onDash ? DASH_TRIES : TRIES).map(([what, how]) => `<div><dt>${what}</dt><dd>${how}</dd></div>`).join("")}</dl>
         </section>` : ""}
-        <a class="pset__all" href="phones.html">Phone screens, side by side ${I.out}</a>
+        <a class="pset__all" href="phones.html">Phones side by side: live and ours ${I.out}</a>
         <a class="pset__all" href="index.html">All signup variants ${I.out}</a>
       </div>
     </div>
@@ -363,7 +378,7 @@ function build() {
   document.addEventListener("pointerdown", (e) => { if (!root.contains(e.target)) open(false); });
 
   // Mark the chosen option and say what it does.
-  const LISTS = { device: DEVICES, layout: LAYOUTS, buttons: BUTTONS, answers: ANSWERS, invite: INVITES, map: MAPS, logos: LOGOS, view: VIEWS, data: DATA, split: SPLITS, progress: PROGRESSES, phonebg: PHONEBGS, top: TOPS };
+  const LISTS = { device: DEVICES, zoom: ZOOMS, layout: LAYOUTS, buttons: BUTTONS, answers: ANSWERS, invite: INVITES, map: MAPS, logos: LOGOS, view: VIEWS, data: DATA, split: SPLITS, progress: PROGRESSES, phonebg: PHONEBGS, top: TOPS };
   const choose = (key, b) => {
     root.querySelectorAll(`[data-${key}]`).forEach((x) => x.setAttribute("aria-checked", String(x === b)));
     const tip = root.querySelector(`[data-tip="${key}"]`);
@@ -382,6 +397,8 @@ function build() {
       if (d.device === "computer") u.searchParams.delete("device"); else u.searchParams.set("device", d.device);
       location.replace(u);
       return;
+    } else if (d.zoom) {
+      zoom = d.zoom; store(ZOOM_KEY, zoom); choose("zoom", b); refit();
     } else if (d.move) {
       const i = STEPS.findIndex(([s]) => s === here()) + Number(d.move);
       if (STEPS[i]) go(STEPS[i][0], fill());

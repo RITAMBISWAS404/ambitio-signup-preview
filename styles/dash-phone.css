@@ -1,48 +1,39 @@
-/* The top of the phone dashboard (flow-dashboard.html under 600px, scripts/flow-dashboard.js).
-   The page stays as it is; only the top changes, in this order:
+/* The phone Home (flow-dashboard.html under 600px, scripts/flow-dashboard.js).
+   Ours: the page stays as it is; only the top changes, in this order:
      the Ambitio app   two looks (prototype settings: Phone top):
-                         card     the app icon, one line, both stores, the app peeking out
+                         card     the app icon, one line, the store, the app peeking out (our pick)
                          banner   the live code's "Get the Ambitio app" row (GetAppBanner.js)
-     .mprof            the profile card: 1 of 12 parts done (a ring), the next three parts, one button
-   Behind the greeting sits the signup's warm glow (rose, honey, blush), at the top of the page. */
+     .banner           the profile card, the same as on a computer
+   Cards stay white with the computer's own faint glows: no glow behind the page, no tinted cards.
+   Live today (body.is-livephone): the live code's phone Home (MobileHome.js), its values as they are. */
 
-/* ---------- The warm glow at the top of the page ---------- */
-body.is-phone .dash__panel { position: relative; isolation: isolate; }
-body.is-phone .dash__panel::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 320px; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(60% 200px at 6% 0, rgb(214 104 110 / 0.24), rgb(214 104 110 / 0) 100%),
-    radial-gradient(60% 220px at 96% 0, rgb(240 176 84 / 0.28), rgb(240 176 84 / 0) 100%),
-    radial-gradient(50% 160px at 50% 0, rgb(236 150 138 / 0.16), rgb(236 150 138 / 0) 100%);
-}
-body.is-phone .head { background-color: rgb(255 255 255 / 0.6); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
-
-/* ---------- The stores: the Apple and Google marks with their names ---------- */
+/* ---------- The stores: the Apple or Google mark with the store's name ---------- */
 .store {
-  display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px;
-  border-radius: calc(10px * var(--corner-scale)); text-decoration: none; color: var(--fg-primary);
-  background: var(--white); box-shadow: inset 0 0 0 1px var(--edge-default), 0 1px 2px rgb(33 33 33 / 0.04);
-  -webkit-tap-highlight-color: transparent; transition: transform 160ms var(--ease-out);
+  display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px;
+  border-radius: calc(12px * var(--corner-scale)); text-decoration: none; color: var(--fg-primary);
+  background: var(--white); box-shadow: inset 0 0 0 1px var(--edge-default);
+  -webkit-tap-highlight-color: transparent; transition: transform 160ms var(--ease-out), background-color 150ms ease;
 }
 @supports (corner-shape: superellipse(2)) { .store { corner-shape: superellipse(1.8); } }
 .store svg { width: 18px; height: 18px; flex: none; }
 .store b { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; }
+@media (hover: hover) { .store:hover { background: var(--surface-tile); } }
 .store:active { transform: scale(0.97); }
 
-/* ---------- The app, drawn small: its Home in a phone ---------- */
+/* ---------- The app, drawn small: its Home on a phone, upright, cut off by the card's foot ---------- */
 .pmock {
-  position: absolute; right: -28px; top: 28px; width: 152px; height: 308px; padding: 6px; border-radius: 32px;
-  rotate: 9deg; scale: 0.92; transform-origin: top left; text-align: left;
-  background: linear-gradient(145deg, #3b3b3b, #141414 60%);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), 0 0 0 1px rgb(0 0 0 / 0.6), 0 24px 48px -20px rgb(0 0 0 / 0.4);
-  animation: pmock-peek 900ms var(--ease-out) 200ms backwards;
+  position: absolute; right: 20px; top: 24px; width: 152px; height: 308px; padding: 6px; border-radius: 32px;
+  scale: 0.82; transform-origin: top right; text-align: left;
+  background: #1c1c1c;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), 0 20px 40px -20px rgb(0 0 0 / 0.35);
+  animation: pmock-peek 700ms var(--ease-out) 160ms backwards;
 }
-@keyframes pmock-peek { from { opacity: 0; translate: 24px 24px; } }
+@keyframes pmock-peek { from { opacity: 0; translate: 0 24px; } }
 .pmock__screen { position: relative; height: 100%; padding: 30px 10px 10px; border-radius: 26px; background: var(--white); color: var(--fg-primary); overflow: hidden; }
 .pmock__island { position: absolute; top: 8px; left: 50%; width: 46px; height: 14px; margin-left: -23px; border-radius: 999px; background: #121212; }
 .pmock__hey { margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: -0.02em; }
 .pmock__hey b { font-weight: 500; color: var(--red-500); }
-/* The live app's stage card colours (MobileStageCard.js) */
+/* The live app's stage card colours (MobileStageCard.js), drawn small */
 .pmock__stage {
   display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 8px; padding: 10px;
   border-radius: 10px; color: var(--white);
@@ -65,26 +56,23 @@ body.is-phone .head { background-color: rgb(255 255 255 / 0.6); -webkit-backdrop
 .pmock__lines i { display: block; height: 4px; width: 80%; border-radius: 2px; background: var(--grey-200); }
 .pmock__lines i + i { width: 50%; background: var(--grey-100); }
 
-/* ---------- Card: the app in a white card ---------- */
+/* ---------- Card: the app in a white card (20px room, corner 16, the computer's corner glow) ---------- */
 .appcard {
-  position: relative; overflow: hidden; min-height: 224px; padding: 20px;
+  position: relative; overflow: hidden; padding: 20px;
   border-radius: calc(16px * var(--corner-scale)); background: var(--glow-warm), var(--white); box-shadow: var(--shadow-card);
 }
-@supports (corner-shape: superellipse(2)) { .appcard { corner-shape: superellipse(1.8); } }
-.appcard__text { position: relative; z-index: 1; max-width: 58%; }
-.appcard__icon { display: inline-flex; width: 40px; height: 40px; border-radius: calc(10px * var(--corner-scale)); box-shadow: 0 6px 16px -6px rgb(177 6 15 / 0.6); }
-@supports (corner-shape: superellipse(2)) { .appcard__icon { corner-shape: superellipse(1.8); } }
-.appcard__icon img { width: 100%; height: 100%; border-radius: inherit; }
-.appcard__title { margin: 12px 0 0; font-size: 18px; line-height: 28px; font-weight: 500; letter-spacing: -0.02em; }
+@supports (corner-shape: superellipse(2)) { .appcard, .appcard__icon { corner-shape: superellipse(1.8); } }
+.appcard__text { position: relative; z-index: 1; max-width: calc(100% - 136px); }
+.appcard__icon { display: block; width: 40px; height: 40px; border-radius: calc(10px * var(--corner-scale)); box-shadow: 0 0 0 1px rgb(33 33 33 / 0.06), 0 2px 6px rgb(33 33 33 / 0.08); }
+.appcard__title { margin: 16px 0 0; font-size: 18px; line-height: 28px; font-weight: 500; letter-spacing: -0.02em; }
 .appcard__line { margin: 4px 0 0; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: pretty; }
-.appcard__stores { display: grid; gap: 8px; margin-top: 16px; max-width: 160px; }
+.appcard__stores { display: grid; gap: 8px; margin-top: 20px; }
 
-/* ---------- Banner: the live code's row ---------- */
+/* ---------- Banner: the live code's row, on a plain white card ---------- */
 .getapp {
   display: flex; align-items: center; gap: 12px; padding: 12px;
   border-radius: calc(16px * var(--corner-scale)); text-decoration: none; color: var(--fg-primary);
-  background: linear-gradient(135deg, var(--red-25) 0%, var(--white) 65%);
-  box-shadow: inset 0 0 0 1px var(--red-50), 2px 2px 12px rgb(0 0 0 / 0.06);
+  background: var(--white); box-shadow: var(--shadow-card);
   -webkit-tap-highlight-color: transparent; transition: transform 160ms var(--ease-out);
 }
 @supports (corner-shape: superellipse(2)) { .getapp { corner-shape: superellipse(1.8); } }
@@ -96,26 +84,40 @@ body.is-phone .head { background-color: rgb(255 255 255 / 0.6); -webkit-backdrop
 .getapp__chev { display: flex; flex: none; color: var(--grey-500); }
 .getapp__chev svg { width: 18px; height: 18px; }
 
-/* ---------- The profile card: the ring, the next three parts, one button ---------- */
-.mprof { position: relative; padding: 20px; background: url("../assets/card-glow.svg") center / 100% 100% no-repeat, var(--white); scroll-margin-top: 96px; }
-.mprof.is-focus { box-shadow: 0 0 0 2px var(--red-500), var(--shadow-card); }
-.mprof__top { display: flex; align-items: center; gap: 16px; }
-.mprof__text { flex: 1; min-width: 0; }
-.mprof__title { margin: 0; font-size: 18px; line-height: 28px; font-weight: 500; letter-spacing: -0.02em; }
-.mprof__accent { background: var(--gradient-brand); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.mprof__sub { margin: 2px 0 0; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: pretty; }
-.mprof__next { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 16px 0 20px; font-size: 12px; line-height: 18px; }
-.mprof__next > span { margin-right: 2px; color: var(--fg-secondary); }
-.mprof__next i { padding: 3px 10px; border-radius: 999px; font-style: normal; color: var(--fg-primary); background: var(--surface-tile); box-shadow: inset 0 0 0 1px var(--grey-200); }
-.mring { position: relative; flex: none; display: grid; place-content: center; justify-items: center; width: 64px; height: 64px; }
-.mring svg { position: absolute; inset: 0; rotate: -90deg; }
-.mring circle { fill: none; stroke-width: 6; }
-.mring__track { stroke: var(--grey-100); }
-.mring__arc { stroke: var(--red-500); stroke-linecap: round; animation: mring-in 900ms var(--ease-out) 400ms backwards; }
-@keyframes mring-in { from { stroke-dasharray: 0 200; } }
-.mring b { font-size: 18px; line-height: 20px; font-weight: 500; letter-spacing: -0.02em; }
-.mring small { font-size: 10px; line-height: 12px; color: var(--fg-secondary); }
+/* ---------- The profile card on a phone: the computer's, its glow drawn at a computer's width ----------
+   Squeezed into a narrow card the glow would thicken; at about the computer's width it stays as
+   faint as it is there. */
+body.is-phone .banner { background-position: 32% bottom; background-size: 640px 100%; scroll-margin-top: 96px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .pmock, .mring__arc { animation: none; }
+  .pmock { animation: ds-fade 200ms ease backwards; }
 }
+
+/* ---------- Live today on a phone: MobileHome.js, its own values ---------- */
+body.is-livephone { background: #fff; }
+body.is-livephone .dash__panel { padding-bottom: 0; background: #fff; }
+.lvm { min-height: 100dvh; padding: 0 16px 32px; background: #fff; font-family: var(--font); font-size: 16px; line-height: 1.5; }
+.lvm p { margin: 0; }
+.lvm__hey { margin: 0; padding: 20px 0 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 24px; line-height: 1.5; font-weight: 500; letter-spacing: -1px; color: #000; }
+.lvm__hey span { color: #b1060f; }
+.lvm__stage {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 108px; padding: 20px;
+  border-radius: 16px; background: linear-gradient(149deg, #260000 7%, #270101 26%, #990000 68%, #ffd2d2 108%);
+}
+.lvm__stage-text { display: flex; flex-direction: column; gap: 6px; min-width: 0; color: #fff; }
+.lvm .lvm__stage-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 22px; line-height: 30px; font-weight: 500; }
+.lvm__ring { position: relative; display: flex; align-items: center; justify-content: center; flex: none; width: 70px; height: 70px; }
+.lvm__ring svg { position: absolute; inset: 0; rotate: -90deg; }
+.lvm__ring circle { fill: none; stroke: rgb(255 255 255 / 0.2); stroke-width: 9; }
+.lvm__ring p { position: relative; font-size: 18px; font-weight: 500; color: #fff; }
+.lvm .lvm__label { margin-top: 28px; color: #474747; }
+.lvm__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 14px; }
+.lvm__action {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; height: 111px; padding: 0;
+  border: 1px solid #ececec; border-radius: 16px; background: #fff; box-shadow: 2px 2px 12px rgb(0 0 0 / 0.06);
+  font: inherit; letter-spacing: -0.1px; color: #696969; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.lvm__action img { width: 44px; height: 44px; }
+.lvm__empty { margin-top: 14px; padding: 16px; border: 1px dashed #e7e7e7; border-radius: 16px; background: #fafafa; text-align: center; }
+.lvm .lvm__empty-title { font-weight: 600; color: #474747; }
+.lvm .lvm__empty-title + p { margin-top: 8px; padding: 0 24px; font-size: 14px; color: #a0a0a0; }

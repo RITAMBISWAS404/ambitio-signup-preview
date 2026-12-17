@@ -6,11 +6,12 @@
 //   until the profile is complete; the success stories are real Ambitio students.
 //   Every data section has its loading, empty and error states (prototype panel: Dashboard data).
 //   On phones the top changes (styles/dash-phone.css): the Ambitio app first, in two looks
-//   (prototype panel: Phone top), then the profile card with how much is done.
+//   (prototype panel: Phone top), then the same profile card as on a computer.
 // - Live today (?view=live): what a new student sees in the live dashboard now, rebuilt from its
-//   code (its own sizes, flat buttons and Title Case), with sample content, for comparison.
+//   code (its own sizes, flat buttons and Title Case), with sample content, for comparison. On a
+//   phone that is the live code's own phone Home (MobileHome.js).
 // Reads the answers saved by the flow; opened directly, it uses sample answers.
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=112";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=115";
 
 const KEY = "ambitio-flow";
 const SAMPLE = { name: "Aarav", degree: "Master’s", countries: ["us", "gb", "de"], field: "Computer Science", intake: "Fall 2027" };
@@ -160,7 +161,7 @@ const greet = `<p class="greet ds-enter" ${at()}>Hey, <span>${esc(first)}</span>
 const quick = `
   <nav class="quick ds-enter" ${at()} aria-label="Quick actions">
     ${[["Explore", "explore", finder], ["Shortlist", "shortlist", "Manage Shortlist"], ["Applications", "applications", "Manage Applications"]]
-      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=112" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
+      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=115" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
   </nav>`;
 
 // The profile card, kept simple: a heading, one line under it, and one button at the bottom left.
@@ -354,9 +355,10 @@ const ours = () => `
 
 
 // ---------- Phones (ours): the top of Home ----------
-// On a phone the page stays as it is, light, with two changes at the top: the Ambitio app first
-// (as the live code's GetAppBanner.js), then the profile card with how much is done. Two looks for
-// the app (prototype settings: Phone top): a card with the app peeking out, or the live code's row.
+// On a phone the page stays as it is, with two changes at the top: the Ambitio app first (as the
+// live code's GetAppBanner.js), then the same profile card as on a computer. Two looks for the app
+// (prototype settings: Phone top): a plain card with the app peeking out (our pick), or the live
+// code's row. Cards stay white, with the computer's faint warm glow and nothing more.
 const PHONE = matchMedia("(max-width: 600px)");
 const TOPS = ["card", "banner"];
 let topLook = (() => { let v = params.get("top"); try { v = v || sessionStorage.getItem("ambitio-proto-top"); } catch {} return TOPS.includes(v) ? v : "card"; })();
@@ -373,6 +375,7 @@ const ua = navigator.userAgent;
 const os = /Android/i.test(ua) ? "android" : /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) ? "ios" : null;
 const storeOrder = os === "android" ? ["android", "ios"] : ["ios", "android"];
 const storeLink = (k) => { const s = STORES[k]; return `<a class="store" href="${s.href}" target="_blank" rel="noopener" aria-label="${s.small} ${s.name}">${s.mark}<b>${s.name}</b></a>`; };
+const myStores = os ? [os] : storeOrder;   // a phone shows its own store; a computer both
 const appHref = STORES[os || "ios"].href;
 // The live app banner's words (GetAppBanner.js)
 const APP_LINE = "Chat with your expert and join calls on the go.";
@@ -385,7 +388,7 @@ const phoneMock = `
       <p class="pmock__hey">Hey, <b>${esc(first)}</b></p>
       <div class="pmock__stage"><span><small>Current stage</small><b>Onboarding</b></span><i class="pmock__ring"></i></div>
       <p class="pmock__label">Quick actions</p>
-      <div class="pmock__grid">${["explore", "shortlist", "applications"].map((k) => `<span><img src="assets/dash/quick-${k}.svg?v=112" alt=""></span>`).join("")}<span class="pmock__more"><i></i><i></i><i></i></span></div>
+      <div class="pmock__grid">${["explore", "shortlist", "applications"].map((k) => `<span><img src="assets/dash/quick-${k}.svg?v=115" alt=""></span>`).join("")}<span class="pmock__more"><i></i><i></i><i></i></span></div>
       <div class="pmock__call"><span class="pmock__av">${I.headphone}</span><span class="pmock__lines"><i></i><i></i></span></div>
     </div>
   </div>`;
@@ -395,47 +398,48 @@ const APP = {
   card: () => `
     <section class="appcard ds-enter" aria-labelledby="app-title" style="animation-delay:60ms">
       <div class="appcard__text">
-        <span class="appcard__icon"><img src="assets/dash/app-icon.png?v=112" alt="" width="40" height="40"></span>
+        <img class="appcard__icon" src="assets/dash/app-icon.png?v=115" alt="" width="40" height="40">
         <h2 class="appcard__title" id="app-title">Get the Ambitio app</h2>
         <p class="appcard__line">${APP_LINE}</p>
-        <div class="appcard__stores">${storeOrder.map(storeLink).join("")}</div>
+        <div class="appcard__stores">${myStores.map(storeLink).join("")}</div>
       </div>
       ${phoneMock}
     </section>`,
   // The live code's row (GetAppBanner.js), as it is today.
   banner: () => `
     <a class="getapp ds-enter" href="${appHref}" target="_blank" rel="noopener" style="animation-delay:60ms">
-      <img src="assets/dash/app-icon.png?v=112" alt="" width="48" height="48">
+      <img src="assets/dash/app-icon.png?v=115" alt="" width="48" height="48">
       <span class="getapp__text"><b>Get the Ambitio app</b><span>${APP_LINE}</span></span>
       <span class="getapp__chev" aria-hidden="true">${I.chevRight}</span>
     </a>`,
 };
 
-// The profile card: how much is done (the signup filled the course and country part of the live
-// profile builder: 12 parts, 9 for a bachelor's), the next three parts, one button.
-const PARTS = a.degree === "Bachelor’s" ? 9 : 12;
-const NEXT_UP = ["Education", "Entrance tests", "English tests"];
-const ring = () => {
-  const r = 26, c = 2 * Math.PI * r, on = c / PARTS;
-  return `<span class="mring" aria-hidden="true">
-    <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="${r}" class="mring__track"/><circle cx="32" cy="32" r="${r}" class="mring__arc" stroke-dasharray="${on.toFixed(2)} ${c.toFixed(2)}"/></svg>
-    <b>1</b><small>of ${PARTS}</small>
-  </span>`;
-};
-const profileCard = () => `
-  <section class="mprof ds-card ds-enter${focus ? " is-focus" : ""}" id="profile" aria-labelledby="mprof-title" style="animation-delay:120ms">
-    <div class="mprof__top">
-      ${ring()}
-      <div class="mprof__text">
-        <h2 class="mprof__title" id="mprof-title"><span class="mprof__accent">Complete your profile</span></h2>
-        <p class="mprof__sub">1 of ${PARTS} parts done. Finish it to see where you stand.</p>
-      </div>
+// The top of Home: on phones the app, then the profile card (the computer's, as it is); elsewhere
+// the profile card alone.
+const top = () => (PHONE.matches ? APP[topLook]() + banner : banner);
+
+// ---------- Live today on a phone: the live code's MobileHome.js, as it is ----------
+// What a new free student sees on a phone today: the greeting, the stage card, quick actions and
+// upcoming calls. No header, menu or tab bar (Layout.js shows the page alone on phones). The app
+// banner (GetAppBanner.js) shows only on the Elite and Apex plans, so a new student does not get
+// it. Roadmap and Raise Concern are for paid plans too. The stage's name and icon come from the
+// server: "Onboarding" at 0% stands in for a new student's. Its own values, kept as they are.
+const LV_R = (70 - 9) / 2;
+const LV_ACTIONS = a.degree === "Bachelor’s"
+  ? [["Schedule Call", "schedule", "Booking a call"]]
+  : [["Explore", "explore", finder], ["Shortlist", "shortlist", "Manage Shortlist"], ["Applications", "applications", "Manage Applications"]];
+const liveMobile = () => `
+  <div class="lvm">
+    <h1 class="lvm__hey">Hey, <span>${esc(first)}</span></h1>
+    <div class="lvm__stage">
+      <div class="lvm__stage-text"><p>Current Stage</p><p class="lvm__stage-name">Onboarding</p></div>
+      <div class="lvm__ring"><svg width="70" height="70" viewBox="0 0 70 70" aria-hidden="true"><circle cx="35" cy="35" r="${LV_R}"/></svg><p>0%</p></div>
     </div>
-    <p class="mprof__next"><span>Up next</span>${NEXT_UP.map((x) => `<i>${x}</i>`).join("")}</p>
-    <a class="ds-btn ds-btn--dark ds-btn--44 ds-btn--block" href="#" data-toast="The ${isPhD ? "profile audit" : "profile builder"} comes next in this prototype."><span class="ds-btn__face"><span class="ds-arrow-label">${isPhD ? "Get profile audit" : "Complete profile"}${I.arrow}</span></span></a>
-  </section>`;
-// The top of Home: on phones the app, then the profile card; elsewhere the banner as before.
-const top = () => (PHONE.matches ? APP[topLook]() + profileCard() : banner);
+    <p class="lvm__label">Quick Actions</p>
+    <div class="lvm__grid">${LV_ACTIONS.map(([nm, k, dest]) => `<button class="lvm__action" type="button" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=115" alt="" width="44" height="44"><span>${nm}</span></button>`).join("")}</div>
+    <p class="lvm__label">Upcoming Calls</p>
+    <div class="lvm__empty"><p class="lvm__empty-title">No upcoming calls</p><p>Calls with your admissions expert will show up here once they are scheduled.</p></div>
+  </div>`;
 
 // ---------- Live today: the live dashboard's free PG home, rebuilt from its code ----------
 // Sample content only (made-up students, sample programs), to compare the look.
@@ -540,12 +544,6 @@ const live = `
 
 const panelEl = document.querySelector("[data-panel]");
 
-// The live dashboard hides itself on phones (MobileBlocker)
-if (LIVE) {
-  const b = document.querySelector("[data-blocker]");
-  b.innerHTML = `<div class="blocker__art" aria-hidden="true">${I.home}</div><p class="blocker__title">Best Viewed on Desktop</p><p class="blocker__text">This experience has been designed for larger screens to help you navigate and manage everything more effectively.</p>`;
-  b.hidden = false;
-}
 
 // ---------- A message for links that lead outside the prototype ----------
 const OFFLINE = "You’re offline. Check your connection, then try again.";
@@ -631,14 +629,16 @@ function wireOurs() {
   nx.addEventListener("cancel", (e) => { e.preventDefault(); closeNx(); });
 }
 
-// Draw the page. Ours has its own top on phones, so crossing 600px (turning a tablet, resizing a
-// window) draws it again.
+// Draw the page. Both views have their own phone Home, so crossing 600px (turning a tablet,
+// resizing a window) draws it again.
 function draw() {
-  document.body.classList.toggle("is-phone", !LIVE && PHONE.matches);
-  panelEl.innerHTML = header + `<div class="dash__body">${LIVE ? live : ours()}</div>`;
+  const phone = PHONE.matches;
+  document.body.classList.toggle("is-phone", !LIVE && phone);
+  document.body.classList.toggle("is-livephone", LIVE && phone);
+  panelEl.innerHTML = LIVE && phone ? liveMobile() : header + `<div class="dash__body">${LIVE ? live : ours()}</div>`;
   if (!LIVE) wireOurs();
 }
-PHONE.addEventListener("change", () => { if (!LIVE) draw(); });
+PHONE.addEventListener("change", draw);
 draw();
 
 // ---------- Jumps, and links that lead outside the prototype ----------

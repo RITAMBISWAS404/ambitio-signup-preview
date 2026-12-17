@@ -7,11 +7,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/tokens.css?v=112">
-  <link rel="stylesheet" href="styles/ds.css?v=112">
-  <link rel="stylesheet" href="styles/flow-dashboard.css?v=112">
-  <link rel="stylesheet" href="styles/dash-phone.css?v=112">
-  <link rel="stylesheet" href="styles/proto-nav.css?v=112">
+  <link rel="stylesheet" href="styles/tokens.css?v=115">
+  <link rel="stylesheet" href="styles/ds.css?v=115">
+  <link rel="stylesheet" href="styles/flow-dashboard.css?v=115">
+  <link rel="stylesheet" href="styles/dash-phone.css?v=115">
+  <link rel="stylesheet" href="styles/proto-nav.css?v=115">
 </head>
 <body class="dash">
   <!-- A new student's first dashboard: the end of flow.html.
@@ -22,18 +22,18 @@
          system and carried on from the signup answers. Loading, empty and error states sit in
          the prototype panel under Dashboard data.
        - Live today (?view=live): what a new student sees in the live dashboard now, rebuilt
-         from its code for side-by-side comparison, with sample content.
-       Under 600px wide, ours is the student app's Home: the Ambitio app first (four looks,
-       prototype settings: Phone top), the profile card, then the rest (styles/dash-phone.css).
+         from its code for side-by-side comparison, with sample content. On a phone, the live
+         code's own phone Home (MobileHome.js).
+       Under 600px wide, ours keeps its Home with a new top: the Ambitio app first (two looks,
+       prototype settings: Phone top), then the profile card (styles/dash-phone.css).
        It reads the answers from the flow; opened directly, it uses sample answers. -->
   <div class="dash__app">
     <nav class="dash__side" aria-label="Main" data-side></nav>
     <main class="dash__panel" data-panel></main>
   </div>
   <nav class="dash__tabs" aria-label="Main" data-tabs></nav>
-  <div class="dash__blocker" data-blocker hidden></div>
 
-  <script type="module" src="scripts/proto-nav.js?v=112"></script>
-  <script type="module" src="scripts/flow-dashboard.js?v=112"></script>
+  <script type="module" src="scripts/proto-nav.js?v=115"></script>
+  <script type="module" src="scripts/flow-dashboard.js?v=115"></script>
 </body>
 </html>

@@ -140,6 +140,10 @@ html.pdev-on body > :not(.pset):not(.pdev) { display: none !important; }
   background: radial-gradient(60% 50% at 50% 40%, #fbfaf9, #eeedeb);
   font-family: "Host Grotesk", system-ui, sans-serif;
 }
+/* Real size: the phone at 100%; a short window scrolls (the margins centre it when it fits) */
+.pdev--real { justify-content: flex-start; padding: 24px 0; overflow-y: auto; }
+.pdev--real > .pdev__fit { margin-top: auto; }
+.pdev--real > .pdev__cap { margin-bottom: auto; }
 .pdev__fit { width: calc((var(--w) + 24px) * var(--k, 1)); height: calc((var(--h) + 24px) * var(--k, 1)); flex: none; }
 .pdev__phone {
   width: calc(var(--w) + 24px); height: calc(var(--h) + 24px); padding: 12px;
