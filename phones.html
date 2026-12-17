@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ambitio · Phone screens, side by side</title>
   <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/tokens.css?v=129">
+  <link rel="stylesheet" href="styles/tokens.css?v=130">
   <style>
     /* Every phone option, side by side, so the team can pick. Each phone is the real page in a
        390 by 844 frame (an iPhone 15), drawn at 72%. Press a phone to open it full size. */
@@ -50,7 +50,7 @@
 
     <section aria-labelledby="h-top">
       <h2 id="h-top">Dashboard: the top of Home</h2>
-      <p>The page stays as it is; only the top changes. Prototype settings: Phone top.</p>
+      <p>The ask at the top, then similar students on a strip, then the profile card. Prototype settings: Phone top.</p>
       <div class="row" data-row="top"></div>
     </section>
 
@@ -75,11 +75,10 @@
     } catch {}
     const ROWS = {
       top: [
-        ["hero", "Hero", "A free profile audit on one beam of light: questions go into the app, answers come out. No profile card under it.", true],
-        ["card", "App card", "The app in a white card, both stores, the app peeking out. Then the profile card."],
-        ["phone", "Phone", "A big title and the stores, the app on a tilted phone. Then the profile card."],
-        ["alert", "Alerts", "Get your profile audited: the app’s alerts arrive on a phone, then the free call and the app."],
-        ["banner", "App row", "The live app’s own row, as it is today. Then the profile card."],
+        ["hero", "Hero", "A free profile audit on a beam of light: questions go into the app, answers come out.", true],
+        ["slots", "Slots", "Pick a time now, today or tomorrow. The button follows the pick."],
+        ["audit", "Audit", "A preview of the audit, its scores frosted until the call."],
+        ["alert", "Alerts", "The app’s alerts about the audit arrive on a lock screen."],
       ].map(([k, nm, d, pick]) => ({ href: `flow-dashboard.html?top=${k}`, nm, d, pick })),
       bg: [
         ["sides", "Side glow", "A soft curve of light down each edge, red on the left, yellow on the right.", true],

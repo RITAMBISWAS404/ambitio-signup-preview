@@ -15,6 +15,7 @@ const SPLIT_KEY = "ambitio-proto-split-2";
 const PROGRESS_KEY = "ambitio-proto-progress";
 const PHONEBG_KEY = "ambitio-proto-phonebg";
 const TOP_KEY = "ambitio-proto-top";
+const APP_KEY = "ambitio-proto-app";
 const FLOW_KEY = "ambitio-flow";
 
 // [id, name, what it does]
@@ -36,14 +37,20 @@ const PHONEBGS = [
   ["glow", "Foot glow", "A warm glow at the foot of the screen that shifts on every step."],
   ["sunrise", "Top glow", "The same glow at the top, behind the logo and the question."],
 ];
-// The top of the phone dashboard: the Ambitio app, then the profile card (phones only; open
-// Phone screens to see them side by side).
+// The ask at the top of the phone dashboard: the free call, then similar students on a strip, then
+// the profile card (phones only; open Phone screens to see them side by side).
 const TOPS = [
-  ["hero", "Hero", "Our pick. A free profile audit on one beam of light: questions go into the app, answers come out. No profile card under it."],
-  ["card", "App card", "The app in a white card, with both stores and the app peeking out of its corner."],
-  ["phone", "Phone", "A big title and the stores, with the app on a tilted phone."],
-  ["alert", "Alerts", "Get your profile audited: the app’s alerts arrive on a phone, then the free call and the app. No profile card under it."],
-  ["banner", "App row", "The live code’s “Get the Ambitio app” row. The plainest."],
+  ["hero", "Hero", "Our pick. A free profile audit on a beam of light: questions go into the app, answers come out."],
+  ["slots", "Slots", "Pick a time now, today or tomorrow, as the live call-back does. The button follows the pick."],
+  ["audit", "Audit", "A preview of the audit: its scores fill in, then frost over until the call."],
+  ["alert", "Alerts", "The app’s alerts about the audit arrive on a phone’s lock screen."],
+];
+// The app is never part of the page: it's offered once a visit, apart from it. Phones get a sheet,
+// computers a small notice in the top right.
+const APPS = [
+  ["landing", "On landing", "Shows a moment after Home opens. Phones: a sheet; computers: a notice that leaves on its own."],
+  ["scroll", "After a scroll", "Waits until the student has scrolled past the ask, so the call is seen first. Gentler; worth testing."],
+  ["off", "Off", "No app prompt."],
 ];
 const ANSWERS = [
   ["list", "List", "Every answer a full-width row, one under another, ticked when chosen."],
@@ -100,7 +107,12 @@ const DASH_TRIES = [
   ["Ask AI, sending", "pick a question, then send"],
   ["Ask AI, offline", "turn off the internet, then send"],
   ["Locked stage", "a stage in the journey with a badge"],
-  ["Phone top", "Mobile, then Phone top: Hero, App card, Phone, Alerts or App row"],
+  ["Phone top", "Mobile, then Phone top: Hero, Slots, Audit or Alerts"],
+  ["Booking a time", "Slots: pick a day and a time, then Book; Change the time goes back"],
+  ["No times today", "Slots, then Dashboard data: Empty"],
+  ["Times fail", "Slots, then Dashboard data: Error, then Try again"],
+  ["Students strip", "hover, or touch and hold, to stop it; Loading shows it still; Empty or Error hides it"],
+  ["App prompt", "pick On landing or After a scroll to see it again; on a phone, swipe the sheet down"],
   ["Still hero", "turn on reduce motion: everything arrives with a fade and stays still"],
   ["Live and ours", "Side by side, by the Prototype button, then PC or Mobile"],
 ];
@@ -160,6 +172,7 @@ const state = {
   progress: pick(PROGRESSES, PROGRESS_KEY, "progress", "questions"),
   phonebg: pick(PHONEBGS, PHONEBG_KEY, "bg", "sides"),
   top: pick(TOPS, TOP_KEY, "top", "hero"),
+  app: pick(APPS, APP_KEY, "app", "landing"),
 };
 if (flowPage) Object.assign(document.body.dataset, { layout: state.layout, buttons: state.buttons, answers: state.answers, invite: state.invite, split: state.split, progressMode: state.progress, phonebg: state.phonebg });
 const setLogos = (v) => document.body.classList.toggle("logos-map", !!panel && v === "map");
@@ -376,6 +389,7 @@ function build() {
         ${panel ? seg("logos", "University logos", LOGOS, state.logos, "pset__sec--map") : ""}
         ${onDash && !cmp ? seg("view", "Dashboard", VIEWS, live ? "live" : "ours") : ""}
         ${onDash && (!live || cmp) ? seg("top", "Phone top", TOPS, state.top) : ""}
+        ${onDash && (!live || cmp) ? seg("app", "App prompt", APPS, state.app) : ""}
         ${onDash && (!live || cmp) ? seg("data", "Dashboard data", DATA, DATA.some(([id]) => id === params.get("data")) ? params.get("data") : "ready") : ""}
         <section class="pset__sec">
           <h3 class="pset__label">Sample answers</h3>
@@ -457,7 +471,7 @@ function build() {
   document.addEventListener("pointerdown", (e) => { if (!root.contains(e.target)) open(false); });
 
   // Mark the chosen option and say what it does.
-  const LISTS = { device: DEVICES, zoom: ZOOMS, compare: COMPARES, layout: LAYOUTS, buttons: BUTTONS, answers: ANSWERS, invite: INVITES, map: MAPS, logos: LOGOS, view: VIEWS, data: DATA, split: SPLITS, progress: PROGRESSES, phonebg: PHONEBGS, top: TOPS };
+  const LISTS = { device: DEVICES, zoom: ZOOMS, compare: COMPARES, layout: LAYOUTS, buttons: BUTTONS, answers: ANSWERS, invite: INVITES, map: MAPS, logos: LOGOS, view: VIEWS, data: DATA, split: SPLITS, progress: PROGRESSES, phonebg: PHONEBGS, top: TOPS, app: APPS };
   const choose = (key, b) => {
     root.querySelectorAll(`[data-${key}]`).forEach((x) => x.setAttribute("aria-checked", String(x === b)));
     const tip = root.querySelector(`[data-tip="${key}"]`);
@@ -497,6 +511,10 @@ function build() {
     } else if (d.top) {
       choose("top", b); store(TOP_KEY, d.top); setParam("top", d.top);
       emit("proto:top", d.top);
+    } else if (d.app) {
+      choose("app", b); store(APP_KEY, d.app); setParam("app", d.app);
+      open(false);
+      emit("proto:app", d.app);
     } else if (d.answers) {
       choose("answers", b); store(ANSWERS_KEY, d.answers); document.body.dataset.answers = d.answers; setParam("answers", d.answers);
       emit("proto:answers");

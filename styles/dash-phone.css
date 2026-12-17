@@ -1,14 +1,20 @@
-/* The phone Home (flow-dashboard.html under 600px, scripts/flow-dashboard.js).
-   Ours: the page stays as it is; only the top changes (prototype settings: Phone top):
-     hero     our pick: the free call first, the app second, on one beam of light; no profile card
-     card     the app icon, one line, the store, the app peeking out; then the profile card
-     phone    a big title, the stores, the app on a tilted phone; then the profile card
-     alert    "Get your profile audited": alerts arriving on a phone, the free call, the app in a
-              plain card; no profile card
-     banner   the live code's "Get the Ambitio app" row (GetAppBanner.js); then the profile card
+/* The phone Home (flow-dashboard.html under 600px, scripts/flow-dashboard.js), in this order:
+     the ask    one banner and the screen's one dark button, for the free call (prototype
+                settings: Phone top): hero (our pick), slots, audit or alert
+     the proof  "Students like you got in", a slow strip of similar students' admits
+     the profile card, its button white
+   then the page as it is. The app is never part of the page: it's offered once a visit, apart
+   from it (App prompt): a sheet on phones, a small notice on computers (both styled here).
    No greeting above any of them. Every app icon sits in .appicon.
    Cards stay white. Warm light sits only in the middle of a look, never under the header or the
    tab bar, and fades out on every side. */
+
+/* A critically damped spring (no bounce, response 0.45s), sampled for linear(); older browsers
+   get the nearest curve. */
+.dash { --spring: cubic-bezier(0.22, 1, 0.36, 1); }
+@supports (animation-timing-function: linear(0, 1)) {
+  .dash { --spring: linear(0, 0.032 3%, 0.108 6.1%, 0.205 9.1%, 0.307 12.1%, 0.407 15.2%, 0.542 19.7%, 0.654 24.2%, 0.768 30.3%, 0.848 36.4%, 0.902 42.4%, 0.944 50%, 0.969 57.6%, 0.985 66.7%, 0.993 75.8%, 0.997 87.9%, 1); }
+}
 
 /* ---------- The app's icon, in our own container (every look uses it) ----------
    The store art has rounder corners of its own baked in, so it is drawn a little larger and cut by
@@ -72,41 +78,14 @@
 .pmock__lines i { display: block; height: 4px; width: 80%; border-radius: 2px; background: var(--grey-200); }
 .pmock__lines i + i { width: 50%; background: var(--grey-100); }
 
-/* ---------- Card: the app in a white card (20px room, corner 16, the computer's corner glow) ---------- */
-.appcard {
-  position: relative; overflow: hidden; padding: 20px;
-  border-radius: calc(16px * var(--corner-scale)); background: var(--glow-warm), var(--white); box-shadow: var(--shadow-card);
-}
-@supports (corner-shape: superellipse(2)) { .appcard { corner-shape: superellipse(1.8); } }
-.appcard__text { position: relative; z-index: 1; max-width: calc(100% - 136px); }
-.appcard__icon { box-shadow: 0 0 0 1px rgb(33 33 33 / 0.06), 0 2px 6px rgb(33 33 33 / 0.08); }
-.appcard__title { margin: 16px 0 0; font-size: 18px; line-height: 28px; font-weight: 500; letter-spacing: -0.02em; }
-.appcard__line { margin: 4px 0 0; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: pretty; }
-.appcard__stores { display: grid; gap: 8px; margin-top: 20px; }
-
-/* ---------- The app in one plain card: the icon, a title, one line, a chevron ---------- */
-.getapp {
-  display: flex; align-items: center; gap: 12px; padding: 12px; text-align: left;
-  border-radius: calc(16px * var(--corner-scale)); text-decoration: none; color: var(--fg-primary);
-  background: var(--white); box-shadow: var(--shadow-card);
-  -webkit-tap-highlight-color: transparent; transition: transform 160ms var(--ease-out), box-shadow 200ms ease;
-}
-@supports (corner-shape: superellipse(2)) { .getapp { corner-shape: superellipse(1.8); } }
-@media (hover: hover) { .getapp:hover { box-shadow: var(--shadow-card-hover); } }
-.getapp:active { transform: scale(0.98); }
-.getapp__text { flex: 1; min-width: 0; display: grid; }
-.getapp__text b { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; }
-.getapp__text span { font-size: 12px; line-height: 18px; color: var(--grey-500); text-wrap: balance; }
-.getapp__chev { display: flex; flex: none; color: var(--grey-500); }
-.getapp__chev svg { width: 18px; height: 18px; }
-
-/* ---------- Hero (our pick): the free call first, the app second ----------
-   The poster's form (finqube): one beam of light through the app. Two curved rails run in from the
-   left edge and two run out to the right one; the questions sit on the left, the answers on the
-   right, mirrored, so the picture has one shape. It plays once as it opens (the light opens from the
-   app, the questions slide in, the answers come out of the app), then only light moves, along the
-   rails. Runs edge to edge; the header above and the button below sit on white. Only opacity and
-   position move. Everything in the stage is placed from its middle, so it holds at any width. */
+/* ---------- Hero (our pick): a free profile audit ----------
+   The poster's form (finqube): one beam of light through the app. The questions sit on the left,
+   the answers on the right, mirrored, so the picture has one shape. It plays once as it opens (the
+   light opens from the app, the questions slide in, the answers come out of the app), then rests:
+   warm light turns slowly round the app, a glint crosses it now and then, the cards float. All the
+   light stays in an oval round the app and is gone well before the screen's edges; the header
+   above and the button below sit on white. Only opacity and transforms move. Everything in the
+   stage is placed from its middle, so it holds at any width. */
 .hero2 { position: relative; isolation: isolate; margin: 8px -16px 0; padding: 0 16px; text-align: center; }
 .hero2__title { margin: 0; font-size: 32px; line-height: 40px; font-weight: 600; letter-spacing: -0.02em; animation: ds-fade 400ms ease-out backwards, ds-rise 500ms var(--ease-out) backwards; }
 /* The highlighted words, drawn as a selection on a phone: a tint (red into amber, as the beam), a bar
@@ -129,32 +108,28 @@
    keep their room from the screen's edges */
 @media (max-width: 389px) { .hero2__stage { zoom: 0.92; } }
 @media (max-width: 349px) { .hero2__stage { zoom: 0.82; } }
-/* The beam: two horns of light between the rails, red coming in, amber going out, pinched at the
-   app; the rails drawn as dots. It opens from the app, then breathes. */
+/* The beam: two horns of light, red coming in, amber going out, pinched at the app, and a fine
+   curve along each that fades to nothing towards the edges. It opens from the app, then breathes. */
 .hero2__beam {
   position: absolute; left: 50%; top: 50%; width: 440px; height: 280px; margin: -140px 0 0 -220px; overflow: visible; pointer-events: none;
-  -webkit-mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent); mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent);
+  -webkit-mask-image: radial-gradient(closest-side, #000 50%, transparent); mask-image: radial-gradient(closest-side, #000 50%, transparent);
   animation: hero2-open 1100ms var(--ease-out) 120ms backwards, hero2-glow 6s ease-in-out 1.4s infinite alternate;
 }
-/* A thin bright line through the app, with a soft light under it */
+/* A thin bright line through the app, with a soft light under it; gone well before the edges */
 .hero2__line {
-  position: absolute; left: 50%; top: 50%; width: 400px; height: 2px; margin: -1px 0 0 -200px; border-radius: 1px; pointer-events: none;
-  background: linear-gradient(90deg, rgb(177 6 15 / 0), rgb(177 6 15 / 0.3) 36%, var(--white) 50%, rgb(237 156 0 / 0.55) 64%, rgb(237 156 0 / 0));
+  position: absolute; left: 50%; top: 50%; width: 280px; height: 2px; margin: -1px 0 0 -140px; border-radius: 1px; pointer-events: none;
+  background: linear-gradient(90deg, rgb(177 6 15 / 0), rgb(177 6 15 / 0.26) 30%, var(--white) 50%, rgb(237 156 0 / 0.5) 70%, rgb(237 156 0 / 0));
   animation: hero2-line 900ms var(--ease-out) 320ms backwards, hero2-shimmer 4s ease-in-out 1.4s infinite alternate;
 }
-.hero2__line::before { content: ""; position: absolute; left: 64px; right: 64px; top: -8px; bottom: -8px; border-radius: 50%; background: radial-gradient(closest-side, rgb(237 156 0 / 0.28), rgb(237 156 0 / 0)); }
-/* Points of light, each on a rail: across at an even pace, up or down eased, so each follows its
-   rail's curve (a quadratic: these two easings are its exact shape). In ones fade into the app's
-   light; out ones leave it and slip behind the cards. */
-.hero2__px { position: absolute; z-index: 1; left: 50%; top: 50%; animation: hero2-px-in 3.2s linear calc(1.6s + var(--d)) infinite backwards; }
-.hero2__px i { position: absolute; animation: hero2-py-in 3.2s cubic-bezier(0.333, 0.667, 0.667, 1) calc(1.6s + var(--d)) infinite backwards; }
-.hero2__px b {
-  position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; opacity: 0;
-  background: var(--white); box-shadow: 0 0 0 1px rgb(237 156 0 / 0.45), 0 0 10px 2px rgb(237 156 0 / 0.55);
-  animation: hero2-px-fade 3.2s linear calc(1.6s + var(--d)) infinite backwards;
+.hero2__line::before { content: ""; position: absolute; left: 40px; right: 40px; top: -8px; bottom: -8px; border-radius: 50%; background: radial-gradient(closest-side, rgb(237 156 0 / 0.28), rgb(237 156 0 / 0)); }
+/* Warm light turning slowly round the app, red into amber, behind its white halo */
+.hero2__aurora {
+  position: absolute; z-index: 0; left: 50%; top: 50%; width: 224px; height: 224px; margin: -112px 0 0 -112px; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(rgb(177 6 15 / 0.5), rgb(237 156 0 / 0.55) 25%, rgb(237 156 0 / 0) 42%, rgb(177 6 15 / 0.34) 64%, rgb(177 6 15 / 0) 82%, rgb(177 6 15 / 0.5));
+  filter: blur(28px); opacity: 0.6;
+  animation: ds-fade 1200ms ease-out 300ms backwards, hero2-turn 20s linear infinite;
 }
-.hero2__px--out { animation-name: hero2-px-out; }
-.hero2__px--out i { animation-name: hero2-py-out; animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333); }
+@keyframes hero2-turn { to { transform: rotate(1turn); } }
 /* The app: white light right around it, warming outwards, breathing */
 .hero2__halo {
   position: absolute; z-index: 1; left: 50%; top: 50%; width: 176px; height: 176px; margin: -88px 0 0 -88px; border-radius: 50%; pointer-events: none;
@@ -165,6 +140,12 @@
   position: absolute; z-index: 2; left: 50%; top: 50%; margin: -40px 0 0 -40px;
   box-shadow: 0 0 0 1px rgb(33 33 33 / 0.06), 0 0 0 5px rgb(255 255 255 / 0.92), 0 18px 36px -14px rgb(177 6 15 / 0.55), 0 0 48px rgb(237 156 0 / 0.32);
   animation: hero2-pop 700ms var(--ease-out) 220ms backwards;
+}
+/* A glint across the app now and then, as light catching glass */
+.hero2__icon::after {
+  content: ""; position: absolute; inset: -20%; pointer-events: none;
+  background: linear-gradient(105deg, rgb(255 255 255 / 0) 38%, rgb(255 255 255 / 0.42) 50%, rgb(255 255 255 / 0) 62%);
+  transform: translateX(-100%); animation: ask-glint 7s cubic-bezier(0.65, 0, 0.35, 1) 2.2s infinite;
 }
 /* The cards, mirrored, all 120 wide: each 56px from the app's middle and 62px above or below it, turned a little
    towards the app. The questions slide in from the edge; the answers come out of the app. */
@@ -200,9 +181,6 @@
 @supports (corner-shape: superellipse(2)) { .hero2__chat, .hero2__sheet, .hero2__card, .hero2__tile { corner-shape: superellipse(1.8); } }
 /* The ask: one dark button, then the app's stores, on white */
 .hero2__cta { margin-top: 4px; animation: ds-fade 400ms ease-out 240ms backwards; }
-.hero2__app { display: grid; gap: 8px; margin-top: 16px; animation: ds-fade 400ms ease-out 320ms backwards; }
-.hero2__app > span { font-size: 14px; line-height: 20px; color: var(--fg-secondary); }
-.hero2__stores { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 8px; }
 
 @keyframes hero2-select { from { transform: scaleX(0); } }
 @keyframes hero2-pop { from { opacity: 0; transform: scale(0.9); } }
@@ -214,38 +192,11 @@
 @keyframes hero2-in { from { opacity: 0; translate: var(--from); } }
 @keyframes hero2-out { from { opacity: 0; translate: var(--from); scale: 0.6; } }
 @keyframes hero2-float { to { transform: translateY(-4px); } }
-@keyframes hero2-px-in { from { transform: translateX(-220px); } to { transform: translateX(0); } }
-@keyframes hero2-px-out { from { transform: translateX(0); } to { transform: translateX(220px); } }
-@keyframes hero2-py-in { from { transform: translateY(var(--py)); } to { transform: translateY(0); } }
-@keyframes hero2-py-out { from { transform: translateY(0); } to { transform: translateY(var(--py)); } }
-@keyframes hero2-px-fade { 0% { opacity: 0; } 20%, 70% { opacity: 1; } 100% { opacity: 0; } }
-
-/* ---------- Phone: a big title and the stores; the app on a tilted phone, running off the edge ---------- */
-.hphone { position: relative; isolation: isolate; height: 376px; margin: 0 -16px; padding: 24px 16px 0; overflow: clip; }
-.hphone__glow {
-  position: absolute; inset: 0; z-index: -1;
-  background: radial-gradient(260px 240px at 78% 62%, rgb(237 156 0 / 0.2), rgb(237 156 0 / 0) 70%), radial-gradient(220px 200px at 92% 30%, rgb(177 6 15 / 0.12), rgb(177 6 15 / 0) 70%);
-  -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 72%, transparent); mask-image: linear-gradient(transparent, #000 18%, #000 72%, transparent);
-  animation: hero2-breathe 6s ease-in-out infinite alternate;
-}
-.hphone__text { position: relative; z-index: 1; width: 168px; animation: hero2-in 600ms var(--ease-out) backwards; --from: 0; }
-.hphone__icon { box-shadow: 0 0 0 1px rgb(33 33 33 / 0.06), 0 8px 20px -10px rgb(177 6 15 / 0.45); }
-.hphone__title { margin: 16px 0 0; font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -0.02em; }
-.hphone__line { margin: 8px 0 0; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: pretty; }
-.hphone__stores { display: grid; gap: 8px; margin-top: 20px; }
-/* The phone melts into the page at its foot, so there is no hard edge above the next card */
-.hphone__device {
-  position: absolute; inset: 0; pointer-events: none; animation: hphone-float 6s ease-in-out 1s infinite alternate;
-  -webkit-mask-image: linear-gradient(#000 64%, transparent 96%); mask-image: linear-gradient(#000 64%, transparent 96%);
-}
-.hphone .pmock { right: auto; left: 220px; top: 44px; scale: 1.36; rotate: 12deg; transform-origin: top left; animation: hphone-in 900ms var(--ease-out) 150ms backwards; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), 0 32px 56px -24px rgb(33 33 33 / 0.45); }
-@keyframes hphone-in { from { opacity: 0; translate: 48px 64px; rotate: 20deg; } }
-@keyframes hphone-float { to { transform: translateY(-8px); } }
 
 /* ---------- Alert: get your profile audited ----------
    A real phone, at about two thirds of an iPhone 16: a titanium edge, the island, and its lock screen
    on a warm, curved wallpaper, where the app's alerts about the audit arrive one after another. The
-   phone melts into the page at its foot; the button and the app's card sit on white below it. */
+   phone melts into the page at its foot; the button sits on white below it. */
 .halert { margin: 8px 0 0; text-align: center; }
 .halert__title { margin: 0; font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -0.02em; animation: ds-fade 400ms ease-out backwards, ds-rise 500ms var(--ease-out) backwards; }
 .halert__line { max-width: 300px; margin: 8px auto 0; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: balance; animation: ds-fade 400ms ease-out 80ms backwards; }
@@ -289,9 +240,8 @@
 .halert__text > span:last-child { font-size: 12px; line-height: 18px; color: var(--fg-secondary); white-space: nowrap; }
 @supports (corner-shape: superellipse(2)) { .halert__note { corner-shape: superellipse(1.8); } }
 @media (prefers-reduced-transparency: reduce) { .halert__note { background: var(--white); -webkit-backdrop-filter: none; backdrop-filter: none; } }
-/* The ask under the phone: one dark button, then the app in a plain card */
+/* The ask under the phone: the screen's one dark button */
 .halert__cta { position: relative; margin-top: 12px; animation: ds-fade 400ms ease-out 240ms backwards; }
-.halert__app { margin-top: 12px; animation: ds-fade 400ms ease-out 320ms backwards; }
 
 @keyframes halert-rise { from { opacity: 0; transform: translateY(32px); } }
 @keyframes halert-wall { to { transform: translate(6%, -3%) rotate(6deg); } }
@@ -315,18 +265,226 @@
   92.6%, 100% { opacity: 0; transform: translateY(8px); }
 }
 
+/* ---------- Slots: pick a time now, today or tomorrow; the button follows the pick ----------
+   The day's thumb and the time's ring glide to the pick (the iOS sheet's curve); nothing else
+   moves. The card keeps its height in every state, so the page never jumps. */
+.slots { margin: 8px 0 0; text-align: center; }
+.slots__title, .audb__title { margin: 0; font-size: 32px; line-height: 40px; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; animation: ds-fade 400ms ease-out backwards, ds-rise 500ms var(--ease-out) backwards; }
+.slots__accent, .audb__accent { color: var(--red-500); }
+.audb__accent { white-space: nowrap; }
+.slots__sub, .audb__sub { max-width: 300px; margin: 8px auto 0; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: balance; animation: ds-fade 400ms ease-out 80ms backwards; }
+.slots__card, .audb__card {
+  position: relative; margin-top: 24px; padding: 16px; text-align: left;
+  border-radius: calc(16px * var(--corner-scale)); background: var(--glow-warm), var(--white); box-shadow: var(--shadow-card);
+  animation: ds-fade 400ms ease-out 140ms backwards, ask-rise 700ms var(--spring) 140ms backwards;
+}
+@keyframes ask-rise { from { transform: translateY(16px); } }
+.slots__seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; height: 44px; padding: 4px; border-radius: calc(12px * var(--corner-scale)); background: var(--grey-100); }
+.slots__thumb {
+  position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: calc(8px * var(--corner-scale));
+  background: var(--white); box-shadow: 0 0 0 1px rgb(33 33 33 / 0.04), 0 2px 6px rgb(33 33 33 / 0.08);
+  transform: translateX(calc(var(--at) * 100%)); transition: transform 380ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.slots__seg button {
+  position: relative; z-index: 1; border: 0; background: none; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500;
+  color: var(--fg-secondary); cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.slots__seg [aria-checked="true"] { color: var(--fg-primary); }
+.slots__slot { margin-top: 12px; }
+.slots__times { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.slots__time {
+  display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border: 0;
+  border-radius: calc(12px * var(--corner-scale)); background: var(--white); box-shadow: inset 0 0 0 1px var(--edge-default);
+  font: inherit; font-size: 16px; line-height: 24px; color: var(--fg-primary); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  animation: ds-fade 200ms ease-out backwards; transition: transform 160ms var(--ease-out);
+}
+.slots__time:active { transform: scale(0.97); }
+.slots__time[aria-checked="true"] { font-weight: 500; }
+@media (hover: hover) { .slots__time:hover { background: var(--surface-tile); } }
+/* The ring on the picked time, above the buttons, so it covers their grey edge */
+.slots__pick {
+  position: absolute; z-index: 2; left: 0; top: 0; width: calc(50% - 4px); height: 48px; pointer-events: none;
+  border-radius: calc(12px * var(--corner-scale)); box-shadow: inset 0 0 0 1.5px var(--fg-primary);
+  transform: translate(calc(var(--c) * (100% + 8px)), calc(var(--r) * (100% + 8px))); transition: transform 380ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.slots__now { width: 8px; height: 8px; border-radius: 50%; background: var(--red-500); box-shadow: 0 0 0 4px rgb(177 6 15 / 0.12); animation: slots-live 1.6s ease-in-out infinite alternate; }
+@keyframes slots-live { to { opacity: 0.4; } }
+.slots__sk { height: 48px; border-radius: calc(12px * var(--corner-scale)); }
+.slots__msg {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0 8px; min-height: 104px; padding: 16px;
+  border-radius: calc(12px * var(--corner-scale)); background: var(--surface-tile); text-align: center; animation: ds-fade 200ms ease-out backwards;
+}
+.slots__msg p { margin: 0; font-size: 14px; line-height: 20px; color: var(--fg-secondary); }
+.slots__msg-icon { display: flex; color: var(--error-500); }
+.slots__msg-icon svg { width: 20px; height: 20px; }
+.slots__link {
+  min-height: 44px; padding: 0 8px; border: 0; background: none; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500;
+  color: var(--fg-primary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.slots__done { display: grid; justify-items: center; gap: 4px; min-height: 160px; align-content: center; text-align: center; animation: ds-fade 300ms ease-out backwards; }
+.slots__tick { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 8px; border-radius: 50%; color: var(--white); background: var(--success-500); animation: slots-pop 520ms var(--spring) backwards; }
+.slots__tick svg { width: 24px; height: 24px; stroke-width: 2; }
+.slots__done-title { margin: 0; font-size: 18px; line-height: 28px; font-weight: 500; letter-spacing: -0.02em; }
+.slots__done-text { margin: 0; font-size: 14px; line-height: 20px; color: var(--fg-secondary); }
+@keyframes slots-pop { from { opacity: 0; transform: scale(0.8); } }
+.slots__foot { margin-top: 12px; animation: ds-fade 400ms ease-out 240ms backwards; }
+
+/* ---------- Audit: what the free audit covers, its scores frosted until the call ----------
+   The bars fill once (a spring, one after another), the frost settles over them, the lock pops in,
+   and a glint crosses the frost now and then. No numbers anywhere: the bars are only a picture. */
+.audb { margin: 8px 0 0; text-align: center; }
+.audb__head { display: flex; align-items: center; gap: 12px; }
+.audb__tile { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: calc(8px * var(--corner-scale)); color: var(--red-500); background: var(--red-50); }
+.audb__tile svg { width: 18px; height: 18px; }
+.audb__head b { flex: 1; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; }
+.audb__free { padding: 2px 10px; border-radius: 999px; font-size: 12px; line-height: 18px; font-weight: 500; color: var(--red-500); background: var(--red-50); }
+.audb__rows { position: relative; display: grid; gap: 12px; margin-top: 16px; }
+.audb__row { display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: center; gap: 12px; font-size: 14px; line-height: 20px; color: var(--fg-secondary); }
+.audb__bar { display: block; height: 8px; border-radius: 4px; background: var(--grey-100); overflow: hidden; }
+.audb__bar b {
+  display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--red-500), var(--yellow-500));
+  transform: scaleX(var(--f)); transform-origin: left; animation: audb-fill 1000ms var(--spring) calc(480ms + var(--i) * 90ms) backwards;
+}
+@keyframes audb-fill { from { transform: scaleX(0); } }
+.audb__frost {
+  position: absolute; top: -6px; bottom: -6px; right: -6px; left: 130px; display: grid; place-items: center; overflow: hidden;
+  border-radius: calc(12px * var(--corner-scale)); background: rgb(255 255 255 / 0.42);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  animation: ds-fade 600ms ease-out 1500ms backwards;
+}
+.audb__frost::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, rgb(255 255 255 / 0) 35%, rgb(255 255 255 / 0.7) 50%, rgb(255 255 255 / 0) 65%);
+  transform: translateX(-100%); animation: ask-glint 6s cubic-bezier(0.65, 0, 0.35, 1) 2.6s infinite;
+}
+.audb__lock {
+  position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+  font-size: 12px; line-height: 18px; font-weight: 500; color: var(--fg-primary); background: var(--white); box-shadow: var(--shadow-card);
+  animation: hero2-pop 520ms var(--spring) 1800ms backwards;
+}
+.audb__lock svg { width: 14px; height: 14px; color: var(--red-500); }
+@media (prefers-reduced-transparency: reduce) { .audb__frost { background: rgb(255 255 255 / 0.9); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+.audb__cta { margin-top: 12px; animation: ds-fade 400ms ease-out 240ms backwards; }
+@keyframes ask-glint { 0% { transform: translateX(-100%); } 18%, 100% { transform: translateX(100%); } }
+
+/* ---------- Students like you got in: the proof under the ask ----------
+   Edge to edge, a slow, even strip (linear, as constant motion should be), soft at both edges. It
+   stops while held or hovered and rests while off screen. The second set only closes the loop, so
+   screen readers skip it. */
+.mq-slot { min-width: 0; }
+.mq-slot:empty { display: none; }
+.mq { margin: 0 -16px; animation: ds-fade 500ms ease-out 300ms backwards; }
+.mq__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px; }
+.mq__title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; }
+.mq__view {
+  margin-top: 8px; padding: 4px 0 12px 16px; overflow-x: clip; contain: inline-size; -webkit-tap-highlight-color: transparent;   /* the strip never widens the page */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+}
+.mq__track { display: flex; width: max-content; animation: mq-run var(--dur, 40s) linear infinite; }
+.mq__view.is-still .mq__track { animation: none; }
+.mq__view.is-held .mq__track, .mq__view.is-away .mq__track { animation-play-state: paused; }
+@media (hover: hover) { .mq__view:hover .mq__track { animation-play-state: paused; } }
+@keyframes mq-run { to { transform: translateX(-50%); } }
+.mq__group { display: flex; gap: 12px; margin: 0; padding: 0 12px 0 0; list-style: none; }
+.mq__card {
+  display: flex; align-items: center; gap: 14px; padding: 12px 16px 12px 12px; white-space: nowrap;
+  border-radius: calc(16px * var(--corner-scale)); background: var(--white); box-shadow: var(--shadow-card);
+}
+.mq__who { position: relative; flex: none; width: 44px; height: 44px; }
+.mq__photo { display: block; width: 44px; height: 44px; border-radius: calc(12px * var(--corner-scale)); object-fit: cover; }
+.mq__badge {
+  position: absolute; right: -6px; bottom: -6px; display: grid; place-items: center; width: 24px; height: 24px;
+  border-radius: calc(6px * var(--corner-scale)); background: var(--white); box-shadow: 0 0 0 1px rgb(33 33 33 / 0.06), 0 2px 4px rgb(33 33 33 / 0.08);
+}
+.mq__badge img { width: 16px; height: 16px; object-fit: contain; }
+.mq__text { display: grid; }
+.mq__text b { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; }
+.mq__text span { font-size: 12px; line-height: 18px; color: var(--fg-secondary); }
+.mq__card .sk--photo { width: 44px; height: 44px; border-radius: calc(12px * var(--corner-scale)); }
+@supports (corner-shape: superellipse(2)) { .mq__card, .mq__photo, .mq__badge, .slots__card, .audb__card, .slots__time, .slots__seg, .slots__thumb, .slots__pick, .audb__tile, .asheet__panel, .anote { corner-shape: superellipse(1.8); } }
+
+/* ---------- The app, offered once a visit, apart from the page ----------
+   Phones: a sheet over the lower part of the screen, rising on the iOS sheet's curve. It follows a
+   finger down and closes past a third, or on a flick. The app on a phone at its top, cut by a soft
+   foot; the stores are its one dark button. */
+.asheet { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; overflow: hidden; }
+.asheet::backdrop { background: rgb(33 33 33 / 0.32); animation: ds-fade 400ms ease-out; }
+.asheet.is-closing::backdrop { animation: asheet-out 300ms ease forwards; }
+@keyframes asheet-out { to { opacity: 0; } }
+.asheet__panel {
+  position: absolute; left: 0; right: 0; bottom: 0; display: grid; justify-items: center; padding: 8px 24px calc(16px + env(safe-area-inset-bottom));
+  text-align: center; touch-action: none; border-radius: calc(20px * var(--corner-scale)) calc(20px * var(--corner-scale)) 0 0;
+  background: var(--white); box-shadow: 0 -8px 32px rgb(33 33 33 / 0.12);
+  animation: asheet-up 560ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+@keyframes asheet-up { from { transform: translateY(100%); } }
+.asheet__grab { width: 36px; height: 4px; border-radius: 2px; background: var(--grey-300); }
+.asheet__art {
+  position: relative; width: calc(100% + 48px); height: 176px; margin: 8px -24px 0; overflow: hidden;
+  background: radial-gradient(220px 150px at 50% 100%, rgb(237 156 0 / 0.24), rgb(237 156 0 / 0) 70%), radial-gradient(180px 140px at 36% 86%, rgb(177 6 15 / 0.12), rgb(177 6 15 / 0) 70%);
+  -webkit-mask-image: linear-gradient(#000 64%, transparent); mask-image: linear-gradient(#000 64%, transparent);
+}
+.asheet .pmock { left: 50%; right: auto; top: 24px; margin-left: -76px; transform-origin: top center; animation: pmock-peek 760ms var(--ease-out) 220ms backwards; }
+.asheet__title { margin: 12px 0 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; }
+.asheet__line { max-width: 280px; margin: 8px 0 0; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: balance; }
+.asheet__stores { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 8px; width: 100%; margin-top: 24px; }
+.asheet .store { height: 48px; color: var(--white); background: var(--fg-primary); box-shadow: none; }
+.asheet .store b { font-size: 16px; line-height: 24px; }
+@media (hover: hover) { .asheet .store:hover { background: var(--black); } }
+.asheet__later {
+  min-height: 44px; margin-top: 8px; padding: 0 16px; border: 0; background: none; font: inherit; font-size: 16px; line-height: 24px;
+  color: var(--fg-secondary); cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+
+/* Computers: a small notice in the top right, under the header. It slides in from the right and
+   leaves the same way, on its own after a while, unless the pointer rests on it. */
+.anote {
+  position: fixed; z-index: 40; top: 76px; right: 24px; display: flex; align-items: flex-start; gap: 12px; width: 360px; padding: 16px;
+  border-radius: calc(16px * var(--corner-scale)); background: rgb(255 255 255 / 0.94);
+  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: 0 0 0 1px rgb(33 33 33 / 0.06), 0 12px 32px -8px rgb(33 33 33 / 0.16);
+  opacity: 0; transform: translateX(24px); transition: opacity 200ms ease, transform 240ms var(--ease-out);
+}
+.anote.is-on { opacity: 1; transform: none; transition: opacity 400ms ease-out, transform 640ms var(--spring); }
+.anote[hidden] { display: none; }
+.anote__text { flex: 1; min-width: 0; padding-right: 24px; }
+.anote__title { margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; }
+.anote__line { margin: 2px 0 0; font-size: 12px; line-height: 18px; color: var(--fg-secondary); text-wrap: balance; }
+.anote__stores { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.anote .store { height: 36px; padding: 0 12px; border-radius: calc(10px * var(--corner-scale)); }
+.anote .store svg { width: 16px; height: 16px; }
+.anote .store b { font-size: 12px; line-height: 18px; }
+.anote__x {
+  position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 32px; height: 32px; border: 0;
+  border-radius: calc(8px * var(--corner-scale)); background: none; color: var(--grey-500); cursor: pointer;
+}
+.anote__x svg { width: 16px; height: 16px; }
+@media (hover: hover) { .anote__x:hover { background: var(--surface-tile); color: var(--fg-primary); } }
+@media (prefers-reduced-transparency: reduce) { .anote { background: var(--white); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
 /* ---------- The profile card on a phone: the computer's, its glow drawn at a computer's width ----------
    Squeezed into a narrow card the glow would thicken; at about the computer's width it stays as
    faint as it is there. */
 body.is-phone .banner { background-position: 32% bottom; background-size: 640px 100%; scroll-margin-top: 96px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .pmock, .hphone .pmock { animation: ds-fade 200ms ease backwards; }
-  /* Nothing drifts, floats or loops: the looks arrive with a fade and stay still */
-  .hero2__float, .hphone__glow, .hphone__device, .halert__wall { animation: none; }
-  .hero2__px { display: none; }
-  .hero2__title, .hero2__sub, .hero2__sel, .hero2__h, .hero2__beam, .hero2__line, .hero2__halo, .hero2__icon, .hero2__bit, .hero2__cta, .hero2__app,
-  .hphone__text, .halert__title, .halert__line, .halert__phone, .halert__cta, .halert__app { animation: ds-fade 200ms ease backwards; }
+  .pmock { animation: ds-fade 200ms ease backwards; }
+  /* Nothing drifts, floats, turns or loops: the looks arrive with a fade and stay still */
+  .hero2__float, .halert__wall, .slots__now { animation: none; }
+  .hero2__icon::after, .audb__frost::after { animation: none; opacity: 0; }
+  .audb__bar b { animation: none; }
+  .hero2__title, .hero2__sub, .hero2__sel, .hero2__h, .hero2__beam, .hero2__line, .hero2__aurora, .hero2__halo, .hero2__icon, .hero2__bit, .hero2__cta,
+  .halert__title, .halert__line, .halert__phone, .halert__cta,
+  .slots__title, .slots__sub, .slots__card, .slots__foot, .slots__tick, .audb__title, .audb__sub, .audb__card, .audb__frost, .audb__lock, .audb__cta, .mq { animation: ds-fade 200ms ease backwards; }
   .halert__note { animation: none; transform: translateY(calc((2 - var(--i)) * 64px)); opacity: calc(0.4 + var(--i) * 0.3); }   /* the newest on top */
+  .slots__thumb, .slots__pick, .slots__time { transition: none; }
+  /* The strip stands still and scrolls by hand, a card at a time */
+  .mq__track { animation: none; }
+  .mq__view { overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 16px; scrollbar-width: none; }
+  .mq__view::-webkit-scrollbar { display: none; }
+  .mq__group[aria-hidden] { display: none; }
+  .mq__card { scroll-snap-align: start; }
+  .asheet__panel { animation: ds-fade 200ms ease; }
+  .anote, .anote.is-on { transform: none; transition: opacity 200ms ease; }
 }
-

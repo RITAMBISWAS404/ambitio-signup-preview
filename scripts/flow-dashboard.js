@@ -12,7 +12,7 @@
 //   phone it is the same web page, laid out to fit (the live code's separate phone Home is not
 //   shown: the team compares the web pages).
 // Reads the answers saved by the flow; opened directly, it uses sample answers.
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=129";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=130";
 
 const KEY = "ambitio-flow";
 const SAMPLE = { name: "Aarav", degree: "Master’s", countries: ["us", "gb", "de"], field: "Computer Science", intake: "Fall 2027" };
@@ -162,17 +162,20 @@ const sectionHead = (ic, title, id, link) => `
 const quick = `
   <nav class="quick ds-enter" ${at()} aria-label="Quick actions">
     ${[["Explore", "explore", finder], ["Shortlist", "shortlist", "Manage Shortlist"], ["Applications", "applications", "Manage Applications"]]
-      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=129" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
+      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=130" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
   </nav>`;
 
 // The profile card, kept simple: a heading, one line under it, and one button at the bottom left.
-const banner = `
-  <section class="banner r16 ds-enter${focus ? " is-focus" : ""}" id="profile" ${at()} aria-labelledby="banner-title">
+// Its button is dark on its own (computers) and white under a phone's ask, so a screen keeps one
+// dark button.
+const bannerAt = at();
+const banner = (dark = true) => `
+  <section class="banner r16 ds-enter${focus ? " is-focus" : ""}" id="profile" ${bannerAt} aria-labelledby="banner-title">
     <div class="banner__text">
       <h2 class="banner__title" id="banner-title"><span class="banner__accent">Complete your profile</span> to see where you stand for ${isPhD ? "funded PhD programs" : `${esc(degreeWord)} programs`}</h2>
       <p class="banner__sub">${isPhD ? "Get an expert breakdown of your research strength, positioning gaps and funding potential." : "Get personalised program matches and see where your profile is strongest."}</p>
     </div>
-    <a class="ds-btn ds-btn--dark banner__cta" href="#" data-toast="The ${isPhD ? "profile audit" : "profile builder"} comes next in this prototype."><span class="ds-btn__face"><span class="ds-arrow-label">${isPhD ? "Get profile audit" : "Complete profile"}${I.arrow}</span></span></a>
+    <a class="ds-btn ${dark ? "ds-btn--dark" : "ds-btn--white"} banner__cta" href="#" data-toast="The ${isPhD ? "profile audit" : "profile builder"} comes next in this prototype."><span class="ds-btn__face"><span class="ds-arrow-label">${isPhD ? "Get profile audit" : "Complete profile"}${I.arrow}</span></span></a>
   </section>`;
 
 // Ask me anything: the live dashboard's AI card (its icon, glow, starter questions and message box).
@@ -340,13 +343,15 @@ const nextStep = `
 const DATA = ["loading", "empty", "error"];
 let data = DATA.includes(params.get("data")) ? params.get("data") : "ready";
 const dataKeys = ["programs", isPhD ? "supervisors" : "stories"];
+// On a phone the strip of similar students under the ask already shows their stories.
+const keysHere = () => dataKeys.filter((k) => !(PHONE.matches && k === "stories"));
 const ours = () => `
   <div class="home">
     <div class="home__main">
       ${top()}
       ${quick}
       ${ask}
-      ${dataKeys.map((k) => section(k, data)).join("")}
+      ${keysHere().map((k) => section(k, data)).join("")}
     </div>
     <aside class="home__side" aria-label="Your journey">${journey}${guidance}</aside>
   </div>
@@ -355,21 +360,23 @@ const ours = () => `
 
 
 // ---------- Phones (ours): the top of Home ----------
-// On a phone people mostly decide whether to talk to us, so the top of Home asks for one thing.
-// The rest of the page stays as it is. Five looks (prototype settings: Phone top):
-//   hero    our pick: the free call first (a profile audit with an expert), the app second. A busy
-//           plan rides into the app along a beam of light and a clear one rides out. The profile
-//           card steps aside, so the screen keeps one dark button.
-//   card    the app in a white card, the app peeking out; then the profile card
-//   phone   the app on a tilted phone, both stores; then the profile card
-//   alert   "Get your profile audited": a phone's lock screen getting the app's alerts about the
-//           audit, the free call, then the app in a plain card. The profile card steps aside.
-//   banner  the live code's row (GetAppBanner.js); then the profile card
+// On a phone people mostly decide whether to talk to us, so Home goes in this order (see "Home
+// hierarchy and conversion plan" in the team's research folder):
+//   1. the ask: one banner and the screen's one dark button, for the free call (Phone top)
+//   2. proof: similar students' admits on a slow strip
+//   3. the profile card, its button white
+//   then the page as it is. The app is never part of the page: it's offered once a visit, in a
+//   sheet (App prompt).
+// Four looks for the ask:
+//   hero    our pick: a free profile audit, on a beam of light through the app
+//   slots   pick a time now, today or tomorrow, as the live "Request a Call Back" does
+//   audit   a preview of the audit, its scores frosted until the call
+//   alert   the app's alerts about the audit arriving on a phone's lock screen
 // No greeting on any of them: the height goes to the ask.
 // The warm light sits only in the middle of each look: the header above and the tab bar below
 // stay on white.
 const PHONE = matchMedia("(max-width: 600px)");
-const TOPS = ["hero", "card", "phone", "alert", "banner"];
+const TOPS = ["hero", "slots", "audit", "alert"];
 let topLook = (() => { let v = params.get("top"); try { v = v || sessionStorage.getItem("ambitio-proto-top"); } catch {} return TOPS.includes(v) ? v : "hero"; })();
 
 // The stores, as the live code links them (GetAppBanner.js). The phone's own store comes first; a
@@ -397,7 +404,7 @@ const phoneMock = `
       <p class="pmock__hey">Hey, <b>${esc(first)}</b></p>
       <div class="pmock__stage"><span><small>Current stage</small><b>Onboarding</b></span><i class="pmock__ring"></i></div>
       <p class="pmock__label">Quick actions</p>
-      <div class="pmock__grid">${["explore", "shortlist", "applications"].map((k) => `<span><img src="assets/dash/quick-${k}.svg?v=129" alt=""></span>`).join("")}<span class="pmock__more"><i></i><i></i><i></i></span></div>
+      <div class="pmock__grid">${["explore", "shortlist", "applications"].map((k) => `<span><img src="assets/dash/quick-${k}.svg?v=130" alt=""></span>`).join("")}<span class="pmock__more"><i></i><i></i><i></i></span></div>
       <div class="pmock__call"><span class="pmock__av">${I.headphone}</span><span class="pmock__lines"><i></i><i></i></span></div>
     </div>
   </div>`;
@@ -405,23 +412,15 @@ const phoneMock = `
 // The app's icon in our own container. The store art has rounder corners of its own baked in, so
 // it is drawn a little larger and cut by a corner from our scale (a quarter of its size, rounded up
 // to even), as every tile is. Sizes: 28 to 88.
-const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=129" alt="" width="${s}" height="${s}"></span>`;
+const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=130" alt="" width="${s}" height="${s}"></span>`;
 
-// The app, in one plain white card: the icon, a title, one line, a chevron. It opens the phone's
-// own store.
-const getApp = (line, cls = "") => `
-  <a class="getapp${cls ? ` ${cls}` : ""}" href="${appHref}" target="_blank" rel="noopener">
-    ${appIcon(48)}
-    <span class="getapp__text"><b>Get the Ambitio app</b><span>${line}</span></span>
-    <span class="getapp__chev" aria-hidden="true">${I.chevRight}</span>
-  </a>`;
-
-// Hero: a free profile audit, in the poster's form (finqube): one beam of light through the app.
-// Two curved rails run in from the left edge and two run out to the right one. A busy plan sits on
-// the left, a clear one on the right, mirrored, so the picture has one shape and nothing is strewn.
-// It plays once as it opens: the light opens from the app, the questions slide in, the answers come
-// out of the app. Then only light moves, along the rails. Sample content.
-const RAIL = 120;   // how far from the middle the rails are at the screen's edges (px)
+// Hero: a free profile audit, in the poster's form (finqube): one beam of light through the app. A
+// busy plan sits on the left, a clear one on the right, mirrored, so the picture has one shape. It
+// plays once as it opens: the light opens from the app, the questions slide in, the answers come
+// out of the app. Then it rests: warm light turns slowly around the app, a glint crosses it now
+// and then, and the cards float. Every line of light fades out well before the screen's edges.
+// Sample content.
+const RAIL = 96;   // how far from the middle the curves are at the screen's edges (px)
 const sheetCells = ["", "", "a", "", "", "r", "", "a"].map((c) => `<i${c ? ` class="is-${c}"` : ""}></i>`).join("");
 const HERO_BITS = [
   ["l", "up", 560, `<span class="hero2__chat">Is my profile good enough?</span>`],
@@ -430,27 +429,26 @@ const HERO_BITS = [
   ["r", "down", 1160, `<span class="hero2__card"><i class="hero2__tile">${I.headphone}</i><span><small>Expert call</small><b>Thu, 5 pm</b></span></span>`],
 ];
 const heroBit = ([side, row, d, html]) => `<span class="hero2__bit hero2__bit--${side} hero2__bit--${row}" style="--d:${d}ms"><span class="hero2__float">${html}</span></span>`;
-// Light along the rails: in on the left, out on the right. Across moves at an even pace, up or down
-// eases, so each point follows its rail's curve.
-const heroLight = [["in", "up", 0], ["in", "down", 1.6], ["out", "up", 0.8], ["out", "down", 2.4]]
-  .map(([dir, row, d]) => `<span class="hero2__px hero2__px--${dir}" style="--d:${d}s"><i style="--py:${row === "up" ? -RAIL : RAIL}px"><b></b></i></span>`).join("");
-// The beam: two horns of light between the rails (red coming in, amber going out) and the rails as
-// dots; then a thin bright line through the app (outside the drawing, so it moves on its own).
-const rail = (sx) => `M${sx * 220} ${-RAIL}Q${sx * 110} 0 0 0Q${sx * 110} 0 ${sx * 220} ${RAIL}`;
+// The beam: two horns of light (red coming in, amber going out), pinched at the app, and a fine
+// curve along each, drawn in light that fades to nothing towards the edges; then a thin bright line
+// through the app (outside the drawing, so it moves on its own).
+const curve = (sx) => `M${sx * 220} ${-RAIL}Q${sx * 110} 0 0 0Q${sx * 110} 0 ${sx * 220} ${RAIL}`;
 const horn = (sx, k) => `M${sx * 220} ${-RAIL * k}Q${sx * 110} 0 0 0Q${sx * 110} 0 ${sx * 220} ${RAIL * k}Z`;
 const heroBeam = `
   <svg class="hero2__beam" viewBox="-220 -140 440 280" aria-hidden="true">
     <defs>
       <linearGradient id="h2-in" x1="-220" x2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#B1060F" stop-opacity="0"/><stop offset=".5" stop-color="#B1060F" stop-opacity=".16"/><stop offset="1" stop-color="#ED9C00" stop-opacity=".5"/></linearGradient>
       <linearGradient id="h2-out" x1="220" x2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#ED9C00" stop-opacity="0"/><stop offset=".5" stop-color="#ED9C00" stop-opacity=".22"/><stop offset="1" stop-color="#ED9C00" stop-opacity=".55"/></linearGradient>
+      <linearGradient id="h2-cin" x1="-200" x2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#B1060F" stop-opacity="0"/><stop offset=".55" stop-color="#B1060F" stop-opacity=".26"/><stop offset="1" stop-color="#ED9C00" stop-opacity=".7"/></linearGradient>
+      <linearGradient id="h2-cout" x1="200" x2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#ED9C00" stop-opacity="0"/><stop offset=".55" stop-color="#ED9C00" stop-opacity=".38"/><stop offset="1" stop-color="#ED9C00" stop-opacity=".8"/></linearGradient>
       <filter id="h2-soft" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
     </defs>
     <g class="hero2__horns" filter="url(#h2-soft)">
       <path fill="url(#h2-in)" d="${horn(-1, 1.6)}" opacity=".45"/><path fill="url(#h2-out)" d="${horn(1, 1.6)}" opacity=".45"/>
       <path fill="url(#h2-in)" d="${horn(-1, 1)}"/><path fill="url(#h2-out)" d="${horn(1, 1)}"/>
     </g>
-    <g class="hero2__rails" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="0 6">
-      <path stroke="#B1060F" stroke-opacity=".22" d="${rail(-1)}"/><path stroke="#ED9C00" stroke-opacity=".45" d="${rail(1)}"/>
+    <g class="hero2__curves" fill="none" stroke-width="1.5" stroke-linecap="round">
+      <path stroke="url(#h2-cin)" d="${curve(-1)}"/><path stroke="url(#h2-cout)" d="${curve(1)}"/>
     </g>
   </svg>
   <span class="hero2__line"></span>`;
@@ -460,21 +458,79 @@ const hero = () => `
     <p class="hero2__sub">An expert looks at your profile and tells you what to do next.</p>
     <div class="hero2__stage" aria-hidden="true">
       ${heroBeam}
-      ${heroLight}
+      <span class="hero2__aurora"></span>
       <span class="hero2__halo"></span>
       ${appIcon(80, "hero2__icon")}
       ${HERO_BITS.map(heroBit).join("")}
     </div>
     <a class="ds-btn ds-btn--dark ds-btn--48 ds-btn--block hero2__cta" href="#" data-toast="Booking the call comes next in this prototype."><span class="ds-btn__face"><span class="ds-arrow-label">Book a free call${I.arrow}</span></span></a>
-    <div class="hero2__app">
-      <span>Or get the app</span>
-      <div class="hero2__stores" style="--n:${myStores.length}">${myStores.map(storeLink).join("")}</div>
+  </section>`;
+
+// Slots: pick a time now. As the live "Request a Call Back" does, a call today or tomorrow; the
+// button follows the pick, and Book shows the booked state. Sample times. The times follow
+// Dashboard data: loading (placeholders), empty (none left today), error (Try again).
+const DAYS = { today: ["Now", "4:30 pm", "6:00 pm", "7:30 pm"], tomorrow: ["10:00 am", "11:30 am", "4:00 pm", "6:30 pm"] };
+const slot = { day: "today", time: "6:00 pm", booked: false };
+let slotState = data;   // the times' own state: Dashboard data, until Try again loads them
+const slotWhen = () => (slot.time === "Now" ? "now" : `${slot.day}, ${slot.time}`);
+const slotOpen = (state) => !(state === "loading" || state === "error" || (state === "empty" && slot.day === "today"));
+const slotTimes = (state) => {
+  if (state === "loading") return `<div class="slots__times" aria-busy="true"><span class="visually-hidden">Loading times</span>${[0, 1, 2, 3].map(() => `<span class="sk slots__sk" aria-hidden="true"></span>`).join("")}</div>`;
+  if (state === "error") return `<div class="slots__msg" role="alert"><span class="slots__msg-icon" aria-hidden="true">${I.dangerOn}</span><p>We couldn’t load the times.</p><button class="slots__link" type="button" data-slots-retry>Try again</button></div>`;
+  if (state === "empty" && slot.day === "today") return `<div class="slots__msg"><p>No times left today.</p><button class="slots__link" type="button" data-day="tomorrow">See tomorrow</button></div>`;
+  const list = DAYS[slot.day];
+  const k = Math.max(0, list.indexOf(slot.time));
+  return `<div class="slots__times" role="radiogroup" aria-label="Time" style="--c:${k % 2};--r:${Math.floor(k / 2)}">
+      <i class="slots__pick" aria-hidden="true"></i>
+      ${list.map((t, i) => `<button class="slots__time" type="button" role="radio" aria-checked="${i === k}" data-time="${t}">${t === "Now" ? `<i class="slots__now" aria-hidden="true"></i>Now` : t}</button>`).join("")}
+    </div>`;
+};
+const slotsCard = (state) => (slot.booked
+  ? `<div class="slots__done" role="status">
+      <span class="slots__tick" aria-hidden="true">${I.tick}</span>
+      <p class="slots__done-title">You’re booked</p>
+      <p class="slots__done-text">${slot.time === "Now" ? "We’ll call you in a few minutes." : `We’ll call you ${slotWhen()}.`}</p>
+    </div>`
+  : `<div class="slots__seg" role="radiogroup" aria-label="Day" style="--at:${slot.day === "today" ? 0 : 1}">
+      <i class="slots__thumb" aria-hidden="true"></i>
+      ${["today", "tomorrow"].map((d) => `<button type="button" role="radio" aria-checked="${slot.day === d}" data-day="${d}">${d === "today" ? "Today" : "Tomorrow"}</button>`).join("")}
     </div>
+    <div class="slots__slot" data-slot-times>${slotTimes(state)}</div>`);
+const slotsCta = (state) => (slot.booked
+  ? `<button class="ds-btn ds-btn--white ds-btn--48 ds-btn--block slots__cta" type="button" data-slots-change><span class="ds-btn__face">Change the time</span></button>`
+  : `<button class="ds-btn ds-btn--dark ds-btn--48 ds-btn--block slots__cta" type="button" data-slots-book${slotOpen(state) ? "" : " disabled"}><span class="ds-btn__face"><span class="ds-arrow-label">${slot.time === "Now" ? "Call me now" : `Book ${slotWhen()}`}${I.arrow}</span></span></button>`);
+const slots = () => `
+  <section class="slots" aria-labelledby="slots-title">
+    <h2 class="slots__title" id="slots-title">Talk to an expert, <span class="slots__accent">free</span></h2>
+    <p class="slots__sub">Pick a time and we’ll call you.</p>
+    <div class="slots__card" data-slots-card>${slotsCard(slotState)}</div>
+    <div class="slots__foot" data-slots-cta>${slotsCta(slotState)}</div>
+  </section>`;
+
+// Audit: what the free audit covers, its scores frosted until the call. The bars fill once and the
+// frost settles over them; a glint crosses it now and then. No numbers: the bars are a picture.
+const AUDIT_ROWS = isPhD ? ["Academics", "Research", "Publications", "Funding fit"]
+  : a.degree === "MBA" ? ["Academics", "GMAT", "Work experience", "Leadership"]
+  : ["Academics", "Test scores", "Work experience", "Extracurriculars"];
+const AUDIT_FILL = [0.78, 0.52, 0.66, 0.4];
+const audit = () => `
+  <section class="audb" aria-labelledby="audb-title">
+    <h2 class="audb__title" id="audb-title">See where your <span class="audb__accent">profile stands</span></h2>
+    <p class="audb__sub">An expert scores your profile and walks you through it, free.</p>
+    <p class="visually-hidden">The audit looks at your ${list(AUDIT_ROWS.map((r, i) => (i && r !== "GMAT" ? r.toLowerCase() : r)))}.</p>
+    <div class="audb__card" aria-hidden="true">
+      <div class="audb__head"><span class="audb__tile">${I.task}</span><b>Profile audit</b><span class="audb__free">Free</span></div>
+      <div class="audb__rows">
+        ${AUDIT_ROWS.map((r, i) => `<div class="audb__row" style="--i:${i}"><span>${r}</span><i class="audb__bar"><b style="--f:${AUDIT_FILL[i]}"></b></i></div>`).join("")}
+        <span class="audb__frost"><span class="audb__lock">${I.lock}<span>Unlocks on your call</span></span></span>
+      </div>
+    </div>
+    <a class="ds-btn ds-btn--dark ds-btn--48 ds-btn--block audb__cta" href="#" data-toast="Booking the call comes next in this prototype."><span class="ds-btn__face"><span class="ds-arrow-label">Get my free audit${I.arrow}</span></span></a>
   </section>`;
 
 // Alert: get your profile audited. A real phone's lock screen, where the app's alerts about the
-// audit arrive in order (the invite, the call, the audit), then clear together and start again; then
-// the free call, and the app in one plain card. Sample content, short enough for one line each.
+// audit arrive in order (the invite, the call, the audit), then clear together and start again;
+// then the free call. Sample content, short enough for one line each.
 const ALERTS = [
   ["Free profile audit", "Pick a time to talk."],
   ["Call booked for 5 pm", "Join from the app."],
@@ -492,51 +548,45 @@ const lockScreen = `
       ${ALERTS.map(([t, line], i) => `<span class="halert__note halert__note--${i}" style="--i:${i}">${appIcon(32)}<span class="halert__text"><span class="halert__row"><b>${t}</b><small>now</small></span><span>${line}</span></span></span>`).join("")}
     </div>
   </div>`;
+const alerts = () => `
+  <section class="halert" aria-labelledby="halert-title">
+    <h2 class="halert__title" id="halert-title">Get your profile audited</h2>
+    <p class="halert__line">An expert looks at your profile and tells you what to do next.</p>
+    ${lockScreen}
+    <a class="ds-btn ds-btn--dark ds-btn--48 ds-btn--block halert__cta" href="#" data-toast="Booking the call comes next in this prototype."><span class="ds-btn__face"><span class="ds-arrow-label">Book a free call${I.arrow}</span></span></a>
+  </section>`;
 
-const APP = {
-  // Our pick: the free call first, the app second, moving. No profile card under it.
-  hero,
-  // A card: the app icon, one line, the two stores, and the app peeking out of the corner.
-  card: () => `
-    <section class="appcard ds-enter" aria-labelledby="app-title" style="animation-delay:60ms">
-      <div class="appcard__text">
-        ${appIcon(40, "appcard__icon")}
-        <h2 class="appcard__title" id="app-title">Get the Ambitio app</h2>
-        <p class="appcard__line">${APP_LINE}</p>
-        <div class="appcard__stores">${myStores.map(storeLink).join("")}</div>
-      </div>
-      ${phoneMock}
-    </section>`,
-  // Phone: a big title, the stores, and the app on a tilted phone running off the edge.
-  phone: () => `
-    <section class="hphone" aria-labelledby="hphone-title">
-      <span class="hphone__glow" aria-hidden="true"></span>
-      <div class="hphone__text">
-        ${appIcon(48, "hphone__icon")}
-        <h2 class="hphone__title" id="hphone-title">Get the Ambitio app</h2>
-        <p class="hphone__line">${APP_LINE}</p>
-        <div class="hphone__stores">${myStores.map(storeLink).join("")}</div>
-      </div>
-      <div class="hphone__device" aria-hidden="true">${phoneMock}</div>
-    </section>`,
-  // Alert: get your profile audited, the alerts arriving on a phone, the free call, then the app.
-  // No profile card under it.
-  alert: () => `
-    <section class="halert" aria-labelledby="halert-title">
-      <h2 class="halert__title" id="halert-title">Get your profile audited</h2>
-      <p class="halert__line">An expert looks at your profile and tells you what to do next.</p>
-      ${lockScreen}
-      <a class="ds-btn ds-btn--dark ds-btn--48 ds-btn--block halert__cta" href="#" data-toast="Booking the call comes next in this prototype."><span class="ds-btn__face"><span class="ds-arrow-label">Book a free call${I.arrow}</span></span></a>
-      ${getApp("On the App Store and Google Play", "halert__app")}
-    </section>`,
-  // The live code's row (GetAppBanner.js), as it is today.
-  banner: () => getApp(APP_LINE, "ds-enter"),
+const APP = { hero, slots, audit, alert: alerts };
+
+// Proof, right under the ask: similar students' admits on a slow strip (the website's testimonial
+// cards, marked "confirm before use"), those with your countries and degree first. Hover, or touch
+// and hold, to stop it; it also rests while off screen. With reduced motion it stands still and
+// scrolls by hand. Dashboard data: loading shows still placeholders; with no stories, or when they
+// fail to load, it steps aside (a strip of proof with nothing in it helps no one).
+const similar = [...STORIES].sort((x, y) => score(y) - score(x));
+const mqCard = (x) => `
+  <li class="mq__card">
+    <span class="mq__who"><img class="mq__photo" src="assets/stories/${x.photo}.jpg" alt=""><span class="mq__badge"><img src="${mark(x.logos[0])}" alt=""></span></span>
+    <span class="mq__text"><b>${esc(x.short)}</b><span>${esc(x.prog)}</span></span>
+  </li>`;
+const mqSkeleton = `<li class="mq__card"><span class="sk sk--photo"></span><span class="sk__lines">${sk("88px")}${sk("168px")}</span></li>`;
+const marquee = (state) => {
+  if (state === "empty" || state === "error") return "";
+  const still = state === "loading";
+  const group = (hide) => `<ul class="mq__group" role="list"${hide ? ' aria-hidden="true"' : ""}>${still ? mqSkeleton.repeat(3) : similar.map(mqCard).join("")}</ul>`;
+  return `
+  <section class="mq" aria-labelledby="mq-title"${still ? ' aria-busy="true"' : ""}>
+    <div class="mq__head">
+      <h2 class="mq__title" id="mq-title">Students like you got in</h2>
+      <a class="sec__all" href="#" ${soon("Admit Finder")}>View all${I.chevRight}</a>
+    </div>
+    <div class="mq__view${still ? " is-still" : ""}" data-mq><div class="mq__track">${group(false)}${still ? "" : group(true)}</div></div>
+  </section>`;
 };
 
-// The top of Home: on phones the chosen look, then the profile card (the computer's, as it is),
-// except under the two that ask for the call: one dark button a screen. Elsewhere the card alone.
-const SOLO = ["hero", "alert"];
-const top = () => (!PHONE.matches ? banner : APP[topLook]() + (SOLO.includes(topLook) ? "" : banner));
+// The top of Home: on phones the ask, the proof, then the profile card with a white button;
+// elsewhere the profile card alone, its button dark.
+const top = () => (!PHONE.matches ? banner() : `${APP[topLook]()}<div class="mq-slot" data-mq-slot>${marquee(data)}</div>${banner(false)}`);
 
 
 // ---------- Live today: the live dashboard's free PG home, rebuilt from its code ----------
@@ -667,7 +717,13 @@ const setSection = (key, state) => {
   if (body) body.innerHTML = sectionBody(key, state);
 };
 if (!LIVE) {
-  window.addEventListener("proto:data", (e) => { data = DATA.includes(e.detail) ? e.detail : "ready"; dataKeys.forEach((k) => setSection(k, data)); });
+  window.addEventListener("proto:data", (e) => {
+    data = DATA.includes(e.detail) ? e.detail : "ready";
+    dataKeys.forEach((k) => setSection(k, data));
+    const strip = document.querySelector("[data-mq-slot]");
+    if (strip) { strip.innerHTML = marquee(data); wireMarquee(); }
+    slotState = data; slotsDraw();
+  });
   // Phone top, from the prototype panel: draw the phone home again in the look picked.
   window.addEventListener("proto:top", (e) => { if (TOPS.includes(e.detail)) { topLook = e.detail; if (PHONE.matches) { draw(); scrollTo(0, 0); } } });
 
@@ -681,6 +737,46 @@ if (!LIVE) {
     await wait(900);
     setSection(key, "ready");
   });
+  // Slots: the day, the time, Book, Change the time and Try again, each drawn in place, so the
+  // day's thumb and the time's ring glide to the pick.
+  document.addEventListener("click", async (e) => {
+    const t = e.target.closest(".slots [data-day], .slots [data-time], .slots [data-slots-book], .slots [data-slots-change], .slots [data-slots-retry]");
+    if (!t) return;
+    const d = t.dataset;
+    if (d.day) {
+      if (d.day === slot.day) return;
+      const k = DAYS[slot.day].indexOf(slot.time);
+      slot.day = d.day;
+      slot.time = DAYS[slot.day][Math.max(0, k)];
+      const seg = document.querySelector(".slots__seg");
+      seg.style.setProperty("--at", slot.day === "today" ? 0 : 1);
+      seg.querySelectorAll("[data-day]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.day === slot.day)));
+      slotsDraw("times");
+    } else if (d.time) {
+      slot.time = d.time;
+      const g = t.parentElement, k = DAYS[slot.day].indexOf(d.time);
+      g.style.setProperty("--c", k % 2);
+      g.style.setProperty("--r", Math.floor(k / 2));
+      g.querySelectorAll("[data-time]").forEach((b) => b.setAttribute("aria-checked", String(b === t)));
+      document.querySelector("[data-slots-cta]").innerHTML = slotsCta(slotState);
+    } else if ("slotsBook" in d) {
+      if (!navigator.onLine) { toast(OFFLINE); return; }
+      t.disabled = true;
+      t.querySelector(".ds-arrow-label").textContent = "Booking…";
+      await wait(800);
+      slot.booked = true;
+      slotsDraw();
+    } else if ("slotsChange" in d) {
+      slot.booked = false;
+      slotsDraw();
+    } else if ("slotsRetry" in d) {
+      if (!navigator.onLine) { toast(OFFLINE); return; }
+      slotState = "loading"; slotsDraw("times");
+      await wait(900);
+      slotState = "ready"; slotsDraw("times");
+    }
+  });
+
   // The next-step card: opens from a locked stage and from the guidance card.
   document.addEventListener("click", (e) => { if (e.target.closest("[data-nextstep]")) document.querySelector("[data-nx]")?.showModal(); });
 }
@@ -727,14 +823,184 @@ function wireOurs() {
   nx.addEventListener("cancel", (e) => { e.preventDefault(); closeNx(); });
 }
 
+// Slots: draw the card (or only its times) and the button again, in place.
+function slotsDraw(part) {
+  const card = document.querySelector("[data-slots-card]");
+  if (!card) return;
+  const times = card.querySelector("[data-slot-times]");
+  if (part === "times" && times) times.innerHTML = slotTimes(slotState);
+  else card.innerHTML = slotsCard(slotState);
+  document.querySelector("[data-slots-cta]").innerHTML = slotsCta(slotState);
+}
+
+// The strip of similar students: an even, slow pace (about 28px a second, whatever its length);
+// it stops while held or hovered, and rests while off screen.
+function wireMarquee() {
+  const v = document.querySelector("[data-mq]");
+  if (!v || v.classList.contains("is-still")) return;
+  const w = v.querySelector(".mq__group").offsetWidth;
+  v.style.setProperty("--dur", `${Math.max(20, Math.round(w / 28))}s`);
+  const hold = (on) => () => v.classList.toggle("is-held", on);
+  v.addEventListener("pointerdown", hold(true));
+  ["pointerup", "pointercancel", "pointerleave"].forEach((t) => v.addEventListener(t, hold(false)));
+  new IntersectionObserver(([en]) => v.classList.toggle("is-away", !en.isIntersecting)).observe(v);
+}
+
+// ---------- The app, offered once a visit (prototype settings: App prompt) ----------
+// Never part of the page. On a phone, a sheet over the lower part of the screen: the app on a
+// phone, one line, the store, Not now. It closes with Not now, a tap above it, a swipe down, or
+// Escape (at once: keys don't animate). On a computer, a small notice in the top right that leaves
+// on its own unless the pointer rests on it. Once a visit: on landing, once the student has
+// scrolled past the ask, or never. Picking one in the panel shows it again.
+const PROMPTS = ["landing", "scroll", "off"];
+const OFFERED_KEY = "ambitio-app-offered";
+const ss = {
+  get: (k) => { try { return sessionStorage.getItem(k); } catch { return null; } },
+  set: (k, v) => { try { if (v) sessionStorage.setItem(k, v); else sessionStorage.removeItem(k); } catch {} },
+};
+let appPrompt = (() => { const v = params.get("app") || ss.get("ambitio-proto-app"); return PROMPTS.includes(v) ? v : "landing"; })();
+const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SHEET_EASE = "cubic-bezier(0.32, 0.72, 0, 1)";   // the iOS sheet's curve
+
+let sheet = null;
+function makeSheet() {
+  sheet = document.createElement("dialog");
+  sheet.className = "asheet";
+  sheet.setAttribute("aria-labelledby", "asheet-title");
+  sheet.innerHTML = `
+    <div class="asheet__panel" data-asheet-panel>
+      <span class="asheet__grab" aria-hidden="true"></span>
+      <div class="asheet__art" aria-hidden="true">${phoneMock}</div>
+      <h2 class="asheet__title" id="asheet-title">Get the Ambitio app</h2>
+      <p class="asheet__line">${APP_LINE}</p>
+      <div class="asheet__stores" style="--n:${myStores.length}">${myStores.map(storeLink).join("")}</div>
+      <button class="asheet__later" type="button" data-asheet-close>Not now</button>
+    </div>`;
+  document.body.append(sheet);
+  const panel = sheet.querySelector("[data-asheet-panel]");
+  sheet.addEventListener("click", (e) => { if (e.target === sheet || e.target.closest("[data-asheet-close]")) closeSheet(); });
+  sheet.addEventListener("cancel", (e) => { e.preventDefault(); closeSheet(true); });
+  // A swipe down: the sheet follows the finger 1:1 (and resists going up), then closes if it went a
+  // third of the way or was flicked; otherwise it springs back.
+  let drag = null;
+  panel.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || e.target.closest("a, button")) return;
+    drag = { id: e.pointerId, y0: e.clientY, y: e.clientY, t: e.timeStamp, v: 0 };
+    panel.setPointerCapture(e.pointerId);
+    panel.style.transition = "none";
+  });
+  panel.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dt = Math.max(1, e.timeStamp - drag.t);
+    drag.v = (e.clientY - drag.y) / dt;
+    drag.y = e.clientY; drag.t = e.timeStamp;
+    const dy = e.clientY - drag.y0;
+    panel.style.transform = `translateY(${dy >= 0 ? dy : -(-dy * 0.55 * 40) / (40 + -dy * 0.55)}px)`;
+  });
+  const release = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dy = drag.y - drag.y0, v = drag.v;
+    drag = null;
+    if (dy > panel.offsetHeight / 3 || (v > 0.5 && dy > 8)) closeSheet();
+    else { panel.style.transition = `transform 420ms ${SHEET_EASE}`; panel.style.transform = ""; }
+  };
+  panel.addEventListener("pointerup", release);
+  panel.addEventListener("pointercancel", release);
+}
+function openSheet() {
+  if (!sheet) makeSheet();
+  if (sheet.open) return;
+  const panel = sheet.querySelector("[data-asheet-panel]");
+  panel.style.transition = ""; panel.style.transform = "";
+  sheet.classList.remove("is-closing");
+  sheet.showModal();
+  sheet.querySelector("[data-asheet-close]").focus({ preventScroll: true });
+}
+function closeSheet(now) {
+  if (!sheet?.open || sheet.classList.contains("is-closing")) return;
+  if (now || still()) { sheet.close(); return; }
+  const panel = sheet.querySelector("[data-asheet-panel]");
+  sheet.classList.add("is-closing");
+  panel.style.transition = `transform 300ms ${SHEET_EASE}`;
+  panel.style.transform = "translateY(100%)";
+  setTimeout(() => { sheet.classList.remove("is-closing"); sheet.close(); panel.style.transition = ""; panel.style.transform = ""; }, 300);
+}
+
+let note = null, noteTimer = 0;
+function showNote() {
+  if (!note) {
+    note = document.createElement("aside");
+    note.className = "anote";
+    note.setAttribute("aria-labelledby", "anote-title");
+    note.innerHTML = `
+      ${appIcon(40, "anote__icon")}
+      <div class="anote__text">
+        <p class="anote__title" id="anote-title">Ambitio is on your phone too</p>
+        <p class="anote__line">${APP_LINE}</p>
+        <div class="anote__stores">${storeOrder.map(storeLink).join("")}</div>
+      </div>
+      <button class="anote__x" type="button" aria-label="Close" data-anote-close>${I.x}</button>`;
+    document.body.append(note);
+    note.querySelector("[data-anote-close]").addEventListener("click", () => hideNote());
+    const rest = (on) => () => { clearTimeout(noteTimer); if (!on) noteTimer = setTimeout(() => hideNote(), 4000); };
+    note.addEventListener("pointerenter", rest(true));
+    note.addEventListener("pointerleave", rest(false));
+    note.addEventListener("focusin", rest(true));
+  }
+  note.hidden = false;
+  void note.offsetWidth;   // start from the hidden state, so it slides in
+  note.classList.add("is-on");
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(() => hideNote(), 10000);
+}
+function hideNote(now) {
+  if (!note || note.hidden) return;
+  clearTimeout(noteTimer);
+  note.classList.remove("is-on");
+  if (now || still()) { note.hidden = true; return; }
+  setTimeout(() => { if (!note.classList.contains("is-on")) note.hidden = true; }, 240);
+}
+
+// When to offer it. Never in the live view, on the page behind the prototype's phone frame (the
+// page inside the frame offers it), or in the small previews on other pages (phones.html).
+const preview = (() => { try { return window.self !== window.top && !/flow-dashboard\.html$/.test(parent.location.pathname); } catch { return true; } })();
+let offerTimer = 0;
+function offerApp(force) {
+  if (LIVE || preview || document.documentElement.classList.contains("pdev-on")) return;
+  if (!force && (appPrompt === "off" || ss.get(OFFERED_KEY))) return;
+  ss.set(OFFERED_KEY, "1");
+  if (PHONE.matches) openSheet(); else showNote();
+}
+function pastTheAsk() {
+  const ask = document.querySelector(".home__main > :first-child");
+  if (ask && ask.getBoundingClientRect().bottom < 0) { document.removeEventListener("scroll", pastTheAsk, true); offerApp(); }
+}
+function armOffer(force) {
+  clearTimeout(offerTimer);
+  document.removeEventListener("scroll", pastTheAsk, true);
+  if (appPrompt === "landing") offerTimer = setTimeout(() => offerApp(force), force ? 300 : PHONE.matches ? 1800 : 1200);
+  else if (appPrompt === "scroll") document.addEventListener("scroll", pastTheAsk, { capture: true, passive: true });
+}
+if (!LIVE) {
+  armOffer();
+  window.addEventListener("proto:app", (e) => {
+    if (!PROMPTS.includes(e.detail)) return;
+    appPrompt = e.detail;
+    ss.set(OFFERED_KEY, "");
+    closeSheet(true); hideNote(true);
+    if (appPrompt === "scroll") scrollTo(0, 0);
+    armOffer(true);
+  });
+}
+
 // Draw the page. Ours has its own top on phones, so crossing 600px (turning a tablet, resizing a
 // window) draws it again.
 function draw() {
   document.body.classList.toggle("is-phone", !LIVE && PHONE.matches);
   panelEl.innerHTML = header + `<div class="dash__body">${LIVE ? live : ours()}</div>`;
-  if (!LIVE) wireOurs();
+  if (!LIVE) { wireOurs(); wireMarquee(); }
 }
-PHONE.addEventListener("change", () => { if (!LIVE) draw(); });
+PHONE.addEventListener("change", () => { if (!LIVE) { closeSheet(true); hideNote(true); draw(); } });
 draw();
 
 // ---------- Jumps, and links that lead outside the prototype ----------
