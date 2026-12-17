@@ -260,11 +260,14 @@
 .flow-topback.is-on { opacity: 1; transition: opacity 360ms ease 90ms, transform 260ms var(--ease-smooth); }
 .flow-topback:not(.is-on) { pointer-events: none; }
 
-/* A menu open on a computer: the rest of the step (the answers under it, the count, the buttons)
-   fades back and can't be pressed, so the menu reads on its own instead of over a jumble of rows.
-   A press anywhere closes the menu first. */
-.flow__body > *, .flow__step > .flow__actions { transition: opacity 200ms ease; }
-.flow__step.has-menu .flow__body > :not(.is-open), .flow__step.has-menu > .flow__actions { opacity: 0.16; pointer-events: none; }
+/* A menu open on a computer: the answers under it and the count fade right out (faded, the chosen
+   ones still showed through and read as more results), so the menu stands alone on white. The
+   buttons at the foot only fade back. Nothing behind can be pressed; a press anywhere closes the
+   menu first. On closing, the menu fades out as the answers fade back in. */
+.flow__body > *, .flow__step > .flow__actions { transition: opacity 200ms ease, visibility 0s; }
+.flow__step.has-menu .flow__body > :not(.is-open) { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 160ms ease, visibility 0s 160ms; }
+.flow__step.has-menu > .flow__actions { opacity: 0.16; pointer-events: none; }
+.ds-menu.is-closing { opacity: 0; pointer-events: none; transition: opacity 120ms ease; }
 
 /* ---------- The code: a box per digit over one real input (paste, autofill, Backspace) ----------
    The design system's CodeField: each box 44 by 48, corner 12, 8 apart, the digit in 20px medium. */

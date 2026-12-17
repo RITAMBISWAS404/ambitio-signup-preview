@@ -4,7 +4,7 @@
 // Prototype only: no code is sent and any 6 digits work. Answers live in sessionStorage so the
 // dashboard can read them. Each screen has its own link (#otp, #name ...).
 
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=124";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=126";
 
 const KEY = "ambitio-flow";
 const MAX_COUNTRIES = 5;
@@ -246,11 +246,12 @@ const clearError = (box) => {
 // the menu has its own (the calling code). On a phone it is a bottom sheet with its own search, Clear
 // and Done when several can be picked. Arrow keys move through the rows, Enter picks, Escape closes.
 // Options are { id, name, detail, lead, disabled }; pick(option) returns true to keep it open.
-let menuNow = null;
+let menuNow = null, menuLeaving = null;
 const closeMenu = (instant) => menuNow?.close(instant);
 const matchOf = (o, q) => !q || `${o.name} ${o.detail || ""}`.toLowerCase().includes(q);
 function openMenu(o) {
   closeMenu(true);
+  menuLeaving?.remove(); menuLeaving = null;   // one still fading out goes at once
   const phone = isPhone(), own = phone || !o.input;
   const id = `menu-${o.list}`;
   let active = null, closed = false;
@@ -366,7 +367,9 @@ function openMenu(o) {
       else { root.classList.remove("is-shown"); setTimeout(() => root.remove(), 220); }
       o.opener?.focus({ preventScroll: true });
     } else {
-      root.remove();
+      // Fades out (120ms) while the answers behind fade back in (styles/flow.css, .has-menu).
+      if (instant) root.remove();
+      else { root.classList.add("is-closing"); menuLeaving = root; setTimeout(() => { root.remove(); if (menuLeaving === root) menuLeaving = null; }, 140); }
       o.host.classList.remove("is-open");
       o.host.closest(".flow__step")?.classList.remove("has-menu");
     }
@@ -374,6 +377,9 @@ function openMenu(o) {
   const api = { close, paint, own };
   menuNow = api;
   paint();
+  // On a phone the sheet keeps the height it opened at while a search narrows the list, so it
+  // doesn't drop to a row or two and bare the page behind (offsetHeight ignores the slide up).
+  if (phone) { const panel = root.querySelector(".ds-sheet__panel"); panel.style.minHeight = `${panel.offsetHeight}px`; }
   // A single choice opens with the chosen row in view (India sits in the middle of the list).
   const row = !o.multi && list.querySelector('[aria-selected="true"]');
   if (row) {
