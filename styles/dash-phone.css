@@ -14,7 +14,7 @@
    get the nearest curve. */
 .dash, .asheet { --spring: cubic-bezier(0.22, 1, 0.36, 1); }
 /* Warm light rising from a card's foot, so its top stays white */
-.dash { --glow-foot: radial-gradient(70% 90% at 50% 130%, rgb(177 6 15 / 0.06), rgb(177 6 15 / 0) 70%), radial-gradient(40% 60% at 80% 124%, rgb(237 156 0 / 0.05), rgb(237 156 0 / 0) 70%); }
+.dash { --glow-foot: radial-gradient(70% 90% at 50% 130%, rgb(177 6 15 / 0.05), rgb(177 6 15 / 0) 70%); }
 @supports (animation-timing-function: linear(0, 1)) {
   .dash, .asheet { --spring: linear(0, 0.032 3%, 0.108 6.1%, 0.205 9.1%, 0.307 12.1%, 0.407 15.2%, 0.542 19.7%, 0.654 24.2%, 0.768 30.3%, 0.848 36.4%, 0.902 42.4%, 0.944 50%, 0.969 57.6%, 0.985 66.7%, 0.993 75.8%, 0.997 87.9%, 1); }
 }
@@ -50,7 +50,7 @@
    coloured) into the faintest grey, the dashboard's own ground; the strip below starts on white
    with a clean edge, as if the rest of Home were a card laid over it. White: all white. */
 .lead { position: relative; isolation: isolate; margin: -16px -16px 0; padding: 32px 16px; }
-.lead--fade { background: linear-gradient(180deg, var(--white) 16%, var(--grey-50) 56%, var(--grey-100) 100%); }
+.lead--fade { background: linear-gradient(180deg, var(--white) 4%, var(--grey-50) 34%, var(--grey-100) 74%); }
 .lead--white { padding-bottom: 16px; }
 
 /* ---------- What the four looks share ----------
@@ -65,7 +65,7 @@
 .look__art { position: relative; isolation: isolate; display: block; margin: 0 -16px; overflow-x: clip; }
 .look__art::before, .msg::before {
   content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none;
-  background: radial-gradient(40% 44% at 46% 62%, rgb(177 6 15 / 0.07), rgb(177 6 15 / 0)), radial-gradient(24% 28% at 60% 52%, rgb(237 156 0 / 0.06), rgb(237 156 0 / 0));
+  background: radial-gradient(40% 44% at 46% 62%, rgb(177 6 15 / 0.07), rgb(177 6 15 / 0)), radial-gradient(24% 28% at 60% 52%, rgb(237 156 0 / 0.035), rgb(237 156 0 / 0));
   animation: ds-fade 900ms ease-out backwards, look-drift 9s ease-in-out 1s infinite alternate;
 }
 @keyframes look-drift { to { transform: translate(4%, -3%) scale(1.06); } }
@@ -93,7 +93,7 @@
    end, a dot on each bar */
 .hero2__mark { position: relative; isolation: isolate; display: inline-block; padding: 0 6px; color: var(--red-500); }
 .hero2__sel {
-  position: absolute; inset: 2px 0; z-index: -1; background: linear-gradient(90deg, rgb(177 6 15 / 0.08), rgb(177 6 15 / 0.05) 70%, rgb(237 156 0 / 0.08));
+  position: absolute; inset: 2px 0; z-index: -1; background: linear-gradient(90deg, rgb(177 6 15 / 0.08), rgb(177 6 15 / 0.05) 70%, rgb(237 156 0 / 0.05));
   transform-origin: left center; animation: hero2-select 640ms var(--ease-out) 360ms backwards;
 }
 .hero2__h { position: absolute; top: 0; bottom: 0; width: 2px; border-radius: 1px; background: var(--red-500); animation: hero2-pop 320ms var(--ease-out) 920ms backwards; }
@@ -118,7 +118,7 @@
 /* Warm light turning slowly round the app, red into amber, behind its white halo */
 .hero2__aurora {
   position: absolute; z-index: 0; left: 50%; top: 50%; width: 184px; height: 184px; margin: -92px 0 0 -92px; border-radius: 50%; pointer-events: none;
-  background: conic-gradient(rgb(177 6 15 / 0.36), rgb(237 156 0 / 0.16) 22%, rgb(177 6 15 / 0) 40%, rgb(177 6 15 / 0.24) 64%, rgb(177 6 15 / 0) 82%, rgb(177 6 15 / 0.36));
+  background: conic-gradient(rgb(177 6 15 / 0.36), rgb(237 156 0 / 0.08) 22%, rgb(177 6 15 / 0) 40%, rgb(177 6 15 / 0.24) 64%, rgb(177 6 15 / 0) 82%, rgb(177 6 15 / 0.36));
   filter: blur(24px); opacity: 0.5;
   animation: ds-fade 1200ms ease-out 300ms backwards, hero2-turn 14s linear infinite;
 }
@@ -158,7 +158,7 @@
   animation: hero2-tick 2.4s var(--ease-out) 4.2s infinite;
 }
 .hero2__spin {
-  flex: none; width: 24px; height: 24px; border-radius: 50%; background: conic-gradient(var(--red-500), rgb(177 6 15 / 0.5) 48%, rgb(237 156 0 / 0.6) 64%, var(--grey-100) 66%);
+  flex: none; width: 24px; height: 24px; border-radius: 50%; background: conic-gradient(var(--red-500), rgb(177 6 15 / 0.45) 52%, rgb(237 156 0 / 0.35) 64%, var(--grey-100) 66%);
   -webkit-mask: radial-gradient(closest-side, transparent 64%, #000 67%); mask: radial-gradient(closest-side, transparent 64%, #000 67%);
   animation: hero2-turn 2.4s linear infinite;
 }
@@ -236,12 +236,12 @@
   color: var(--fg-primary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
 }
 /* ---------- Audit: what the free audit covers, its scores frosted until the call ----------
-   The bars fill once (a spring, one after another), the frost settles over them, the lock pops
-   in; then light keeps moving along the bars under the frost, and a glint crosses it now and
+   The bars fill once (a spring, one after another), the frost settles over them (feathered on
+   every side, so the blur never shows an edge), the lock pops in; then light keeps moving along the bars under the frost, and a glint crosses it now and
    then. No numbers anywhere: the bars are only a picture. */
 .audb { margin: 0; text-align: center; }
 .audb__card {
-  position: relative; margin-top: 24px; padding: 16px; text-align: left;
+  position: relative; margin-top: 24px; padding: 20px; text-align: left;
   border-radius: calc(16px * var(--corner-scale)); background: var(--glow-foot), var(--white); box-shadow: var(--shadow-card);
   animation: ds-fade 400ms ease-out 140ms backwards, ask-rise 700ms var(--spring) 140ms backwards;
 }
@@ -249,11 +249,11 @@
 .audb__head { display: flex; align-items: center; gap: 12px; }
 .audb__head b { flex: 1; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; }
 .audb__free { padding: 2px 10px; border-radius: 999px; font-size: 12px; line-height: 18px; font-weight: 500; color: var(--red-500); background: var(--red-50); }
-.audb__rows { position: relative; display: grid; gap: 8px; margin-top: 12px; }
-.audb__row { display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: center; gap: 12px; font-size: 14px; line-height: 20px; color: var(--fg-secondary); }
+.audb__rows { position: relative; display: grid; gap: 14px; margin-top: 20px; }
+.audb__row { display: grid; grid-template-columns: 120px minmax(0, 1fr); align-items: center; gap: 24px; font-size: 14px; line-height: 20px; color: var(--fg-secondary); }
 .audb__bar { display: block; height: 8px; border-radius: 4px; background: var(--grey-100); overflow: hidden; }
 .audb__bar b {
-  position: relative; display: block; height: 100%; overflow: hidden; border-radius: 4px; background: linear-gradient(90deg, var(--red-500), rgb(177 6 15 / 0.5) 80%, rgb(237 156 0 / 0.5));
+  position: relative; display: block; height: 100%; overflow: hidden; border-radius: 4px; background: linear-gradient(90deg, var(--red-500), rgb(177 6 15 / 0.4));
   transform: scaleX(var(--f)); transform-origin: left; animation: audb-fill 1000ms var(--spring) calc(480ms + var(--i) * 90ms) backwards;
 }
 .audb__bar b::after {
@@ -263,10 +263,13 @@
 @keyframes audb-fill { from { transform: scaleX(0); } }
 @keyframes audb-flow { 55%, 100% { transform: translateX(100%); } }
 .audb__frost {
-  position: absolute; top: -6px; bottom: -6px; right: -6px; left: 130px; display: grid; place-items: center; overflow: hidden;
-  border-radius: calc(12px * var(--corner-scale)); background: rgb(255 255 255 / 0.42);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-  animation: ds-fade 600ms ease-out 1500ms backwards;
+  position: absolute; top: -14px; bottom: -14px; right: -14px; left: 116px; display: grid; place-items: center; overflow: hidden;
+  background: rgb(255 255 255 / 0.36); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 14px), transparent), linear-gradient(transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 14px), transparent), linear-gradient(transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  mask-composite: intersect;
+  animation: ds-fade 1000ms ease 1400ms backwards;
 }
 .audb__frost::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
@@ -391,7 +394,7 @@
 /* The wallpaper: warm light low on the screen, drifting; the top stays white */
 .msg__wall {
   position: absolute; inset: 20% -30% -40%; pointer-events: none;
-  background: radial-gradient(50% 50% at 34% 60%, rgb(177 6 15 / 0.1), rgb(177 6 15 / 0)), radial-gradient(44% 44% at 72% 50%, rgb(237 156 0 / 0.07), rgb(237 156 0 / 0));
+  background: radial-gradient(50% 50% at 34% 60%, rgb(177 6 15 / 0.1), rgb(177 6 15 / 0)), radial-gradient(44% 44% at 72% 50%, rgb(237 156 0 / 0.04), rgb(237 156 0 / 0));
   animation: msg-wall 12s ease-in-out infinite alternate;
 }
 @keyframes msg-wall { to { transform: translate(-8%, -4%) rotate(8deg); } }
