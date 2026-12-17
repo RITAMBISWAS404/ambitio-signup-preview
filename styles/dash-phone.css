@@ -84,7 +84,7 @@
 /* ---------- Hero (our pick): a free profile audit ----------
    What the student brings flows in from the left along two faint curves and into the app, which
    takes each in with a small pulse; the answers come out on the right on a stack of cards that
-   turns like a picker, the one in the middle lifted. Warm light turns slowly round the app. One clock for all of it: a beat every 3s (12s for
+   turns like a picker, the one in the middle lifted. Warm light turns slowly round the app. One clock for all of it: a beat every 5s (20s for
    the four), so each answer lands as an input goes in. The light stays round the app and is gone
    well before the screen's edges. Only opacity and transforms move. */
 .hero2 { position: relative; isolation: isolate; margin: 0 -16px; padding: 0 16px; text-align: center; }
@@ -124,12 +124,12 @@
 .hero2__halo {
   position: absolute; z-index: 1; left: 50%; top: 50%; width: 144px; height: 144px; margin: -72px 0 0 -72px; border-radius: 50%; pointer-events: none;
   background: radial-gradient(closest-side, rgb(255 255 255 / 0.9) 46%, rgb(177 6 15 / 0.05) 68%, rgb(177 6 15 / 0));
-  animation: ds-fade 600ms ease-out 200ms backwards, hero2-flare 3s var(--ease-out) 1.6s infinite;
+  animation: ds-fade 600ms ease-out 200ms backwards, hero2-flare 5s cubic-bezier(0.45, 0, 0.55, 1) 1.6s infinite;
 }
 .hero2__icon {
   position: absolute; z-index: 2; left: 50%; top: 50%; margin: -36px 0 0 -36px;
   box-shadow: 0 0 0 1px rgb(33 33 33 / 0.06), 0 0 0 5px rgb(255 255 255 / 0.92), 0 16px 32px -14px rgb(177 6 15 / 0.45), 0 0 40px rgb(177 6 15 / 0.14);
-  animation: hero2-pop 700ms var(--ease-out) 220ms backwards, hero2-gulp 3s var(--ease-out) 1.6s infinite;
+  animation: hero2-pop 700ms var(--ease-out) 220ms backwards, hero2-gulp 5s cubic-bezier(0.45, 0, 0.55, 1) 1.6s infinite;
 }
 /* A glint across the app now and then, as light catching glass */
 .hero2__icon::after {
@@ -139,57 +139,61 @@
 }
 /* What goes in: small white chips, the icon in grey, drifting in from the left (high, low and the
    middle), then pulled into the app (faster at the end, smaller, gone), each on its beat (every
-   3s, the first at 1.6s), the same moment the app pulses and its own card comes up on the right. Their right edge starts at the app's middle, so
+   5s, the first at 1.6s), the same moment the app pulses and its own card comes up on the right. Their right edge starts at the app's middle, so
    "translate(50%)" lands each one's middle on it, whatever its length. */
 .hero2__in {
   position: absolute; z-index: 1; right: 50%; top: 50%; display: flex; align-items: center; gap: 6px; height: 30px; margin-top: -15px; padding: 0 10px 0 8px; white-space: nowrap;
   border-radius: calc(8px * var(--corner-scale)); font-size: 12px; line-height: 18px; font-weight: 500; color: var(--fg-primary);
   background: var(--white); box-shadow: 0 0 0 1px rgb(33 33 33 / 0.06), 0 8px 16px -10px rgb(33 33 33 / 0.25);
-  opacity: 0; animation: hero2-feed 12s cubic-bezier(0.45, 0, 0.55, 1) var(--d) infinite;
+  opacity: 0; animation: hero2-feed 20s cubic-bezier(0.45, 0, 0.55, 1) var(--d) infinite;
 }
 .hero2__in svg { flex: none; width: 14px; height: 14px; color: var(--grey-500); }
 /* What comes out: a stack of task cards that turns like a picker, one card per input (the same
-   name). Each card runs the same 12s loop (four beats), started on its input's beat:
-     0 to 0.6s    it comes up from below into the middle and is lifted; its turning ring warms from
-                  grey to red on the way
-     0.6 to 1.8s  the red arc fills the ring, speeding up then easing in, still turning
-     1.8 to 2.2s  the ring gives way to a red tick and the grey word to the result
-     up to 3s     it holds, done, so the result can be read
-     3 to 3.6s    the next input goes in: this card rises and steps back, done
-     6 to 6.6s    it fades away above; hidden, it resets and goes to the foot
-     9 to 9.6s    it fades in below, waiting: a short grey arc turning on a grey ring
-   The moves take the iOS sheet's curve; only transforms and opacity move. */
+   name). Unhurried: each card runs the same 20s loop (four beats of 5s), started on its input's
+   beat, and every move takes the inputs' own curve (an ease in and out), so both sides move alike:
+     0 to 1.4s    it glides up from below into the middle and is lifted; its turning ring warms
+                  from grey to red on the way
+     1.4 to 3s    the red arc fills the ring, gathering speed, then settling
+     3 to 3.5s    the red fills in from the middle of the ring to a disc
+     3.3 to 3.8s  the tick is drawn on it, left to right; the grey word gives way to the result
+     up to 5s     it holds, done, so the result can be read
+     5 to 6.4s    the next input goes in: this card glides up and steps back, done
+     10 to 11.4s  it fades away above; hidden, it resets and goes to the foot
+     15 to 16.4s  it fades in below, waiting: a short grey arc turning slowly on a grey ring
+   Only transforms and opacity move. */
 .hero2__out { position: absolute; z-index: 3; left: calc(50% + 56px); top: 50%; width: 128px; height: 56px; margin-top: -28px; animation: ds-fade 500ms ease-out 900ms backwards, hero2-out 800ms var(--spring) 900ms backwards; }
 .hero2__oc {
   position: absolute; inset: 0; display: flex; align-items: center; gap: 10px; padding: 0 12px 0 10px; text-align: left;
   border-radius: calc(12px * var(--corner-scale)); background: var(--white);
   box-shadow: 0 0 0 1px rgb(33 33 33 / 0.06), 0 1px 2px rgb(33 33 33 / 0.04);
-  opacity: 0; animation: hero2-wheel 12s linear var(--d) infinite;
+  opacity: 0; animation: hero2-wheel 20s linear var(--d) infinite;
 }
-.hero2__oc::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 16px 32px -14px rgb(177 6 15 / 0.34); opacity: 0; animation: hero2-lift 12s linear var(--d) infinite; }
+.hero2__oc::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 16px 32px -14px rgb(177 6 15 / 0.34); opacity: 0; animation: hero2-lift 20s linear var(--d) infinite; }
 .hero2__txt { display: grid; min-width: 0; }
 .hero2__txt small { font-size: 12px; line-height: 16px; color: var(--fg-secondary); white-space: nowrap; }
 .hero2__txt b { font-size: 12px; line-height: 18px; font-weight: 500; white-space: nowrap; }
 .hero2__val { display: grid; }
 .hero2__val > b { grid-area: 1 / 1; }
-.hero2__txt .hero2__wait { font-weight: 400; color: var(--grey-400); animation: hero2-wait 12s linear var(--d) infinite; }
-.hero2__done { opacity: 0; animation: hero2-done 12s linear var(--d) infinite; }
+.hero2__txt .hero2__wait { font-weight: 400; color: var(--grey-400); animation: hero2-wait 20s linear var(--d) infinite; }
+.hero2__done { opacity: 0; animation: hero2-done 20s linear var(--d) infinite; }
 /* The ring: a grey track; on it an arc in two halves (each a half ring turned into view, so the arc
    can grow with transforms only), grey, with a red copy over it that fades in. The whole arc turns
-   all the time, like a spinner; once full it looks still. Then a red tick covers it. */
+   slowly all the time, like a spinner; once full it looks still. Then a red disc grows out of the
+   middle to fill it, and a red cover slides off the tick, so it looks drawn. */
 .hero2__ring { position: relative; flex: none; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 4px var(--grey-100); }
-.hero2__prog { position: absolute; inset: 0; animation: hero2-prog 12s linear var(--d) infinite; }
-.hero2__spin { position: absolute; inset: 0; animation: hero2-turn 1.2s linear infinite; }
+.hero2__prog { position: absolute; inset: 0; }
+.hero2__spin { position: absolute; inset: 0; animation: hero2-turn 2.4s linear infinite; }
 .hero2__arc { position: absolute; inset: 0; }
 .hero2__arc--r { clip-path: inset(0 0 0 50%); }
 .hero2__arc--l { clip-path: inset(0 50% 0 0); }
 .hero2__arc b { position: absolute; inset: 0; }
 .hero2__arc b::before, .hero2__arc b::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 4px var(--grey-400); }
-.hero2__arc b::after { box-shadow: inset 0 0 0 4px var(--red-500); opacity: 0; animation: hero2-warm 12s linear var(--d) infinite; }
-.hero2__arc--r b { clip-path: inset(0 50% 0 0); transform: rotate(90deg); animation: hero2-arc-r 12s linear var(--d) infinite; }
-.hero2__arc--l b { clip-path: inset(0 0 0 50%); animation: hero2-arc-l 12s linear var(--d) infinite; }
-.hero2__tick { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; background: var(--red-500); color: var(--white); opacity: 0; transform: scale(0.6); animation: hero2-tick 12s linear var(--d) infinite; }
+.hero2__arc b::after { box-shadow: inset 0 0 0 4px var(--red-500); opacity: 0; animation: hero2-warm 20s linear var(--d) infinite; }
+.hero2__arc--r b { clip-path: inset(0 50% 0 0); transform: rotate(90deg); animation: hero2-arc-r 20s linear var(--d) infinite; }
+.hero2__arc--l b { clip-path: inset(0 0 0 50%); animation: hero2-arc-l 20s linear var(--d) infinite; }
+.hero2__tick { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: var(--red-500); color: var(--white); opacity: 0; transform: scale(0.55); animation: hero2-disc 20s linear var(--d) infinite; }
 .hero2__tick svg { width: 16px; height: 16px; }
+.hero2__tick::after { content: ""; position: absolute; inset: 0; background: var(--red-500); transform: translateX(34%); animation: hero2-draw 20s linear var(--d) infinite; }
 @supports (corner-shape: superellipse(2)) { .hero2__in, .hero2__oc { corner-shape: superellipse(1.8); } }
 .hero2 .look__cta { margin-top: 16px; }
 
@@ -198,46 +202,48 @@
 @keyframes hero2-line { from { opacity: 0; transform: scaleX(0); } }
 @keyframes hero2-shimmer { to { opacity: 0.6; transform: scaleX(0.9); } }
 @keyframes hero2-turn { to { transform: rotate(1turn); } }
-@keyframes hero2-gulp { 0% { scale: 1; } 8% { scale: 0.93; } 32%, 100% { scale: 1; } }
+@keyframes hero2-gulp { 0% { scale: 1; } 8% { scale: 0.95; } 36%, 100% { scale: 1; } }
 @keyframes hero2-flare { 0% { scale: 1; } 10% { scale: 1.12; } 50%, 100% { scale: 1; } }
 @keyframes hero2-out { from { transform: translateX(-32px) scale(0.9); } }
-/* An input's loop (12s): it fades in at the left, drifts in, then is pulled into the app at 3.6s,
-   faster at the end, smaller, gone: that moment is its beat */
+/* An input's loop (20s): it fades in at the left and drifts in on an ease in and out, then is drawn
+   into the app, gathering speed, smaller, gone, at 5.6s: that moment is its beat */
 @keyframes hero2-feed {
-  0% { opacity: 0; transform: translate(-80px, var(--y)); }
-  4% { opacity: 1; }
-  21% { opacity: 1; transform: translate(-52px, calc(var(--y) * 0.55)) scale(0.96); animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.2); }
-  30%, 100% { opacity: 0; transform: translate(50%, 0) scale(0.3); }
+  0% { opacity: 0; transform: translate(-84px, var(--y)); }
+  3% { opacity: 1; }
+  20% { opacity: 1; transform: translate(-52px, calc(var(--y) * 0.55)) scale(0.96); animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.3); }
+  28%, 100% { opacity: 0; transform: translate(50%, 0) scale(0.3); }
 }
-/* A card's place in the stack (12s; one beat is 25%): into the middle, up and back, away, then in
-   at the foot. The jump from the top to the foot happens while it is hidden. */
+/* A card's place in the stack (20s; one beat is 25%; each move 7%, 1.4s, on the inputs' curve):
+   into the middle, up and back, away, then in at the foot. The jump from the top to the foot
+   happens while it is hidden. */
 @keyframes hero2-wheel {
-  0% { z-index: 2; opacity: 0.56; transform: translateY(46px) scale(0.84); animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
-  5% { z-index: 3; opacity: 1; transform: none; animation-timing-function: linear; }
-  25% { z-index: 3; opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
-  30% { z-index: 2; opacity: 0.5; transform: translateY(-46px) scale(0.84); animation-timing-function: linear; }
-  50% { z-index: 1; opacity: 0.5; transform: translateY(-46px) scale(0.84); animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
-  55% { z-index: 1; opacity: 0; transform: translateY(-76px) scale(0.72); animation-timing-function: step-end; }
+  0% { z-index: 2; opacity: 0.56; transform: translateY(46px) scale(0.84); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  7% { z-index: 3; opacity: 1; transform: none; animation-timing-function: linear; }
+  25% { z-index: 3; opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  32% { z-index: 2; opacity: 0.5; transform: translateY(-46px) scale(0.84); animation-timing-function: linear; }
+  50% { z-index: 1; opacity: 0.5; transform: translateY(-46px) scale(0.84); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  57% { z-index: 1; opacity: 0; transform: translateY(-76px) scale(0.72); animation-timing-function: step-end; }
   58% { z-index: 1; opacity: 0; transform: translateY(76px) scale(0.72); animation-timing-function: linear; }
-  75% { z-index: 1; opacity: 0; transform: translateY(76px) scale(0.72); animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
-  80%, 100% { z-index: 2; opacity: 0.56; transform: translateY(46px) scale(0.84); }
+  75% { z-index: 1; opacity: 0; transform: translateY(76px) scale(0.72); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  82%, 100% { z-index: 2; opacity: 0.56; transform: translateY(46px) scale(0.84); }
 }
-@keyframes hero2-lift { 0% { opacity: 0; } 5%, 25% { opacity: 1; } 30%, 100% { opacity: 0; } }
-/* The ring, on the same loop: warm to red on the way up (0.2 to 0.6s); the arc grows from a
-   quarter to full (0.6 to 1.8s: the right half speeds up, the left half eases in, at one speed
-   where they meet); the tick lands (1.8 to 2.2s); all resets at 7s, while hidden */
-@keyframes hero2-warm { 0%, 1.7% { opacity: 0; } 5%, 58% { opacity: 1; } 58.1%, 100% { opacity: 0; } }
-@keyframes hero2-arc-r { 0%, 5% { transform: rotate(90deg); animation-timing-function: cubic-bezier(0.4, 0, 1, 1); } 8.3%, 58% { transform: rotate(180deg); } 58.1%, 100% { transform: rotate(90deg); } }
-@keyframes hero2-arc-l { 0%, 8.3% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0, 0, 0.6, 1); } 15%, 58% { transform: rotate(180deg); } 58.1%, 100% { transform: rotate(0deg); } }
-@keyframes hero2-prog { 0%, 15% { opacity: 1; } 17.5%, 58% { opacity: 0; } 58.1%, 100% { opacity: 1; } }
-@keyframes hero2-tick {
-  0%, 15% { opacity: 0; transform: scale(0.6); animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); }
-  17% { opacity: 1; transform: scale(1.08); animation-timing-function: ease-out; }
-  18.5%, 58% { opacity: 1; transform: none; }
-  58.1%, 100% { opacity: 0; transform: scale(0.6); }
+@keyframes hero2-lift { 0% { opacity: 0; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); } 7%, 25% { opacity: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); } 32%, 100% { opacity: 0; } }
+/* The ring, on the same loop. Warm to red on the way up (0.4 to 1.4s). The arc grows from a quarter
+   to full (1.4 to 3s) as one ease in and out over both halves: the right half (a third of the way)
+   gathers speed, the left half carries on at that speed and settles. Then the disc grows (3 to
+   3.5s), the tick is drawn (3.3 to 3.8s) and the words cross (3 to 3.9s). All resets at 12s,
+   while the card is hidden. */
+@keyframes hero2-warm { 0%, 2% { opacity: 0; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); } 7%, 60% { opacity: 1; } 60.1%, 100% { opacity: 0; } }
+@keyframes hero2-arc-r { 0%, 7% { transform: rotate(90deg); animation-timing-function: cubic-bezier(0.4, 0, 0.7, 0.48); } 10.1%, 60% { transform: rotate(180deg); } 60.1%, 100% { transform: rotate(90deg); } }
+@keyframes hero2-arc-l { 0%, 10.1% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.3, 0.4, 0.6, 1); } 15%, 60% { transform: rotate(180deg); } 60.1%, 100% { transform: rotate(0deg); } }
+@keyframes hero2-disc {
+  0%, 15% { opacity: 0; transform: scale(0.55); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  17.5%, 60% { opacity: 1; transform: none; }
+  60.1%, 100% { opacity: 0; transform: scale(0.55); }
 }
-@keyframes hero2-wait { 0%, 15% { opacity: 1; } 17%, 58% { opacity: 0; } 58.1%, 100% { opacity: 1; } }
-@keyframes hero2-done { 0%, 15.5% { opacity: 0; transform: translateY(4px); animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); } 18.5%, 58% { opacity: 1; transform: none; } 58.1%, 100% { opacity: 0; transform: translateY(4px); } }
+@keyframes hero2-draw { 0%, 16.5% { transform: translateX(34%); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); } 19%, 60% { transform: translateX(68%); } 60.1%, 100% { transform: translateX(34%); } }
+@keyframes hero2-wait { 0%, 15% { opacity: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); } 17.5%, 60% { opacity: 0; } 60.1%, 100% { opacity: 1; } }
+@keyframes hero2-done { 0%, 16.5% { opacity: 0; transform: translateY(4px); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); } 19.5%, 60% { opacity: 1; transform: none; } 60.1%, 100% { opacity: 0; transform: translateY(4px); } }
 
 /* ---------- The booking sheet's day and times ----------
    The day's thumb and the time's ring glide to the pick (the iOS sheet's curve); nothing else
@@ -677,10 +683,11 @@ body.is-phone .banner { background-position: 32% bottom; background-size: 640px 
   .msg__wall, .slots__now, .rad__shape--b, .rad__go, .pop__run, .apb__track, .apb__aura { animation: none; }
   .hero2__in { animation: none; opacity: 1; transform: translate(-48px, var(--y)); }
   .hero2__in--more { display: none; }
-  .hero2__oc, .hero2__oc::after, .hero2__oc .hero2__wait, .hero2__oc .hero2__done, .hero2__prog, .hero2__spin, .hero2__arc b, .hero2__arc b::after, .hero2__tick { animation: none; }
+  .hero2__oc, .hero2__oc::after, .hero2__oc .hero2__wait, .hero2__oc .hero2__done, .hero2__spin, .hero2__arc b, .hero2__arc b::after, .hero2__tick, .hero2__tick::after { animation: none; }
   /* One still frame: the task in the middle and the one above done, the one below waiting */
-  .hero2__oc:is(:nth-child(1), :nth-child(4)) :is(.hero2__prog, .hero2__wait) { opacity: 0; }
+  .hero2__oc:is(:nth-child(1), :nth-child(4)) .hero2__wait { opacity: 0; }
   .hero2__oc:is(:nth-child(1), :nth-child(4)) :is(.hero2__tick, .hero2__done) { opacity: 1; transform: none; }
+  .hero2__oc:is(:nth-child(1), :nth-child(4)) .hero2__tick::after { transform: translateX(68%); }
   .hero2__oc:nth-child(1) { z-index: 3; opacity: 1; }
   .hero2__oc:nth-child(1)::after { opacity: 1; }
   .hero2__oc:nth-child(2) { opacity: 0.56; transform: translateY(46px) scale(0.84); }

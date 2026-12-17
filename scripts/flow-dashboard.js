@@ -12,7 +12,7 @@
 //   phone it is the same web page, laid out to fit (the live code's separate phone Home is not
 //   shown: the team compares the web pages).
 // Reads the answers saved by the flow; opened directly, it uses sample answers.
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=141";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=142";
 
 const KEY = "ambitio-flow";
 const SAMPLE = { name: "Aarav", degree: "Master’s", countries: ["us", "gb", "de"], field: "Computer Science", intake: "Fall 2027" };
@@ -156,7 +156,7 @@ const sectionHead = (ic, title, id, link) => `
 const quick = `
   <nav class="quick ds-enter" ${at()} aria-label="Quick actions">
     ${[["Explore", "explore", finder], ["Shortlist", "shortlist", "Manage Shortlist"], ["Applications", "applications", "Manage Applications"]]
-      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=141" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
+      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=142" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
   </nav>`;
 
 // The profile card, kept simple: a heading, one line under it, and one button at the bottom left.
@@ -394,27 +394,28 @@ const APP_LINE = "Chat with your expert and join calls on the go.";
 // The app's icon in our own container. The store art has rounder corners of its own baked in, so
 // it is drawn a little larger and cut by a corner from our scale (a quarter of its size, rounded up
 // to even), as every tile is. Sizes: 28 to 88.
-const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=141" alt="" width="${s}" height="${s}"></span>`;
+const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=142" alt="" width="${s}" height="${s}"></span>`;
 
-// Hero (our pick): a free profile audit. One beat runs it all: every 3s one thing the student brings
+// Hero (our pick): a free profile audit. One beat runs it all: every 5s one thing the student brings
 // goes into the app and becomes the task in the middle of the stack on the right.
 //   Left: each input drifts in (from high, low, the middle) and is pulled into the app at its beat.
 //   App: it takes the input in with a small pulse, on that same beat.
-//   Right: the stack turns on that beat. The input's own card (the same name) comes up from below,
+//   Right: the stack turns on that beat. The input's own card (the same name) glides up from below,
 //          where it waited with a grey ring turning; on the way its ring turns red, then fills,
-//          becomes a tick and its word becomes the result. A beat later it rises, done, and fades.
-// So what goes in on the left is always what is being worked on on the right. Sample content.
-const BEAT = 3, FIRST = 1.6;   // seconds: one input per beat; the first goes in 1.6s after landing
+//          fills in, a tick is drawn and its word becomes the result. A beat later it rises, done.
+// So what goes in on the left is always what is being worked on on the right. Slow on purpose: both
+// sides move on the same ease in and out, and nothing hurries. Sample content.
+const BEAT = 5, FIRST = 1.6, DRIFT = 5.6;   // seconds: one input per beat, the first 1.6s after landing; each input drifts 5.6s
 const FEED = [["docText", "Transcript"], ["note", "Test scores"], ["task", "Experience"], ["book", "Shortlist"]];
 const FEED_Y = [-58, 54, -2, 28];   // high, low, the middle, a little low
 // Each input's card: [what it is, while it waits and loads, once done]
 const OUT = [["Transcript", "Reading", "Reviewed"], ["Test scores", "Checking", "Checked"], ["Experience", "Mapping", "Mapped"], ["Shortlist", "Updating", "Updated"]];
 // Every part runs a loop of four beats (12s) from its own start, already under way on landing.
-// An input's loop starts 3.6s before its beat (that is how long it drifts); its card's loop starts
-// on the beat. Written as the time since the loop last began, so nothing waits to start.
+// An input's loop starts DRIFT before its beat; its card's loop starts on the beat. Written as the
+// time since the loop last began, so nothing waits to start.
 const LOOP = BEAT * FEED.length;
 const since = (t) => `${-(((t % LOOP) + LOOP) % LOOP).toFixed(2)}s`;
-const inDelay = (i) => since(-(FIRST + i * BEAT - 3.6));
+const inDelay = (i) => since(-(FIRST + i * BEAT - DRIFT));
 const outDelay = (i) => since(-(FIRST + i * BEAT));
 const heroLines = `
   <svg class="hero2__lines" viewBox="-200 -84 400 168" aria-hidden="true">
