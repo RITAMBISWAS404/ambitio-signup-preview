@@ -65,7 +65,7 @@
 .look__art { position: relative; isolation: isolate; display: block; margin: 0 -16px; overflow-x: clip; }
 .look__art::before, .msg::before {
   content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none;
-  background: radial-gradient(40% 44% at 46% 62%, rgb(177 6 15 / 0.07), rgb(177 6 15 / 0)), radial-gradient(24% 28% at 60% 52%, rgb(237 156 0 / 0.035), rgb(237 156 0 / 0));
+  background: radial-gradient(38% 36% at 50% 56%, rgb(177 6 15 / 0.07), rgb(177 6 15 / 0)), radial-gradient(22% 24% at 60% 50%, rgb(237 156 0 / 0.035), rgb(237 156 0 / 0));
   animation: ds-fade 900ms ease-out backwards, look-drift 9s ease-in-out 1s infinite alternate;
 }
 @keyframes look-drift { to { transform: translate(4%, -3%) scale(1.06); } }
@@ -333,7 +333,7 @@
 .mq__by { display: flex; align-items: center; gap: 10px; padding: 0 6px; }
 .mq__face { flex: none; width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
 @supports (corner-shape: superellipse(2)) { .mq__card, .mq__photo, .mq__badge, .mq__pic, .mq__mark, .mq__logo, .audb__card, .itile, .slots__time, .slots__seg, .slots__thumb, .slots__pick, .asheet__panel, .anote,
-  .msg__note, .rad__card, .rad__call, .pop__tile, .pop__photo, .asheet__x { corner-shape: superellipse(1.8); } }
+  .msg__note, .rad__card, .pop__tile, .pop__photo, .asheet__x { corner-shape: superellipse(1.8); } }
 
 /* ---------- Sheets, apart from the page: the booking, the free call and the app ----------
    Phones: over the lower part of the screen, rising on the iOS sheet's curve. It follows a finger
@@ -377,66 +377,70 @@
 @media (prefers-reduced-transparency: reduce) { .anote { background: var(--white); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 
 /* ---------- Messages (Apple's alert screens) ----------
-   A pale phone, only its top, a little narrower than the messages over it (as on the reference:
-   the messages overhang the phone by about a tenth); its wallpaper's light drifts. The messages
-   arrive one at a time (scripts: wireMsgs), frosted over the phone, the newest on top, the oldest
-   fading out below. The phone melts into the page at its foot. */
-.msg { position: relative; isolation: isolate; display: block; height: 256px; margin: 0 -16px; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 8%); mask-image: linear-gradient(transparent, #000 8%); }
+   As on the reference: a pale phone, its island the same pale grey as its frame, shown from the
+   top and melting into the page below. Plenty of air on its screen above the messages, which sit
+   low on it and a little wider than it. They arrive one at a time (scripts: wireMsgs): the newest
+   on top, the one before it moving down, the oldest fading out. Soft light drifts on the screen.
+   Nothing is clipped, so no light or shadow stops at an edge. */
+.msg { position: relative; isolation: isolate; display: block; height: 324px; margin: 0 -16px; overflow-x: clip; }   /* sideways only: the drifting light never widens the page */
 .msg__phone {
-  position: absolute; left: 50%; top: 8px; width: 272px; height: 300px; margin-left: -136px; padding: 6px; border-radius: 48px;
+  position: absolute; left: 50%; top: 8px; width: 276px; height: 360px; margin-left: -138px; padding: 6px; border-radius: 50px;
   background: linear-gradient(160deg, var(--grey-100), var(--white) 44%, var(--grey-50));
-  box-shadow: inset 0 0 0 1px rgb(33 33 33 / 0.08), 0 24px 48px -24px rgb(177 6 15 / 0.16);
-  -webkit-mask-image: linear-gradient(#000 40%, transparent 78%); mask-image: linear-gradient(#000 40%, transparent 78%);
+  box-shadow: inset 0 0 0 1px rgb(33 33 33 / 0.07), 0 28px 56px -32px rgb(177 6 15 / 0.16);
+  -webkit-mask-image: linear-gradient(#000 52%, transparent 86%); mask-image: linear-gradient(#000 52%, transparent 86%);
   animation: ds-fade 700ms ease-out 80ms backwards, msg-rise 900ms var(--spring) 80ms backwards;
 }
 @keyframes msg-rise { from { transform: translateY(24px); } }
-.msg__screen { position: relative; display: block; height: 100%; overflow: hidden; border-radius: 42px; background: var(--white); box-shadow: inset 0 0 0 1px rgb(33 33 33 / 0.04); }
-/* The wallpaper: warm light low on the screen, drifting; the top stays white */
+.msg__screen { position: relative; display: block; height: 100%; overflow: hidden; border-radius: 44px; background: var(--white); box-shadow: inset 0 0 0 1px rgb(33 33 33 / 0.04); }
+/* The wallpaper: soft light low on the screen, drifting; the top stays white */
 .msg__wall {
-  position: absolute; inset: 20% -30% -40%; pointer-events: none;
-  background: radial-gradient(50% 50% at 34% 60%, rgb(177 6 15 / 0.1), rgb(177 6 15 / 0)), radial-gradient(44% 44% at 72% 50%, rgb(237 156 0 / 0.04), rgb(237 156 0 / 0));
+  position: absolute; inset: 24% -30% -30%; pointer-events: none;
+  background: radial-gradient(44% 40% at 36% 50%, rgb(177 6 15 / 0.08), rgb(177 6 15 / 0)), radial-gradient(36% 34% at 68% 42%, rgb(237 156 0 / 0.04), rgb(237 156 0 / 0));
   animation: msg-wall 12s ease-in-out infinite alternate;
 }
 @keyframes msg-wall { to { transform: translate(-8%, -4%) rotate(8deg); } }
-.msg__island { position: absolute; left: 50%; top: 12px; width: 84px; height: 24px; margin-left: -42px; border-radius: 12px; background: var(--fg-primary); }
-.msg__date { position: absolute; left: 0; right: 0; top: 40px; font-size: 12px; line-height: 18px; font-weight: 500; color: rgb(33 33 33 / 0.4); }
-.msg__clock { position: absolute; left: 0; right: 0; top: 54px; font-size: 44px; line-height: 52px; font-weight: 600; letter-spacing: -0.02em; color: rgb(33 33 33 / 0.22); }
-.msg__stack { position: absolute; left: 50%; top: 112px; width: min(304px, calc(100% - 48px)); height: 136px; transform: translateX(-50%); }
+.msg__island { position: absolute; left: 50%; top: 12px; width: 88px; height: 26px; margin-left: -44px; border-radius: 13px; background: var(--grey-200); box-shadow: inset 0 0 0 1px rgb(33 33 33 / 0.03); }
+.msg__date { position: absolute; left: 0; right: 0; top: 62px; font-size: 12px; line-height: 18px; font-weight: 500; color: rgb(33 33 33 / 0.36); }
+.msg__clock { position: absolute; left: 0; right: 0; top: 80px; font-size: 56px; line-height: 64px; font-weight: 600; letter-spacing: -0.02em; color: rgb(33 33 33 / 0.14); }
+.msg__stack { position: absolute; left: 50%; top: 176px; width: min(312px, calc(100% - 40px)); height: 140px; transform: translateX(-50%); }
 .msg__note {
-  position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 12px; padding: 12px 14px 12px 12px; text-align: left;
-  border-radius: calc(16px * var(--corner-scale)); background: rgb(255 255 255 / 0.84);
-  -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
-  box-shadow: 0 0 0 1px rgb(33 33 33 / 0.05), 0 12px 28px -14px rgb(33 33 33 / 0.24);
+  position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 12px; padding: 12px 16px 12px 12px; text-align: left;
+  border-radius: calc(20px * var(--corner-scale)); background: rgb(255 255 255 / 0.92);
+  -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: 0 0 0 1px rgb(33 33 33 / 0.04), 0 16px 32px -18px rgb(33 33 33 / 0.2);
   opacity: 0; transform: translateY(-20px) scale(0.94);
   transition: transform 760ms var(--spring), opacity 380ms ease;
 }
 .msg__note[data-pos="0"] { z-index: 2; opacity: 1; transform: none; }
-.msg__note[data-pos="1"] { z-index: 1; opacity: 1; transform: translateY(72px); }
-.msg__note[data-pos="2"] { opacity: 0; transform: translateY(136px) scale(0.94); }
+.msg__note[data-pos="1"] { z-index: 1; opacity: 1; transform: translateY(76px); }
+.msg__note[data-pos="2"] { opacity: 0; transform: translateY(140px) scale(0.94); }
 .msg__text { flex: 1; display: grid; min-width: 0; }
 .msg__text b { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; }
 .msg__text span { font-size: 14px; line-height: 20px; color: var(--fg-secondary); white-space: nowrap; }
 .msg__note small { align-self: flex-start; flex: none; font-size: 12px; line-height: 18px; color: var(--fg-faint); }
 @media (prefers-reduced-transparency: reduce) { .msg__note { background: var(--white); -webkit-backdrop-filter: none; backdrop-filter: none; } }
-.look--msg .look__title { margin-top: 12px; }
+.look--msg .look__title { margin-top: 20px; }
 
-/* ---------- Radar: your profile's shape under a slow sweep ----------
-   A plain card: you (the header's own avatar), and your profile's shape, which grows from the
-   middle as it opens, then shifts a little now and then, as if read again, under a sweep of amber.
-   The free call rests on the card's corner and floats. No numbers or labels: only a picture. */
-.rad { height: 196px; }
+/* ---------- Radar: your profile's shape, the free call on the same card ----------
+   One plain card: you (the header's own avatar) and your profile's shape, which grows from the
+   middle as it opens and shifts a little now and then, as if read again, under a slow red sweep.
+   The free call is the card's last row, under a hairline, so the ask belongs to the picture; its
+   arrow nudges now and then. No numbers or labels: only a picture. */
+.rad { height: 260px; }
 .rad__card {
-  position: absolute; left: 50%; top: 16px; display: grid; grid-template-columns: minmax(0, 1fr) 112px; gap: 16px; align-items: center; width: 280px; margin-left: -152px; padding: 16px;
+  position: absolute; left: 50%; top: 16px; width: 304px; margin-left: -152px; padding: 20px; text-align: left;
   border-radius: calc(16px * var(--corner-scale)); background: var(--white);
-  box-shadow: 0 0 0 1px rgb(33 33 33 / 0.05), 0 24px 40px -24px rgb(177 6 15 / 0.28);
+  box-shadow: 0 0 0 1px rgb(33 33 33 / 0.05), 0 1px 2px rgb(33 33 33 / 0.04), 0 28px 48px -28px rgb(177 6 15 / 0.24);
   animation: ds-fade 500ms ease-out 80ms backwards, ask-rise 900ms var(--spring) 80ms backwards;
 }
-.rad__who { display: grid; justify-items: start; gap: 6px; align-self: start; text-align: left; }
-.rad__av { display: grid; place-items: center; width: 32px; height: 32px; margin-bottom: 2px; border-radius: 50%; font-style: normal; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--red-500); background: var(--red-50); }
+.rad__top { display: grid; grid-template-columns: minmax(0, 1fr) 112px; gap: 16px; align-items: center; }
+.rad__who { display: grid; justify-items: start; gap: 8px; }
+.rad__av { display: grid; place-items: center; width: 32px; height: 32px; margin-bottom: 4px; border-radius: 50%; font-style: normal; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--red-500); background: var(--red-50); }
 .rad__who b { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; }
-.rad__lines { display: grid; gap: 6px; width: 100%; }
+.rad__lines { display: grid; gap: 8px; width: 100%; margin-top: 4px; }
 .rad__lines i { display: block; height: 6px; border-radius: 3px; background: var(--grey-100); }
-.rad__lines i + i { width: 64%; }
+.rad__lines i:nth-child(2) { width: 76%; }
+.rad__lines i:nth-child(3) { width: 52%; }
 .rad__chart { position: relative; display: block; width: 112px; height: 112px; }
 /* The sweep turns inside the outer ring's hexagon, cut by a still frame */
 .rad__clip { position: absolute; inset: 9px; clip-path: polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%); }
@@ -452,18 +456,14 @@
 @keyframes rad-grow { from { opacity: 0; transform: scale(0.2); } }
 @keyframes rad-a { 0%, 38% { opacity: 1; transform: none; } 50%, 88% { opacity: 0; transform: scale(0.96); } 100% { opacity: 1; transform: none; } }
 @keyframes rad-b { 0%, 38% { opacity: 0; transform: scale(0.96); } 50%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(0.96); } }
-.rad__call {
-  position: absolute; left: calc(50% + 4px); top: 132px; display: flex; align-items: center; gap: 10px; width: 168px; padding: 10px 12px 10px 10px; text-align: left;
-  border-radius: calc(12px * var(--corner-scale)); background: var(--white);
-  box-shadow: 0 0 0 1px rgb(33 33 33 / 0.05), 0 16px 32px -12px rgb(33 33 33 / 0.22);
-  animation: ds-fade 500ms ease-out 600ms backwards, rad-in 800ms var(--spring) 600ms backwards, rad-float 5s ease-in-out 1.6s infinite alternate;
-}
-@keyframes rad-in { from { transform: translate(-16px, 8px) scale(0.94); } }
-@keyframes rad-float { to { translate: 0 -4px; } }
-.rad__call > span { display: grid; }
-.rad__call b { font-size: 12px; line-height: 18px; font-weight: 500; white-space: nowrap; }
+.rad__call { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--grey-100); animation: ds-fade 500ms ease-out 600ms backwards; }
+.rad__call > span:nth-child(2) { display: grid; flex: 1; min-width: 0; }
+.rad__call b { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; }
 .rad__call small { font-size: 12px; line-height: 18px; color: var(--fg-secondary); white-space: nowrap; }
-.look--rad .look__title { margin-top: 16px; }
+.rad__go { display: grid; place-items: center; flex: none; color: var(--grey-400); animation: rad-nudge 4s var(--ease-out) 2.4s infinite; }
+.rad__go svg { width: 20px; height: 20px; }
+@keyframes rad-nudge { 0%, 76%, 100% { transform: none; } 84% { transform: translateX(3px); } }
+.look--rad .look__title { margin-top: 20px; }
 
 /* ---------- Sheets: the booking, the free call and the app ----------
    Phones: over the lower part of the screen (above). Computers: a card in the middle of the
@@ -568,7 +568,7 @@ body.is-phone .banner { background-position: 32% bottom; background-size: 640px 
   .look__title, .look__sub, .look__cta, .look__art::before, .msg::before, .hero2__sel, .hero2__h, .hero2__lines, .hero2__line, .hero2__aurora, .hero2__halo,
   .hero2__icon, .hero2__out, .audb__card, .audb__frost, .audb__lock, .msg__phone, .rad__card, .rad__call, .rad__shape--a, .bk__tick, .pop__icon, .mq { animation: ds-fade 200ms ease backwards; }
   .hero2__icon::after, .audb__frost::after, .audb__bar b::after, .rad__sweep { animation: none; opacity: 0; }
-  .hero2__card, .hero2__spin, .msg__wall, .slots__now, .rad__shape--b, .pop__run { animation: none; }
+  .hero2__card, .hero2__spin, .msg__wall, .slots__now, .rad__shape--b, .rad__go, .pop__run { animation: none; }
   .hero2__in { animation: none; opacity: 1; transform: translate(-48px, var(--y)); }
   .hero2__in--more { display: none; }
   .hero2__swap > span { animation: none; }

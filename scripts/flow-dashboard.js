@@ -12,7 +12,7 @@
 //   phone it is the same web page, laid out to fit (the live code's separate phone Home is not
 //   shown: the team compares the web pages).
 // Reads the answers saved by the flow; opened directly, it uses sample answers.
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=134";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=135";
 
 const KEY = "ambitio-flow";
 const SAMPLE = { name: "Aarav", degree: "Master’s", countries: ["us", "gb", "de"], field: "Computer Science", intake: "Fall 2027" };
@@ -156,7 +156,7 @@ const sectionHead = (ic, title, id, link) => `
 const quick = `
   <nav class="quick ds-enter" ${at()} aria-label="Quick actions">
     ${[["Explore", "explore", finder], ["Shortlist", "shortlist", "Manage Shortlist"], ["Applications", "applications", "Manage Applications"]]
-      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=134" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
+      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=135" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
   </nav>`;
 
 // The profile card, kept simple: a heading, one line under it, and one button at the bottom left.
@@ -394,7 +394,7 @@ const APP_LINE = "Chat with your expert and join calls on the go.";
 // The app's icon in our own container. The store art has rounder corners of its own baked in, so
 // it is drawn a little larger and cut by a corner from our scale (a quarter of its size, rounded up
 // to even), as every tile is. Sizes: 28 to 88.
-const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=134" alt="" width="${s}" height="${s}"></span>`;
+const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=135" alt="" width="${s}" height="${s}"></span>`;
 
 // Hero (our pick): a free profile audit. What the student brings flows in from the left and into
 // the app; the app takes each one in with a small pulse and answers on the right, one answer after
@@ -512,9 +512,9 @@ const audit = () => `
     ${bookBtn("Get my free audit", "ds-btn--48 ds-btn--block look__cta")}
   </section>`;
 
-// Messages (Apple's alert screens): a pale phone, its top only, slightly narrower than the messages
-// over it; the messages about the call arrive one at a time, the newest on top, the oldest fading
-// out below, all from the app. Warm light drifts behind. Made-up names; sample content.
+// Messages (Apple's alert screens): a pale phone (its island pale too), its top only, a little
+// narrower than the messages low on it; the messages about the call arrive one at a time, the
+// newest on top, the oldest fading out below, all from the app. Made-up names; sample content.
 const MSGS = {
   call: [
     ["Call booked", "Thursday, 6:00 pm", "now"],
@@ -531,7 +531,6 @@ const MSGS = {
 };
 const msgArt = (kind) => `
   <div class="msg" data-msg aria-hidden="true">
-    <span class="msg__glow"></span>
     <span class="msg__phone"><span class="msg__screen"><span class="msg__wall"></span><span class="msg__island"></span><span class="msg__date">Thursday 17 December</span><span class="msg__clock">9:41</span></span></span>
     <span class="msg__stack">${MSGS[kind].map(([t, line, when]) => `<span class="msg__note" data-pos="3">${appIcon(40, "msg__av")}<span class="msg__text"><b>${t}</b><span>${line}</span></span><small>${when}</small></span>`).join("")}</span>
   </div>`;
@@ -543,8 +542,8 @@ const messages = () => `
     ${bookBtn("Book a free call", "ds-btn--48 ds-btn--block look__cta")}
   </section>`;
 
-// Radar: your profile's shape, drawn as it's read, under a slow sweep; the free call rests on the
-// card's corner. No numbers or labels: only a picture.
+// Radar: your profile's shape, drawn as it's read, under a slow sweep; the free call is the card's
+// last row. No numbers or labels: only a picture.
 const hexPt = (k, r) => { const t = (Math.PI / 3) * k - Math.PI / 2; return [+(Math.cos(t) * r).toFixed(1), +(Math.sin(t) * r).toFixed(1)]; };
 const hex = (r) => [0, 1, 2, 3, 4, 5].map((k) => hexPt(k, r).join(",")).join(" ");
 const RADAR = [0.84, 0.58, 0.76, 0.46, 0.7, 0.54];
@@ -560,10 +559,12 @@ const radar = () => `
   <section class="look look--rad" aria-labelledby="rad-title">
     <div class="look__art rad" aria-hidden="true">
       <span class="rad__card">
-        <span class="rad__who"><i class="rad__av">${esc(first[0].toUpperCase())}</i><b>${esc(first)}</b><span class="rad__lines"><i></i><i></i></span></span>
-        <span class="rad__chart"><span class="rad__clip"><span class="rad__sweep"></span></span>${radarSvg}</span>
+        <span class="rad__top">
+          <span class="rad__who"><i class="rad__av">${esc(first[0].toUpperCase())}</i><b>${esc(first)}</b><span class="rad__lines"><i></i><i></i><i></i></span></span>
+          <span class="rad__chart"><span class="rad__clip"><span class="rad__sweep"></span></span>${radarSvg}</span>
+        </span>
+        <span class="rad__call">${itile(I.headphone, 32)}<span><b>Free expert call</b><small>Pick a time</small></span><span class="rad__go">${I.chevRight}</span></span>
       </span>
-      <span class="rad__call">${itile(I.headphone, 32)}<span><b>Free expert call</b><small>Pick a time</small></span></span>
     </div>
     <h2 class="look__title" id="rad-title">Your profile, <span class="look__accent">mapped</span></h2>
     <p class="look__sub">An expert explains it on a free call.</p>
@@ -997,7 +998,10 @@ function openSheet(id, html, title) {
   d.setAttribute("aria-labelledby", title);
   d.classList.remove("is-closing");
   d.showModal();
-  (d.querySelector("[data-autofocus]") || panel).focus({ preventScroll: true });
+  // A pop-up that opens by itself (no tap or key just before) takes focus on its panel, so no
+  // focus ring shows on Not now; one the student opened puts focus on its safe choice.
+  const byHand = !navigator.userActivation || navigator.userActivation.isActive;
+  ((byHand && d.querySelector("[data-autofocus]")) || panel).focus({ preventScroll: true });
   wireAllMsgs(d);
 }
 function closeSheet(id, now) {
