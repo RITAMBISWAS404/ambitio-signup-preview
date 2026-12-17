@@ -63,7 +63,7 @@
   .centered__nav { top: 16px; left: 16px; right: 16px; }
   .centered__nav .btn--secondary { height: 32px; padding: 0 10px; font-size: 13px; }
   .stepbar__label { font-size: 12px; }
-  .stepbar__track { width: 96px; }
+  .stepbar__track { width: 160px; }   /* the room between Back and Skip */
   .centered__wash {
     background: radial-gradient(ellipse 75% 38% at 50% 40%,
       rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.86) 32%,

@@ -291,7 +291,7 @@
 
 /* Progress: an 8px brand red bar */
 .ds-bar { height: 8px; border-radius: 999px; background: var(--grey-200); overflow: hidden; }
-.ds-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--red-500); transform-origin: left; }
+.ds-bar > i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--red-500), var(--red-800)); transform-origin: left; }   /* the step bar's red gradient */
 
 /* Pill: three shades of one colour */
 .ds-pill {

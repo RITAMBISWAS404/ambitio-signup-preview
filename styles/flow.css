@@ -87,14 +87,16 @@
 .flow__legal-link:hover { color: var(--fg-primary); }
 
 /* ---------- Progress: one bar, staying put; each step fills the next segment ----------
+   As in Figma (PhD Web + App, the signup's step bar): 320 wide at most, segments 4 tall and 12
+   apart with a 2 corner, done ones in the red gradient (red 500 into red 800), the rest Grey 200.
    Signing in (the number and its code) is not part of the onboarding: there the bar keeps its
    place but is hidden, and it fades in with the first question. */
-.flow__progress { display: flex; gap: 4px; margin-bottom: 40px; transition: opacity 300ms ease, visibility 0s; }
+.flow__progress { display: flex; gap: 12px; width: min(320px, 100%); margin-bottom: 40px; transition: opacity 300ms ease, visibility 0s; }
 [data-progress-mode="questions"][data-step="phone"] .flow__progress,
 [data-progress-mode="questions"][data-step="otp"] .flow__progress { opacity: 0; visibility: hidden; transition: opacity 160ms ease, visibility 0s 160ms; }
-.flow__progress i { position: relative; width: 24px; height: 4px; border-radius: 999px; background: var(--grey-200); overflow: hidden; }
+.flow__progress i { position: relative; flex: 1 1 0; min-width: 0; height: 4px; border-radius: 2px; background: var(--grey-200); overflow: hidden; }
 .flow__progress i::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--black);
+  content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--red-500), var(--red-800));
   transform: translateX(-101%);
   transition: transform 420ms var(--ease-out);
 }
@@ -418,7 +420,6 @@
 @media (max-width: 860px) and (prefers-reduced-motion: reduce) { .flow-glow i { transition: none; } }
 
 @media (max-width: 600px) {
-  .flow__progress i { width: 20px; }
   .flow__progress { margin-bottom: 32px; }
   .flow-main__foot { padding: 0 4px; }
   .flow__nav { gap: 8px; }

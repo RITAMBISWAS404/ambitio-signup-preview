@@ -150,19 +150,19 @@
 
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* ---------- Progress: connected segments (option C) ---------- */
-.segments { display: flex; gap: 3px; }
-.segments span { width: 22px; height: 4px; background: var(--border); }
-.segments span:first-child { border-radius: 2px 0 0 2px; }
-.segments span:last-child { border-radius: 0 2px 2px 0; }
+/* ---------- Progress: segments, as in Figma (PhD Web + App): 320 wide at most, 4 tall, 12 apart,
+   a 2 corner; done ones in the brand gradient, the rest the field edge grey ---------- */
+.segments { display: flex; gap: 12px; width: min(320px, 100%); }
+.segments span { flex: 1 1 0; min-width: 0; height: 4px; border-radius: 2px; background: var(--border); }
 .segments span.is-done,
 .segments span.is-current { background: var(--brand-gradient); }
 
 /* ---------- Progress: labelled bar (top navigation) ---------- */
 .stepbar { display: grid; justify-items: center; gap: 8px; }
 .stepbar__label { font-size: 14px; color: var(--grey-600); }
-.stepbar__track { display: block; width: 160px; height: 4px; border-radius: 22px; background: var(--border); overflow: hidden; }
-.stepbar__fill { display: block; height: 100%; border-radius: inherit; background: var(--brand-gradient); }
+.stepbar__track { display: flex; gap: 12px; width: min(320px, 100vw - 48px); }   /* the same segments, one a step; its box only hugs the label, so the width is set here */
+.stepbar__track i { flex: 1 1 0; min-width: 0; height: 4px; border-radius: 2px; background: var(--border); }
+.stepbar__track i.is-on { background: var(--brand-gradient); }
 
 /* ---------- Ambient fluted visual ---------- */
 .ambient { position: relative; overflow: hidden; isolation: isolate; }
