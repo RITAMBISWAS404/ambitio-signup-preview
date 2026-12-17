@@ -1,5 +1,6 @@
 // Prototype settings, for the team only: a small floating button at the bottom left opens one
 // panel with every switch in the prototype, each one labelled, with a line on what it does.
+// "View as" shows the page on an iPhone screen, so phones can be checked without the browser's tools.
 // Not part of the product. Hidden inside the preview cards (iframes).
 // Load it before map-outline.js: it picks the map style before the map starts.
 
@@ -177,7 +178,82 @@ const fill = () => {
   return true;
 };
 
-if (window.self === window.top) build();
+// ---------- See the page on a phone, without the browser's tools ----------
+// Picking an iPhone runs this same page again in a phone-sized frame (the same address, so the
+// same step and settings) and sets the page itself aside. The panel stays outside the phone and its
+// choices reach the page in the phone too. The frame is the screen at its real size in points,
+// drawn smaller when the window is short.
+const DEVICE_KEY = "ambitio-proto-device";
+const DEVICES = [
+  ["computer", "Computer", "The page at this window’s own size."],
+  ["iphone16", "iPhone 16", "The page on an iPhone 16 screen, 393 × 852, drawn to fit the window."],
+  ["iphone16max", "Pro Max", "The page on an iPhone 16 Pro Max screen, 440 × 956, drawn to fit the window."],
+];
+const SIZES = { iphone16: { name: "iPhone 16", w: 393, h: 852, top: 54, r: 55 }, iphone16max: { name: "iPhone 16 Pro Max", w: 440, h: 956, top: 58, r: 62 } };
+const isTop = window.self === window.top;
+const device = isTop ? pick(DEVICES, DEVICE_KEY, "device", "computer") : "computer";
+let frame = null;
+let onFrameMove = () => {};
+const frameWin = () => { try { return frame?.contentWindow?.document ? frame.contentWindow : null; } catch { return null; } };
+// A panel choice: tell this page, and the page in the phone.
+const emit = (name, detail) => {
+  window.dispatchEvent(new CustomEvent(name, { detail }));
+  const w = frameWin();
+  if (w) w.dispatchEvent(new w.CustomEvent(name, { detail }));
+};
+const MIRROR = ["layout", "buttons", "answers", "invite", "split", "progressMode", "phonebg"];
+const mirror = () => {
+  const b = frameWin()?.document.body;
+  if (!b) return;
+  MIRROR.forEach((k) => { if (k in document.body.dataset) b.dataset[k] = document.body.dataset[k]; });
+  b.classList.toggle("logos-map", document.body.classList.contains("logos-map"));
+};
+const STATUS = `<svg viewBox="0 0 18 12" width="18" height="12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>`
+  + `<svg viewBox="0 0 16 12" width="16" height="12"><path d="M8 2.6c2.3 0 4.4.9 6 2.4l1.1-1.2A10.3 10.3 0 0 0 8 1C5.3 1 2.8 2 .9 3.8L2 5c1.6-1.5 3.7-2.4 6-2.4zm0 3.3c1.4 0 2.6.5 3.6 1.4l1.1-1.2A6.9 6.9 0 0 0 8 4.3c-1.8 0-3.5.7-4.7 1.8l1.1 1.2c1-.9 2.2-1.4 3.6-1.4zm0 3.3c.5 0 1 .2 1.3.5L8 11.2 6.7 9.7c.3-.3.8-.5 1.3-.5z"/></svg>`
+  + `<svg viewBox="0 0 27 13" width="27" height="13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.8" fill="none" stroke="currentColor" opacity="0.4"/><rect x="2" y="2" width="20" height="9" rx="2.5"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2z" opacity="0.4"/></svg>`;
+function stage(id) {
+  const s = SIZES[id];
+  document.documentElement.classList.add("pdev-on");
+  const el = document.createElement("div");
+  el.className = "pdev";
+  el.style.cssText = `--w:${s.w}px;--h:${s.h}px;--top:${s.top}px;--r:${s.r}px`;
+  el.innerHTML = `
+    <div class="pdev__fit">
+      <div class="pdev__phone">
+        <div class="pdev__screen">
+          <div class="pdev__status" aria-hidden="true"><span class="pdev__time">9:41</span><i class="pdev__island"></i><span class="pdev__icons">${STATUS}</span></div>
+          <iframe class="pdev__frame" title="This page on an ${s.name}"></iframe>
+          <div class="pdev__home" aria-hidden="true"><i></i></div>
+        </div>
+      </div>
+    </div>
+    <p class="pdev__cap">${s.name}<span>${s.w} × ${s.h}</span></p>`;
+  document.body.append(el);
+  frame = el.querySelector("iframe");
+  const fit = () => el.style.setProperty("--k", Math.min(1, (innerHeight - 104) / (s.h + 24), (innerWidth - 48) / (s.w + 24)).toFixed(4));
+  fit();
+  addEventListener("resize", fit);
+  frame.addEventListener("load", () => {
+    const w = frameWin();
+    if (!w) return;
+    // The phone went to another page (the end of the signup, a link): follow it, so the panel
+    // shows that page's settings.
+    if (w.location.pathname !== location.pathname) { location.replace(w.location.href); return; }
+    const follow = () => {
+      if (w.location.href === location.href) return;
+      history.replaceState(history.state, "", w.location.href);
+      onFrameMove();
+    };
+    w.addEventListener("hashchange", follow);
+    follow();
+  });
+  // The panel moved to another step of this page: so does the phone.
+  addEventListener("hashchange", () => { const w = frameWin(); if (w && w.location.hash !== location.hash) w.location.hash = location.hash; });
+  frame.src = location.href;
+}
+if (device !== "computer") stage(device);
+
+if (isTop) build();
 
 function build() {
   const icon = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -210,6 +286,7 @@ function build() {
         <button type="button" class="pset__icon" data-close aria-label="Close settings">${I.close}</button>
       </header>
       <div class="pset__body">
+        ${seg("device", "View as", DEVICES, device)}
         <section class="pset__sec">
           <h3 class="pset__label">Screen</h3>
           <div class="pset__now">
@@ -278,6 +355,7 @@ function build() {
   };
   sync();
   window.addEventListener("hashchange", sync);
+  onFrameMove = sync;
 
   fab.addEventListener("click", () => open(!isOpen()));
   root.querySelector("[data-close]").addEventListener("click", () => { open(false); fab.focus(); });
@@ -285,7 +363,7 @@ function build() {
   document.addEventListener("pointerdown", (e) => { if (!root.contains(e.target)) open(false); });
 
   // Mark the chosen option and say what it does.
-  const LISTS = { layout: LAYOUTS, buttons: BUTTONS, answers: ANSWERS, invite: INVITES, map: MAPS, logos: LOGOS, view: VIEWS, data: DATA, split: SPLITS, progress: PROGRESSES, phonebg: PHONEBGS, top: TOPS };
+  const LISTS = { device: DEVICES, layout: LAYOUTS, buttons: BUTTONS, answers: ANSWERS, invite: INVITES, map: MAPS, logos: LOGOS, view: VIEWS, data: DATA, split: SPLITS, progress: PROGRESSES, phonebg: PHONEBGS, top: TOPS };
   const choose = (key, b) => {
     root.querySelectorAll(`[data-${key}]`).forEach((x) => x.setAttribute("aria-checked", String(x === b)));
     const tip = root.querySelector(`[data-tip="${key}"]`);
@@ -296,7 +374,15 @@ function build() {
     const b = e.target.closest("button");
     if (!b) return;
     const d = b.dataset;
-    if (d.move) {
+    if (d.device) {
+      // To a phone: draw it here. Back to the computer: load the page again, as the phone left it.
+      if (d.device === device) return;
+      store(DEVICE_KEY, d.device);
+      const u = new URL(location.href);
+      if (d.device === "computer") u.searchParams.delete("device"); else u.searchParams.set("device", d.device);
+      location.replace(u);
+      return;
+    } else if (d.move) {
       const i = STEPS.findIndex(([s]) => s === here()) + Number(d.move);
       if (STEPS[i]) go(STEPS[i][0], fill());
     } else if (d.step) {
@@ -306,7 +392,7 @@ function build() {
       choose("split", b); store(SPLIT_KEY, d.split); document.body.dataset.split = d.split; setParam("split", d.split);
     } else if (d.progress) {
       choose("progress", b); store(PROGRESS_KEY, d.progress); document.body.dataset.progressMode = d.progress; setParam("progress", d.progress);
-      window.dispatchEvent(new CustomEvent("proto:progress"));
+      emit("proto:progress");
     } else if (d.layout) {
       choose("layout", b); store(LAYOUT_KEY, d.layout); document.body.dataset.layout = d.layout; setParam("layout", d.layout);
     } else if (d.buttons) {
@@ -315,15 +401,15 @@ function build() {
       choose("phonebg", b); store(PHONEBG_KEY, d.phonebg); document.body.dataset.phonebg = d.phonebg; setParam("bg", d.phonebg);
     } else if (d.top) {
       choose("top", b); store(TOP_KEY, d.top); setParam("top", d.top);
-      window.dispatchEvent(new CustomEvent("proto:top", { detail: d.top }));
+      emit("proto:top", d.top);
     } else if (d.answers) {
       choose("answers", b); store(ANSWERS_KEY, d.answers); document.body.dataset.answers = d.answers; setParam("answers", d.answers);
-      window.dispatchEvent(new CustomEvent("proto:answers"));
+      emit("proto:answers");
     } else if (d.invite) {
       choose("invite", b); store(INVITE_KEY, d.invite); document.body.dataset.invite = d.invite; setParam("got", d.invite);
       // Show the screen the choice is about.
       if (here() !== "invite") go("invite", fill());
-      else window.dispatchEvent(new CustomEvent("proto:invite"));
+      else emit("proto:invite");
     } else if (d.logos) {
       choose("logos", b); store(LOGOS_KEY, d.logos);
       if (d.logos === "map" && mapNow !== "atlas") { store(MAP_KEY, "atlas"); const u = new URL(location.href); u.searchParams.set("map", "atlas"); location.replace(u); return; }
@@ -336,7 +422,7 @@ function build() {
       // The dashboard redraws its sections in place.
       choose("data", b);
       if (d.data === "ready") { const u = new URL(location.href); u.searchParams.delete("data"); history.replaceState(history.state, "", u); } else setParam("data", d.data);
-      window.dispatchEvent(new CustomEvent("proto:data", { detail: d.data }));
+      emit("proto:data", d.data);
     } else if (d.map) {
       store(MAP_KEY, d.map);
       const u = new URL(location.href); u.searchParams.set("map", d.map);
@@ -346,5 +432,6 @@ function build() {
       else store(FLOW_KEY, JSON.stringify(SAMPLES[d.sample]));
       location.reload();
     }
+    mirror();
   });
 }

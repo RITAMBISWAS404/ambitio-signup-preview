@@ -10,7 +10,7 @@
 // - Live today (?view=live): what a new student sees in the live dashboard now, rebuilt from its
 //   code (its own sizes, flat buttons and Title Case), with sample content, for comparison.
 // Reads the answers saved by the flow; opened directly, it uses sample answers.
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=111";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=112";
 
 const KEY = "ambitio-flow";
 const SAMPLE = { name: "Aarav", degree: "Master’s", countries: ["us", "gb", "de"], field: "Computer Science", intake: "Fall 2027" };
@@ -160,7 +160,7 @@ const greet = `<p class="greet ds-enter" ${at()}>Hey, <span>${esc(first)}</span>
 const quick = `
   <nav class="quick ds-enter" ${at()} aria-label="Quick actions">
     ${[["Explore", "explore", finder], ["Shortlist", "shortlist", "Manage Shortlist"], ["Applications", "applications", "Manage Applications"]]
-      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=111" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
+      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=112" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
   </nav>`;
 
 // The profile card, kept simple: a heading, one line under it, and one button at the bottom left.
@@ -385,7 +385,7 @@ const phoneMock = `
       <p class="pmock__hey">Hey, <b>${esc(first)}</b></p>
       <div class="pmock__stage"><span><small>Current stage</small><b>Onboarding</b></span><i class="pmock__ring"></i></div>
       <p class="pmock__label">Quick actions</p>
-      <div class="pmock__grid">${["explore", "shortlist", "applications"].map((k) => `<span><img src="assets/dash/quick-${k}.svg?v=111" alt=""></span>`).join("")}<span class="pmock__more"><i></i><i></i><i></i></span></div>
+      <div class="pmock__grid">${["explore", "shortlist", "applications"].map((k) => `<span><img src="assets/dash/quick-${k}.svg?v=112" alt=""></span>`).join("")}<span class="pmock__more"><i></i><i></i><i></i></span></div>
       <div class="pmock__call"><span class="pmock__av">${I.headphone}</span><span class="pmock__lines"><i></i><i></i></span></div>
     </div>
   </div>`;
@@ -395,7 +395,7 @@ const APP = {
   card: () => `
     <section class="appcard ds-enter" aria-labelledby="app-title" style="animation-delay:60ms">
       <div class="appcard__text">
-        <span class="appcard__icon"><img src="assets/dash/app-icon.png?v=111" alt="" width="40" height="40"></span>
+        <span class="appcard__icon"><img src="assets/dash/app-icon.png?v=112" alt="" width="40" height="40"></span>
         <h2 class="appcard__title" id="app-title">Get the Ambitio app</h2>
         <p class="appcard__line">${APP_LINE}</p>
         <div class="appcard__stores">${storeOrder.map(storeLink).join("")}</div>
@@ -405,7 +405,7 @@ const APP = {
   // The live code's row (GetAppBanner.js), as it is today.
   banner: () => `
     <a class="getapp ds-enter" href="${appHref}" target="_blank" rel="noopener" style="animation-delay:60ms">
-      <img src="assets/dash/app-icon.png?v=111" alt="" width="48" height="48">
+      <img src="assets/dash/app-icon.png?v=112" alt="" width="48" height="48">
       <span class="getapp__text"><b>Get the Ambitio app</b><span>${APP_LINE}</span></span>
       <span class="getapp__chev" aria-hidden="true">${I.chevRight}</span>
     </a>`,
