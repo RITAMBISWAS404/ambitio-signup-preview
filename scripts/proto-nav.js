@@ -38,7 +38,10 @@ const PHONEBGS = [
 // The top of the phone dashboard: the Ambitio app, then the profile card (phones only; open
 // Phone screens to see them side by side).
 const TOPS = [
+  ["hero", "Hero", "Our pick. The free call first, the app second, all moving. No profile card under it."],
   ["card", "App card", "The app in a white card, with both stores and the app peeking out of its corner."],
+  ["phone", "Phone", "A big title and the stores, with the app on a tilted phone."],
+  ["alert", "Alerts", "The app’s alerts dropping in at the top of a phone."],
   ["banner", "App row", "The live code’s “Get the Ambitio app” row. The plainest."],
 ];
 const ANSWERS = [
@@ -96,7 +99,8 @@ const DASH_TRIES = [
   ["Ask AI, sending", "pick a question, then send"],
   ["Ask AI, offline", "turn off the internet, then send"],
   ["Locked stage", "a stage in the journey with a badge"],
-  ["Phone top", "a window under 600px wide: the app, then the profile card"],
+  ["Phone top", "Mobile, then Phone top: Hero, App card, Phone, Alerts or App row"],
+  ["Still hero", "turn on reduce motion: everything arrives with a fade and stays still"],
   ["Live and ours", "Side by side, by the Prototype button, then PC or Mobile"],
 ];
 const DATA = [
@@ -154,7 +158,7 @@ const state = {
   split: pick(SPLITS, SPLIT_KEY, "split", "half"),
   progress: pick(PROGRESSES, PROGRESS_KEY, "progress", "questions"),
   phonebg: pick(PHONEBGS, PHONEBG_KEY, "bg", "glow"),
-  top: pick(TOPS, TOP_KEY, "top", "card"),
+  top: pick(TOPS, TOP_KEY, "top", "hero"),
 };
 if (flowPage) Object.assign(document.body.dataset, { layout: state.layout, buttons: state.buttons, answers: state.answers, invite: state.invite, split: state.split, progressMode: state.progress, phonebg: state.phonebg });
 const setLogos = (v) => document.body.classList.toggle("logos-map", !!panel && v === "map");

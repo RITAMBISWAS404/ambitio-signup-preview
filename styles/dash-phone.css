@@ -1,10 +1,12 @@
 /* The phone Home (flow-dashboard.html under 600px, scripts/flow-dashboard.js).
-   Ours: the page stays as it is; only the top changes, in this order:
-     the Ambitio app   two looks (prototype settings: Phone top):
-                         card     the app icon, one line, the store, the app peeking out (our pick)
-                         banner   the live code's "Get the Ambitio app" row (GetAppBanner.js)
-     .banner           the profile card, the same as on a computer
-   Cards stay white with the computer's own faint glows: no glow behind the page, no tinted cards. */
+   Ours: the page stays as it is; only the top changes (prototype settings: Phone top):
+     hero     our pick: the free call first, the app second, animated; no profile card under it
+     card     the app icon, one line, the store, the app peeking out; then the profile card
+     phone    a big title, the stores, the app on a tilted phone; then the profile card
+     alert    the app's alerts dropping in at the top of a phone; then the profile card
+     banner   the live code's "Get the Ambitio app" row (GetAppBanner.js); then the profile card
+   Cards stay white. Warm light sits only in the middle of a look, never under the header or the
+   tab bar, and fades out on every side. */
 
 /* ---------- The stores: the Apple or Google mark with the store's name ---------- */
 .store {
@@ -83,12 +85,158 @@
 .getapp__chev { display: flex; flex: none; color: var(--grey-500); }
 .getapp__chev svg { width: 18px; height: 18px; }
 
+/* ---------- Hero (our pick): the free call first, the app second ----------
+   Runs edge to edge. The header above and the button below sit on white: the warm light lives
+   only around the app in the middle, and fades out on every side. Only opacity and position move. */
+.hero2 { position: relative; isolation: isolate; margin: 0 -16px; padding: 0 16px; text-align: center; }
+.hero2__hey { margin: 0; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--fg-secondary); }
+.hero2__hey span { font-weight: 500; color: var(--red-500); }
+.hero2__title { margin: 8px 0 0; font-size: 32px; line-height: 40px; font-weight: 600; letter-spacing: -0.02em; }
+/* The highlighted words, drawn as a selection on a phone: a tint, a bar at each end, a dot on each bar */
+.hero2__mark { position: relative; isolation: isolate; display: table; margin: 4px auto 0; padding: 0 8px; color: var(--red-500); }   /* its own line, as wide as its words */
+.hero2__sel {
+  position: absolute; inset: 2px 0; z-index: -1; background: rgb(177 6 15 / 0.08); box-shadow: 0 0 24px rgb(177 6 15 / 0.12);
+  transform-origin: left center; animation: hero2-select 640ms var(--ease-out) 420ms backwards;
+}
+.hero2__h { position: absolute; top: 0; bottom: 0; width: 2px; border-radius: 1px; background: var(--red-500); animation: hero2-pop 320ms var(--ease-out) 980ms backwards; }
+.hero2__h::after { content: ""; position: absolute; left: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--red-500); }
+.hero2__h--a { left: -1px; }
+.hero2__h--a::after { top: -8px; }
+.hero2__h--b { right: -1px; }
+.hero2__h--b::after { bottom: -8px; }
+.hero2__sub { max-width: 300px; margin: 12px auto 0; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: balance; }
+
+/* The stage: the app in the middle, a busy plan drifting in on the left, a clear one on the right.
+   It runs off both edges of the screen, as the poster does. */
+.hero2__stage { position: relative; height: 248px; margin: 8px -16px 0; overflow-x: clip; }
+.hero2__glow {
+  position: absolute; inset: -64px 0 -48px; z-index: -1; pointer-events: none;
+  -webkit-mask-image: linear-gradient(transparent, #000 32%, #000 64%, transparent); mask-image: linear-gradient(transparent, #000 32%, #000 64%, transparent);
+}
+.hero2__glow i { position: absolute; left: 50%; top: 50%; border-radius: 50%; }
+.hero2__glow i:first-child { width: 420px; height: 280px; margin: -140px 0 0 -210px; background: radial-gradient(closest-side, rgb(237 156 0 / 0.24), rgb(237 156 0 / 0)); animation: hero2-drift 12s ease-in-out infinite alternate; }
+.hero2__glow i:last-child { width: 300px; height: 220px; margin: -110px 0 0 -150px; background: radial-gradient(closest-side, rgb(177 6 15 / 0.14), rgb(177 6 15 / 0)); animation: hero2-drift 14s ease-in-out -7s infinite alternate-reverse; }
+/* Light pours in from the left edge and out to the right one, narrowing at the app */
+.hero2__beam { position: absolute; top: 50%; width: 50%; height: 168px; margin-top: -84px; pointer-events: none; }
+.hero2__beam--in { left: 0; clip-path: polygon(0 0, 100% 40%, 100% 60%, 0 100%); background: linear-gradient(to right, rgb(255 255 255 / 0), rgb(237 156 0 / 0.12) 60%, rgb(255 255 255 / 0.9)); }
+.hero2__beam--out { right: 0; clip-path: polygon(0 40%, 100% 0, 100% 100%, 0 60%); background: linear-gradient(to left, rgb(255 255 255 / 0), rgb(177 6 15 / 0.07) 60%, rgb(255 255 255 / 0.9)); }
+.hero2__spark {
+  position: absolute; left: 0; top: calc(50% + var(--y)); width: 72px; height: 2px; border-radius: 1px; opacity: 0;
+  background: linear-gradient(to right, rgb(237 156 0 / 0), rgb(237 156 0 / 0.8), rgb(255 255 255 / 0));
+  animation: hero2-spark-in 3.2s linear var(--d) infinite;
+}
+.hero2__spark--out { left: 50%; background: linear-gradient(to right, rgb(255 255 255 / 0), rgb(177 6 15 / 0.5), rgb(177 6 15 / 0)); animation-name: hero2-spark-out; }
+/* The app: a soft light behind it that breathes */
+.hero2__halo { position: absolute; left: 50%; top: 50%; width: 168px; height: 168px; margin: -84px 0 0 -84px; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 255 255 / 0.95), rgb(255 236 204 / 0.6) 55%, rgb(237 156 0 / 0)); animation: hero2-breathe 4s ease-in-out infinite alternate; }
+.hero2__icon {
+  position: absolute; left: 50%; top: 50%; width: 88px; height: 88px; margin: -44px 0 0 -44px;
+  border-radius: calc(22px * var(--corner-scale));
+  box-shadow: 0 0 0 4px rgb(255 255 255 / 0.8), 0 20px 40px -14px rgb(177 6 15 / 0.5), 0 0 56px rgb(237 156 0 / 0.3);
+  animation: hero2-pop 700ms var(--ease-out) 200ms backwards;
+}
+/* The bits: the busy ones slide in from the edges, the clear ones come out of the app, then all float */
+.hero2__bit { position: absolute; top: var(--y); animation: hero2-in 700ms var(--ease-out) var(--d) backwards; }
+.hero2__bit--l { left: var(--x); --from: -32px; }
+.hero2__bit--r { right: var(--x); --from: -56px; }
+.hero2__bit > * { display: flex; transform: rotate(var(--r)); animation: hero2-float 6s ease-in-out calc(var(--d) * 3) infinite alternate; }
+.hero2__note { width: 112px; padding: 10px 12px 12px; border-radius: 4px; text-align: left; font-size: 12px; line-height: 18px; color: var(--grey-600); background: var(--yellow-50); box-shadow: inset 0 3px 0 rgb(237 156 0 / 0.5), 0 8px 20px -10px rgb(33 33 33 / 0.25); }
+.hero2__chat { width: 128px; padding: 8px; border-radius: 12px; background: var(--white); box-shadow: var(--shadow-card), 0 8px 20px -12px rgb(33 33 33 / 0.2); }
+.hero2__chat span { padding: 6px 10px; border-radius: 12px 12px 12px 4px; text-align: left; font-size: 12px; line-height: 18px; color: var(--fg-primary); background: var(--grey-100); }
+.hero2__file { align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 8px; border-radius: 8px; font-size: 12px; line-height: 18px; color: var(--grey-600); background: var(--white); box-shadow: var(--shadow-card), 0 8px 20px -12px rgb(33 33 33 / 0.2); }
+.hero2__file svg { width: 16px; height: 16px; color: var(--grey-500); }
+.hero2__card { align-items: center; gap: 8px; padding: 10px 12px 10px 10px; border-radius: 12px; text-align: left; background: var(--white); box-shadow: var(--shadow-card), 0 10px 24px -12px rgb(177 6 15 / 0.22); }
+.hero2__card > span { display: grid; }
+.hero2__card small { font-size: 12px; line-height: 16px; color: var(--fg-secondary); white-space: nowrap; }
+.hero2__card b { font-size: 12px; line-height: 18px; font-weight: 500; color: var(--fg-primary); white-space: nowrap; }
+.hero2__card--chip { gap: 6px; height: 32px; padding: 0 12px 0 10px; border-radius: 999px; }
+.hero2__card--chip svg { width: 14px; height: 14px; color: var(--red-500); stroke-width: 2; }
+.hero2__ring { flex: none; width: 28px; height: 28px; border-radius: 50%; background: conic-gradient(var(--red-500) 0 70%, var(--grey-200) 0); -webkit-mask: radial-gradient(closest-side, transparent 66%, #000 68%); mask: radial-gradient(closest-side, transparent 66%, #000 68%); }
+.hero2__tile { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 8px; color: var(--red-500); background: var(--red-50); }
+.hero2__tile svg { width: 16px; height: 16px; }
+@supports (corner-shape: superellipse(2)) { .hero2__icon, .hero2__chat, .hero2__file, .hero2__card:not(.hero2__card--chip), .hero2__tile { corner-shape: superellipse(1.8); } }
+/* The ask: one dark button, then the app's stores, on white */
+.hero2__cta { margin-top: 8px; }
+.hero2__app { display: grid; gap: 8px; margin-top: 16px; }
+.hero2__app > span { font-size: 14px; line-height: 20px; color: var(--fg-secondary); }
+.hero2__stores { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 8px; }
+
+@keyframes hero2-select { from { transform: scaleX(0); } }
+@keyframes hero2-pop { from { opacity: 0; transform: scale(0.9); } }
+@keyframes hero2-in { from { opacity: 0; translate: var(--from) 0; } }
+@keyframes hero2-float { to { transform: rotate(var(--r)) translateY(-5px); } }
+@keyframes hero2-breathe { from { opacity: 0.7; transform: scale(0.94); } to { opacity: 1; transform: scale(1.06); } }
+@keyframes hero2-drift { from { transform: translate(-28px, -6px); } to { transform: translate(28px, 6px); } }
+@keyframes hero2-spark-in { 0% { opacity: 0; transform: translateX(-72px); } 20%, 70% { opacity: 1; } 100% { opacity: 0; transform: translateX(132px); } }
+@keyframes hero2-spark-out { 0% { opacity: 0; transform: translateX(0); } 25%, 75% { opacity: 1; } 100% { opacity: 0; transform: translateX(200px); } }
+
+/* ---------- Phone: a big title and the stores; the app on a tilted phone, running off the edge ---------- */
+.hphone { position: relative; isolation: isolate; height: 376px; margin: 0 -16px; padding: 24px 16px 0; overflow: clip; }
+.hphone__glow {
+  position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(260px 240px at 78% 62%, rgb(237 156 0 / 0.2), rgb(237 156 0 / 0) 70%), radial-gradient(220px 200px at 92% 30%, rgb(177 6 15 / 0.12), rgb(177 6 15 / 0) 70%);
+  -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 72%, transparent); mask-image: linear-gradient(transparent, #000 18%, #000 72%, transparent);
+  animation: hero2-breathe 6s ease-in-out infinite alternate;
+}
+.hphone__text { position: relative; z-index: 1; width: 168px; animation: hero2-in 600ms var(--ease-out) backwards; --from: 0; }
+.hphone__icon { display: block; width: 48px; height: 48px; border-radius: calc(12px * var(--corner-scale)); box-shadow: 0 0 0 1px rgb(33 33 33 / 0.06), 0 8px 20px -10px rgb(177 6 15 / 0.45); }
+.hphone__title { margin: 16px 0 0; font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -0.02em; }
+.hphone__line { margin: 8px 0 0; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: pretty; }
+.hphone__stores { display: grid; gap: 8px; margin-top: 20px; }
+/* The phone melts into the page at its foot, so there is no hard edge above the next card */
+.hphone__device {
+  position: absolute; inset: 0; pointer-events: none; animation: hphone-float 6s ease-in-out 1s infinite alternate;
+  -webkit-mask-image: linear-gradient(#000 64%, transparent 96%); mask-image: linear-gradient(#000 64%, transparent 96%);
+}
+.hphone .pmock { right: auto; left: 220px; top: 44px; scale: 1.36; rotate: 12deg; transform-origin: top left; animation: hphone-in 900ms var(--ease-out) 150ms backwards; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), 0 32px 56px -24px rgb(33 33 33 / 0.45); }
+@supports (corner-shape: superellipse(2)) { .hphone__icon { corner-shape: superellipse(1.8); } }
+@keyframes hphone-in { from { opacity: 0; translate: 48px 64px; rotate: 20deg; } }
+@keyframes hphone-float { to { transform: translateY(-8px); } }
+
+/* ---------- Alert: the app's alerts dropping in at the top of a phone, which fades into the page ---------- */
+.halert { margin: 0 -16px; padding: 0 16px; text-align: center; }
+.halert__icon { display: block; width: 56px; height: 56px; margin: 0 auto; border-radius: calc(14px * var(--corner-scale)); box-shadow: 0 0 0 1px rgb(33 33 33 / 0.06), 0 10px 24px -10px rgb(177 6 15 / 0.45); animation: hero2-pop 500ms var(--ease-out) backwards; }
+.halert__title { margin: 16px 0 0; font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -0.02em; }
+.halert__line { max-width: 280px; margin: 8px auto 0; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: balance; }
+.halert__phone {
+  width: 312px; height: 244px; margin: 24px auto 0; padding: 10px 10px 0; border-radius: 56px 56px 0 0;
+  background: var(--grey-150); box-shadow: inset 0 0 0 1px var(--grey-200);
+  -webkit-mask-image: linear-gradient(#000 52%, transparent); mask-image: linear-gradient(#000 52%, transparent);
+}
+.halert__screen { position: relative; height: 100%; overflow: hidden; border-radius: 46px 46px 0 0; background: linear-gradient(180deg, var(--red-50), var(--yellow-50) 55%, var(--white)); }
+.halert__time { position: absolute; left: 32px; top: 14px; font-size: 14px; line-height: 20px; font-weight: 600; }
+.halert__island { position: absolute; left: 50%; top: 12px; width: 92px; height: 26px; margin-left: -46px; border-radius: 999px; background: #121212; }
+.halert__note {
+  position: absolute; left: 10px; right: 10px; top: 52px; display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  border-radius: 20px; text-align: left; background: rgb(255 255 255 / 0.88); box-shadow: 0 8px 24px -12px rgb(33 33 33 / 0.22);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  animation: halert-cycle 9s var(--ease-out) calc(var(--i) * -3s) infinite;
+}
+.halert__note img { flex: none; width: 32px; height: 32px; border-radius: 8px; }
+.halert__note > span { display: grid; min-width: 0; }
+.halert__note b { font-size: 14px; line-height: 20px; font-weight: 500; }
+.halert__note span span { font-size: 12px; line-height: 18px; color: var(--fg-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.halert__stores { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+@supports (corner-shape: superellipse(2)) { .halert__icon, .halert__note img { corner-shape: superellipse(1.8); } }
+/* Each alert drops in at the top, moves down one place as the next arrives, then fades out */
+@keyframes halert-cycle {
+  0% { opacity: 0; transform: translateY(-20px) scale(0.96); }
+  6%, 33% { opacity: 1; transform: translateY(0) scale(1); }
+  39%, 66% { opacity: 1; transform: translateY(72px) scale(0.98); }
+  72%, 92% { opacity: 0.5; transform: translateY(144px) scale(0.96); }
+  100% { opacity: 0; transform: translateY(144px) scale(0.96); }
+}
+
 /* ---------- The profile card on a phone: the computer's, its glow drawn at a computer's width ----------
    Squeezed into a narrow card the glow would thicken; at about the computer's width it stays as
    faint as it is there. */
 body.is-phone .banner { background-position: 32% bottom; background-size: 640px 100%; scroll-margin-top: 96px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .pmock { animation: ds-fade 200ms ease backwards; }
+  .pmock, .hphone .pmock { animation: ds-fade 200ms ease backwards; }
+  /* Nothing drifts, floats or loops: the looks arrive with a fade and stay still */
+  .hero2__glow i, .hero2__halo, .hero2__bit > *, .hphone__glow, .hphone__device { animation: none; }
+  .hero2__spark { display: none; }
+  .hero2__sel, .hero2__h, .hero2__icon, .hero2__bit, .hphone__text, .halert__icon { animation: ds-fade 200ms ease backwards; }
+  .halert__note { animation: none; transform: translateY(calc(var(--i) * 72px)); opacity: calc(1 - var(--i) * 0.3); }
 }
 
