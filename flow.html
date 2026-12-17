@@ -7,15 +7,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/tokens.css?v=145">
-  <link rel="stylesheet" href="styles/split.css?v=145">
-  <link rel="stylesheet" href="styles/showcase.css?v=145">
-  <link rel="stylesheet" href="styles/stories.css?v=145">
-  <link rel="stylesheet" href="styles/map-stories.css?v=145">
-  <link rel="stylesheet" href="styles/map-styles.css?v=145">
-  <link rel="stylesheet" href="styles/ds.css?v=145">
-  <link rel="stylesheet" href="styles/flow.css?v=145">
-  <link rel="stylesheet" href="styles/proto-nav.css?v=145">
+  <link rel="stylesheet" href="styles/tokens.css?v=146">
+  <link rel="stylesheet" href="styles/split.css?v=146">
+  <link rel="stylesheet" href="styles/showcase.css?v=146">
+  <link rel="stylesheet" href="styles/stories.css?v=146">
+  <link rel="stylesheet" href="styles/map-stories.css?v=146">
+  <link rel="stylesheet" href="styles/map-styles.css?v=146">
+  <link rel="stylesheet" href="styles/atlas-panel.css?v=146">
+  <link rel="stylesheet" href="styles/ds.css?v=146">
+  <link rel="stylesheet" href="styles/flow.css?v=146">
+  <link rel="stylesheet" href="styles/proto-nav.css?v=146">
 </head>
 <body class="split showcase stories-page map-stories-page map-outline-page map-atlas-page flow-page">
   <!-- The full signup flow on the Ambitio design system: phone, code, the onboarding questions
@@ -43,10 +44,27 @@
       <div class="stories__rail" aria-live="polite"><div class="stories__edge stories__edge--l" aria-hidden="true"><i></i><i></i><i></i></div><div class="stories__edge stories__edge--r" aria-hidden="true"><i></i><i></i><i></i></div></div>
       <div class="stories__dots" role="group" aria-label="Choose a story"></div>
     </aside>
+
+    <!-- The Atlas (the default right panel): the numbers and top destinations, the map below. -->
+    <aside class="showcase__panel atlas" data-atlas aria-labelledby="atlas-title">
+      <div class="atlas__top">
+        <h2 class="atlas__title" id="atlas-title" style="--i:0">Where our students got offers</h2>
+        <p class="atlas__num" style="--i:1"><b data-atlas-countries>19</b><span><em>countries</em><i><span data-atlas-unis>163</span> universities</i></span></p>
+        <hr class="atlas__rule" style="--i:2">
+        <h3 class="atlas__label" style="--i:3">Top destinations</h3>
+        <ul class="atlas__list" data-atlas-list></ul>
+      </div>
+      <div class="atlas__map" aria-hidden="true">
+        <canvas></canvas>
+        <div class="atlas__home" data-vis="0"><i></i><span>India</span></div>
+        <div class="atlas__tags" data-on="0"></div>
+      </div>
+    </aside>
   </main>
 
-  <script type="module" src="scripts/proto-nav.js?v=145"></script>
-  <script type="module" src="scripts/flow.js?v=145"></script>
-  <script type="module" src="scripts/map-outline.js?v=145"></script>
+  <script type="module" src="scripts/proto-nav.js?v=146"></script>
+  <script type="module" src="scripts/flow.js?v=146"></script>
+  <script type="module" src="scripts/map-outline.js?v=146"></script>
+  <script type="module" src="scripts/atlas-panel.js?v=146"></script>
 </body>
 </html>

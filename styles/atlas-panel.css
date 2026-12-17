@@ -1,0 +1,191 @@
+/* The Atlas panel (scripts/atlas-panel.js): the computer signup's right half. The design team's
+   Atlas section, stacked: the numbers and the top destinations on top, the map under them.
+   Sizes and colours follow the Atlas; corners and type follow the design system. */
+
+/* Which right panel shows (prototype settings: Right panel). The Atlas unless the stories map
+   was picked. */
+.flow-page:not([data-panel="stories"]) .mapstories { display: none; }
+.flow-page[data-panel="stories"] .atlas { display: none; }
+
+.atlas {
+  --atlas-ink: var(--ink);
+  --atlas-hair: var(--grey-200);
+  --atlas-pad: 32px;
+  display: flex; flex-direction: column;
+  background: var(--white);
+  color: var(--atlas-ink);
+  font-family: var(--font);
+}
+
+/* ---------- Top: the numbers and the list ---------- */
+.atlas__top { flex: none; padding: 32px var(--atlas-pad) 0; }
+.atlas__title {
+  margin: 0;
+  font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.atlas__num { display: flex; align-items: last baseline; gap: 16px; margin: 12px 0 0; }
+.atlas__num > b {
+  flex: none;
+  font-size: 64px; line-height: 64px; font-weight: 500; letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums; text-align: right;
+  padding-bottom: 2px;
+  background: linear-gradient(165deg, var(--brand), var(--brand-deep));
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+.atlas__num > span { display: flex; flex-direction: column; gap: 2px; padding-bottom: 6px; }
+/* The accent word. The Atlas sets it in Ws Paradose; Host Grotesk until the font is cleared. */
+.atlas__num em {
+  font-style: normal; font-size: 24px; line-height: 28px; font-weight: 500; letter-spacing: -0.02em;
+  width: fit-content;
+  background: linear-gradient(96deg, #b10612, #8a0007, #8a0007, #b10612);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+.atlas__num i { font-style: normal; font-size: 14px; line-height: 20px; color: var(--grey-500); letter-spacing: -0.01em; }
+.atlas__num [data-atlas-unis] { display: inline-block; text-align: right; font-variant-numeric: tabular-nums; }
+
+.atlas__rule { height: 0; margin: 20px 0 16px; border: 0; border-top: 1px solid var(--atlas-hair); }
+.atlas__label { margin: 0 0 4px; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; color: var(--grey-600); }
+
+/* Top destinations: one column, or two when the panel is wide enough (ranked down each column,
+   so the row under another is always the next one). Dotted lines between rows, gone around the
+   one under the pointer and the one picked. */
+.atlas__list { list-style: none; margin: 0 -12px; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+.atlas__list li { position: relative; }
+.atlas__list li + li::before { content: ""; position: absolute; left: 12px; right: 12px; top: 0; border-top: 1px dotted #d9d9d9; transition: border-color 160ms ease; }
+.atlas__list li:has(> .atlas__row[aria-pressed="true"])::before,
+.atlas__list li:has(> .atlas__row[aria-pressed="true"]) + li::before { border-top-color: transparent; }
+@media (hover: hover) and (pointer: fine) {
+  .atlas__list li:has(> .atlas__row:hover)::before,
+  .atlas__list li:has(> .atlas__row:hover) + li::before { border-top-color: transparent; }
+}
+@container (min-width: 440px) {
+  .atlas__list { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, auto); grid-auto-flow: column; column-gap: 8px; }
+  .atlas__list li:nth-child(4)::before { display: none; }
+}
+
+.atlas__row {
+  all: unset; box-sizing: border-box;
+  width: 100%; min-height: 56px; padding: 8px 12px;
+  display: flex; align-items: center; gap: 12px;
+  cursor: pointer;
+  border-radius: calc(14px * var(--corner-scale));
+  transition: background-color 160ms ease, transform 160ms var(--ease-out);
+}
+@supports (corner-shape: superellipse(2)) { .atlas__row { corner-shape: superellipse(1.8); } }
+.atlas__row:focus-visible { outline: 1.5px solid rgb(33 33 33 / 0.45); outline-offset: 1px; }
+.atlas__row:active { transform: scale(0.985); }
+.atlas__row[aria-pressed="true"] { background: var(--grey-200); }
+@media (hover: hover) and (pointer: fine) {
+  .atlas__row:hover { background: var(--grey-100); }
+  .atlas__row[aria-pressed="true"]:hover { background: var(--grey-200); }
+}
+
+.atlas__flags { flex: none; width: 52px; display: inline-flex; align-items: center; justify-content: center; }
+.atlas__flags img { display: block; width: 28px; height: 28px; border-radius: 50%; background: var(--white); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1); }
+.atlas__flags img + img { margin-left: -16px; box-shadow: 0 0 0 2px var(--white), 0 0 0 3px rgb(0 0 0 / 0.06); }
+.atlas__name { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 16px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; }
+.atlas__name i, .atlas__count i { font-style: normal; font-size: 12px; line-height: 16px; font-weight: 400; letter-spacing: 0; color: var(--grey-400); }
+.atlas__count { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.atlas__count b { font-size: 18px; line-height: 22px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+/* A star on a count added up across several countries, as in the Atlas. */
+.atlas__count b[data-sum]::after { content: "*"; margin-left: 2px; font-size: 0.55em; font-weight: 400; vertical-align: top; color: var(--grey-400); }
+.atlas__arrow { flex: none; color: var(--grey-400); opacity: 0; transform: translateX(-4px); transition: transform 160ms ease, opacity 160ms ease, color 160ms ease; }
+.atlas__row[aria-pressed="true"] .atlas__arrow { opacity: 1; transform: none; color: var(--atlas-ink); }
+@media (hover: hover) and (pointer: fine) {
+  .atlas__row:hover .atlas__arrow { opacity: 1; transform: translateX(2px); color: var(--atlas-ink); }
+}
+
+/* Two to a row: no arrow (the grey says which one is picked), so the names fit on one line.
+   A narrower panel also tightens the row and its type a step. One to a row on the narrowest. */
+@container (min-width: 440px) {
+  .atlas__row { gap: 10px; }
+  .atlas__row .atlas__arrow { display: none; }
+  .atlas__flags { width: 48px; }
+  .atlas__flags img + img { margin-left: -18px; }
+}
+@container (min-width: 440px) and (max-width: 599px) {
+  .atlas__top { --atlas-pad: 24px; }
+  .atlas__list { margin-inline: -10px; }
+  .atlas__row { padding-inline: 10px; gap: 8px; }
+  .atlas__list li::before { left: 10px; right: 10px; }
+  .atlas__flags { width: 44px; }
+  .atlas__flags img { width: 24px; height: 24px; }
+  .atlas__flags img + img { margin-left: -14px; }
+  .atlas__name { font-size: 15px; }
+  .atlas__count b { font-size: 16px; line-height: 20px; }
+}
+@container (max-width: 439px) {
+  .atlas__top { --atlas-pad: 24px; }
+  .atlas__row { min-height: 48px; padding-block: 4px; }
+}
+
+/* ---------- The map: fills the rest of the panel, fading in from the white above ---------- */
+.atlas__map { position: relative; flex: 1 1 auto; min-height: 180px; margin-top: 8px; overflow: hidden; }
+.atlas__map canvas {
+  position: absolute; inset: 0; display: block; width: 100%; height: 100%;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 56px);
+  mask-image: linear-gradient(to bottom, transparent, #000 56px);
+}
+
+/* India: a red ring with its name on a small white tag. */
+.atlas__home { position: absolute; left: 0; top: 0; z-index: 1; width: 0; height: 0; pointer-events: none; transition: opacity 300ms ease; }
+.atlas__home[data-vis="0"] { opacity: 0; }
+.atlas__home i {
+  position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; box-sizing: border-box;
+  border: 2.5px solid var(--brand); border-radius: 50%;
+  background: rgb(255 255 255 / 0.92); box-shadow: 0 0 0 6px rgb(177 6 15 / 0.15);
+}
+.atlas__home span {
+  position: absolute; left: 14px; top: -11px; padding: 2px 8px; border-radius: 6px;
+  background: var(--white); box-shadow: 0 1px rgb(0 0 0 / 0.06), 0 4px 12px -6px rgb(0 0 0 / 0.2);
+  font-size: 12px; line-height: 18px; font-weight: 500; white-space: nowrap; color: var(--ink);
+}
+
+/* University logos on white tags with a small point towards their city. */
+.atlas__tags { position: absolute; inset: 0; z-index: 2; pointer-events: none; transition: opacity 200ms ease; }
+.atlas__tags[data-on="0"] { opacity: 0; transition: opacity 180ms ease; }
+.atlas__tag {
+  position: absolute; left: 0; top: 0; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--white); border-radius: calc(10px * var(--corner-scale));
+  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.1)) drop-shadow(0 0 1px rgb(0 0 0 / 0.1));
+  opacity: 0;
+  animation: atlas-tag 320ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms) forwards;
+}
+.atlas__tag::after { content: ""; position: absolute; width: 9px; height: 9px; background: var(--white); transform: rotate(45deg); border-radius: 1.5px; }
+.atlas__tag[data-dir="b"]::after { left: calc(var(--cx, 50%) - 4.5px); bottom: -3px; }
+.atlas__tag[data-dir="t"]::after { left: calc(var(--cx, 50%) - 4.5px); top: -3px; }
+.atlas__tag[data-dir="l"]::after { top: calc(50% - 4.5px); left: -3px; }
+.atlas__tag[data-dir="r"]::after { top: calc(50% - 4.5px); right: -3px; }
+.atlas__tag img { position: relative; z-index: 1; display: block; object-fit: contain; }
+@keyframes atlas-tag { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+
+/* Error: the map could not draw. */
+.atlas.is-nomap .atlas__map { display: grid; place-items: center; background: var(--grey-50); }
+.atlas__nomap { margin: 0; padding: 0 32px; max-width: 320px; text-align: center; font-size: 14px; line-height: 20px; color: var(--grey-500); }
+
+/* ---------- Coming in: the words rise into place one after another, the map fades up ---------- */
+.atlas__top > *, .atlas__list li { animation: atlas-in 720ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(80ms + var(--i, 0) * 50ms); }
+.atlas__map { animation: atlas-fade 900ms ease 240ms both; }
+@keyframes atlas-in { from { opacity: 0; translate: 0 10px; } }
+@keyframes atlas-fade { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas__top > *, .atlas__list li { animation: atlas-fade 300ms ease both; }
+  .atlas__tag { animation: atlas-fade 240ms ease var(--d, 0ms) forwards; }
+  @keyframes atlas-fade { from { opacity: 0; } to { opacity: 1; } }
+  .atlas__row, .atlas__arrow { transition: background-color 160ms ease, opacity 160ms ease; }
+  .atlas__row:active { transform: none; }
+}
+
+/* Shorter screens: a tighter top, so the map keeps its room. */
+@media (max-height: 820px) {
+  .atlas__top { padding-top: 28px; }
+  .atlas__title { font-size: 26px; line-height: 32px; }
+  .atlas__num > b { font-size: 56px; line-height: 56px; }
+  .atlas__rule { margin: 16px 0 12px; }
+  .atlas__row { min-height: 52px; padding-block: 6px; }
+}

@@ -9,6 +9,7 @@
 
 const MAP_KEY = "ambitio-proto-map";
 const LOGOS_KEY = "ambitio-proto-logos";
+const PANEL_KEY = "ambitio-proto-panel";
 const LAYOUT_KEY = "ambitio-proto-layout-2";
 const BUTTONS_KEY = "ambitio-proto-buttons";
 const ANSWERS_KEY = "ambitio-proto-answers-2";
@@ -97,6 +98,11 @@ const INVITES = [
 const MAPS = [
   ["atlas", "Atlas", "White countries on a soft grey sea, routes from India."],
 ];
+// The computer signup's right half.
+const PANELS = [
+  ["atlas", "Atlas", "The design team's Atlas: how many countries and universities, the top destinations, and the map under them."],
+  ["stories", "Student stories", "The earlier map: one student at a time, the map flying between their cities."],
+];
 const LOGOS = [
   ["both", "Card and map", "The logo sits in the story card, and in a pop-up with a small arrow above the city."],
   ["map", "Map only", "The logos leave the cards; the pop-up above the city is the only place they show."],
@@ -113,6 +119,7 @@ const DECIDE = [
   ["progress", "Progress bar", PROGRESSES, "signup", "progress"],
   ["invite", "“Got in” screen", INVITES, "signup", "got"],
   ["split", "Split", SPLITS, "signup", "split"],
+  ["panel", "Right panel", PANELS, "signup", "panel"],
   ["logos", "University logos", LOGOS, "signup", "logos"],
   ["top", "Phone top", TOPS, "dash", "top"],
   ["backdrop", "Banner backdrop", BACKDROPS, "dash", "backdrop"],
@@ -154,6 +161,7 @@ const TRIES = [
   ["Name error", "digits or symbols"],
   ["Offline", "turn off the internet, then press Next"],
   ["Menu open", "on a computer, open a country or field menu: the rest fades back"],
+  ["Atlas", "on a computer: it walks through the destinations; hover holds it, a click picks one; add ?atlas=nomap to the address to see it when the map cannot draw"],
   ["Decisions", "Lock beside a choice, then the Decisions tab: Copy summary, Clear all (tap twice)"],
 ];
 // The same for the dashboard.
@@ -235,6 +243,7 @@ const state = {
   invite: pick(INVITES, INVITE_KEY, "got", "stack", "invite"),
   logos: pick(LOGOS, LOGOS_KEY, "logos", "both", "logos"),
   split: pick(SPLITS, SPLIT_KEY, "split", "half", "split"),
+  panel: pick(PANELS, PANEL_KEY, "panel", "atlas", "panel"),
   progress: pick(PROGRESSES, PROGRESS_KEY, "progress", "questions", "progress"),
   phonebg: pick(PHONEBGS, PHONEBG_KEY, "bg", "glow", "phonebg"),
   top: pick(TOPS, TOP_KEY, "top", "hero", "top"),
@@ -243,7 +252,7 @@ const state = {
   strip: pick(STRIPS, STRIP_KEY, "strip", "roomy", "strip"),
   backdrop: pick(BACKDROPS, BACKDROP_KEY, "backdrop", "fade", "backdrop"),
 };
-if (flowPage) Object.assign(document.body.dataset, { layout: state.layout, buttons: state.buttons, answers: state.answers, invite: state.invite, split: state.split, progressMode: state.progress, phonebg: state.phonebg });
+if (flowPage) Object.assign(document.body.dataset, { layout: state.layout, buttons: state.buttons, answers: state.answers, invite: state.invite, split: state.split, panel: state.panel, progressMode: state.progress, phonebg: state.phonebg });
 const setLogos = (v) => document.body.classList.toggle("logos-map", !!panel && v === "map");
 setLogos(state.logos);
 
@@ -480,13 +489,14 @@ function build() {
           <div class="pset__steps">${STEPS.map(([id, name], i) => `<button type="button" class="pset__chip" data-step="${id}"><span>${i + 1}</span>${name}</button>`).join("")}</div>
         </section>
         ${flowPage ? seg("split", "Split", SPLITS, state.split, "pset__sec--map") : ""}
+        ${flowPage ? seg("panel", "Right panel", PANELS, state.panel, "pset__sec--map") : ""}
         ${flowPage ? seg("layout", "Signup layout", LAYOUTS, state.layout) : ""}
         ${flowPage ? seg("buttons", "Back and Next", BUTTONS, state.buttons) : ""}
         ${flowPage ? seg("answers", "Answers", ANSWERS, state.answers) : ""}
         ${flowPage ? seg("phonebg", "Phone background", PHONEBGS, state.phonebg) : ""}
         ${flowPage ? seg("progress", "Progress bar", PROGRESSES, state.progress) : ""}
         ${flowPage ? seg("invite", "“Got in” screen", INVITES, state.invite) : ""}
-        ${panel ? seg("logos", "University logos", LOGOS, state.logos, "pset__sec--map") : ""}
+        ${panel && state.panel === "stories" ? seg("logos", "University logos", LOGOS, state.logos, "pset__sec--map") : ""}
         ${onDash && !cmp ? seg("view", "Dashboard", VIEWS, live ? "live" : "ours") : ""}
         ${onDash && (!live || cmp) ? seg("top", "Phone top", TOPS, state.top) : ""}
         ${onDash && (!live || cmp) ? seg("backdrop", "Banner backdrop", BACKDROPS, state.backdrop) : ""}
@@ -650,7 +660,7 @@ function build() {
   });
 
   // Mark the chosen option and say what it does.
-  const LISTS = { device: DEVICES, zoom: ZOOMS, compare: COMPARES, layout: LAYOUTS, buttons: BUTTONS, answers: ANSWERS, invite: INVITES, map: MAPS, logos: LOGOS, view: VIEWS, data: DATA, split: SPLITS, progress: PROGRESSES, phonebg: PHONEBGS, top: TOPS, app: APPS, pop: POPS, strip: STRIPS, backdrop: BACKDROPS };
+  const LISTS = { device: DEVICES, zoom: ZOOMS, compare: COMPARES, layout: LAYOUTS, buttons: BUTTONS, answers: ANSWERS, invite: INVITES, map: MAPS, logos: LOGOS, view: VIEWS, data: DATA, split: SPLITS, panel: PANELS, progress: PROGRESSES, phonebg: PHONEBGS, top: TOPS, app: APPS, pop: POPS, strip: STRIPS, backdrop: BACKDROPS };
   const choose = (key, b) => {
     root.querySelectorAll(`[data-${key}]`).forEach((x) => x.setAttribute("aria-checked", String(x === b)));
     const tip = root.querySelector(`[data-tip="${key}"]`);
@@ -678,6 +688,8 @@ function build() {
     } else if (d.split) {
       // The map listens for its own size, so it redraws as the halves change.
       choose("split", b); store(SPLIT_KEY, d.split); document.body.dataset.split = d.split; setParam("split", d.split);
+    } else if (d.panel) {
+      choose("panel", b); store(PANEL_KEY, d.panel); document.body.dataset.panel = d.panel; setParam("panel", d.panel);
     } else if (d.progress) {
       choose("progress", b); store(PROGRESS_KEY, d.progress); document.body.dataset.progressMode = d.progress; setParam("progress", d.progress);
       emit("proto:progress");
