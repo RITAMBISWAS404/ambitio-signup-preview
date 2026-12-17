@@ -4,8 +4,7 @@
                          card     the app icon, one line, the store, the app peeking out (our pick)
                          banner   the live code's "Get the Ambitio app" row (GetAppBanner.js)
      .banner           the profile card, the same as on a computer
-   Cards stay white with the computer's own faint glows: no glow behind the page, no tinted cards.
-   Live today (body.is-livephone): the live code's phone Home (MobileHome.js), its values as they are. */
+   Cards stay white with the computer's own faint glows: no glow behind the page, no tinted cards. */
 
 /* ---------- The stores: the Apple or Google mark with the store's name ---------- */
 .store {
@@ -93,31 +92,3 @@ body.is-phone .banner { background-position: 32% bottom; background-size: 640px 
   .pmock { animation: ds-fade 200ms ease backwards; }
 }
 
-/* ---------- Live today on a phone: MobileHome.js, its own values ---------- */
-body.is-livephone { background: #fff; }
-body.is-livephone .dash__panel { padding-bottom: 0; background: #fff; }
-.lvm { min-height: 100dvh; padding: 0 16px 32px; background: #fff; font-family: var(--font); font-size: 16px; line-height: 1.5; }
-.lvm p { margin: 0; }
-.lvm__hey { margin: 0; padding: 20px 0 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 24px; line-height: 1.5; font-weight: 500; letter-spacing: -1px; color: #000; }
-.lvm__hey span { color: #b1060f; }
-.lvm__stage {
-  display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 108px; padding: 20px;
-  border-radius: 16px; background: linear-gradient(149deg, #260000 7%, #270101 26%, #990000 68%, #ffd2d2 108%);
-}
-.lvm__stage-text { display: flex; flex-direction: column; gap: 6px; min-width: 0; color: #fff; }
-.lvm .lvm__stage-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 22px; line-height: 30px; font-weight: 500; }
-.lvm__ring { position: relative; display: flex; align-items: center; justify-content: center; flex: none; width: 70px; height: 70px; }
-.lvm__ring svg { position: absolute; inset: 0; rotate: -90deg; }
-.lvm__ring circle { fill: none; stroke: rgb(255 255 255 / 0.2); stroke-width: 9; }
-.lvm__ring p { position: relative; font-size: 18px; font-weight: 500; color: #fff; }
-.lvm .lvm__label { margin-top: 28px; color: #474747; }
-.lvm__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 14px; }
-.lvm__action {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; height: 111px; padding: 0;
-  border: 1px solid #ececec; border-radius: 16px; background: #fff; box-shadow: 2px 2px 12px rgb(0 0 0 / 0.06);
-  font: inherit; letter-spacing: -0.1px; color: #696969; cursor: pointer; -webkit-tap-highlight-color: transparent;
-}
-.lvm__action img { width: 44px; height: 44px; }
-.lvm__empty { margin-top: 14px; padding: 16px; border: 1px dashed #e7e7e7; border-radius: 16px; background: #fafafa; text-align: center; }
-.lvm .lvm__empty-title { font-weight: 600; color: #474747; }
-.lvm .lvm__empty-title + p { margin-top: 8px; padding: 0 24px; font-size: 14px; color: #a0a0a0; }

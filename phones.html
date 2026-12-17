@@ -5,11 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ambitio · Phone screens, side by side</title>
   <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/tokens.css?v=115">
+  <link rel="stylesheet" href="styles/tokens.css?v=117">
   <style>
     /* Every phone option, side by side, so the team can pick. Each phone is the real page in a
-       390 by 844 frame (an iPhone 15), drawn at 72%. Press a phone to open it full size.
-       The first row is live against ours at real size (100%), and both can be used in place. */
+       390 by 844 frame (an iPhone 15), drawn at 72%. Press a phone to open it full size. */
     :root { --s: 0.72; }
     * { box-sizing: border-box; }
     body { margin: 0; background: #f6f5f4; color: #212121; font-family: "Host Grotesk", system-ui, sans-serif; }
@@ -36,11 +35,6 @@
     .phone:active { transform: translateY(-2px) scale(0.99); }
     .phone__screen { position: relative; width: calc(390px * var(--s)); height: calc(844px * var(--s)); overflow: hidden; border-radius: calc(56px * var(--s)); background: #fff; }
     .phone iframe { position: absolute; top: 0; left: 0; width: 390px; height: 844px; border: 0; transform: scale(var(--s)); transform-origin: 0 0; pointer-events: none; }
-    .row--real { --s: 1; gap: 48px; }
-    .row--real .phone:hover, .row--real .phone:active { transform: none; }
-    .row--real iframe { pointer-events: auto; }
-    .open { margin-left: 8px; font-weight: 400; color: #7a7a7a; }
-    .open:hover { color: #212121; }
     .tag { display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 999px; background: #f9ebec; color: #b1060f; font-size: 12px; line-height: 20px; font-weight: 500; vertical-align: 1px; }
   </style>
 </head>
@@ -49,16 +43,10 @@
     <header>
       <div>
         <h1>Phone screens, side by side</h1>
-        <p>Live today against ours first, at real size. Then every phone option; press one to open it full size.</p>
+        <p>Every phone option in one place. Press a phone to open it full size; each opens with its option picked.</p>
       </div>
       <a href="index.html">All signup variants</a>
     </header>
-
-    <section aria-labelledby="h-cmp">
-      <h2 id="h-cmp">Dashboard: live today and ours</h2>
-      <p>Left, the live app’s phone Home, rebuilt from its code as it is today. Right, ours. Both at real size: scroll and tap inside each.</p>
-      <div class="row row--real" data-row="cmp"></div>
-    </section>
 
     <section aria-labelledby="h-top">
       <h2 id="h-top">Dashboard: the top of Home</h2>
@@ -86,10 +74,6 @@
       if (!sessionStorage.getItem("ambitio-flow")) sessionStorage.setItem("ambitio-flow", JSON.stringify({ dial: "in", phone: "9876543210", name: "Aarav Mehta", email: "aarav.mehta@example.com", degree: "Master’s", countries: ["us", "gb", "de"], field: "Computer Science", intake: "Fall 2027" }));
     } catch {}
     const ROWS = {
-      cmp: [
-        ["flow-dashboard.html?view=live", "Live today", "MobileHome.js: the greeting, the stage card, quick actions and upcoming calls. A new student on the free plan gets no app banner."],
-        ["flow-dashboard.html?top=card", "Ours", "The same Home, with the app card and the profile card on top.", true],
-      ].map(([href, nm, d, pick]) => ({ href, nm, d, pick, use: true })),
       top: [
         ["card", "App card", "The app in a white card, both stores, the app peeking out. Then the profile card.", true],
         ["banner", "App row", "The live app’s own row, as it is today. Then the profile card."],
@@ -108,11 +92,7 @@
       ].map(([k, nm, d, pick]) => ({ href: `flow.html?buttons=${k}&bg=glow#name`, nm, d, pick })),
     };
     for (const [row, items] of Object.entries(ROWS)) {
-      document.querySelector(`[data-row="${row}"]`).innerHTML = items.map((x) => x.use ? `
-        <figure>
-          <div class="phone"><span class="phone__screen"><iframe src="${x.href}" title="${x.nm}"></iframe></span></div>
-          <figcaption>${x.nm}${x.pick ? '<b class="tag">Our pick</b>' : ""}<a class="open" href="${x.href}" target="_blank" rel="noopener">Open full page</a><small>${x.d}</small></figcaption>
-        </figure>` : `
+      document.querySelector(`[data-row="${row}"]`).innerHTML = items.map((x) => `
         <figure>
           <a class="phone" href="${x.href}" target="_blank" rel="noopener" aria-label="Open ${x.nm} full size">
             <span class="phone__screen"><iframe src="${x.href}" title="${x.nm}" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></span>

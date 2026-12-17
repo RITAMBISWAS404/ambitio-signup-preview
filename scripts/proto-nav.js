@@ -1,6 +1,7 @@
 // Prototype settings, for the team only: a small floating button at the bottom left opens one
 // panel with every switch in the prototype, each one labelled, with a line on what it does.
-// "View as" shows the page on an iPhone screen, so phones can be checked without the browser's tools.
+// Beside the button, a quick switch: PC or Mobile (the page in an iPhone frame), and on the dashboard
+// Side by side (the live dashboard and ours together), so neither needs the browser's tools.
 // Not part of the product. Hidden inside the preview cards (iframes).
 // Load it before map-outline.js: it picks the map style before the map starts.
 
@@ -96,7 +97,7 @@ const DASH_TRIES = [
   ["Ask AI, offline", "turn off the internet, then send"],
   ["Locked stage", "a stage in the journey with a badge"],
   ["Phone top", "a window under 600px wide: the app, then the profile card"],
-  ["Live on a phone", "View as: iPhone 16, then Dashboard: Live today"],
+  ["Live and ours", "Side by side, by the Prototype button, then PC or Mobile"],
 ];
 const DATA = [
   ["ready", "Ready", "Every section shows its content."],
@@ -179,76 +180,113 @@ const fill = () => {
   return true;
 };
 
-// ---------- See the page on a phone, without the browser's tools ----------
-// Picking an iPhone runs this same page again in a phone-sized frame (the same address, so the
-// same step and settings) and sets the page itself aside. The panel stays outside the phone and its
-// choices reach the page in the phone too. Phone size: Real size draws the screen at its true
-// size in points, as Figma does at 100% (scroll the window to reach the foot when it is short);
-// Fit window draws it smaller so the whole phone shows.
+// ---------- PC or Mobile, one page or two, without the browser's tools ----------
+// The switch beside the Prototype button (and View as in the panel) picks the screen's shape. PC:
+// the page at this window's own size. Mobile: the same page again in an iPhone 16 frame (the same
+// address, so the same step and settings), with the page itself set aside. On the dashboard, Side
+// by side puts the live dashboard (rebuilt from its code) on the left and ours on the right, in the
+// shape picked: two browser windows at a laptop's width for PC, two phones for Mobile. The panel
+// stays outside the frames and its choices reach the pages inside. Phone size: Real size draws a
+// phone at its true size in points, as Figma does at 100% (scroll to reach the foot on a short
+// window); Fit window draws it smaller so the whole phone shows.
+const isTop = window.self === window.top;
 const DEVICE_KEY = "ambitio-proto-device";
 const DEVICES = [
-  ["computer", "Computer", "The page at this window’s own size."],
-  ["iphone16", "iPhone 16", "The page on an iPhone 16 screen, 393 × 852."],
-  ["iphone16max", "Pro Max", "The page on an iPhone 16 Pro Max screen, 440 × 956."],
+  ["computer", "PC", "The page at this window’s own size."],
+  ["iphone16", "Mobile", "The page on an iPhone 16 screen, 393 × 852."],
 ];
 const ZOOM_KEY = "ambitio-proto-zoom";
 const ZOOMS = [
   ["real", "Real size", "The phone at its true size, as Figma shows it at 100%. On a short window, scroll to reach the foot."],
   ["fit", "Fit window", "The whole phone in the window, drawn smaller when the window is short."],
 ];
-let zoom = window.self === window.top ? pick(ZOOMS, ZOOM_KEY, "zoom", "real") : "real";
-let refit = () => {};
-const SIZES = { iphone16: { name: "iPhone 16", w: 393, h: 852, top: 54, r: 55 }, iphone16max: { name: "iPhone 16 Pro Max", w: 440, h: 956, top: 58, r: 62 } };
-const isTop = window.self === window.top;
+const COMPARE_KEY = "ambitio-proto-compare";
+const COMPARES = [
+  ["off", "One page", "This dashboard on its own."],
+  ["on", "Side by side", "The live dashboard on the left, ours on the right, in the shape picked above."],
+];
 const device = isTop ? pick(DEVICES, DEVICE_KEY, "device", "computer") : "computer";
-let frame = null;
+let zoom = isTop ? pick(ZOOMS, ZOOM_KEY, "zoom", "real") : "real";
+const compare = isTop && onDash ? pick(COMPARES, COMPARE_KEY, "compare", "off") : "off";
+const cmp = compare === "on";
+const PHONE = { name: "iPhone 16", w: 393, h: 852, top: 54, r: 55 };
+const PC_W = 1280;   // a laptop's width, drawn to fit half the window
+let frames = [];
+let refit = () => {};
 let onFrameMove = () => {};
-const frameWin = () => { try { return frame?.contentWindow?.document ? frame.contentWindow : null; } catch { return null; } };
-// A panel choice: tell this page, and the page in the phone.
+const winOf = (f) => { try { return f?.contentWindow?.document ? f.contentWindow : null; } catch { return null; } };
+// A panel choice: tell this page, and the pages in the frames.
 const emit = (name, detail) => {
   window.dispatchEvent(new CustomEvent(name, { detail }));
-  const w = frameWin();
-  if (w) w.dispatchEvent(new w.CustomEvent(name, { detail }));
+  frames.forEach((f) => { const w = winOf(f); if (w) w.dispatchEvent(new w.CustomEvent(name, { detail })); });
 };
 const MIRROR = ["layout", "buttons", "answers", "invite", "split", "progressMode", "phonebg"];
-const mirror = () => {
-  const b = frameWin()?.document.body;
+const mirror = () => frames.forEach((f) => {
+  const b = winOf(f)?.document.body;
   if (!b) return;
   MIRROR.forEach((k) => { if (k in document.body.dataset) b.dataset[k] = document.body.dataset[k]; });
   b.classList.toggle("logos-map", document.body.classList.contains("logos-map"));
-};
+});
 const STATUS = `<svg viewBox="0 0 18 12" width="18" height="12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>`
   + `<svg viewBox="0 0 16 12" width="16" height="12"><path d="M8 2.6c2.3 0 4.4.9 6 2.4l1.1-1.2A10.3 10.3 0 0 0 8 1C5.3 1 2.8 2 .9 3.8L2 5c1.6-1.5 3.7-2.4 6-2.4zm0 3.3c1.4 0 2.6.5 3.6 1.4l1.1-1.2A6.9 6.9 0 0 0 8 4.3c-1.8 0-3.5.7-4.7 1.8l1.1 1.2c1-.9 2.2-1.4 3.6-1.4zm0 3.3c.5 0 1 .2 1.3.5L8 11.2 6.7 9.7c.3-.3.8-.5 1.3-.5z"/></svg>`
   + `<svg viewBox="0 0 27 13" width="27" height="13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.8" fill="none" stroke="currentColor" opacity="0.4"/><rect x="2" y="2" width="20" height="9" rx="2.5"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2z" opacity="0.4"/></svg>`;
-function stage(id) {
-  const s = SIZES[id];
-  document.documentElement.classList.add("pdev-on");
-  const el = document.createElement("div");
-  el.className = "pdev";
-  el.style.cssText = `--w:${s.w}px;--h:${s.h}px;--top:${s.top}px;--r:${s.r}px`;
-  el.innerHTML = `
-    <div class="pdev__fit">
-      <div class="pdev__phone">
-        <div class="pdev__screen">
-          <div class="pdev__status" aria-hidden="true"><span class="pdev__time">9:41</span><i class="pdev__island"></i><span class="pdev__icons">${STATUS}</span></div>
-          <iframe class="pdev__frame" title="This page on an ${s.name}"></iframe>
-          <div class="pdev__home" aria-hidden="true"><i></i></div>
-        </div>
+const phoneHTML = (title) => `
+  <div class="pdev__fit">
+    <div class="pdev__phone">
+      <div class="pdev__screen">
+        <div class="pdev__status" aria-hidden="true"><span class="pdev__time">9:41</span><i class="pdev__island"></i><span class="pdev__icons">${STATUS}</span></div>
+        <iframe class="pdev__frame" title="${title}"></iframe>
+        <div class="pdev__home" aria-hidden="true"><i></i></div>
       </div>
     </div>
-    <p class="pdev__cap">${s.name}<span>${s.w} × ${s.h}</span></p>`;
+  </div>`;
+const winHTML = (title) => `
+  <div class="pdev__win">
+    <div class="pdev__bar" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="pdev__view"><iframe class="pdev__frame" title="${title}"></iframe></div>
+  </div>`;
+function stage() {
+  const phone = device !== "computer";
+  document.documentElement.classList.add("pdev-on");
+  const el = document.createElement("div");
+  el.className = `pdev${cmp ? " pdev--cmp" : ""}${phone ? "" : " pdev--pc"}`;
+  el.style.cssText = `--w:${PHONE.w}px;--h:${PHONE.h}px;--top:${PHONE.top}px;--r:${PHONE.r}px;--fw:${PC_W}px`;
+  // Side by side: the same address for both, one with the live view and one without.
+  const base = new URL(location.href);
+  ["device", "compare", "zoom"].forEach((k) => base.searchParams.delete(k));
+  const at = (view) => { const u = new URL(base); if (view) u.searchParams.set("view", view); else u.searchParams.delete("view"); return u.href; };
+  const panes = cmp ? [["Live today", at("live")], ["Ours", at("")]] : [[PHONE.name, location.href]];
+  const size = phone ? `${PHONE.w} × ${PHONE.h}` : `${PC_W} wide`;
+  el.innerHTML = `<div class="pdev__row">${panes.map(([name]) => `
+    <figure class="pdev__pane">
+      ${phone ? phoneHTML(cmp ? `${name}, on an ${PHONE.name}` : `This page on an ${PHONE.name}`) : winHTML(`${name}, on a computer`)}
+      <figcaption class="pdev__cap">${name}<span>${size}</span></figcaption>
+    </figure>`).join("")}</div>`;
   document.body.append(el);
-  frame = el.querySelector("iframe");
+  frames = [...el.querySelectorAll("iframe")];
   const fit = () => {
-    const wide = (innerWidth - 48) / (s.w + 24);
-    el.classList.toggle("pdev--real", zoom === "real");
-    el.style.setProperty("--k", Math.min(1, wide, zoom === "fit" ? (innerHeight - 104) / (s.h + 24) : 1).toFixed(4));
+    const n = panes.length, gap = 40, band = cmp ? 72 : 0;
+    const each = (innerWidth - 48 - gap * (n - 1)) / n;
+    el.classList.toggle("pdev--real", phone && zoom === "real");
+    if (phone) {
+      const tall = zoom === "fit" ? (innerHeight - 104 - band) / (PHONE.h + 24) : 1;
+      el.style.setProperty("--k", Math.min(1, each / (PHONE.w + 24), tall).toFixed(4));
+    } else {
+      // The window fills the height left under the band, its caption and its bar.
+      const k = each / PC_W, viewH = Math.max(240, innerHeight - band - 24 - 36 - 32);
+      el.style.setProperty("--k", k.toFixed(4));
+      el.style.setProperty("--pw", `${Math.floor(each)}px`);
+      el.style.setProperty("--vh", `${Math.floor(viewH)}px`);
+      el.style.setProperty("--fh", `${Math.ceil(viewH / k)}px`);
+    }
   };
   refit = fit;
   fit();
   addEventListener("resize", fit);
+  if (cmp) { panes.forEach(([, href], i) => { frames[i].src = href; }); return; }
+  const frame = frames[0];
   frame.addEventListener("load", () => {
-    const w = frameWin();
+    const w = winOf(frame);
     if (!w) return;
     // The phone went to another page (the end of the signup, a link): follow it, so the panel
     // shows that page's settings.
@@ -262,10 +300,18 @@ function stage(id) {
     follow();
   });
   // The panel moved to another step of this page: so does the phone.
-  addEventListener("hashchange", () => { const w = frameWin(); if (w && w.location.hash !== location.hash) w.location.hash = location.hash; });
+  addEventListener("hashchange", () => { const w = winOf(frame); if (w && w.location.hash !== location.hash) w.location.hash = location.hash; });
   frame.src = location.href;
 }
-if (device !== "computer") stage(device);
+if (device !== "computer" || cmp) stage();
+// Switch the shape, or one page and two: the page loads again in the new set-up.
+const reloadWith = (key, storeKey, value, off) => {
+  store(storeKey, value);
+  const u = new URL(location.href);
+  if (value === off) u.searchParams.delete(key); else u.searchParams.set(key, value);
+  // The same address with a #step only jumps, so load it again by hand.
+  if (u.href === location.href) location.reload(); else location.replace(u);
+};
 
 if (isTop) build();
 
@@ -277,6 +323,9 @@ function build() {
     prev: icon('<path d="M15 6l-6 6 6 6"/>'),
     next: icon('<path d="M9 6l6 6-6 6"/>'),
     out: icon('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+    computer: icon('<rect x="2.5" y="3.5" width="19" height="13" rx="2.5"/><path d="M8 20.5h8M12 16.5v4"/>'),
+    iphone16: icon('<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18h3"/>'),
+    split: icon('<rect x="2.5" y="4.5" width="8" height="15" rx="2"/><rect x="13.5" y="4.5" width="8" height="15" rx="2"/>'),
   };
   // A labelled group of choices, with a line under it saying what the chosen one does.
   const seg = (key, label, list, now, cls = "", cols = list.length > 4 ? 3 : list.length) => `
@@ -302,6 +351,7 @@ function build() {
       <div class="pset__body">
         ${seg("device", "View as", DEVICES, device)}
         ${device !== "computer" ? seg("zoom", "Phone size", ZOOMS, zoom) : ""}
+        ${onDash ? seg("compare", "Live and ours", COMPARES, compare) : ""}
         <section class="pset__sec">
           <h3 class="pset__label">Screen</h3>
           <div class="pset__now">
@@ -319,9 +369,9 @@ function build() {
         ${flowPage ? seg("progress", "Progress bar", PROGRESSES, state.progress) : ""}
         ${flowPage ? seg("invite", "“Got in” screen", INVITES, state.invite) : ""}
         ${panel ? seg("logos", "University logos", LOGOS, state.logos, "pset__sec--map") : ""}
-        ${onDash ? seg("view", "Dashboard", VIEWS, live ? "live" : "ours") : ""}
-        ${onDash && !live ? seg("top", "Phone top", TOPS, state.top) : ""}
-        ${onDash && !live ? seg("data", "Dashboard data", DATA, DATA.some(([id]) => id === params.get("data")) ? params.get("data") : "ready") : ""}
+        ${onDash && !cmp ? seg("view", "Dashboard", VIEWS, live ? "live" : "ours") : ""}
+        ${onDash && (!live || cmp) ? seg("top", "Phone top", TOPS, state.top) : ""}
+        ${onDash && (!live || cmp) ? seg("data", "Dashboard data", DATA, DATA.some(([id]) => id === params.get("data")) ? params.get("data") : "ready") : ""}
         <section class="pset__sec">
           <h3 class="pset__label">Sample answers</h3>
           <div class="pset__steps">
@@ -332,15 +382,19 @@ function build() {
           </div>
           <p class="pset__tip">Fills the signup, so every screen has content.</p>
         </section>
-        ${flowPage || (onDash && !live) ? `<section class="pset__sec">
+        ${flowPage || (onDash && (!live || cmp)) ? `<section class="pset__sec">
           <h3 class="pset__label">States to try</h3>
           <dl class="pset__tries">${(onDash ? DASH_TRIES : TRIES).map(([what, how]) => `<div><dt>${what}</dt><dd>${how}</dd></div>`).join("")}</dl>
         </section>` : ""}
-        <a class="pset__all" href="phones.html">Phones side by side: live and ours ${I.out}</a>
+        <a class="pset__all" href="phones.html">Phone screens, side by side ${I.out}</a>
         <a class="pset__all" href="index.html">All signup variants ${I.out}</a>
       </div>
     </div>
-    <button type="button" class="pset__fab" aria-expanded="false" aria-controls="pset-panel" aria-label="Prototype settings">${I.sliders}<span aria-hidden="true">Prototype</span></button>`;
+    <button type="button" class="pset__fab" aria-expanded="false" aria-controls="pset-panel" aria-label="Prototype settings">${I.sliders}<span aria-hidden="true">Prototype</span></button>
+    <div class="pset__quick" role="group" aria-label="Screen">
+      ${DEVICES.map(([id, name]) => `<button type="button" data-qdevice="${id}" aria-pressed="${id === device}">${I[id]}<span>${name}</span></button>`).join("")}
+      ${onDash ? `<i aria-hidden="true"></i><button type="button" data-qcompare aria-pressed="${cmp}">${I.split}<span>Side by side</span></button>` : ""}
+    </div>`;
   document.body.append(root);
   document.body.classList.add("has-pset");
 
@@ -373,12 +427,32 @@ function build() {
   onFrameMove = sync;
 
   fab.addEventListener("click", () => open(!isOpen()));
+
+  // The quick switch sits beside the button, on whichever side has room, level with it.
+  const quick = root.querySelector(".pset__quick");
+  const place = () => {
+    const r = fab.getBoundingClientRect();
+    if (!r.width) return;
+    quick.style.top = `${Math.round(r.top)}px`;
+    if (r.left + r.width / 2 > innerWidth / 2) { quick.style.left = "auto"; quick.style.right = `${Math.round(document.documentElement.clientWidth - r.left + 8)}px`; }
+    else { quick.style.right = "auto"; quick.style.left = `${Math.round(r.right + 8)}px`; }
+  };
+  place();
+  addEventListener("resize", place);
+  new ResizeObserver(place).observe(fab);
+  document.fonts?.ready.then(place);
+  quick.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.qdevice && b.dataset.qdevice !== device) reloadWith("device", DEVICE_KEY, b.dataset.qdevice, "computer");
+    else if ("qcompare" in b.dataset) reloadWith("compare", COMPARE_KEY, cmp ? "off" : "on", "off");
+  });
   root.querySelector("[data-close]").addEventListener("click", () => { open(false); fab.focus(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && isOpen()) { open(false); fab.focus(); } });
   document.addEventListener("pointerdown", (e) => { if (!root.contains(e.target)) open(false); });
 
   // Mark the chosen option and say what it does.
-  const LISTS = { device: DEVICES, zoom: ZOOMS, layout: LAYOUTS, buttons: BUTTONS, answers: ANSWERS, invite: INVITES, map: MAPS, logos: LOGOS, view: VIEWS, data: DATA, split: SPLITS, progress: PROGRESSES, phonebg: PHONEBGS, top: TOPS };
+  const LISTS = { device: DEVICES, zoom: ZOOMS, compare: COMPARES, layout: LAYOUTS, buttons: BUTTONS, answers: ANSWERS, invite: INVITES, map: MAPS, logos: LOGOS, view: VIEWS, data: DATA, split: SPLITS, progress: PROGRESSES, phonebg: PHONEBGS, top: TOPS };
   const choose = (key, b) => {
     root.querySelectorAll(`[data-${key}]`).forEach((x) => x.setAttribute("aria-checked", String(x === b)));
     const tip = root.querySelector(`[data-tip="${key}"]`);
@@ -391,11 +465,10 @@ function build() {
     const d = b.dataset;
     if (d.device) {
       // To a phone: draw it here. Back to the computer: load the page again, as the phone left it.
-      if (d.device === device) return;
-      store(DEVICE_KEY, d.device);
-      const u = new URL(location.href);
-      if (d.device === "computer") u.searchParams.delete("device"); else u.searchParams.set("device", d.device);
-      location.replace(u);
+      if (d.device !== device) reloadWith("device", DEVICE_KEY, d.device, "computer");
+      return;
+    } else if (d.compare) {
+      if (d.compare !== compare) reloadWith("compare", COMPARE_KEY, d.compare, "off");
       return;
     } else if (d.zoom) {
       zoom = d.zoom; store(ZOOM_KEY, zoom); choose("zoom", b); refit();
