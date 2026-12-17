@@ -1,5 +1,7 @@
-// Prototype settings, for the team only: a small floating button at the bottom left opens one
-// panel with every switch in the prototype, each one labelled, with a line on what it does.
+// Prototype settings, for the team only: a small floating button in the bottom left corner of the
+// window (the same spot on every screen and in every view) opens one panel with every switch in the
+// prototype, each one labelled, with a line on what it does and a lock to mark it decided. Its
+// second tab, Decisions, lists every choice, locked or open, and copies the list as a summary.
 // Beside the button, a quick switch: PC or Mobile (the page in an iPhone frame), and on the dashboard
 // Side by side (the live dashboard and ours together), so neither needs the browser's tools.
 // Not part of the product. Hidden inside the preview cards (iframes).
@@ -100,6 +102,33 @@ const LOGOS = [
   ["both", "Card and map", "The logo sits in the story card, and in a pop-up with a small arrow above the city."],
   ["map", "Map only", "The logos leave the cards; the pop-up above the city is the only place they show."],
 ];
+// What the team can lock once it has decided: [key, name, options, page, address param]. Locks are
+// kept in this browser (localStorage), so they last between visits and across tabs. A locked choice
+// is the one every page shows; only inside the side-by-side frames (Phone screens) does the
+// address still win, so each frame keeps its own option.
+const DECIDE = [
+  ["layout", "Signup layout", LAYOUTS, "signup", "layout"],
+  ["buttons", "Back and Next", BUTTONS, "signup", "buttons"],
+  ["answers", "Answers", ANSWERS, "signup", "answers"],
+  ["phonebg", "Phone background", PHONEBGS, "signup", "bg"],
+  ["progress", "Progress bar", PROGRESSES, "signup", "progress"],
+  ["invite", "“Got in” screen", INVITES, "signup", "got"],
+  ["split", "Split", SPLITS, "signup", "split"],
+  ["logos", "University logos", LOGOS, "signup", "logos"],
+  ["top", "Phone top", TOPS, "dash", "top"],
+  ["backdrop", "Banner backdrop", BACKDROPS, "dash", "backdrop"],
+  ["strip", "Students strip", STRIPS, "dash", "strip"],
+  ["pop", "Pop-up", POPS, "dash", "pop"],
+  ["app", "Pop-up shows", APPS, "dash", "app"],
+];
+const LOCKS_KEY = "ambitio-proto-locks";
+const isTop = window.self === window.top;
+let locks = (() => { try { const o = JSON.parse(localStorage.getItem(LOCKS_KEY)); return o && typeof o === "object" ? o : {}; } catch { return {}; } })();
+// Forget a lock on an option that no longer exists.
+Object.keys(locks).forEach((k) => { const d = DECIDE.find(([key]) => key === k); if (!d || !d[2].some(([id]) => id === locks[k])) delete locks[k]; });
+const saveLocks = () => { try { localStorage.setItem(LOCKS_KEY, JSON.stringify(locks)); } catch {} };
+const decided = () => DECIDE.filter(([k]) => locks[k]);
+
 // Edge cases the team can try on the signup, and how to reach each one.
 const TRIES = [
   ["Wrong code", "any code but 123456"],
@@ -115,6 +144,7 @@ const TRIES = [
   ["Name error", "digits or symbols"],
   ["Offline", "turn off the internet, then press Next"],
   ["Menu open", "on a computer, open a country or field menu: the rest fades back"],
+  ["Decisions", "Lock beside a choice, then the Decisions tab: Copy summary, Clear all (tap twice)"],
 ];
 // The same for the dashboard.
 const DASH_TRIES = [
@@ -135,6 +165,7 @@ const DASH_TRIES = [
   ["Pop-up", "Free call or App; pick one (or On landing, After a scroll) to see it again"],
   ["Still hero", "turn on reduce motion: everything arrives with a fade and stays still"],
   ["Live and ours", "Side by side, by the Prototype button, then PC or Mobile"],
+  ["Decisions", "Lock beside a choice, then the Decisions tab: Copy summary, Clear all (tap twice)"],
 ];
 const DATA = [
   ["ready", "Ready", "Every section shows its content."],
@@ -160,13 +191,17 @@ const SAMPLES = {
 const params = new URLSearchParams(location.search);
 const store = (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch {} };
 const read = (k) => { try { return sessionStorage.getItem(k); } catch { return null; } };
-const pick = (list, key, param, fallback) => {
-  let v = params.get(param) || read(key);
+const setParam = (k, v) => { const u = new URL(location.href); u.searchParams.set(k, v); history.replaceState(history.state, "", u); };
+// The address first, then the last one picked; a lock beats both (but not the address in a frame).
+// When the address says otherwise, it is brought in step, so the page and its phone frame agree.
+const pick = (list, key, param, fallback, lk) => {
+  const held = lk ? locks[lk] : null;
+  let v = (isTop && held) || params.get(param) || held || read(key);
   if (!list.some(([id]) => id === v)) v = fallback;
   store(key, v);
+  if (isTop && held && params.has(param) && params.get(param) !== v) setParam(param, v);
   return v;
 };
-const setParam = (k, v) => { const u = new URL(location.href); u.searchParams.set(k, v); history.replaceState(history.state, "", u); };
 
 // ---------- The map style: ?map= first, then the last one picked ----------
 const panel = document.querySelector("[data-map-stories]");
@@ -183,19 +218,19 @@ const mapNow = panel ? panel.dataset.mapStyle : map || "atlas";
 // ---------- Everything else the panel switches ----------
 const flowPage = !!document.querySelector("[data-flow]");
 const state = {
-  layout: pick(LAYOUTS, LAYOUT_KEY, "layout", "anchored"),
-  buttons: pick(BUTTONS, BUTTONS_KEY, "buttons", "row"),
-  answers: pick(ANSWERS, ANSWERS_KEY, "answers", "list"),
-  invite: pick(INVITES, INVITE_KEY, "got", "stack"),
-  logos: pick(LOGOS, LOGOS_KEY, "logos", "both"),
-  split: pick(SPLITS, SPLIT_KEY, "split", "half"),
-  progress: pick(PROGRESSES, PROGRESS_KEY, "progress", "questions"),
-  phonebg: pick(PHONEBGS, PHONEBG_KEY, "bg", "sides"),
-  top: pick(TOPS, TOP_KEY, "top", "hero"),
-  app: pick(APPS, APP_KEY, "app", "landing"),
-  pop: pick(POPS, POP_KEY, "pop", "call"),
-  strip: pick(STRIPS, STRIP_KEY, "strip", "roomy"),
-  backdrop: pick(BACKDROPS, BACKDROP_KEY, "backdrop", "fade"),
+  layout: pick(LAYOUTS, LAYOUT_KEY, "layout", "anchored", "layout"),
+  buttons: pick(BUTTONS, BUTTONS_KEY, "buttons", "row", "buttons"),
+  answers: pick(ANSWERS, ANSWERS_KEY, "answers", "list", "answers"),
+  invite: pick(INVITES, INVITE_KEY, "got", "stack", "invite"),
+  logos: pick(LOGOS, LOGOS_KEY, "logos", "both", "logos"),
+  split: pick(SPLITS, SPLIT_KEY, "split", "half", "split"),
+  progress: pick(PROGRESSES, PROGRESS_KEY, "progress", "questions", "progress"),
+  phonebg: pick(PHONEBGS, PHONEBG_KEY, "bg", "sides", "phonebg"),
+  top: pick(TOPS, TOP_KEY, "top", "hero", "top"),
+  app: pick(APPS, APP_KEY, "app", "landing", "app"),
+  pop: pick(POPS, POP_KEY, "pop", "call", "pop"),
+  strip: pick(STRIPS, STRIP_KEY, "strip", "roomy", "strip"),
+  backdrop: pick(BACKDROPS, BACKDROP_KEY, "backdrop", "fade", "backdrop"),
 };
 if (flowPage) Object.assign(document.body.dataset, { layout: state.layout, buttons: state.buttons, answers: state.answers, invite: state.invite, split: state.split, progressMode: state.progress, phonebg: state.phonebg });
 const setLogos = (v) => document.body.classList.toggle("logos-map", !!panel && v === "map");
@@ -230,7 +265,6 @@ const fill = () => {
 // stays outside the frames and its choices reach the pages inside. Phone size: Real size draws a
 // phone at its true size in points, as Figma does at 100% (scroll to reach the foot on a short
 // window); Fit window draws it smaller so the whole phone shows.
-const isTop = window.self === window.top;
 const DEVICE_KEY = "ambitio-proto-device";
 const DEVICES = [
   ["computer", "PC", "The page at this window’s own size."],
@@ -367,16 +401,34 @@ function build() {
     computer: icon('<rect x="2.5" y="3.5" width="19" height="13" rx="2.5"/><path d="M8 20.5h8M12 16.5v4"/>'),
     iphone16: icon('<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18h3"/>'),
     split: icon('<rect x="2.5" y="4.5" width="8" height="15" rx="2"/><rect x="13.5" y="4.5" width="8" height="15" rx="2"/>'),
+    lock: icon('<rect x="4.5" y="10.5" width="15" height="10.5" rx="3"/><path d="M8 10.5v-3a4 4 0 0 1 7.7-1.5"/>'),
+    locked: icon('<path d="M8 10.5v-3a4 4 0 0 1 8 0v3"/><rect x="4.5" y="10.5" width="15" height="10.5" rx="3" fill="currentColor"/>'),
   };
+  const TAB_KEY = "ambitio-proto-tab";
+  const lockBtn = (key, label) => `<button type="button" class="pset__lock" data-lock="${key}" aria-pressed="${!!locks[key]}" aria-label="Lock ${label}">${locks[key] ? I.locked : I.lock}<span>${locks[key] ? "Locked" : "Lock"}</span></button>`;
   // A labelled group of choices, with a line under it saying what the chosen one does.
-  const seg = (key, label, list, now, cls = "", cols = list.length > 4 ? 3 : list.length) => `
+  // A choice the team can decide on carries a lock beside its name; locked, the others can't be picked.
+  const seg = (key, label, list, now, cls = "", cols = list.length > 4 ? 3 : list.length) => {
+    const lockable = DECIDE.some(([k]) => k === key), held = lockable && !!locks[key];
+    const name = `<h3 class="pset__label" id="pset-${key}">${label}</h3>`;
+    return `
     <section class="pset__sec ${cls}">
-      <h3 class="pset__label" id="pset-${key}">${label}</h3>
+      ${lockable ? `<div class="pset__row">${name}${lockBtn(key, label)}</div>` : name}
       <div class="pset__seg" role="radiogroup" aria-labelledby="pset-${key}" style="--n:${cols}">
-        ${list.map(([id, name]) => `<button type="button" role="radio" aria-checked="${id === now}" data-${key}="${id}">${name}</button>`).join("")}
+        ${list.map(([id, name]) => `<button type="button" role="radio" aria-checked="${id === now}" data-${key}="${id}"${held ? " disabled" : ""}>${name}</button>`).join("")}
       </div>
       <p class="pset__tip" data-tip="${key}">${(list.find(([id]) => id === now) || list[0])[2]}</p>
     </section>`;
+  };
+  // Decisions: this page's choices first, each locked one with its pick, the rest open.
+  const GROUPS = onDash ? [["dash", "Dashboard"], ["signup", "Signup"]] : [["signup", "Signup"], ["dash", "Dashboard"]];
+  const listHTML = () => GROUPS.map(([g, gname]) => `
+    <h3 class="pset__group">${gname}</h3>
+    <ul class="pset__list">${DECIDE.filter((d) => d[3] === g).map(([k, label, list]) => {
+      const v = list.find(([id]) => id === locks[k]);
+      return `<li${v ? "" : ' class="is-open"'}><span>${label}</span><b>${v ? v[1] : "Open"}</b>${v ? `<button type="button" class="pset__icon" data-unlock="${k}" aria-label="Unlock ${label}" title="Unlock">${I.locked}</button>` : `<i class="pset__icon" aria-hidden="true"></i>`}</li>`;
+    }).join("")}</ul>`).join("");
+  const tab = read(TAB_KEY) === "decide" ? "decide" : "set";
 
   const root = document.createElement("div");
   root.className = "pset";
@@ -389,7 +441,21 @@ function build() {
         </div>
         <button type="button" class="pset__icon" data-close aria-label="Close settings">${I.close}</button>
       </header>
-      <div class="pset__body">
+      <div class="pset__tabs" role="tablist" aria-label="Prototype settings">
+        <button type="button" role="tab" id="pset-tab-set" aria-controls="pset-set" aria-selected="${tab === "set"}" data-tab="set">Settings</button>
+        <button type="button" role="tab" id="pset-tab-decide" aria-controls="pset-decide" aria-selected="${tab === "decide"}" data-tab="decide">Decisions <em data-count></em></button>
+      </div>
+      <div class="pset__body" id="pset-decide" role="tabpanel" aria-labelledby="pset-tab-decide" data-pane="decide"${tab === "decide" ? "" : " hidden"}>
+        <div class="pset__score"><b data-score></b><small>Saved in this browser</small></div>
+        <div class="pset__meter" aria-hidden="true"><i data-meter></i></div>
+        <div data-decide-list></div>
+        <div class="pset__acts">
+          <button type="button" class="pset__chip pset__chip--dark" data-act="copy">Copy summary</button>
+          <button type="button" class="pset__chip pset__chip--warn" data-act="clear">Clear all</button>
+        </div>
+        <p class="pset__tip">Lock a choice in Settings once the team agrees on it. Copy summary gives this list, with a link to each page set to these picks.</p>
+      </div>
+      <div class="pset__body" id="pset-set" role="tabpanel" aria-labelledby="pset-tab-set" data-pane="set"${tab === "set" ? "" : " hidden"}>
         ${seg("device", "View as", DEVICES, device)}
         ${device !== "computer" ? seg("zoom", "Phone size", ZOOMS, zoom) : ""}
         ${onDash ? seg("compare", "Live and ours", COMPARES, compare) : ""}
@@ -435,7 +501,7 @@ function build() {
         <a class="pset__all" href="index.html">All signup variants ${I.out}</a>
       </div>
     </div>
-    <button type="button" class="pset__fab" aria-expanded="false" aria-controls="pset-panel" aria-label="Prototype settings">${I.sliders}<span aria-hidden="true">Prototype</span></button>
+    <button type="button" class="pset__fab" aria-expanded="false" aria-controls="pset-panel" aria-label="Prototype settings">${I.sliders}<span aria-hidden="true">Prototype</span><em aria-hidden="true" data-fabcount></em></button>
     <div class="pset__quick" role="group" aria-label="Screen">
       ${DEVICES.map(([id, name]) => `<button type="button" data-qdevice="${id}" aria-pressed="${id === device}">${I[id]}<span>${name}</span></button>`).join("")}
       ${onDash ? `<i aria-hidden="true"></i><button type="button" data-qcompare aria-pressed="${cmp}">${I.split}<span>Side by side</span></button>` : ""}
@@ -495,6 +561,81 @@ function build() {
   root.querySelector("[data-close]").addEventListener("click", () => { open(false); fab.focus(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && isOpen()) { open(false); fab.focus(); } });
   document.addEventListener("pointerdown", (e) => { if (!root.contains(e.target)) open(false); });
+
+  // ---------- Locks and the Decisions tab ----------
+  const showTab = (t) => {
+    root.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-selected", String(x.dataset.tab === t)));
+    root.querySelectorAll("[data-pane]").forEach((x) => { x.hidden = x.dataset.pane !== t; });
+    store(TAB_KEY, t);
+  };
+  const refreshLocks = () => {
+    const n = decided().length, all = DECIDE.length;
+    root.querySelector("[data-score]").innerHTML = `${n}<span> of ${all} locked</span>`;
+    root.querySelector("[data-meter]").style.setProperty("--p", (n / all).toFixed(3));
+    root.querySelector("[data-decide-list]").innerHTML = listHTML();
+    root.querySelector("[data-count]").textContent = `${n}/${all}`;
+    fab.querySelector("[data-fabcount]").textContent = `${n}/${all}`;
+    root.querySelector('[data-act="clear"]').disabled = n === 0;
+    DECIDE.forEach(([k]) => {
+      const btn = root.querySelector(`[data-lock="${k}"]`);
+      if (!btn) return;
+      const held = !!locks[k];
+      btn.setAttribute("aria-pressed", String(held));
+      btn.innerHTML = `${held ? I.locked : I.lock}<span>${held ? "Locked" : "Lock"}</span>`;
+      root.querySelectorAll(`.pset__seg [data-${k}]`).forEach((x) => { x.disabled = held; });
+    });
+  };
+  refreshLocks();
+  // The summary: every choice, then a link to each page set to the locked picks.
+  const summary = () => {
+    const date = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+    const lines = [`Ambitio onboarding prototype: decisions, ${date}`, `${decided().length} of ${DECIDE.length} locked`];
+    GROUPS.forEach(([g, gname]) => {
+      const u = new URL(g === "dash" ? "flow-dashboard.html" : "flow.html", location.href);
+      u.search = ""; u.hash = "";
+      lines.push("", gname);
+      DECIDE.filter((d) => d[3] === g).forEach(([k, label, list, , p]) => {
+        const v = list.find(([id]) => id === locks[k]);
+        lines.push(`${label}: ${v ? v[1] : "open"}`);
+        if (v) u.searchParams.set(p, v[0]);
+      });
+      if (u.search) lines.push(`See it: ${u.href}`);
+    });
+    return lines.join("\n");
+  };
+  const copy = async (text) => {
+    try { await navigator.clipboard.writeText(text); return true; } catch {}
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+    root.append(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch {}
+    ta.remove();
+    return ok;
+  };
+  let actT = null;
+  const say = (b, words, label) => { clearTimeout(actT); b.textContent = words; actT = setTimeout(() => { b.textContent = label; delete b.dataset.armed; }, words.endsWith("again") ? 3000 : 1600); };
+  pop.addEventListener("click", async (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const d = b.dataset;
+    if (d.tab) showTab(d.tab);
+    else if (d.lock) {
+      const k = d.lock;
+      if (locks[k]) delete locks[k];
+      else { const on = root.querySelector(`.pset__seg [data-${k}][aria-checked="true"]`); if (on) locks[k] = on.dataset[k]; }
+      saveLocks(); refreshLocks();
+    } else if (d.unlock) {
+      delete locks[d.unlock]; saveLocks(); refreshLocks();
+      root.querySelector('[data-act="copy"]').focus({ preventScroll: true });
+    } else if (d.act === "copy") {
+      say(b, (await copy(summary())) ? "Copied" : "Couldn’t copy", "Copy summary");
+    } else if (d.act === "clear") {
+      // Two taps, so the list isn't lost by a slip.
+      if (d.armed) { locks = {}; saveLocks(); clearTimeout(actT); b.textContent = "Clear all"; delete d.armed; refreshLocks(); }
+      else { d.armed = "1"; say(b, "Clear all? Tap again", "Clear all"); }
+    }
+  });
 
   // Mark the chosen option and say what it does.
   const LISTS = { device: DEVICES, zoom: ZOOMS, compare: COMPARES, layout: LAYOUTS, buttons: BUTTONS, answers: ANSWERS, invite: INVITES, map: MAPS, logos: LOGOS, view: VIEWS, data: DATA, split: SPLITS, progress: PROGRESSES, phonebg: PHONEBGS, top: TOPS, app: APPS, pop: POPS, strip: STRIPS, backdrop: BACKDROPS };

@@ -12,7 +12,7 @@
 //   phone it is the same web page, laid out to fit (the live code's separate phone Home is not
 //   shown: the team compares the web pages).
 // Reads the answers saved by the flow; opened directly, it uses sample answers.
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=137";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=138";
 
 const KEY = "ambitio-flow";
 const SAMPLE = { name: "Aarav", degree: "Master’s", countries: ["us", "gb", "de"], field: "Computer Science", intake: "Fall 2027" };
@@ -156,7 +156,7 @@ const sectionHead = (ic, title, id, link) => `
 const quick = `
   <nav class="quick ds-enter" ${at()} aria-label="Quick actions">
     ${[["Explore", "explore", finder], ["Shortlist", "shortlist", "Manage Shortlist"], ["Applications", "applications", "Manage Applications"]]
-      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=137" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
+      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=138" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
   </nav>`;
 
 // The profile card, kept simple: a heading, one line under it, and one button at the bottom left.
@@ -394,7 +394,7 @@ const APP_LINE = "Chat with your expert and join calls on the go.";
 // The app's icon in our own container. The store art has rounder corners of its own baked in, so
 // it is drawn a little larger and cut by a corner from our scale (a quarter of its size, rounded up
 // to even), as every tile is. Sizes: 28 to 88.
-const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=137" alt="" width="${s}" height="${s}"></span>`;
+const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=138" alt="" width="${s}" height="${s}"></span>`;
 
 // Hero (our pick): a free profile audit. What the student brings flows in from the left, from high,
 // low and the middle, and into the app; the app takes each one in with a small pulse and answers on

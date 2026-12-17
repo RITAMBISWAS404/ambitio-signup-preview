@@ -1,14 +1,16 @@
-/* Prototype settings (scripts/proto-nav.js), for the team only. A small dark button floats at the
-   bottom left; it opens one white panel above it with every switch, each labelled, each with a
-   line on what the chosen option does. On phones the panel is a bottom sheet. */
+/* Prototype settings (scripts/proto-nav.js), for the team only. A small dark button floats in the
+   bottom left corner of the window, the same spot on every screen and in every view; it opens one
+   white panel above it with every switch, each labelled, each with a line on what the chosen option
+   does and a lock to mark it decided. A second tab lists the decisions. On phones the panel is a
+   bottom sheet. */
 
 .pset { font-family: "Host Grotesk", system-ui, sans-serif; letter-spacing: -0.01em; color: #212121; }
 .pset svg { width: 16px; height: 16px; display: block; flex: none; }
 
 /* ---------- The button ---------- */
 .pset__fab {
-  position: fixed; left: 16px; bottom: 16px; z-index: 100;
-  display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 12px;
+  position: fixed; left: calc(16px + env(safe-area-inset-left)); bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 100;
+  display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px;
   border: 0; border-radius: calc(10px * var(--corner-scale, 1)); cursor: pointer;
   background: rgb(33 33 33 / 0.88); color: #fff;
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
@@ -21,6 +23,8 @@
 @media (hover: hover) { .pset__fab:hover { background: rgb(33 33 33 / 0.96); } }
 .pset__fab:active { transform: scale(0.96); }
 .pset__fab[aria-expanded="true"] { background: #212121; }
+/* How many choices are locked, on the button */
+.pset__fab em { min-width: 32px; height: 20px; padding: 0 6px; border-radius: 999px; background: rgb(255 255 255 / 0.14); font-style: normal; font-size: 12px; line-height: 20px; text-align: center; font-variant-numeric: tabular-nums; color: rgb(255 255 255 / 0.8); }
 
 /* ---------- The quick switch beside the button: PC or Mobile, and Side by side ---------- */
 .pset__quick {
@@ -45,7 +49,7 @@
 
 /* ---------- The panel: grows out of the button ---------- */
 .pset__panel {
-  position: fixed; left: 16px; bottom: 64px; z-index: 101;
+  position: fixed; left: calc(16px + env(safe-area-inset-left)); bottom: calc(64px + env(safe-area-inset-bottom)); z-index: 101;
   display: flex; flex-direction: column;
   width: 360px; max-width: calc(100vw - 32px); max-height: calc(100dvh - 88px);
   background: #fff; border-radius: calc(20px * var(--corner-scale, 1));
@@ -56,12 +60,24 @@
 }
 .pset__panel.is-open { opacity: 1; transform: none; transition-duration: 200ms, 260ms; }
 .pset__panel[hidden] { display: none; }
-@supports (corner-shape: superellipse(2)) { .pset__fab, .pset__panel, .pset__seg, .pset__seg button, .pset__chip, .pset__icon { corner-shape: superellipse(1.8); } }
+@supports (corner-shape: superellipse(2)) { .pset__fab, .pset__panel, .pset__seg, .pset__seg button, .pset__chip, .pset__icon, .pset__lock, .pset__tabs, .pset__tabs button { corner-shape: superellipse(1.8); } }
 
 .pset__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 20px 12px; }
 .pset__title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; }
 .pset__sub { margin: 2px 0 0; font-size: 12px; line-height: 18px; letter-spacing: 0; color: #7a7a7a; }
 .pset__body { overflow-y: auto; overscroll-behavior: contain; padding: 0 20px 20px; }
+.pset__body[hidden] { display: none; }
+
+/* Two tabs under the title: the switches, and the decisions so far */
+.pset__tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin: 0 20px 8px; padding: 2px; border-radius: calc(10px * var(--corner-scale, 1)); background: #f5f5f5; }
+.pset__tabs button {
+  display: flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 8px; border: 0; border-radius: calc(8px * var(--corner-scale, 1));
+  background: transparent; color: #7a7a7a; cursor: pointer; font: inherit; font-size: 12px; line-height: 18px; letter-spacing: 0;
+  transition: background-color 150ms ease-out, color 150ms ease-out, box-shadow 150ms ease-out;
+}
+@media (hover: hover) { .pset__tabs button:hover { color: #212121; } }
+.pset__tabs button[aria-selected="true"] { background: #fff; color: #212121; font-weight: 500; box-shadow: 0 0 0 1px rgb(33 33 33 / 0.06), 0 1px 2px rgb(33 33 33 / 0.08); }
+.pset__tabs em { font-style: normal; font-weight: 400; color: #a0a0a0; font-variant-numeric: tabular-nums; }
 
 .pset__icon {
   display: grid; place-items: center; width: 32px; height: 32px; padding: 0; margin: -4px -6px 0 0;
@@ -76,6 +92,47 @@
 .pset__sec { padding: 16px 0; background-image: repeating-linear-gradient(to right, #e7e7e7 0 8px, transparent 8px 12px); background-size: 100% 1px; background-repeat: no-repeat; }
 .pset__sec:first-child { padding-top: 4px; background: none; }
 .pset__label { margin: 0 0 8px; font-size: 12px; line-height: 18px; font-weight: 500; letter-spacing: 0; color: #575757; }
+/* A choice's name with its lock beside it */
+.pset__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.pset__row .pset__label { margin: 0; }
+.pset__lock {
+  display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px 0 8px; margin: -4px 0;
+  border: 0; border-radius: calc(8px * var(--corner-scale, 1)); background: #fff; box-shadow: inset 0 0 0 1px #e7e7e7;
+  color: #7a7a7a; cursor: pointer; font: inherit; font-size: 12px; line-height: 18px; letter-spacing: 0; -webkit-tap-highlight-color: transparent;
+  transition: background-color 150ms ease-out, color 150ms ease-out, box-shadow 150ms ease-out, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.pset__lock svg { width: 14px; height: 14px; }
+@media (hover: hover) { .pset__lock:hover { background: #fafafa; color: #212121; } }
+.pset__lock:active { transform: scale(0.96); }
+.pset__lock[aria-pressed="true"] { background: #f9ebec; box-shadow: none; color: #b1060f; font-weight: 500; }
+@media (hover: hover) { .pset__lock[aria-pressed="true"]:hover { background: #f5dcdd; color: #b1060f; } }
+/* Locked: the chosen option stays, the others step back and can't be picked */
+.pset__seg button:disabled { cursor: not-allowed; }
+.pset__seg button:disabled:not([aria-checked="true"]) { opacity: 0.4; }
+@media (hover: hover) { .pset__seg button:disabled:hover { color: #7a7a7a; } }
+
+/* ---------- Decisions: every choice, locked or still open ---------- */
+.pset__score { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-top: 4px; }
+.pset__score b { font-size: 24px; line-height: 32px; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.pset__score b span { font-size: 14px; line-height: 20px; font-weight: 400; letter-spacing: -0.01em; color: #7a7a7a; }
+.pset__score small { font-size: 12px; line-height: 18px; letter-spacing: 0; color: #7a7a7a; }
+.pset__meter { height: 4px; margin: 8px 0 4px; border-radius: 2px; background: #f5f5f5; overflow: hidden; }
+.pset__meter i { display: block; height: 100%; border-radius: inherit; background: #b1060f; transform-origin: left; transform: scaleX(var(--p, 0)); transition: transform 260ms cubic-bezier(0.23, 1, 0.32, 1); }
+.pset__group { margin: 16px 0 4px; font-size: 12px; line-height: 18px; font-weight: 500; letter-spacing: 0; color: #575757; }
+.pset__list { display: grid; margin: 0; padding: 0; list-style: none; }
+.pset__list li { display: flex; align-items: center; gap: 8px; min-height: 36px; font-size: 12px; line-height: 18px; letter-spacing: 0; background-image: repeating-linear-gradient(to right, #e7e7e7 0 8px, transparent 8px 12px); background-size: 100% 1px; background-repeat: no-repeat; background-position: bottom; }
+.pset__list li:last-child { background: none; }
+.pset__list li > span { flex: 1; min-width: 0; color: #575757; }
+.pset__list li > b { font-weight: 500; color: #212121; text-align: right; }
+.pset__list li.is-open > b { font-weight: 400; color: #a0a0a0; }
+.pset__list .pset__icon { width: 28px; height: 28px; margin: 0 -6px 0 0; color: #b1060f; }
+.pset__list .pset__icon svg { width: 14px; height: 14px; }
+.pset__list li.is-open .pset__icon { visibility: hidden; }
+.pset__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.pset__acts .pset__chip { height: 36px; padding: 0 12px; }
+.pset__acts .pset__chip--dark { border-color: #212121; background: #212121; color: #fff; font-weight: 500; }
+@media (hover: hover) { .pset__acts .pset__chip--dark:hover { background: #000; } }
+.pset__acts .pset__chip--warn { color: #b1060f; }
 .pset__tip { margin: 8px 0 0; font-size: 12px; line-height: 18px; letter-spacing: 0; color: #7a7a7a; text-wrap: pretty; }
 
 /* A segmented switch: the chosen option is a white face on a grey track */
@@ -125,29 +182,23 @@
 
 /* ---------- Phones: a smaller button, the panel as a bottom sheet ---------- */
 @media (max-width: 600px) {
-  .pset__fab { left: 12px; bottom: 12px; width: 40px; padding: 0; justify-content: center; }
-  .pset__fab span { display: none; }
+  .pset__fab { left: calc(12px + env(safe-area-inset-left)); bottom: calc(12px + env(safe-area-inset-bottom)); width: 40px; padding: 0; justify-content: center; }
+  .pset__fab span, .pset__fab em { display: none; }
   .pset__panel {
     left: 8px; right: 8px; bottom: 8px; width: auto; max-width: none; max-height: 82dvh;
     transform-origin: bottom center; transform: translateY(24px);
   }
-  .pset__seg button, .pset__chip, .pset__icon { height: 40px; }
+  .pset__seg button, .pset__chip, .pset__icon, .pset__tabs button, .pset__lock { height: 40px; }
   .pset__icon { width: 40px; }
+  .pset__lock { margin: -6px 0; padding: 0 12px 0 10px; }
+  .pset__list .pset__icon { width: 40px; height: 40px; margin: -2px -10px -2px 0; }
 }
-/* On the signup the foot holds Back and Next, and the top left can hold a back arrow (Back on
-   top), so the button floats in the top right corner (over the map's corner on a computer), clear of
-   every step, and the panel opens down from it. Nothing makes room for it. */
-body.flow-page .pset__fab { top: calc(16px + env(safe-area-inset-top)); bottom: auto; left: auto; right: 12px; }
-@media (min-width: 601px) {
-  body.flow-page .pset__fab { top: 28px; right: 28px; }
-  body.flow-page .pset__panel { top: 76px; bottom: auto; left: auto; right: 28px; transform-origin: top right; transform: translateY(-8px) scale(0.96); }
-  body.flow-page .pset__panel.is-open { transform: none; }
-}
-/* On a computer's dashboard the sidebar's card and its Upgrade button sit at the bottom left, so the
-   button floats just past the sidebar, over the page that scrolls, and never covers a fixed control */
-@media (min-width: 961px) { body.dash .pset__fab, body.dash .pset__panel { left: calc(var(--side-w, 272px) + 16px); } }
-/* On the dashboard on a phone, level with the help button across the foot */
-@media (max-width: 960px) { body.dash:not(.is-live) .pset__fab { bottom: calc(16px + env(safe-area-inset-bottom)); } }
+/* Room for the button, in the prototype only: the dashboard's sidebar ends in a card with a
+   button, so on a computer the sidebar's foot grows by the button's height and its gap */
+@media (min-width: 961px) { body.has-pset .side__foot { padding-bottom: 68px; } }
+/* On the signup, Back and Next sit higher by the same, so the button never covers them */
+body.has-pset.flow-page .flow__step > .flow__actions { padding-bottom: calc(var(--flow-foot) + 56px + env(safe-area-inset-bottom)); }
+@media (min-width: 601px) { body.has-pset.flow-page:not([data-layout="anchored"]) .flow-main { padding-bottom: 96px; } }
 
 /* ---------- View as: the page on an iPhone screen ----------
    The page itself steps aside; the same page runs in a phone frame in the middle of the window, at
@@ -166,12 +217,12 @@ html.pdev-on body > :not(.pset):not(.pdev) { display: none !important; }
 .pdev--real > .pdev__row { margin: auto 0; }
 .pdev__row { display: flex; align-items: flex-start; justify-content: center; gap: 40px; }
 .pdev__pane { display: flex; flex-direction: column; align-items: center; gap: 16px; margin: 0; }
-/* Side by side: a band at the top for the button and the switch; each name above its screen */
-.pdev--cmp, .pdev--cmp.pdev--real { padding-top: 72px; }
+/* Side by side: a band at the foot for the button and the switch; each name above its screen */
+.pdev--cmp, .pdev--cmp.pdev--real { padding-top: 24px; padding-bottom: 72px; }
 .pdev--cmp .pdev__cap { order: -1; }
 /* PC, side by side: two browser windows, the page at a laptop's width (--fw) drawn to fit half the
    window (--k), as tall as the window allows */
-.pdev--pc { justify-content: flex-start; padding-bottom: 24px; }
+.pdev--pc { justify-content: flex-start; }
 .pdev__win { width: var(--pw); overflow: hidden; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px rgb(33 33 33 / 0.08), 0 24px 48px -24px rgb(0 0 0 / 0.25); }
 .pdev__bar { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; background: #f6f5f4; box-shadow: inset 0 -1px 0 #e7e7e7; }
 .pdev__bar i { width: 10px; height: 10px; border-radius: 50%; background: #dcdad7; }
@@ -197,15 +248,13 @@ html.pdev-on body > :not(.pset):not(.pdev) { display: none !important; }
 .pdev__home i { position: absolute; left: 50%; bottom: 8px; width: 140px; height: 5px; translate: -50% 0; border-radius: 3px; background: #212121; }
 .pdev__cap { margin: 0; display: flex; gap: 8px; font-size: 14px; line-height: 20px; font-weight: 500; color: #212121; }
 .pdev__cap span { font-weight: 400; color: #7a7a7a; }
-/* The settings button sits in the top left whatever the page, the switch beside it, and the panel
-   opens down from it */
-html.pdev-on .pset__fab { top: 24px; left: 24px; bottom: auto; right: auto; width: auto; padding: 0 14px 0 12px; }
-html.pdev-on .pset__fab span { display: inline; }
-html.pdev-on .pset__panel { top: 72px; left: 24px; bottom: auto; right: auto; transform-origin: top left; transform: translateY(-8px) scale(0.96); }
-html.pdev-on .pset__panel.is-open { transform: none; }
+/* In a frame the button keeps its corner and its word, the switch beside it */
+html.pdev-on .pset__fab { width: auto; padding: 0 12px; }
+html.pdev-on .pset__fab span, html.pdev-on .pset__fab em { display: inline; }
 
 @media (prefers-reduced-motion: reduce) {
   .pset__panel, .pset__panel.is-open { transform: none; transition: opacity 150ms ease; }
-  .pset__fab:active, .pset__chip:active { transform: none; }
+  .pset__fab:active, .pset__chip:active, .pset__lock:active { transform: none; }
+  .pset__meter i { transition: none; }
 }
 @media print { .pset { display: none; } }
