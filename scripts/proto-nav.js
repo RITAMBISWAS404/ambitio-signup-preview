@@ -17,6 +17,7 @@ const PHONEBG_KEY = "ambitio-proto-phonebg";
 const TOP_KEY = "ambitio-proto-top";
 const APP_KEY = "ambitio-proto-app";
 const POP_KEY = "ambitio-proto-pop";
+const STRIP_KEY = "ambitio-proto-strip";
 const FLOW_KEY = "ambitio-flow";
 
 // [id, name, what it does]
@@ -41,14 +42,16 @@ const PHONEBGS = [
 // The ask at the top of the phone dashboard: the free call, then similar students on a strip, then
 // the profile card (phones only; open Phone screens to see them side by side).
 const TOPS = [
-  ["hero", "Hero", "Our pick. A free profile audit on a beam of light: questions go into the app, answers come out."],
-  ["slots", "Slots", "Today’s free times on Home. A time opens the booking sheet with it picked."],
+  ["hero", "Hero", "Our pick. What you bring flows into the app; the audit’s answers come out, one after another."],
   ["audit", "Audit", "A preview of the audit: its scores fill in, then frost over until the call."],
-  ["alert", "Alerts", "The app’s alerts about the audit arrive on a phone’s lock screen."],
-  ["messages", "Messages", "Messages about the call arrive over a pale phone; students like you float underneath."],
-  ["pen", "Pen", "Your profile on paper; an expert’s pen marks what to fix first."],
-  ["radar", "Radar", "Your profile’s shape, drawn under a slow sweep; a pointer taps the free call."],
-  ["spark", "Spark", "A question is typed and sent; the answer is drafted under a red and amber star."],
+  ["messages", "Messages", "Messages about the call arrive over a pale phone, as on Apple’s alert screens."],
+  ["radar", "Radar", "Your profile’s shape under a slow sweep, the free call on its corner."],
+];
+// The cards on the strip of similar students under the ask (phones).
+const STRIPS = [
+  ["roomy", "Roomy", "The photo with the university’s mark, the name, the degree and the university, with room around them."],
+  ["photo", "Photo", "Portrait cards: the photo large, then the name and the university’s mark."],
+  ["uni", "University", "The university first, its full logo, then the student small under it."],
 ];
 // A pop-up once a visit, apart from the page: the free call (the page's goal) or the app.
 const POPS = [
@@ -116,7 +119,8 @@ const DASH_TRIES = [
   ["Ask AI, sending", "pick a question, then send"],
   ["Ask AI, offline", "turn off the internet, then send"],
   ["Locked stage", "a stage in the journey with a badge"],
-  ["Phone top", "Mobile, then Phone top: eight looks, from Hero to Spark"],
+  ["Phone top", "Mobile, then Phone top: Hero, Audit, Messages or Radar"],
+  ["Students strip", "Roomy, Photo or University cards"],
   ["Booking", "any Book button opens the sheet: pick a day and a time, Book, then Done or Change the time; on a phone, swipe it down"],
   ["No times today", "Dashboard data: Empty, then Book (or Slots on Home)"],
   ["Times fail", "Dashboard data: Error, then Book, then Try again"],
@@ -183,6 +187,7 @@ const state = {
   top: pick(TOPS, TOP_KEY, "top", "hero"),
   app: pick(APPS, APP_KEY, "app", "landing"),
   pop: pick(POPS, POP_KEY, "pop", "call"),
+  strip: pick(STRIPS, STRIP_KEY, "strip", "roomy"),
 };
 if (flowPage) Object.assign(document.body.dataset, { layout: state.layout, buttons: state.buttons, answers: state.answers, invite: state.invite, split: state.split, progressMode: state.progress, phonebg: state.phonebg });
 const setLogos = (v) => document.body.classList.toggle("logos-map", !!panel && v === "map");
@@ -399,6 +404,7 @@ function build() {
         ${panel ? seg("logos", "University logos", LOGOS, state.logos, "pset__sec--map") : ""}
         ${onDash && !cmp ? seg("view", "Dashboard", VIEWS, live ? "live" : "ours") : ""}
         ${onDash && (!live || cmp) ? seg("top", "Phone top", TOPS, state.top) : ""}
+        ${onDash && (!live || cmp) ? seg("strip", "Students strip", STRIPS, state.strip) : ""}
         ${onDash && (!live || cmp) ? seg("pop", "Pop-up", POPS, state.pop) : ""}
         ${onDash && (!live || cmp) ? seg("app", "Pop-up shows", APPS, state.app) : ""}
         ${onDash && (!live || cmp) ? seg("data", "Dashboard data", DATA, DATA.some(([id]) => id === params.get("data")) ? params.get("data") : "ready") : ""}
@@ -482,7 +488,7 @@ function build() {
   document.addEventListener("pointerdown", (e) => { if (!root.contains(e.target)) open(false); });
 
   // Mark the chosen option and say what it does.
-  const LISTS = { device: DEVICES, zoom: ZOOMS, compare: COMPARES, layout: LAYOUTS, buttons: BUTTONS, answers: ANSWERS, invite: INVITES, map: MAPS, logos: LOGOS, view: VIEWS, data: DATA, split: SPLITS, progress: PROGRESSES, phonebg: PHONEBGS, top: TOPS, app: APPS, pop: POPS };
+  const LISTS = { device: DEVICES, zoom: ZOOMS, compare: COMPARES, layout: LAYOUTS, buttons: BUTTONS, answers: ANSWERS, invite: INVITES, map: MAPS, logos: LOGOS, view: VIEWS, data: DATA, split: SPLITS, progress: PROGRESSES, phonebg: PHONEBGS, top: TOPS, app: APPS, pop: POPS, strip: STRIPS };
   const choose = (key, b) => {
     root.querySelectorAll(`[data-${key}]`).forEach((x) => x.setAttribute("aria-checked", String(x === b)));
     const tip = root.querySelector(`[data-tip="${key}"]`);
@@ -526,6 +532,9 @@ function build() {
       choose("app", b); store(APP_KEY, d.app); setParam("app", d.app);
       open(false);
       emit("proto:app", d.app);
+    } else if (d.strip) {
+      choose("strip", b); store(STRIP_KEY, d.strip); setParam("strip", d.strip);
+      emit("proto:strip", d.strip);
     } else if (d.pop) {
       choose("pop", b); store(POP_KEY, d.pop); setParam("pop", d.pop);
       open(false);

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ambitio · Phone screens, side by side</title>
   <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/tokens.css?v=131">
+  <link rel="stylesheet" href="styles/tokens.css?v=132">
   <style>
     /* Every phone option, side by side, so the team can pick. Each phone is the real page in a
        390 by 844 frame (an iPhone 15), drawn at 72%. Press a phone to open it full size. */
@@ -50,8 +50,14 @@
 
     <section aria-labelledby="h-top">
       <h2 id="h-top">Dashboard: the top of Home</h2>
-      <p>The ask at the top, then similar students on a strip, then the profile card. Prototype settings: Phone top.</p>
+      <p>The ask at the top, kept short, then similar students on a strip, then the profile card. Prototype settings: Phone top.</p>
       <div class="row" data-row="top"></div>
+    </section>
+
+    <section aria-labelledby="h-strip">
+      <h2 id="h-strip">Dashboard: students like you got in</h2>
+      <p>The strip under the ask, in three card looks. Prototype settings: Students strip.</p>
+      <div class="row" data-row="strip"></div>
     </section>
 
     <section aria-labelledby="h-bg">
@@ -75,15 +81,16 @@
     } catch {}
     const ROWS = {
       top: [
-        ["hero", "Hero", "A free profile audit on a beam of light: questions go into the app, answers come out.", true],
-        ["slots", "Slots", "Today’s free times. A time opens the booking sheet with it picked."],
+        ["hero", "Hero", "What you bring flows into the app; the audit’s answers come out, one after another.", true],
         ["audit", "Audit", "A preview of the audit: its scores fill in, then frost over until the call."],
-        ["alert", "Alerts", "The app’s alerts about the audit arrive on a phone’s lock screen."],
-        ["messages", "Messages", "Messages about the call arrive over a pale phone; students like you float underneath."],
-        ["pen", "Pen", "Your profile on paper; an expert’s pen marks what to fix first."],
-        ["radar", "Radar", "Your profile’s shape under a slow sweep; a pointer taps the free call."],
-        ["spark", "Spark", "A question is sent; the answer is drafted under a red and amber star."],
+        ["messages", "Messages", "Messages about the call arrive over a pale phone, as on Apple’s alert screens."],
+        ["radar", "Radar", "Your profile’s shape under a slow sweep, the free call on its corner."],
       ].map(([k, nm, d, pick]) => ({ href: `flow-dashboard.html?top=${k}`, nm, d, pick })),
+      strip: [
+        ["roomy", "Roomy", "The photo with the university’s mark, the name, the degree and the university.", true],
+        ["photo", "Photo", "Portrait cards: the photo large, then the name and the university’s mark."],
+        ["uni", "University", "The university first, its full logo, then the student small under it."],
+      ].map(([k, nm, d, pick]) => ({ href: `flow-dashboard.html?strip=${k}`, nm, d, pick })),
       bg: [
         ["sides", "Side glow", "A soft curve of light down each edge, red on the left, yellow on the right.", true],
         ["glow", "Foot glow", "Warm light rising from the foot, behind the buttons."],

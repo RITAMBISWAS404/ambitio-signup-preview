@@ -1,13 +1,13 @@
 /* The phone Home (flow-dashboard.html under 600px, scripts/flow-dashboard.js), in this order:
-     the ask    one banner and the screen's one dark button, for the free call (prototype
-                settings: Phone top): hero (our pick), slots, audit or alert
-     the proof  "Students like you got in", a slow strip of similar students' admits
+     the ask    one short look and the screen's one dark button, for the free call (prototype
+                settings: Phone top): hero (our pick), audit, messages or radar
+     the proof  "Students like you got in", a slow strip of similar students' admits (Students strip)
      the profile card, its button white
-   then the page as it is. The app is never part of the page: it's offered once a visit, apart
-   from it (App prompt): a sheet on phones, a small notice on computers (both styled here).
-   No greeting above any of them. Every app icon sits in .appicon.
+   then the page as it is. Every Book button opens a sheet (styled here): a bottom sheet on phones,
+   a card in the middle on computers. A pop-up offers the free call or the app once a visit.
+   No greeting above any of them. Every app icon sits in .appicon; every other icon on .itile.
    Cards stay white. Warm light sits only in the middle of a look, never under the header or the
-   tab bar, and fades out on every side. */
+   tab bar, fades out on every side, and drifts slowly. */
 
 /* A critically damped spring (no bounce, response 0.45s), sampled for linear(); older browsers
    get the nearest curve. */
@@ -44,68 +44,91 @@
 @media (hover: hover) { .store:hover { background: var(--surface-tile); } }
 .store:active { transform: scale(0.97); }
 
+/* ---------- What the four looks share ----------
+   A title (28/36, one accent at most), one line under it, the free call. Kept short, so the proof
+   under the ask shows on the first screen. Pictures sit on a warm wash that drifts slowly, amber
+   in the middle and a little red low on the left, gone before the top and the sides. */
+.look { position: relative; margin: 0; text-align: center; }
+.look__title { margin: 0; font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; animation: ds-fade 400ms ease-out 120ms backwards, ds-rise 500ms var(--ease-out) 120ms backwards; }
+.look__accent { color: var(--red-500); white-space: nowrap; }
+.look__sub { max-width: 320px; margin: 4px auto 0; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: balance; animation: ds-fade 400ms ease-out 180ms backwards; }
+.look__cta { margin-top: 16px; animation: ds-fade 400ms ease-out 240ms backwards; }
+.look__art { position: relative; isolation: isolate; display: block; margin: 0 -16px; overflow-x: clip; }
+.look__art::before, .msg::before {
+  content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none;
+  background: radial-gradient(40% 44% at 50% 60%, rgb(237 156 0 / 0.14), rgb(237 156 0 / 0)), radial-gradient(26% 30% at 38% 70%, rgb(177 6 15 / 0.07), rgb(177 6 15 / 0));
+  animation: ds-fade 900ms ease-out backwards, look-drift 9s ease-in-out 1s infinite alternate;
+}
+@keyframes look-drift { to { transform: translate(4%, -3%) scale(1.06); } }
+@media (max-width: 389px) { .look__art > *, .msg > *, .hero2__stage > * { zoom: 0.92; } }
+@media (max-width: 349px) { .look__art > *, .msg > *, .hero2__stage > * { zoom: 0.84; } }
+
+/* The dashboard's icon tile, as the journey's: grey into white, a hairline, the icon in red. Every
+   icon in a look, a card or a sheet sits on it. Sizes 32, 40 and 48 (corners a quarter). */
+.itile { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: calc(10px * var(--corner-scale)); color: var(--red-500); background: linear-gradient(180deg, var(--grey-100) 6%, var(--white) 100%); box-shadow: inset 0 0 0 1px var(--grey-100); }
+.itile svg { width: 20px; height: 20px; }
+.itile--32 { width: 32px; height: 32px; border-radius: calc(8px * var(--corner-scale)); }
+.itile--32 svg { width: 18px; height: 18px; }
+.itile--48 { width: 48px; height: 48px; border-radius: calc(12px * var(--corner-scale)); }
+.itile--48 svg { width: 24px; height: 24px; }
+
 /* ---------- Hero (our pick): a free profile audit ----------
-   The poster's form (finqube): one beam of light through the app. The questions sit on the left,
-   the answers on the right, mirrored, so the picture has one shape. It plays once as it opens (the
-   light opens from the app, the questions slide in, the answers come out of the app), then rests:
-   warm light turns slowly round the app, a glint crosses it now and then, the cards float. All the
-   light stays in an oval round the app and is gone well before the screen's edges; the header
-   above and the button below sit on white. Only opacity and transforms move. Everything in the
-   stage is placed from its middle, so it holds at any width. */
-.hero2 { position: relative; isolation: isolate; margin: 8px -16px 0; padding: 0 16px; text-align: center; }
-.hero2__title { margin: 0; font-size: 32px; line-height: 40px; font-weight: 600; letter-spacing: -0.02em; animation: ds-fade 400ms ease-out backwards, ds-rise 500ms var(--ease-out) backwards; }
-/* The highlighted words, drawn as a selection on a phone: a tint (red into amber, as the beam), a bar
-   at each end, a dot on each bar */
-.hero2__mark { position: relative; isolation: isolate; display: table; margin: 4px auto 0; padding: 0 8px; color: var(--red-500); }   /* its own line, as wide as its words */
+   What the student brings flows in from the left along two faint curves and into the app, which
+   takes each in with a small pulse; the answers come out on the right, one after another, on a
+   card whose ring keeps turning, a second card behind it like a deck. Warm light turns slowly
+   round the app and a thin arc orbits it. One clock for all of it: a step every 2.4s (9.6s for
+   the four), so each answer lands as an input goes in. The light stays round the app and is gone
+   well before the screen's edges. Only opacity and transforms move. */
+.hero2 { position: relative; isolation: isolate; margin: 4px -16px 0; padding: 0 16px; text-align: center; }
+/* The highlighted words, drawn as a selection on a phone: a tint (red into amber), a bar at each
+   end, a dot on each bar */
+.hero2__mark { position: relative; isolation: isolate; display: inline-block; padding: 0 6px; color: var(--red-500); }
 .hero2__sel {
   position: absolute; inset: 2px 0; z-index: -1; background: linear-gradient(90deg, rgb(177 6 15 / 0.08), rgb(237 156 0 / 0.16));
   transform-origin: left center; animation: hero2-select 640ms var(--ease-out) 360ms backwards;
 }
 .hero2__h { position: absolute; top: 0; bottom: 0; width: 2px; border-radius: 1px; background: var(--red-500); animation: hero2-pop 320ms var(--ease-out) 920ms backwards; }
-.hero2__h::after { content: ""; position: absolute; left: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--red-500); }
+.hero2__h::after { content: ""; position: absolute; left: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--red-500); }
 .hero2__h--a { left: -1px; }
-.hero2__h--a::after { top: -8px; }
+.hero2__h--a::after { top: -6px; }
 .hero2__h--b { right: -1px; }
-.hero2__h--b::after { bottom: -8px; }
-.hero2__sub { max-width: 300px; margin: 12px auto 0; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: balance; animation: ds-fade 400ms ease-out 80ms backwards; }
+.hero2__h--b::after { bottom: -6px; }
 
-.hero2__stage { position: relative; height: 240px; margin: 4px -16px 0; overflow-x: clip; }
-/* Drawn for a 393 wide phone; narrower ones see the whole picture a little smaller, so the cards
-   keep their room from the screen's edges */
-@media (max-width: 389px) { .hero2__stage { zoom: 0.92; } }
-@media (max-width: 349px) { .hero2__stage { zoom: 0.82; } }
-/* The beam: two horns of light, red coming in, amber going out, pinched at the app, and a fine
-   curve along each that fades to nothing towards the edges. It opens from the app, then breathes. */
-.hero2__beam {
-  position: absolute; left: 50%; top: 50%; width: 440px; height: 280px; margin: -140px 0 0 -220px; overflow: visible; pointer-events: none;
-  -webkit-mask-image: radial-gradient(closest-side, #000 50%, transparent); mask-image: radial-gradient(closest-side, #000 50%, transparent);
-  animation: hero2-open 1100ms var(--ease-out) 120ms backwards, hero2-glow 6s ease-in-out 1.4s infinite alternate;
+.hero2__stage { position: relative; height: 168px; margin: 8px -16px 0; overflow-x: clip; }
+.hero2__lines {
+  position: absolute; left: 50%; top: 50%; width: 400px; height: 168px; margin: -84px 0 0 -200px; overflow: visible; pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 4%, #000 40%); mask-image: linear-gradient(90deg, transparent 4%, #000 40%);
+  animation: ds-fade 900ms ease-out 200ms backwards;
 }
 /* A thin bright line through the app, with a soft light under it; gone well before the edges */
 .hero2__line {
-  position: absolute; left: 50%; top: 50%; width: 280px; height: 2px; margin: -1px 0 0 -140px; border-radius: 1px; pointer-events: none;
-  background: linear-gradient(90deg, rgb(177 6 15 / 0), rgb(177 6 15 / 0.26) 30%, var(--white) 50%, rgb(237 156 0 / 0.5) 70%, rgb(237 156 0 / 0));
+  position: absolute; left: 50%; top: 50%; width: 224px; height: 2px; margin: -1px 0 0 -112px; border-radius: 1px; pointer-events: none;
+  background: linear-gradient(90deg, rgb(177 6 15 / 0), rgb(177 6 15 / 0.24) 30%, var(--white) 50%, rgb(237 156 0 / 0.5) 70%, rgb(237 156 0 / 0));
   animation: hero2-line 900ms var(--ease-out) 320ms backwards, hero2-shimmer 4s ease-in-out 1.4s infinite alternate;
 }
-.hero2__line::before { content: ""; position: absolute; left: 40px; right: 40px; top: -8px; bottom: -8px; border-radius: 50%; background: radial-gradient(closest-side, rgb(237 156 0 / 0.28), rgb(237 156 0 / 0)); }
 /* Warm light turning slowly round the app, red into amber, behind its white halo */
 .hero2__aurora {
-  position: absolute; z-index: 0; left: 50%; top: 50%; width: 224px; height: 224px; margin: -112px 0 0 -112px; border-radius: 50%; pointer-events: none;
-  background: conic-gradient(rgb(177 6 15 / 0.5), rgb(237 156 0 / 0.55) 25%, rgb(237 156 0 / 0) 42%, rgb(177 6 15 / 0.34) 64%, rgb(177 6 15 / 0) 82%, rgb(177 6 15 / 0.5));
-  filter: blur(28px); opacity: 0.6;
-  animation: ds-fade 1200ms ease-out 300ms backwards, hero2-turn 20s linear infinite;
+  position: absolute; z-index: 0; left: 50%; top: 50%; width: 184px; height: 184px; margin: -92px 0 0 -92px; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(rgb(177 6 15 / 0.46), rgb(237 156 0 / 0.5) 25%, rgb(237 156 0 / 0) 42%, rgb(177 6 15 / 0.3) 64%, rgb(177 6 15 / 0) 82%, rgb(177 6 15 / 0.46));
+  filter: blur(24px); opacity: 0.55;
+  animation: ds-fade 1200ms ease-out 300ms backwards, hero2-turn 14s linear infinite;
 }
-@keyframes hero2-turn { to { transform: rotate(1turn); } }
-/* The app: white light right around it, warming outwards, breathing */
 .hero2__halo {
-  position: absolute; z-index: 1; left: 50%; top: 50%; width: 176px; height: 176px; margin: -88px 0 0 -88px; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(closest-side, var(--white) 44%, rgb(237 156 0 / 0.14) 66%, rgb(237 156 0 / 0));
-  animation: ds-fade 600ms ease-out 200ms backwards, hero2-breathe 4s ease-in-out 1.4s infinite alternate;
+  position: absolute; z-index: 1; left: 50%; top: 50%; width: 144px; height: 144px; margin: -72px 0 0 -72px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, var(--white) 46%, rgb(237 156 0 / 0.14) 68%, rgb(237 156 0 / 0));
+  animation: ds-fade 600ms ease-out 200ms backwards, hero2-flare 2.4s var(--ease-out) 4.2s infinite;
+}
+/* A thin arc of light orbiting the app while it works */
+.hero2__orbit {
+  position: absolute; z-index: 1; left: 50%; top: 50%; width: 100px; height: 100px; margin: -50px 0 0 -50px; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(rgb(177 6 15 / 0), rgb(177 6 15 / 0.4) 16%, rgb(237 156 0 / 0.8) 28%, rgb(237 156 0 / 0) 40%);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px)); mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  animation: ds-fade 800ms ease-out 700ms backwards, hero2-turn 3.2s linear infinite;
 }
 .hero2__icon {
-  position: absolute; z-index: 2; left: 50%; top: 50%; margin: -40px 0 0 -40px;
-  box-shadow: 0 0 0 1px rgb(33 33 33 / 0.06), 0 0 0 5px rgb(255 255 255 / 0.92), 0 18px 36px -14px rgb(177 6 15 / 0.55), 0 0 48px rgb(237 156 0 / 0.32);
-  animation: hero2-pop 700ms var(--ease-out) 220ms backwards;
+  position: absolute; z-index: 2; left: 50%; top: 50%; margin: -36px 0 0 -36px;
+  box-shadow: 0 0 0 1px rgb(33 33 33 / 0.06), 0 0 0 5px rgb(255 255 255 / 0.92), 0 16px 32px -14px rgb(177 6 15 / 0.5), 0 0 40px rgb(237 156 0 / 0.28);
+  animation: hero2-pop 700ms var(--ease-out) 220ms backwards, hero2-gulp 2.4s var(--ease-out) 4.2s infinite;
 }
 /* A glint across the app now and then, as light catching glass */
 .hero2__icon::after {
@@ -113,138 +136,61 @@
   background: linear-gradient(105deg, rgb(255 255 255 / 0) 38%, rgb(255 255 255 / 0.42) 50%, rgb(255 255 255 / 0) 62%);
   transform: translateX(-100%); animation: ask-glint 7s cubic-bezier(0.65, 0, 0.35, 1) 2.2s infinite;
 }
-/* The cards, mirrored, all 120 wide: each 56px from the app's middle and 62px above or below it, turned a little
-   towards the app. The questions slide in from the edge; the answers come out of the app. */
-.hero2__bit { position: absolute; z-index: 3; left: 50%; height: 0; display: flex; align-items: center; animation: hero2-in 800ms var(--ease-out) var(--d) backwards; }
-.hero2__bit--up { top: calc(50% - 62px); --toward: 62px; }
-.hero2__bit--down { top: calc(50% + 62px); --toward: -62px; }
-.hero2__bit--l { right: calc(50% + 56px); left: auto; --from: -40px 0; }
-.hero2__bit--r { z-index: 1; left: calc(50% + 56px); --from: -96px var(--toward); transform-origin: left center; animation-name: hero2-out; animation-duration: 900ms; }   /* under the app, so they come out from behind it */
-.hero2__float { display: flex; animation: hero2-float 6s ease-in-out calc(var(--d) * 2) infinite alternate; }
-.hero2__bit--down .hero2__float { animation-duration: 7s; }
-.hero2__bit--l .hero2__float > * { transform: perspective(640px) rotateY(14deg); transform-origin: right center; }
-.hero2__bit--r .hero2__float > * { transform: perspective(640px) rotateY(-14deg); transform-origin: left center; }
-/* One card look for all four: white, a hairline, a warm shadow, 12/18 words */
-.hero2__chat, .hero2__sheet, .hero2__card {
-  text-align: left; background: var(--white);
-  box-shadow: 0 0 0 1px rgb(33 33 33 / 0.05), 0 1px 2px rgb(33 33 33 / 0.04), 0 14px 28px -14px rgb(177 6 15 / 0.3);
+/* What goes in: small white chips, the icon in grey, drifting in from the left, then pulled into
+   the app (faster at the end, smaller, gone). Their right edge starts at the app's middle, so
+   "translate(50%)" lands each one's middle on it, whatever its length. */
+.hero2__in {
+  position: absolute; z-index: 1; right: 50%; top: 50%; display: flex; align-items: center; gap: 6px; height: 30px; margin-top: -15px; padding: 0 10px 0 8px; white-space: nowrap;
+  border-radius: calc(8px * var(--corner-scale)); font-size: 12px; line-height: 18px; font-weight: 500; color: var(--fg-primary);
+  background: var(--white); box-shadow: 0 0 0 1px rgb(33 33 33 / 0.06), 0 8px 16px -10px rgb(33 33 33 / 0.25);
+  opacity: 0; animation: hero2-feed 9.6s cubic-bezier(0.45, 0, 0.55, 1) calc(600ms + var(--i) * 2.4s) infinite backwards;
 }
-.hero2__chat { width: 120px; padding: 10px 12px; border-radius: 16px 16px 16px 4px; font-size: 12px; line-height: 18px; color: var(--fg-primary); }
-.hero2__sheet { display: grid; gap: 8px; width: 120px; padding: 10px; border-radius: 12px; }
-.hero2__file { display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; color: var(--grey-600); }
-.hero2__file svg { flex: none; width: 14px; height: 14px; color: var(--grey-500); }
-.hero2__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
-.hero2__grid i { height: 6px; border-radius: 2px; background: var(--grey-100); }
-.hero2__grid .is-a { background: rgb(237 156 0 / 0.4); }
-.hero2__grid .is-r { background: rgb(177 6 15 / 0.22); }
-.hero2__card { display: flex; align-items: center; gap: 8px; width: 120px; padding: 10px; border-radius: 12px; }
-.hero2__card > span { display: grid; }
-.hero2__card small { font-size: 12px; line-height: 16px; color: var(--fg-secondary); white-space: nowrap; }
-.hero2__card b { font-size: 12px; line-height: 18px; font-weight: 500; color: var(--fg-primary); white-space: nowrap; }
-.hero2__ring { flex: none; width: 24px; height: 24px; border-radius: 50%; background: conic-gradient(var(--red-500) 0 72%, var(--grey-200) 0); -webkit-mask: radial-gradient(closest-side, transparent 64%, #000 67%); mask: radial-gradient(closest-side, transparent 64%, #000 67%); }
-.hero2__tile { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 6px; color: var(--red-500); background: var(--red-50); }
-.hero2__tile svg { width: 14px; height: 14px; }
-@supports (corner-shape: superellipse(2)) { .hero2__chat, .hero2__sheet, .hero2__card, .hero2__tile { corner-shape: superellipse(1.8); } }
-/* The ask: one dark button, then the app's stores, on white */
-.hero2__cta { margin-top: 4px; animation: ds-fade 400ms ease-out 240ms backwards; }
+.hero2__in svg { flex: none; width: 14px; height: 14px; color: var(--grey-500); }
+/* What comes out: the answers, one after another, on a card with a turning ring */
+.hero2__out { position: absolute; z-index: 3; left: calc(50% + 56px); top: 50%; width: 128px; height: 56px; margin-top: -28px; animation: ds-fade 500ms ease-out 900ms backwards, hero2-out 800ms var(--spring) 900ms backwards; }
+.hero2__ghost { position: absolute; inset: 0; border-radius: calc(12px * var(--corner-scale)); background: var(--white); box-shadow: 0 0 0 1px rgb(33 33 33 / 0.05); transform: translate(6px, 6px) scale(0.94); opacity: 0.7; }
+.hero2__card {
+  position: absolute; inset: 0; display: flex; align-items: center; gap: 10px; padding: 0 12px 0 10px; text-align: left;
+  border-radius: calc(12px * var(--corner-scale)); background: var(--white);
+  box-shadow: 0 0 0 1px rgb(33 33 33 / 0.05), 0 1px 2px rgb(33 33 33 / 0.04), 0 14px 28px -14px rgb(177 6 15 / 0.3);
+  animation: hero2-tick 2.4s var(--ease-out) 4.2s infinite;
+}
+.hero2__spin {
+  flex: none; width: 24px; height: 24px; border-radius: 50%; background: conic-gradient(var(--red-500), var(--yellow-500) 64%, var(--grey-100) 66%);
+  -webkit-mask: radial-gradient(closest-side, transparent 64%, #000 67%); mask: radial-gradient(closest-side, transparent 64%, #000 67%);
+  animation: hero2-turn 2.4s linear infinite;
+}
+.hero2__swap { position: relative; flex: 1; height: 36px; }
+.hero2__swap > span { position: absolute; inset: 0; display: grid; align-content: center; opacity: 0; animation: hero2-swap 9.6s var(--ease-out) var(--d) infinite backwards; }
+.hero2__swap small { font-size: 12px; line-height: 16px; color: var(--fg-secondary); white-space: nowrap; }
+.hero2__swap b { font-size: 12px; line-height: 18px; font-weight: 500; white-space: nowrap; }
+@supports (corner-shape: superellipse(2)) { .hero2__in, .hero2__ghost, .hero2__card { corner-shape: superellipse(1.8); } }
+.hero2 .look__cta { margin-top: 8px; }
 
 @keyframes hero2-select { from { transform: scaleX(0); } }
 @keyframes hero2-pop { from { opacity: 0; transform: scale(0.9); } }
-@keyframes hero2-open { from { opacity: 0; transform: scaleX(0.3); } }
-@keyframes hero2-glow { to { opacity: 0.72; } }
 @keyframes hero2-line { from { opacity: 0; transform: scaleX(0); } }
 @keyframes hero2-shimmer { to { opacity: 0.6; transform: scaleX(0.9); } }
-@keyframes hero2-breathe { to { opacity: 0.8; transform: scale(1.06); } }
-@keyframes hero2-in { from { opacity: 0; translate: var(--from); } }
-@keyframes hero2-out { from { opacity: 0; translate: var(--from); scale: 0.6; } }
-@keyframes hero2-float { to { transform: translateY(-4px); } }
-
-/* ---------- Alert: get your profile audited ----------
-   A real phone, at about two thirds of an iPhone 16: a titanium edge, the island, and its lock screen
-   on a warm, curved wallpaper, where the app's alerts about the audit arrive one after another. The
-   phone melts into the page at its foot; the button sits on white below it. */
-.halert { margin: 8px 0 0; text-align: center; }
-.halert__title { margin: 0; font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -0.02em; animation: ds-fade 400ms ease-out backwards, ds-rise 500ms var(--ease-out) backwards; }
-.halert__line { max-width: 300px; margin: 8px auto 0; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: balance; animation: ds-fade 400ms ease-out 80ms backwards; }
-.halert__phone {
-  position: relative; width: 264px; height: 336px; margin: 24px auto 0; padding: 8px 8px 0;
-  border-radius: 46px 46px 0 0; background: var(--fg-primary);
-  box-shadow: 0 0 0 1px var(--grey-600), 0 0 0 2px var(--grey-300), 0 0 0 3px var(--grey-400), 0 28px 56px -28px rgb(33 33 33 / 0.45);   /* the bezel, then a titanium edge */
-  -webkit-mask-image: linear-gradient(#000 76%, transparent 100%); mask-image: linear-gradient(#000 76%, transparent 100%);   /* two alerts clear, the third fading */
-  animation: halert-rise 900ms var(--ease-out) 160ms backwards;
+@keyframes hero2-turn { to { transform: rotate(1turn); } }
+@keyframes hero2-gulp { 0% { scale: 1; } 8% { scale: 0.93; } 32%, 100% { scale: 1; } }
+@keyframes hero2-flare { 0% { scale: 1; } 10% { scale: 1.12; } 50%, 100% { scale: 1; } }
+@keyframes hero2-tick { 0% { scale: 0.96; } 40%, 100% { scale: 1; } }
+@keyframes hero2-out { from { transform: translateX(-32px) scale(0.9); } }
+@keyframes hero2-feed {
+  0% { opacity: 0; transform: translate(-72px, var(--y)); }
+  8% { opacity: 1; }
+  24% { opacity: 1; transform: translate(-48px, calc(var(--y) * 0.45)) scale(0.96); animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.2); }
+  37.5%, 100% { opacity: 0; transform: translate(50%, 0) scale(0.3); }
 }
-.halert__screen { position: relative; height: 100%; overflow: hidden; border-radius: 38px 38px 0 0; background: linear-gradient(var(--white) 10%, var(--red-25) 50%, var(--yellow-50)); }
-/* The wallpaper: two soft curves of light sweeping across the screen, red into amber, drifting slowly.
-   Each is the edge of a big circle, so it bends; the clock sits on the pale space between them. */
-.halert__wall {
-  position: absolute; inset: -40% -60%; pointer-events: none;
-  background:
-    radial-gradient(circle at 18% 92%, rgb(177 6 15 / 0) 40%, rgb(177 6 15 / 0.24) 46%, rgb(237 156 0 / 0.34) 51%, rgb(237 156 0 / 0) 58%),
-    radial-gradient(circle at 92% 6%, rgb(255 255 255 / 0) 30%, rgb(237 156 0 / 0.28) 35%, rgb(237 156 0 / 0) 41%);
-  animation: halert-wall 18s ease-in-out infinite alternate;
-}
-.halert__island { position: absolute; z-index: 2; left: 50%; top: 8px; width: 84px; height: 24px; margin-left: -42px; border-radius: 12px; background: var(--fg-primary); }
-.halert__status { position: absolute; z-index: 2; right: 22px; top: 15px; display: flex; align-items: center; gap: 4px; color: var(--fg-primary); }
-.halert__status svg { width: auto; height: 8px; fill: currentColor; }
-.halert__date { position: absolute; z-index: 1; left: 0; right: 0; top: 44px; font-size: 14px; line-height: 20px; font-weight: 500; color: rgb(33 33 33 / 0.72); }
-.halert__clock { position: absolute; z-index: 1; left: 0; right: 0; top: 60px; font-size: 60px; line-height: 68px; font-weight: 600; letter-spacing: -0.02em; color: rgb(33 33 33 / 0.88); }
-/* The alerts: frosted white, the app's icon, a title with "now", one line. They drop in at the top
-   in order, each pushing the last down a place, then all three clear together and it starts again. */
-.halert__note {
-  position: absolute; z-index: 1; left: 10px; right: 10px; top: 140px; display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 10px;
-  border-radius: calc(16px * var(--corner-scale)); text-align: left;
-  background: rgb(255 255 255 / 0.62); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5), 0 10px 24px -14px rgb(33 33 33 / 0.3);
-  -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
-  animation: halert-0 10.8s var(--ease-out) 600ms infinite backwards;
-}
-.halert__note--1 { animation-name: halert-1; }
-.halert__note--2 { animation-name: halert-2; }
-.halert__text { flex: 1; display: grid; min-width: 0; }
-.halert__row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.halert__text b { font-size: 12px; line-height: 18px; font-weight: 500; white-space: nowrap; }
-.halert__text small { flex: none; font-size: 12px; line-height: 18px; color: var(--fg-secondary); }
-.halert__text > span:last-child { font-size: 12px; line-height: 18px; color: var(--fg-secondary); white-space: nowrap; }
-@supports (corner-shape: superellipse(2)) { .halert__note { corner-shape: superellipse(1.8); } }
-@media (prefers-reduced-transparency: reduce) { .halert__note { background: var(--white); -webkit-backdrop-filter: none; backdrop-filter: none; } }
-/* The ask under the phone: the screen's one dark button */
-.halert__cta { position: relative; margin-top: 12px; animation: ds-fade 400ms ease-out 240ms backwards; }
-
-@keyframes halert-rise { from { opacity: 0; transform: translateY(32px); } }
-@keyframes halert-wall { to { transform: translate(6%, -3%) rotate(6deg); } }
-/* 10.8s: they arrive at 0.4s, 3.4s and 6.4s, hold, clear together at 9.4s, then the screen rests */
-@keyframes halert-0 {
-  0%, 3.7% { opacity: 0; transform: translateY(-24px) scale(0.94); }
-  7.4%, 31.5% { opacity: 1; transform: none; }
-  35.2%, 59.3% { opacity: 1; transform: translateY(64px); }
-  63%, 87% { opacity: 0.6; transform: translateY(128px) scale(0.97); }
-  92.6%, 100% { opacity: 0; transform: translateY(136px) scale(0.97); }
-}
-@keyframes halert-1 {
-  0%, 31.5% { opacity: 0; transform: translateY(-24px) scale(0.94); }
-  35.2%, 59.3% { opacity: 1; transform: none; }
-  63%, 87% { opacity: 1; transform: translateY(64px); }
-  92.6%, 100% { opacity: 0; transform: translateY(72px); }
-}
-@keyframes halert-2 {
-  0%, 59.3% { opacity: 0; transform: translateY(-24px) scale(0.94); }
-  63%, 87% { opacity: 1; transform: none; }
-  92.6%, 100% { opacity: 0; transform: translateY(8px); }
+@keyframes hero2-swap {
+  0% { opacity: 0; transform: translateY(10px); }
+  4%, 23% { opacity: 1; transform: none; }
+  27%, 100% { opacity: 0; transform: translateY(-10px); }
 }
 
-/* ---------- Slots: pick a time now, today or tomorrow; the button follows the pick ----------
+/* ---------- The booking sheet's day and times ----------
    The day's thumb and the time's ring glide to the pick (the iOS sheet's curve); nothing else
-   moves. The card keeps its height in every state, so the page never jumps. */
-.slots { margin: 8px 0 0; text-align: center; }
-.slots__title, .audb__title { margin: 0; font-size: 32px; line-height: 40px; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; animation: ds-fade 400ms ease-out backwards, ds-rise 500ms var(--ease-out) backwards; }
-.slots__accent, .audb__accent { color: var(--red-500); }
-.audb__accent { white-space: nowrap; }
-.slots__sub, .audb__sub { max-width: 300px; margin: 8px auto 0; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: balance; animation: ds-fade 400ms ease-out 80ms backwards; }
-.slots__card, .audb__card {
-  position: relative; margin-top: 24px; padding: 16px; text-align: left;
-  border-radius: calc(16px * var(--corner-scale)); background: var(--glow-foot), var(--white); box-shadow: var(--shadow-card);
-  animation: ds-fade 400ms ease-out 140ms backwards, ask-rise 700ms var(--spring) 140ms backwards;
-}
-@keyframes ask-rise { from { transform: translateY(16px); } }
+   moves. The times keep their height in every state, so the sheet never jumps. */
 .slots__seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; height: 44px; padding: 4px; border-radius: calc(12px * var(--corner-scale)); background: var(--grey-100); }
 .slots__thumb {
   position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: calc(8px * var(--corner-scale));
@@ -287,25 +233,33 @@
   min-height: 44px; padding: 0 8px; border: 0; background: none; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500;
   color: var(--fg-primary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
 }
-.slots__foot { margin-top: 12px; animation: ds-fade 400ms ease-out 240ms backwards; }
-
 /* ---------- Audit: what the free audit covers, its scores frosted until the call ----------
-   The bars fill once (a spring, one after another), the frost settles over them, the lock pops in,
-   and a glint crosses the frost now and then. No numbers anywhere: the bars are only a picture. */
-.audb { margin: 8px 0 0; text-align: center; }
+   The bars fill once (a spring, one after another), the frost settles over them, the lock pops
+   in; then light keeps moving along the bars under the frost, and a glint crosses it now and
+   then. No numbers anywhere: the bars are only a picture. */
+.audb { margin: 4px 0 0; text-align: center; }
+.audb__card {
+  position: relative; margin-top: 16px; padding: 16px; text-align: left;
+  border-radius: calc(16px * var(--corner-scale)); background: var(--glow-foot), var(--white); box-shadow: var(--shadow-card);
+  animation: ds-fade 400ms ease-out 140ms backwards, ask-rise 700ms var(--spring) 140ms backwards;
+}
+@keyframes ask-rise { from { transform: translateY(16px); } }
 .audb__head { display: flex; align-items: center; gap: 12px; }
-.audb__tile { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: calc(8px * var(--corner-scale)); color: var(--red-500); background: var(--red-50); }
-.audb__tile svg { width: 18px; height: 18px; }
 .audb__head b { flex: 1; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; }
 .audb__free { padding: 2px 10px; border-radius: 999px; font-size: 12px; line-height: 18px; font-weight: 500; color: var(--red-500); background: var(--red-50); }
-.audb__rows { position: relative; display: grid; gap: 12px; margin-top: 16px; }
+.audb__rows { position: relative; display: grid; gap: 8px; margin-top: 12px; }
 .audb__row { display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: center; gap: 12px; font-size: 14px; line-height: 20px; color: var(--fg-secondary); }
 .audb__bar { display: block; height: 8px; border-radius: 4px; background: var(--grey-100); overflow: hidden; }
 .audb__bar b {
-  display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--red-500), var(--yellow-500));
+  position: relative; display: block; height: 100%; overflow: hidden; border-radius: 4px; background: linear-gradient(90deg, var(--red-500), var(--yellow-500));
   transform: scaleX(var(--f)); transform-origin: left; animation: audb-fill 1000ms var(--spring) calc(480ms + var(--i) * 90ms) backwards;
 }
+.audb__bar b::after {
+  content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(255 255 255 / 0), rgb(255 255 255 / 0.6), rgb(255 255 255 / 0));
+  transform: translateX(-100%); animation: audb-flow 3.6s ease-in-out calc(1.8s + var(--i) * 240ms) infinite;
+}
 @keyframes audb-fill { from { transform: scaleX(0); } }
+@keyframes audb-flow { 55%, 100% { transform: translateX(100%); } }
 .audb__frost {
   position: absolute; top: -6px; bottom: -6px; right: -6px; left: 130px; display: grid; place-items: center; overflow: hidden;
   border-radius: calc(12px * var(--corner-scale)); background: rgb(255 255 255 / 0.42);
@@ -324,20 +278,19 @@
 }
 .audb__lock svg { width: 14px; height: 14px; color: var(--red-500); }
 @media (prefers-reduced-transparency: reduce) { .audb__frost { background: rgb(255 255 255 / 0.9); -webkit-backdrop-filter: none; backdrop-filter: none; } }
-.audb__cta { margin-top: 12px; animation: ds-fade 400ms ease-out 240ms backwards; }
 @keyframes ask-glint { 0% { transform: translateX(-100%); } 18%, 100% { transform: translateX(100%); } }
 
 /* ---------- Students like you got in: the proof under the ask ----------
    Edge to edge, a slow, even strip (linear, as constant motion should be), soft at both edges. It
    stops while held or hovered and rests while off screen. The second set only closes the loop, so
-   screen readers skip it. */
+   screen readers skip it. Three card looks (prototype settings: Students strip). */
 .mq-slot { min-width: 0; }
 .mq-slot:empty { display: none; }
 .mq { margin: 0 -16px; animation: ds-fade 500ms ease-out 300ms backwards; }
 .mq__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px; }
 .mq__title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; }
 .mq__view {
-  margin-top: 8px; padding: 4px 0 12px 16px; overflow-x: clip; contain: inline-size; -webkit-tap-highlight-color: transparent;   /* the strip never widens the page */
+  margin-top: 8px; padding: 4px 0 16px 16px; overflow-x: clip; contain: inline-size; -webkit-tap-highlight-color: transparent;   /* the strip never widens the page */
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent);
   mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent);
 }
@@ -347,23 +300,35 @@
 @media (hover: hover) { .mq__view:hover .mq__track { animation-play-state: paused; } }
 @keyframes mq-run { to { transform: translateX(-50%); } }
 .mq__group { display: flex; gap: 12px; margin: 0; padding: 0 12px 0 0; list-style: none; }
-.mq__card {
-  display: flex; align-items: center; gap: 14px; padding: 12px 16px 12px 12px; white-space: nowrap;
-  border-radius: calc(16px * var(--corner-scale)); background: var(--white); box-shadow: var(--shadow-card);
-}
-.mq__who { position: relative; flex: none; width: 44px; height: 44px; }
-.mq__photo { display: block; width: 44px; height: 44px; border-radius: calc(12px * var(--corner-scale)); object-fit: cover; }
+.mq__card { white-space: nowrap; border-radius: calc(16px * var(--corner-scale)); background: var(--white); box-shadow: var(--shadow-card); }
+.mq__text { display: grid; text-align: left; }
+.mq__text b { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; }
+.mq__text span { font-size: 12px; line-height: 18px; color: var(--fg-secondary); }
+/* Roomy: the photo with the university's mark on its corner; the name, the degree, the university */
+.mq__card--roomy { display: flex; align-items: center; gap: 16px; padding: 16px 20px 16px 16px; }
+.mq__who { position: relative; flex: none; width: 52px; height: 52px; }
+.mq__photo { display: block; width: 52px; height: 52px; border-radius: calc(14px * var(--corner-scale)); object-fit: cover; }
 .mq__badge {
   position: absolute; right: -6px; bottom: -6px; display: grid; place-items: center; width: 24px; height: 24px;
   border-radius: calc(6px * var(--corner-scale)); background: var(--white); box-shadow: 0 0 0 1px rgb(33 33 33 / 0.06), 0 2px 4px rgb(33 33 33 / 0.08);
 }
 .mq__badge img { width: 16px; height: 16px; object-fit: contain; }
-.mq__text { display: grid; }
-.mq__text b { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; }
-.mq__text span { font-size: 12px; line-height: 18px; color: var(--fg-secondary); }
-.mq__card .sk--photo { width: 44px; height: 44px; border-radius: calc(12px * var(--corner-scale)); }
-@supports (corner-shape: superellipse(2)) { .mq__card, .mq__photo, .mq__badge, .slots__card, .audb__card, .slots__time, .slots__seg, .slots__thumb, .slots__pick, .audb__tile, .asheet__panel, .anote,
-  .msg__note, .pen__paper, .pen__av, .rad__card, .rad__av, .rad__tag, .rad__call, .rad__tile, .spk__card, .spk__box, .spk__send, .bk__icon, .pop__tile, .pop__photo, .asheet__x { corner-shape: superellipse(1.8); } }
+.mq__card--roomy .sk--photo { width: 52px; height: 52px; border-radius: calc(14px * var(--corner-scale)); }
+/* Photo: a portrait card, the photo large, then the name and the university's mark */
+.mq__card--photo { display: grid; gap: 10px; width: 156px; padding: 6px 6px 12px; }
+.mq__pic { display: block; width: 144px; height: 152px; border-radius: calc(10px * var(--corner-scale)); object-fit: cover; }
+.mq__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 6px; }
+.mq__foot .mq__text { min-width: 0; }
+.mq__mark { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: calc(8px * var(--corner-scale)); box-shadow: inset 0 0 0 1px var(--grey-100); }
+.mq__mark img { width: 18px; height: 18px; object-fit: contain; }
+/* University: the full logo first, on a pale tile; the student small under it */
+.mq__card--uni { display: grid; gap: 12px; width: 216px; padding: 8px 8px 14px; }
+.mq__logo { display: grid; place-items: center; height: 72px; border-radius: calc(10px * var(--corner-scale)); background: linear-gradient(180deg, var(--grey-50), var(--white)); box-shadow: inset 0 0 0 1px var(--grey-100); }
+.mq__logo img { max-width: 168px; max-height: 36px; object-fit: contain; }
+.mq__by { display: flex; align-items: center; gap: 10px; padding: 0 6px; }
+.mq__face { flex: none; width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+@supports (corner-shape: superellipse(2)) { .mq__card, .mq__photo, .mq__badge, .mq__pic, .mq__mark, .mq__logo, .audb__card, .itile, .slots__time, .slots__seg, .slots__thumb, .slots__pick, .asheet__panel, .anote,
+  .msg__note, .rad__card, .rad__call, .pop__tile, .pop__photo, .asheet__x { corner-shape: superellipse(1.8); } }
 
 /* ---------- Sheets, apart from the page: the booking, the free call and the app ----------
    Phones: over the lower part of the screen, rising on the iOS sheet's curve. It follows a finger
@@ -406,240 +371,94 @@
 @media (hover: hover) { .anote__x:hover { background: var(--surface-tile); color: var(--fg-primary); } }
 @media (prefers-reduced-transparency: reduce) { .anote { background: var(--white); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 
-/* ---------- Four illustrated looks: the picture, then the words, then the free call ----------
-   One drawing on a warm wash. The wash rises from below the drawing and fades out on every side,
-   so the top of the look (under the white header) is white. Ink and white carry the drawing; red
-   and amber mark only the one thing that matters. Each plays once as it opens, then keeps a
-   little life of its own; only opacity and transforms move. */
-.ill { position: relative; margin: 0; text-align: center; }
-.ill__art { position: relative; isolation: isolate; display: block; height: 256px; margin: 0 -16px; overflow-x: clip; }
-.ill__art::before {
-  content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none;
-  background:
-    radial-gradient(44% 40% at 50% 60%, rgb(237 156 0 / 0.18), rgb(237 156 0 / 0)),
-    radial-gradient(28% 30% at 36% 68%, rgb(177 6 15 / 0.08), rgb(177 6 15 / 0));
-  animation: ds-fade 900ms ease-out backwards;
-}
-@media (max-width: 389px) { .ill__art > * { zoom: 0.92; } }
-@media (max-width: 349px) { .ill__art > * { zoom: 0.84; } }
-.ill__pill {
-  display: inline-flex; align-items: center; height: 28px; margin-top: 8px; padding: 0 12px; border-radius: 999px;
-  font-size: 12px; line-height: 18px; font-weight: 500; color: var(--fg-primary); box-shadow: inset 0 0 0 1px var(--fg-primary);
-  animation: ds-fade 400ms ease-out 120ms backwards;
-}
-.ill__title { margin: 12px 0 0; font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; animation: ds-fade 400ms ease-out 160ms backwards, ds-rise 500ms var(--ease-out) 160ms backwards; }
-.ill--msg .ill__title { margin-top: 4px; }
-.ill__sub { max-width: 300px; margin: 8px auto 0; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: balance; animation: ds-fade 400ms ease-out 220ms backwards; }
-.ill__cta { margin-top: 24px; animation: ds-fade 400ms ease-out 280ms backwards; }
-.rad__star svg, .spk__wand svg { fill: currentColor; }
-
-/* ---------- Messages (Apple's alert screen) ----------
-   A pale phone stands behind, soft at its foot, on a warm glow; messages arrive over it one at a
-   time (scripts: wireMsgs), the newest on top, the oldest fading out below; students like you
-   float underneath. The messages are wider than the phone, as on the reference. */
-.msg { position: relative; isolation: isolate; display: block; height: 352px; margin: 0 -16px; overflow: hidden; }
-.msg__glow {
-  position: absolute; z-index: -1; left: 50%; top: 80px; width: 400px; height: 264px; margin-left: -200px; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(closest-side, rgb(237 156 0 / 0.24), rgb(177 6 15 / 0.08) 64%, rgb(177 6 15 / 0));
-  animation: ds-fade 1000ms ease-out backwards, msg-breathe 6s ease-in-out 1s infinite alternate;
-}
-@keyframes msg-breathe { to { opacity: 0.7; transform: scale(1.06); } }
+/* ---------- Messages (Apple's alert screens) ----------
+   A pale phone, only its top, a little narrower than the messages over it (as on the reference:
+   the messages overhang the phone by about a tenth); its wallpaper's light drifts. The messages
+   arrive one at a time (scripts: wireMsgs), frosted over the phone, the newest on top, the oldest
+   fading out below. The phone melts into the page at its foot. */
+.msg { position: relative; isolation: isolate; display: block; height: 256px; margin: 0 -16px; overflow: hidden; }
 .msg__phone {
-  position: absolute; left: 50%; top: 16px; width: 216px; height: 360px; margin-left: -108px; padding: 6px; border-radius: 44px;
+  position: absolute; left: 50%; top: 8px; width: 272px; height: 300px; margin-left: -136px; padding: 6px; border-radius: 48px;
   background: linear-gradient(160deg, var(--grey-100), var(--white) 44%, var(--grey-50));
-  box-shadow: inset 0 0 0 1px rgb(33 33 33 / 0.08), 0 24px 48px -24px rgb(177 6 15 / 0.22);
-  -webkit-mask-image: linear-gradient(#000 48%, transparent 84%); mask-image: linear-gradient(#000 48%, transparent 84%);
+  box-shadow: inset 0 0 0 1px rgb(33 33 33 / 0.08), 0 24px 48px -24px rgb(177 6 15 / 0.2);
+  -webkit-mask-image: linear-gradient(#000 40%, transparent 78%); mask-image: linear-gradient(#000 40%, transparent 78%);
   animation: ds-fade 700ms ease-out 80ms backwards, msg-rise 900ms var(--spring) 80ms backwards;
 }
 @keyframes msg-rise { from { transform: translateY(24px); } }
-.msg__screen { position: relative; display: block; height: 100%; overflow: hidden; border-radius: 38px; background: linear-gradient(var(--white) 8%, var(--red-25) 46%, var(--yellow-50)); box-shadow: inset 0 0 0 1px rgb(33 33 33 / 0.04); }
-.msg__island { position: absolute; left: 50%; top: 10px; width: 72px; height: 22px; margin-left: -36px; border-radius: 11px; background: var(--fg-primary); }
-.msg__date { position: absolute; left: 0; right: 0; top: 44px; font-size: 12px; line-height: 18px; font-weight: 500; color: rgb(33 33 33 / 0.36); }
-.msg__clock { position: absolute; left: 0; right: 0; top: 60px; font-size: 56px; line-height: 64px; font-weight: 600; letter-spacing: -0.02em; color: rgb(33 33 33 / 0.12); }
-.msg__stack { position: absolute; left: 50%; top: 116px; width: min(344px, calc(100% - 32px)); height: 140px; transform: translateX(-50%); }
+.msg__screen { position: relative; display: block; height: 100%; overflow: hidden; border-radius: 42px; background: var(--white); box-shadow: inset 0 0 0 1px rgb(33 33 33 / 0.04); }
+/* The wallpaper: warm light low on the screen, drifting; the top stays white */
+.msg__wall {
+  position: absolute; inset: 20% -30% -40%; pointer-events: none;
+  background: radial-gradient(50% 50% at 30% 60%, rgb(177 6 15 / 0.1), rgb(177 6 15 / 0)), radial-gradient(50% 50% at 70% 50%, rgb(237 156 0 / 0.18), rgb(237 156 0 / 0));
+  animation: msg-wall 12s ease-in-out infinite alternate;
+}
+@keyframes msg-wall { to { transform: translate(-8%, -4%) rotate(8deg); } }
+.msg__island { position: absolute; left: 50%; top: 12px; width: 84px; height: 24px; margin-left: -42px; border-radius: 12px; background: var(--fg-primary); }
+.msg__date { position: absolute; left: 0; right: 0; top: 40px; font-size: 12px; line-height: 18px; font-weight: 500; color: rgb(33 33 33 / 0.4); }
+.msg__clock { position: absolute; left: 0; right: 0; top: 54px; font-size: 44px; line-height: 52px; font-weight: 600; letter-spacing: -0.02em; color: rgb(33 33 33 / 0.22); }
+.msg__stack { position: absolute; left: 50%; top: 112px; width: min(304px, calc(100% - 48px)); height: 136px; transform: translateX(-50%); }
 .msg__note {
   position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 12px; padding: 12px 14px 12px 12px; text-align: left;
-  border-radius: calc(16px * var(--corner-scale)); background: var(--white);
-  box-shadow: 0 0 0 1px rgb(33 33 33 / 0.04), 0 12px 28px -12px rgb(33 33 33 / 0.2);
-  opacity: 0; transform: translateY(-24px) scale(0.94);
+  border-radius: calc(16px * var(--corner-scale)); background: rgb(255 255 255 / 0.84);
+  -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
+  box-shadow: 0 0 0 1px rgb(33 33 33 / 0.05), 0 12px 28px -14px rgb(33 33 33 / 0.24);
+  opacity: 0; transform: translateY(-20px) scale(0.94);
   transition: transform 760ms var(--spring), opacity 380ms ease;
 }
 .msg__note[data-pos="0"] { z-index: 2; opacity: 1; transform: none; }
-.msg__note[data-pos="1"] { z-index: 1; opacity: 1; transform: translateY(76px); }
-.msg__note[data-pos="2"] { opacity: 0; transform: translateY(148px) scale(0.94); }
-.msg__av--p {
-  position: relative; display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%;
-  font-size: 16px; line-height: 24px; font-weight: 600; color: var(--red-500); background: linear-gradient(var(--yellow-50), var(--red-50));
-}
-.msg__badge { position: absolute; right: -4px; bottom: -4px; box-shadow: 0 0 0 2px var(--white); }
+.msg__note[data-pos="1"] { z-index: 1; opacity: 1; transform: translateY(72px); }
+.msg__note[data-pos="2"] { opacity: 0; transform: translateY(136px) scale(0.94); }
 .msg__text { flex: 1; display: grid; min-width: 0; }
 .msg__text b { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; }
 .msg__text span { font-size: 14px; line-height: 20px; color: var(--fg-secondary); white-space: nowrap; }
 .msg__note small { align-self: flex-start; flex: none; font-size: 12px; line-height: 18px; color: var(--fg-faint); }
-.msg__faces { position: absolute; left: 0; right: 0; bottom: 0; height: 84px; }
-.msg__face {
-  position: absolute; left: 50%; bottom: var(--b); width: var(--s); height: var(--s); margin-left: var(--x); padding: 3px; border-radius: 50%;
-  background: var(--white); box-shadow: 0 0 0 1px rgb(33 33 33 / 0.05), 0 10px 20px -10px rgb(177 6 15 / 0.4);
-  animation: hero2-pop 640ms var(--spring) var(--d) backwards, msg-bob var(--t) ease-in-out var(--d) infinite alternate;
-}
-.msg__face img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-.msg__face--0 { --s: 64px; --x: -32px; --b: 10px; --d: 700ms; --t: 5s; }
-.msg__face--1 { --s: 44px; --x: -124px; --b: 22px; --d: 800ms; --t: 6s; }
-.msg__face--2 { --s: 48px; --x: 72px; --b: 20px; --d: 860ms; --t: 5.5s; }
-.msg__face--3 { --s: 36px; --x: -172px; --b: 4px; --d: 920ms; --t: 6.5s; }
-.msg__face--4 { --s: 40px; --x: 134px; --b: 0px; --d: 980ms; --t: 7s; }
-@keyframes msg-bob { to { translate: 0 -6px; } }
+@media (prefers-reduced-transparency: reduce) { .msg__note { background: var(--white); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+.look--msg .look__title { margin-top: 4px; }
 
-/* ---------- Pen (editorial covers): an expert's pen marking your profile ----------
-   A sheet of paper, turned a little, another behind it; both fade out at their foot. The pen
-   writes along two lines, marking each (amber, then red), tags the second "Fix first", rests,
-   and starts again. 8 seconds a round; the pen and its marks share the clock. */
-.pen__paper {
-  position: absolute; left: 50%; top: 20px; width: 216px; height: 232px; margin-left: -108px;
-  border-radius: calc(16px * var(--corner-scale)); background: var(--white);
-  box-shadow: 0 0 0 1px rgb(33 33 33 / 0.05), 0 24px 40px -24px rgb(177 6 15 / 0.3);
-  -webkit-mask-image: linear-gradient(#000 66%, transparent); mask-image: linear-gradient(#000 66%, transparent);
-}
-.pen__paper--back { rotate: 6deg; translate: 20px 4px; opacity: 0.7; animation: ds-fade 700ms ease-out 60ms backwards; }
-.pen__sheet { position: absolute; left: 50%; top: 20px; width: 216px; height: 232px; margin-left: -108px; rotate: -4deg; animation: ds-fade 500ms ease-out 120ms backwards, pen-in 900ms var(--spring) 120ms backwards; }
-.pen__sheet .pen__paper { top: 0; left: 0; margin: 0; }
-@keyframes pen-in { from { translate: 0 20px; } }
-.pen__head { position: absolute; left: 20px; top: 20px; display: flex; align-items: center; gap: 10px; }
-.pen__av { display: grid; place-items: center; width: 32px; height: 32px; border-radius: calc(8px * var(--corner-scale)); font-style: normal; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--fg-primary); background: var(--grey-100); }
-.pen__hl { display: grid; gap: 6px; }
-.pen__hl i { display: block; width: 84px; height: 8px; border-radius: 4px; background: var(--grey-200); }
-.pen__hl i + i { width: 56px; background: var(--grey-100); }
-.pen__line { position: absolute; left: 20px; top: var(--y); width: calc(176px * var(--f, 1)); height: 8px; border-radius: 4px; background: var(--grey-100); }
-.pen__mark { position: absolute; left: -4px; right: -4px; top: -4px; bottom: -4px; border-radius: 6px; transform-origin: left center; animation: pen-mark-a 8s linear 900ms infinite backwards; }
-.pen__mark--a { background: rgb(237 156 0 / 0.36); }
-.pen__mark--b { background: rgb(177 6 15 / 0.16); animation-name: pen-mark-b; }
-.pen__tag {
-  position: absolute; left: 140px; top: 132px; padding: 4px 10px; border-radius: 999px; white-space: nowrap;
-  font-size: 12px; line-height: 18px; font-weight: 500; color: var(--red-500); background: var(--white);
-  box-shadow: 0 0 0 1px rgb(177 6 15 / 0.16), 0 8px 16px -8px rgb(177 6 15 / 0.4);
-  animation: pen-tag 8s var(--ease-out) 900ms infinite backwards;
-}
-/* The pen: its nib (red into amber) at the point it writes, its body up and to the right */
-.pen__pen { position: absolute; left: 0; top: 0; width: 0; height: 0; animation: pen-move 8s ease-in-out 900ms infinite backwards; }
-.pen__pen svg { position: absolute; left: 0; top: -12px; width: 132px; height: 24px; transform-origin: 0 12px; rotate: -38deg; filter: drop-shadow(0 12px 10px rgb(33 33 33 / 0.22)); }
-@keyframes pen-move {
-  0% { opacity: 0; transform: translate(232px, 40px); }
-  6% { opacity: 1; transform: translate(20px, 96px); animation-timing-function: linear; }
-  24% { transform: translate(175px, 96px); }
-  30% { transform: translate(20px, 118px); animation-timing-function: linear; }
-  48% { transform: translate(185px, 118px); }
-  54%, 82% { opacity: 1; transform: translate(196px, 92px); }
-  90%, 100% { opacity: 0; transform: translate(232px, 40px); }
-}
-@keyframes pen-mark-a { 0%, 6% { transform: scaleX(0); } 24%, 84% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; transform: none; } }
-@keyframes pen-mark-b { 0%, 30% { transform: scaleX(0); } 48%, 84% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; transform: none; } }
-@keyframes pen-tag { 0%, 49% { opacity: 0; transform: translateY(6px) scale(0.9); } 54%, 84% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; transform: none; } }
-
-/* ---------- Radar (a profile card): your profile's shape under a slow sweep ----------
-   The shape grows from the middle as the card opens, then breathes; a sweep of amber turns under
-   it. The free call waits beside the card, and a pointer taps it every few seconds. No numbers
-   or labels: only a picture. */
+/* ---------- Radar: your profile's shape under a slow sweep ----------
+   A plain card: you (the header's own avatar), and your profile's shape, which grows from the
+   middle as it opens, then shifts a little now and then, as if read again, under a sweep of amber.
+   The free call rests on the card's corner and floats. No numbers or labels: only a picture. */
+.rad { height: 196px; }
 .rad__card {
-  position: absolute; left: 50%; top: 28px; display: grid; grid-template-columns: 76px 128px; gap: 20px; align-items: center; width: 272px; margin-left: -150px; padding: 20px 16px 16px;
+  position: absolute; left: 50%; top: 16px; display: grid; grid-template-columns: minmax(0, 1fr) 112px; gap: 16px; align-items: center; width: 280px; margin-left: -152px; padding: 16px;
   border-radius: calc(16px * var(--corner-scale)); background: var(--white);
-  box-shadow: 0 0 0 1px rgb(33 33 33 / 0.05), 0 24px 40px -24px rgb(177 6 15 / 0.3);
-  animation: ds-fade 500ms ease-out 80ms backwards, pen-in 900ms var(--spring) 80ms backwards;
+  box-shadow: 0 0 0 1px rgb(33 33 33 / 0.05), 0 24px 40px -24px rgb(177 6 15 / 0.28);
+  animation: ds-fade 500ms ease-out 80ms backwards, ask-rise 900ms var(--spring) 80ms backwards;
 }
-.rad__tag { position: absolute; left: 16px; top: -12px; height: 24px; padding: 3px 10px; border-radius: calc(6px * var(--corner-scale)); font-size: 12px; line-height: 18px; font-weight: 500; color: var(--white); background: var(--red-500); }
-.rad__who { display: grid; justify-items: start; gap: 4px; text-align: left; }
-.rad__av { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 4px; border-radius: calc(12px * var(--corner-scale)); font-style: normal; font-size: 20px; line-height: 28px; font-weight: 600; color: var(--red-500); background: linear-gradient(var(--yellow-50), var(--red-50)); }
+.rad__who { display: grid; justify-items: start; gap: 6px; align-self: start; text-align: left; }
+.rad__av { display: grid; place-items: center; width: 32px; height: 32px; margin-bottom: 2px; border-radius: 50%; font-style: normal; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--red-500); background: var(--red-50); }
 .rad__who b { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; }
 .rad__lines { display: grid; gap: 6px; width: 100%; }
-.rad__lines i { display: block; height: 6px; border-radius: 3px; background: var(--grey-200); }
-.rad__lines i + i { width: 64%; background: var(--grey-100); }
-.rad__chart { position: relative; display: block; width: 128px; height: 128px; }
+.rad__lines i { display: block; height: 6px; border-radius: 3px; background: var(--grey-100); }
+.rad__lines i + i { width: 64%; }
+.rad__chart { position: relative; display: block; width: 112px; height: 112px; }
 /* The sweep turns inside the outer ring's hexagon, cut by a still frame */
-.rad__clip { position: absolute; inset: 8px; clip-path: polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%); }
+.rad__clip { position: absolute; inset: 9px; clip-path: polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%); }
 .rad__sweep {
   position: absolute; inset: -20%; pointer-events: none;
-  background: conic-gradient(rgb(237 156 0 / 0) 0 72%, rgb(237 156 0 / 0.24));
-  animation: ds-fade 600ms ease-out 900ms backwards, rad-turn 4s linear infinite;
+  background: conic-gradient(rgb(237 156 0 / 0) 0 72%, rgb(237 156 0 / 0.22));
+  animation: ds-fade 600ms ease-out 900ms backwards, hero2-turn 4s linear infinite;
 }
-@keyframes rad-turn { to { transform: rotate(1turn); } }
-.rad__svg { position: relative; display: block; width: 128px; height: 128px; overflow: visible; }
-.rad__shape { transform-box: view-box; transform-origin: 0 0; animation: rad-grow 1100ms var(--spring) 500ms backwards, rad-breathe 5s ease-in-out 1.6s infinite alternate; }
+.rad__svg { position: relative; display: block; width: 112px; height: 112px; overflow: visible; }
+.rad__shape { transform-box: view-box; transform-origin: 0 0; }
+.rad__shape--a { animation: rad-grow 1100ms var(--spring) 500ms backwards, rad-a 8s ease-in-out 3s infinite; }
+.rad__shape--b { opacity: 0; animation: rad-b 8s ease-in-out 3s infinite; }
 @keyframes rad-grow { from { opacity: 0; transform: scale(0.2); } }
-@keyframes rad-breathe { to { transform: scale(1.05); } }
+@keyframes rad-a { 0%, 38% { opacity: 1; transform: none; } 50%, 88% { opacity: 0; transform: scale(0.96); } 100% { opacity: 1; transform: none; } }
+@keyframes rad-b { 0%, 38% { opacity: 0; transform: scale(0.96); } 50%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(0.96); } }
 .rad__call {
-  position: absolute; left: 50%; top: 172px; display: flex; align-items: center; gap: 10px; width: 176px; margin-left: -8px; padding: 10px 12px 10px 10px; text-align: left;
+  position: absolute; left: calc(50% + 4px); top: 132px; display: flex; align-items: center; gap: 10px; width: 168px; padding: 10px 12px 10px 10px; text-align: left;
   border-radius: calc(12px * var(--corner-scale)); background: var(--white);
-  box-shadow: 0 0 0 1px rgb(33 33 33 / 0.05), 0 16px 32px -12px rgb(33 33 33 / 0.24);
-  animation: ds-fade 500ms ease-out 700ms backwards, rad-press 6s ease-in-out 1.6s infinite;
+  box-shadow: 0 0 0 1px rgb(33 33 33 / 0.05), 0 16px 32px -12px rgb(33 33 33 / 0.22);
+  animation: ds-fade 500ms ease-out 600ms backwards, rad-in 800ms var(--spring) 600ms backwards, rad-float 5s ease-in-out 1.6s infinite alternate;
 }
-.rad__call::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 2px rgb(177 6 15 / 0.3); opacity: 0; pointer-events: none; animation: rad-ring 6s ease-out 1.6s infinite; }
+@keyframes rad-in { from { transform: translate(-16px, 8px) scale(0.94); } }
+@keyframes rad-float { to { translate: 0 -4px; } }
 .rad__call > span { display: grid; }
 .rad__call b { font-size: 12px; line-height: 18px; font-weight: 500; white-space: nowrap; }
 .rad__call small { font-size: 12px; line-height: 18px; color: var(--fg-secondary); white-space: nowrap; }
-.rad__tile { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: calc(8px * var(--corner-scale)); color: var(--red-500); background: var(--red-50); }
-.rad__tile svg { width: 18px; height: 18px; }
-.rad__cursor { position: absolute; left: calc(50% + 116px); top: 196px; width: 24px; height: 24px; pointer-events: none; animation: rad-cursor 6s ease-in-out 1.6s infinite backwards; }
-.rad__cursor svg { display: block; width: 24px; height: 24px; filter: drop-shadow(0 4px 6px rgb(33 33 33 / 0.25)); }
-@keyframes rad-cursor {
-  0% { opacity: 0; transform: translate(56px, 48px); }
-  12% { opacity: 1; }
-  40% { transform: none; }
-  46% { transform: scale(0.84); }
-  52% { opacity: 1; transform: none; }
-  72%, 100% { opacity: 0; transform: translate(40px, 56px); }
-}
-@keyframes rad-press { 0%, 42% { transform: none; } 46% { transform: scale(0.97); } 52%, 100% { transform: none; } }
-@keyframes rad-ring { 0%, 44% { opacity: 0; transform: none; } 48% { opacity: 1; } 64%, 100% { opacity: 0; transform: scale(1.08, 1.3); } }
-.rad__star { position: absolute; left: calc(50% + var(--x)); top: var(--y); width: var(--s); height: var(--s); color: var(--yellow-500); animation: rad-twinkle 2.4s ease-in-out var(--d) infinite alternate backwards; }
-.rad__star svg { display: block; width: 100%; height: 100%; }
-.rad__star--0 { --x: 116px; --y: 12px; --s: 18px; --d: 1.0s; }
-.rad__star--1 { --x: 142px; --y: 40px; --s: 10px; --d: 1.6s; color: var(--red-500); }
-.rad__star--2 { --x: 96px; --y: 0px; --s: 10px; --d: 2.2s; }
-@keyframes rad-twinkle { from { opacity: 0.25; transform: scale(0.6) rotate(-20deg); } to { opacity: 1; transform: none; } }
-
-/* ---------- Spark (a composer): a question typed and sent, the answer drafted ----------
-   Words appear in the box one by one; it's sent; the answer's lines draw in under a large
-   four-pointed star, red into amber, that sways slowly and brightens as the answer starts. Then
-   it clears and starts again. 8 seconds a round. The star sits beside the card, not above it, so
-   the top stays white. */
-.spk__card {
-  position: absolute; left: 50%; top: 24px; display: grid; gap: 12px; width: 264px; margin-left: -156px; padding: 16px; text-align: left;
-  border-radius: calc(16px * var(--corner-scale)); background: var(--white);
-  box-shadow: 0 0 0 1px rgb(33 33 33 / 0.05), 0 24px 40px -24px rgb(177 6 15 / 0.3);
-  animation: ds-fade 500ms ease-out 80ms backwards, pen-in 900ms var(--spring) 80ms backwards;
-}
-.spk__top { display: flex; align-items: center; gap: 12px; color: var(--grey-600); }
-.spk__top svg { width: 18px; height: 18px; }
-.spk__top i { display: block; width: 96px; height: 10px; border-radius: 5px; background: var(--grey-100); }
-.spk__chips { display: flex; gap: 6px; }
-.spk__chips i { display: block; width: 32px; height: 12px; border-radius: 6px; background: var(--grey-100); }
-.spk__chips i + i { width: 64px; background: var(--red-50); }
-.spk__lines { display: grid; gap: 8px; padding-bottom: 4px; }
-.spk__lines i { display: block; width: var(--w); height: 10px; overflow: hidden; border-radius: 5px; background: var(--grey-100); }
-.spk__lines b { display: block; height: 100%; background: linear-gradient(90deg, var(--grey-300), var(--grey-200)); transform-origin: left center; animation: spk-line 8s var(--ease-out) calc(800ms + var(--i) * 400ms) infinite backwards; }
-.spk__box {
-  display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 6px 0 12px; border-top: 0;
-  border-radius: calc(12px * var(--corner-scale)); background: var(--grey-50); box-shadow: inset 0 0 0 1px var(--grey-100);
-}
-.spk__wand { display: flex; flex: none; width: 16px; height: 16px; color: var(--red-500); }
-.spk__wand svg { width: 16px; height: 16px; }
-.spk__q { flex: 1; min-width: 0; font-size: 12px; line-height: 18px; color: var(--fg-primary); white-space: nowrap; }
-.spk__q span { display: inline-block; animation: spk-word 8s ease-out calc(400ms + var(--i) * 260ms) infinite backwards; }
-.spk__send { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: calc(8px * var(--corner-scale)); color: var(--white); background: var(--fg-primary); animation: spk-send 8s ease-in-out 400ms infinite; }
-.spk__send svg { width: 16px; height: 16px; }
-.spk__glow { position: absolute; z-index: -1; left: calc(50% + 52px); top: 64px; width: 136px; height: 136px; border-radius: 50%; background: radial-gradient(closest-side, rgb(237 156 0 / 0.32), rgb(177 6 15 / 0.1) 60%, rgb(177 6 15 / 0)); animation: ds-fade 900ms ease-out 400ms backwards, msg-breathe 5s ease-in-out 1.4s infinite alternate; }
-.spk__star {
-  position: absolute; left: calc(50% + 76px); top: 88px; width: 88px; height: 88px;
-  background: linear-gradient(140deg, var(--red-500) 10%, var(--yellow-500) 90%);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0c.7 6.4 5.6 11.3 12 12-6.4.7-11.3 5.6-12 12-.7-6.4-5.6-11.3-12-12C6.4 11.3 11.3 6.4 12 0z'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0c.7 6.4 5.6 11.3 12 12-6.4.7-11.3 5.6-12 12-.7-6.4-5.6-11.3-12-12C6.4 11.3 11.3 6.4 12 0z'/%3E%3C/svg%3E") center / contain no-repeat;
-  animation: hero2-pop 800ms var(--spring) 300ms backwards, spk-sway 7s ease-in-out 1.2s infinite alternate, spk-bright 8s ease-in-out 400ms infinite;
-}
-.spk__star svg { display: none; }
-@keyframes spk-sway { from { rotate: -8deg; } to { rotate: 8deg; } }
-@keyframes spk-bright { 0%, 34% { scale: 1; } 40% { scale: 1.12; } 50%, 100% { scale: 1; } }
-@keyframes spk-word { 0% { opacity: 0; transform: translateY(4px); } 3%, 36% { opacity: 1; transform: none; } 40%, 100% { opacity: 0; transform: none; } }
-@keyframes spk-send { 0%, 32% { transform: none; } 35% { transform: scale(0.86); } 39%, 100% { transform: none; } }
-@keyframes spk-line { 0%, 38% { opacity: 1; transform: scaleX(0); } 52%, 88% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; transform: none; } }
+.look--rad .look__title { margin-top: 8px; }
 
 /* ---------- Sheets: the booking, the free call and the app ----------
    Phones: over the lower part of the screen (above). Computers: a card in the middle of the
@@ -678,8 +497,6 @@
 
 /* Booking: the free call's day and time, then the booked state with Add to calendar and Done */
 .bk__head, .bk__done { display: grid; justify-items: center; text-align: center; padding-top: 16px; }
-.bk__icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: calc(12px * var(--corner-scale)); color: var(--red-500); background: linear-gradient(var(--yellow-50), var(--red-50)); }
-.bk__icon svg { width: 24px; height: 24px; }
 .bk__title { margin: 16px 0 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; }
 .bk__sub { max-width: 320px; margin: 8px 0 0; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: balance; }
 .bk__pick { margin-top: 24px; }
@@ -699,7 +516,7 @@
    Not now. Computers: students like you drifting past in two tilted rows at the card's top, soft
    on every side; the app's icon over their foot; a tag, two lines, Maybe later and the free call. */
 .pop { position: relative; display: grid; justify-items: center; text-align: center; }
-.pop--phone .msg { width: calc(100% + 48px); height: 340px; margin: 0 -24px; }
+.pop--phone .msg { width: calc(100% + 48px); margin: 4px -24px 0; }
 .pop__title { margin: 16px 0 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
 .pop--phone .pop__title { margin-top: 0; }
 .pop__accent { color: var(--red-500); }
@@ -726,7 +543,10 @@
 .pop__who b { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; }
 .pop__who small { font-size: 12px; line-height: 18px; color: var(--fg-secondary); }
 .pop__icon { margin-top: -28px; box-shadow: 0 0 0 4px var(--white), 0 16px 32px -12px rgb(177 6 15 / 0.45); animation: hero2-pop 600ms var(--spring) 200ms backwards; }
-.pop .ill__pill { margin-top: 16px; }
+.pop__pill {
+  display: inline-flex; align-items: center; height: 28px; margin-top: 16px; padding: 0 12px; border-radius: 999px;
+  font-size: 12px; line-height: 18px; font-weight: 500; color: var(--red-500); background: var(--red-50);
+}
 .pop__ctas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; margin-top: 24px; }
 .pop__ctas .ds-btn__face { padding: 0 16px; }
 
@@ -739,28 +559,19 @@
 body.is-phone .banner { background-position: 32% bottom; background-size: 640px 100%; scroll-margin-top: 96px; }
 
 @media (prefers-reduced-motion: reduce) {
-  /* The illustrated looks arrive with a fade and show their last frame: the marks made, the shape
-     drawn, the answer written; nothing loops */
-  .ill__art::before, .ill__pill, .ill__title, .ill__sub, .ill__cta, .msg__glow, .msg__phone, .msg__face, .pen__paper--back, .pen__sheet,
-  .rad__card, .rad__call, .rad__sweep, .spk__card, .spk__glow, .spk__star, .pop__icon { animation: ds-fade 200ms ease backwards; }
-  .msg__note { transition: opacity 200ms ease; }
-  .msg__note[data-pos="1"] { transform: translateY(76px); }
-  .pen__mark, .pen__tag, .spk__lines b, .spk__q span { animation: none; }
-  .pen__pen { animation: none; transform: translate(196px, 92px); }
-  .rad__shape, .rad__star, .spk__send { animation: none; }
-  .rad__sweep { opacity: 0; }
-  .rad__cursor, .rad__call::after { display: none; }
-  .pop__run { animation: none; }
-  .asheet__panel, .asheet.is-closing .asheet__panel { animation: ds-fade 200ms ease; }
-  /* Nothing drifts, floats, turns or loops: the looks arrive with a fade and stay still */
-  .hero2__float, .halert__wall, .slots__now { animation: none; }
-  .hero2__icon::after, .audb__frost::after { animation: none; opacity: 0; }
+  /* Nothing drifts, floats, turns or loops: the looks arrive with a fade and show one still frame */
+  .look__title, .look__sub, .look__cta, .look__art::before, .msg::before, .hero2__sel, .hero2__h, .hero2__lines, .hero2__line, .hero2__aurora, .hero2__halo,
+  .hero2__icon, .hero2__out, .audb__card, .audb__frost, .audb__lock, .msg__phone, .rad__card, .rad__call, .rad__shape--a, .bk__tick, .pop__icon, .mq { animation: ds-fade 200ms ease backwards; }
+  .hero2__orbit, .hero2__icon::after, .audb__frost::after, .audb__bar b::after, .rad__sweep { animation: none; opacity: 0; }
+  .hero2__card, .hero2__spin, .msg__wall, .slots__now, .rad__shape--b, .pop__run { animation: none; }
+  .hero2__in { animation: none; opacity: 1; transform: translate(-48px, var(--y)); }
+  .hero2__in--more { display: none; }
+  .hero2__swap > span { animation: none; }
+  .hero2__swap > span:first-child { opacity: 1; }
   .audb__bar b { animation: none; }
-  .hero2__title, .hero2__sub, .hero2__sel, .hero2__h, .hero2__beam, .hero2__line, .hero2__aurora, .hero2__halo, .hero2__icon, .hero2__bit, .hero2__cta,
-  .halert__title, .halert__line, .halert__phone, .halert__cta,
-  .slots__title, .slots__sub, .slots__card, .slots__foot, .bk__tick, .audb__title, .audb__sub, .audb__card, .audb__frost, .audb__lock, .audb__cta, .mq { animation: ds-fade 200ms ease backwards; }
-  .halert__note { animation: none; transform: translateY(calc((2 - var(--i)) * 64px)); opacity: calc(0.4 + var(--i) * 0.3); }   /* the newest on top */
+  .msg__note { transition: opacity 200ms ease; }
   .slots__thumb, .slots__pick, .slots__time { transition: none; }
+  .asheet__panel, .asheet.is-closing .asheet__panel { animation: ds-fade 200ms ease; }
   /* The strip stands still and scrolls by hand, a card at a time */
   .mq__track { animation: none; }
   .mq__view { overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 16px; scrollbar-width: none; }

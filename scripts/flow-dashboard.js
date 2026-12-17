@@ -12,7 +12,7 @@
 //   phone it is the same web page, laid out to fit (the live code's separate phone Home is not
 //   shown: the team compares the web pages).
 // Reads the answers saved by the flow; opened directly, it uses sample answers.
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=131";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=132";
 
 const KEY = "ambitio-flow";
 const SAMPLE = { name: "Aarav", degree: "Master’s", countries: ["us", "gb", "de"], field: "Computer Science", intake: "Fall 2027" };
@@ -162,7 +162,7 @@ const sectionHead = (ic, title, id, link) => `
 const quick = `
   <nav class="quick ds-enter" ${at()} aria-label="Quick actions">
     ${[["Explore", "explore", finder], ["Shortlist", "shortlist", "Manage Shortlist"], ["Applications", "applications", "Manage Applications"]]
-      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=131" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
+      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=132" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
   </nav>`;
 
 // The profile card, kept simple: a heading, one line under it, and one button at the bottom left.
@@ -367,20 +367,17 @@ const ours = () => `
 //   3. the profile card, its button white
 //   then the page as it is. The app is never part of the page; a pop-up offers the free call or
 //   the app once a visit (Pop-up).
-// Eight looks for the ask; every button in them opens the booking sheet:
-//   hero      our pick: a free profile audit, on a beam of light through the app
-//   slots     today's free times; a time opens the sheet with it picked
+// Four looks for the ask; every button in them opens the booking sheet. Each is kept short, so the
+// proof under it shows on the first screen:
+//   hero      our pick: a free profile audit; what you bring flows into the app, answers come out
 //   audit     a preview of the audit, its scores frosted until the call
-//   alert     the app's alerts about the audit arriving on a phone's lock screen
-//   messages  messages about the call arriving over a phone, students like you underneath
-//   pen       your profile on paper, an expert's pen marking what to fix first
-//   radar     your profile's shape, drawn as it's read, the free call beside it
-//   spark     a question typed and sent, the answer drafted under a star
+//   messages  messages about the call arriving over a pale phone, as on Apple's alert screens
+//   radar     your profile's shape under a slow sweep, the free call on its corner
 // No greeting on any of them: the height goes to the ask.
 // The warm light sits only in the middle of each look and fades to white towards the top: the
-// header above and the tab bar below stay on white.
+// header above and the tab bar below stay on white. Gradients move, slowly.
 const PHONE = matchMedia("(max-width: 600px)");
-const TOPS = ["hero", "slots", "audit", "alert", "messages", "pen", "radar", "spark"];
+const TOPS = ["hero", "audit", "messages", "radar"];
 let topLook = (() => { let v = params.get("top"); try { v = v || sessionStorage.getItem("ambitio-proto-top"); } catch {} return TOPS.includes(v) ? v : "hero"; })();
 
 // The stores, as the live code links them (GetAppBanner.js). The phone's own store comes first; a
@@ -403,58 +400,44 @@ const APP_LINE = "Chat with your expert and join calls on the go.";
 // The app's icon in our own container. The store art has rounder corners of its own baked in, so
 // it is drawn a little larger and cut by a corner from our scale (a quarter of its size, rounded up
 // to even), as every tile is. Sizes: 28 to 88.
-const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=131" alt="" width="${s}" height="${s}"></span>`;
+const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=132" alt="" width="${s}" height="${s}"></span>`;
 
-// Hero: a free profile audit, in the poster's form (finqube): one beam of light through the app. A
-// busy plan sits on the left, a clear one on the right, mirrored, so the picture has one shape. It
-// plays once as it opens: the light opens from the app, the questions slide in, the answers come
-// out of the app. Then it rests: warm light turns slowly around the app, a glint crosses it now
-// and then, and the cards float. Every line of light fades out well before the screen's edges.
-// Sample content.
-const RAIL = 96;   // how far from the middle the curves are at the screen's edges (px)
-const sheetCells = ["", "", "a", "", "", "r", "", "a"].map((c) => `<i${c ? ` class="is-${c}"` : ""}></i>`).join("");
-const HERO_BITS = [
-  ["l", "up", 560, `<span class="hero2__chat">Is my profile good enough?</span>`],
-  ["l", "down", 660, `<span class="hero2__sheet"><span class="hero2__file">${I.docText}<span>unis_v3.xlsx</span></span><span class="hero2__grid">${sheetCells}</span></span>`],
-  ["r", "up", 1060, `<span class="hero2__card"><i class="hero2__ring"></i><span><small>Profile audit</small><b>Ready</b></span></span>`],
-  ["r", "down", 1160, `<span class="hero2__card"><i class="hero2__tile">${I.headphone}</i><span><small>Expert call</small><b>Thu, 5 pm</b></span></span>`],
-];
-const heroBit = ([side, row, d, html]) => `<span class="hero2__bit hero2__bit--${side} hero2__bit--${row}" style="--d:${d}ms"><span class="hero2__float">${html}</span></span>`;
-// The beam: two horns of light (red coming in, amber going out), pinched at the app, and a fine
-// curve along each, drawn in light that fades to nothing towards the edges; then a thin bright line
-// through the app (outside the drawing, so it moves on its own).
-const curve = (sx) => `M${sx * 220} ${-RAIL}Q${sx * 110} 0 0 0Q${sx * 110} 0 ${sx * 220} ${RAIL}`;
-const horn = (sx, k) => `M${sx * 220} ${-RAIL * k}Q${sx * 110} 0 0 0Q${sx * 110} 0 ${sx * 220} ${RAIL * k}Z`;
-const heroBeam = `
-  <svg class="hero2__beam" viewBox="-220 -140 440 280" aria-hidden="true">
+// Hero (our pick): a free profile audit. What the student brings flows in from the left and into
+// the app; the app takes each one in with a small pulse and answers on the right, one answer after
+// another, its ring turning. Warm light turns slowly round the app. The inputs, the pulse and the
+// answers share one clock (a step every 2.4s), so each answer lands as an input goes in. Every line
+// of light fades out well before the screen's edges. Sample content.
+const FEED = [["docText", "Transcript"], ["note", "Test scores"], ["task", "Work experience"], ["book", "Shortlist"]];
+const FEED_Y = [-44, 30, -14, 50];
+const OUT = [["Profile audit", "Ready"], ["Expert call", "Thu, 5 pm"], ["Your plan", "Next steps"], ["Shortlist", "Updated"]];
+// Each answer shows for one step; it starts where the clock already is, so the first one is there
+// on landing and each later one arrives as an input goes in (at 4.2s, then every 2.4s).
+const outDelay = (i) => `${(((4.2 + i * 2.4) % 9.6) - 9.6).toFixed(1)}s`;
+const heroLines = `
+  <svg class="hero2__lines" viewBox="-200 -84 400 168" aria-hidden="true">
     <defs>
-      <linearGradient id="h2-in" x1="-220" x2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#B1060F" stop-opacity="0"/><stop offset=".5" stop-color="#B1060F" stop-opacity=".16"/><stop offset="1" stop-color="#ED9C00" stop-opacity=".5"/></linearGradient>
-      <linearGradient id="h2-out" x1="220" x2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#ED9C00" stop-opacity="0"/><stop offset=".5" stop-color="#ED9C00" stop-opacity=".22"/><stop offset="1" stop-color="#ED9C00" stop-opacity=".55"/></linearGradient>
-      <linearGradient id="h2-cin" x1="-200" x2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#B1060F" stop-opacity="0"/><stop offset=".55" stop-color="#B1060F" stop-opacity=".26"/><stop offset="1" stop-color="#ED9C00" stop-opacity=".7"/></linearGradient>
-      <linearGradient id="h2-cout" x1="200" x2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#ED9C00" stop-opacity="0"/><stop offset=".55" stop-color="#ED9C00" stop-opacity=".38"/><stop offset="1" stop-color="#ED9C00" stop-opacity=".8"/></linearGradient>
-      <filter id="h2-soft" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
+      <linearGradient id="h2-cin" x1="-200" x2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#B1060F" stop-opacity="0"/><stop offset=".6" stop-color="#B1060F" stop-opacity=".22"/><stop offset="1" stop-color="#ED9C00" stop-opacity=".6"/></linearGradient>
     </defs>
-    <g class="hero2__horns" filter="url(#h2-soft)">
-      <path fill="url(#h2-in)" d="${horn(-1, 1.6)}" opacity=".45"/><path fill="url(#h2-out)" d="${horn(1, 1.6)}" opacity=".45"/>
-      <path fill="url(#h2-in)" d="${horn(-1, 1)}"/><path fill="url(#h2-out)" d="${horn(1, 1)}"/>
-    </g>
-    <g class="hero2__curves" fill="none" stroke-width="1.5" stroke-linecap="round">
-      <path stroke="url(#h2-cin)" d="${curve(-1)}"/><path stroke="url(#h2-cout)" d="${curve(1)}"/>
-    </g>
+    <g fill="none" stroke="url(#h2-cin)" stroke-width="1.5" stroke-linecap="round"><path d="M-200 -60Q-90 0 0 0"/><path d="M-200 60Q-90 0 0 0"/></g>
   </svg>
   <span class="hero2__line"></span>`;
 const hero = () => `
   <section class="hero2" aria-labelledby="hero2-title">
-    <h2 class="hero2__title" id="hero2-title">Get a free <span class="hero2__mark"><span class="hero2__sel" aria-hidden="true"><i class="hero2__h hero2__h--a"></i><i class="hero2__h hero2__h--b"></i></span>profile audit</span></h2>
-    <p class="hero2__sub">An expert looks at your profile and tells you what to do next.</p>
+    <h2 class="look__title" id="hero2-title">Free <span class="hero2__mark"><span class="hero2__sel" aria-hidden="true"><i class="hero2__h hero2__h--a"></i><i class="hero2__h hero2__h--b"></i></span>profile audit</span></h2>
+    <p class="look__sub">An expert reads your profile and tells you what to do next.</p>
     <div class="hero2__stage" aria-hidden="true">
-      ${heroBeam}
+      ${heroLines}
       <span class="hero2__aurora"></span>
       <span class="hero2__halo"></span>
-      ${appIcon(80, "hero2__icon")}
-      ${HERO_BITS.map(heroBit).join("")}
+      <span class="hero2__orbit"></span>
+      ${appIcon(72, "hero2__icon")}
+      ${FEED.map(([ic, t], i) => `<span class="hero2__in${i > 1 ? " hero2__in--more" : ""}" style="--i:${i};--y:${FEED_Y[i]}px">${I[ic]}<span>${t}</span></span>`).join("")}
+      <span class="hero2__out">
+        <span class="hero2__ghost"></span>
+        <span class="hero2__card"><i class="hero2__spin"></i><span class="hero2__swap">${OUT.map(([s, b], i) => `<span style="--d:${outDelay(i)}"><small>${s}</small><b>${b}</b></span>`).join("")}</span></span>
+      </span>
     </div>
-    <button class="ds-btn ds-btn--dark ds-btn--48 ds-btn--block hero2__cta" type="button" data-book><span class="ds-btn__face"><span class="ds-arrow-label">Book a free call${I.arrow}</span></span></button>
+    ${bookBtn("Book a free call", "ds-btn--48 ds-btn--block look__cta")}
   </section>`;
 
 // ---------- Booking the free call: a sheet of its own ----------
@@ -500,7 +483,7 @@ const bookBody = () => `<div class="bk">${slot.booked
       <button class="bk__link" type="button" data-bk-change>Change the time</button>
     </div>`
   : `<div class="bk__head">
-      <span class="bk__icon" aria-hidden="true">${I.headphone}</span>
+      ${itile(I.headphone, 48)}
       <h2 class="bk__title" id="bk-title">Book your free call</h2>
       <p class="bk__sub">An expert calls you at the time you pick and goes through your profile with you.</p>
     </div>
@@ -510,186 +493,91 @@ const bookBody = () => `<div class="bk">${slot.booked
 // Every ask's button: it opens the booking sheet.
 const bookBtn = (label, cls = "") => `<button class="ds-btn ds-btn--dark ${cls}" type="button" data-book><span class="ds-btn__face"><span class="ds-arrow-label">${label}${I.arrow}</span></span></button>`;
 
-// Slots: the next free times, right on Home. A time opens the booking sheet with it picked.
-const slotsTeaser = () => {
-  if (slotState === "loading") return `<p class="slots__label">Free today</p>${slotSk}`;
-  if (slotState === "error") return slotErr;
-  if (slotState === "empty") return `<div class="slots__msg"><p>No times left today.</p><button class="slots__link" type="button" data-book data-book-day="tomorrow">See tomorrow</button></div>`;
-  return `<p class="slots__label">Free today</p><div class="slots__times">${DAYS.today.map((t) => `<button class="slots__time" type="button" data-book data-book-time="${t}">${t === "Now" ? `<i class="slots__now" aria-hidden="true"></i>Now` : t}</button>`).join("")}</div>`;
-};
-const slots = () => `
-  <section class="slots" aria-labelledby="slots-title">
-    <h2 class="slots__title" id="slots-title">Talk to an expert, <span class="slots__accent">free</span></h2>
-    <p class="slots__sub">Pick a time and we’ll call you.</p>
-    <div class="slots__card" data-slots-card>${slotsTeaser()}</div>
-    <div class="slots__foot">${bookBtn("Book a free call", "ds-btn--48 ds-btn--block")}</div>
-  </section>`;
+// The looks share one set of words: a title (one accent at most), one line, the free call. Icons
+// sit on the dashboard's own tile (grey into white, a hairline, the icon in red), as the journey's
+// do.
+const itile = (icon, s = 40) => `<span class="itile itile--${s}" aria-hidden="true">${icon}</span>`;
 
-// Audit: what the free audit covers, its scores frosted until the call. The bars fill once and the
-// frost settles over them; a glint crosses it now and then. No numbers: the bars are a picture.
+// Audit: what the free audit covers, its scores frosted until the call. The bars fill once, the
+// frost settles over them, and warm light keeps moving under the frost. No numbers: the bars are
+// a picture.
 const AUDIT_ROWS = isPhD ? ["Academics", "Research", "Publications", "Funding fit"]
   : a.degree === "MBA" ? ["Academics", "GMAT", "Work experience", "Leadership"]
   : ["Academics", "Test scores", "Work experience", "Extracurriculars"];
 const AUDIT_FILL = [0.78, 0.52, 0.66, 0.4];
 const audit = () => `
   <section class="audb" aria-labelledby="audb-title">
-    <h2 class="audb__title" id="audb-title">See where your <span class="audb__accent">profile stands</span></h2>
-    <p class="audb__sub">An expert scores your profile and walks you through it, free.</p>
-    <p class="visually-hidden">The audit looks at your ${list(AUDIT_ROWS.map((r, i) => (i && r !== "GMAT" ? r.toLowerCase() : r)))}.</p>
+    <h2 class="look__title" id="audb-title">See where <span class="look__accent">you stand</span></h2>
+    <p class="visually-hidden">A free profile audit: academics and the rest scored by an expert, shown on your call.</p>
     <div class="audb__card" aria-hidden="true">
-      <div class="audb__head"><span class="audb__tile">${I.task}</span><b>Profile audit</b><span class="audb__free">Free</span></div>
+      <div class="audb__head">${itile(I.taskOn, 32)}<b>Profile audit</b><span class="audb__free">Free</span></div>
       <div class="audb__rows">
         ${AUDIT_ROWS.map((r, i) => `<div class="audb__row" style="--i:${i}"><span>${r}</span><i class="audb__bar"><b style="--f:${AUDIT_FILL[i]}"></b></i></div>`).join("")}
         <span class="audb__frost"><span class="audb__lock">${I.lock}<span>Unlocks on your call</span></span></span>
       </div>
     </div>
-    <button class="ds-btn ds-btn--dark ds-btn--48 ds-btn--block audb__cta" type="button" data-book><span class="ds-btn__face"><span class="ds-arrow-label">Get my free audit${I.arrow}</span></span></button>
+    ${bookBtn("Get my free audit", "ds-btn--48 ds-btn--block look__cta")}
   </section>`;
 
-// Alert: get your profile audited. A real phone's lock screen, where the app's alerts about the
-// audit arrive in order (the invite, the call, the audit), then clear together and start again;
-// then the free call. Sample content, short enough for one line each.
-const ALERTS = [
-  ["Free profile audit", "Pick a time to talk."],
-  ["Call booked for 5 pm", "Join from the app."],
-  ["Your audit is ready", "See what to work on first."],
-];
-const STATUS = `<svg viewBox="0 0 17 11" aria-hidden="true"><rect x="0" y="7" width="3" height="4" rx=".8"/><rect x="4.6" y="5" width="3" height="6" rx=".8"/><rect x="9.2" y="2.6" width="3" height="8.4" rx=".8"/><rect x="13.8" y="0" width="3" height="11" rx=".8"/></svg><svg viewBox="0 0 15 11" aria-hidden="true"><path d="M7.5 2.3c2 0 3.8.8 5.2 2.1l1.1-1.1A8.8 8.8 0 007.5.7 8.8 8.8 0 001.2 3.3l1.1 1.1A7.3 7.3 0 017.5 2.3zm0 3.2c1.1 0 2.1.4 2.9 1.1l1.1-1.1a5.8 5.8 0 00-8 0l1.1 1.1c.8-.7 1.8-1.1 2.9-1.1zm0 3.1c-.4 0-.8.2-1.1.5L7.5 10.2l1.1-1.1c-.3-.3-.7-.5-1.1-.5z"/></svg><svg viewBox="0 0 26 12" aria-hidden="true"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="2" y="2" width="19" height="8" rx="2"/><path d="M24 4v4c.8-.3 1.3-1.1 1.3-2S24.8 4.3 24 4z" fill-opacity=".4"/></svg>`;
-const lockScreen = `
-  <div class="halert__phone" aria-hidden="true">
-    <div class="halert__screen">
-      <span class="halert__wall"></span>
-      <span class="halert__island"></span>
-      <span class="halert__status">${STATUS}</span>
-      <span class="halert__date">Thursday</span>
-      <span class="halert__clock">9:41</span>
-      ${ALERTS.map(([t, line], i) => `<span class="halert__note halert__note--${i}" style="--i:${i}">${appIcon(32)}<span class="halert__text"><span class="halert__row"><b>${t}</b><small>now</small></span><span>${line}</span></span></span>`).join("")}
-    </div>
-  </div>`;
-const alerts = () => `
-  <section class="halert" aria-labelledby="halert-title">
-    <h2 class="halert__title" id="halert-title">Get your profile audited</h2>
-    <p class="halert__line">An expert looks at your profile and tells you what to do next.</p>
-    ${lockScreen}
-    <button class="ds-btn ds-btn--dark ds-btn--48 ds-btn--block halert__cta" type="button" data-book><span class="ds-btn__face"><span class="ds-arrow-label">Book a free call${I.arrow}</span></span></button>
-  </section>`;
-
-// ---------- Four illustrated looks: the picture first, then the words, then the free call ----------
-// From the team's references (Apple's alert screen, editorial covers): one drawing on a warm wash
-// that rises from below the drawing and fades out on every side, so the header above stays on
-// white. Ink and white carry the drawing; red and amber only mark the one thing that matters.
-// Each plays as it opens, then keeps a little life of its own. Sample content.
-const illPill = (t) => `<span class="ill__pill">${t}</span>`;
-const illWords = (id, tag, title, sub, cta) => `
-    ${illPill(tag)}
-    <h2 class="ill__title" id="${id}">${title}</h2>
-    <p class="ill__sub">${sub}</p>
-    ${bookBtn(cta, "ds-btn--48 ds-btn--block ill__cta")}`;
-const STAR = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.7 6.4 5.6 11.3 12 12-6.4.7-11.3 5.6-12 12-.7-6.4-5.6-11.3-12-12C6.4 11.3 11.3 6.4 12 0z"/></svg>`;
-const initial = esc(first[0].toUpperCase());
-
-// Messages (Apple's alert screen): a phone stands behind, pale and soft at its foot; messages about
-// the call arrive over it one at a time, the newest on top, the oldest fading out below; students
-// like you float underneath. Made-up names.
+// Messages (Apple's alert screens): a pale phone, its top only, slightly narrower than the messages
+// over it; the messages about the call arrive one at a time, the newest on top, the oldest fading
+// out below, all from the app. Warm light drifts behind. Made-up names; sample content.
 const MSGS = {
   call: [
-    ["app", "Call booked", "Thursday, 6:00 pm", "now"],
-    ["M", "Meera, your expert", "Looking forward to our call.", "2m"],
-    ["app", "Your audit is ready", "See what to work on first.", "now"],
-    ["M", "Meera", "Here’s your plan for this month.", "1h"],
+    ["Call booked", "Thursday, 6:00 pm", "now"],
+    ["Meera, your expert", "Looking forward to our call.", "2m"],
+    ["Your audit is ready", "See what to work on first.", "now"],
+    ["Your plan is ready", "Three things to do this month.", "1h"],
   ],
   app: [
-    ["M", "Meera sent you a message", "Tap to reply.", "now"],
-    ["app", "Your call starts soon", "Join from the app.", "10m"],
-    ["app", "New programs for you", "Matched to your profile.", "1h"],
-    ["M", "Meera", "Your shortlist is ready.", "2h"],
+    ["Meera sent you a message", "Tap to reply.", "now"],
+    ["Your call starts soon", "Join from the app.", "10m"],
+    ["New programs for you", "Matched to your profile.", "1h"],
+    ["Your shortlist is ready", "Have a look before your call.", "2h"],
   ],
 };
-const msgAv = (who) => (who === "app" ? appIcon(40, "msg__av") : `<span class="msg__av msg__av--p">${who}${appIcon(18, "msg__badge")}</span>`);
 const msgArt = (kind) => `
   <div class="msg" data-msg aria-hidden="true">
     <span class="msg__glow"></span>
-    <span class="msg__phone"><span class="msg__screen"><span class="msg__island"></span><span class="msg__date">Thursday 17 December</span><span class="msg__clock">9:41</span></span></span>
-    <span class="msg__stack">${MSGS[kind].map(([who, t, line, when]) => `<span class="msg__note" data-pos="3">${msgAv(who)}<span class="msg__text"><b>${t}</b><span>${line}</span></span><small>${when}</small></span>`).join("")}</span>
-    <span class="msg__faces">${similar.slice(0, 5).map((x, i) => `<span class="msg__face msg__face--${i}"><img src="assets/stories/${x.photo}.jpg" alt=""></span>`).join("")}</span>
+    <span class="msg__phone"><span class="msg__screen"><span class="msg__wall"></span><span class="msg__island"></span><span class="msg__date">Thursday 17 December</span><span class="msg__clock">9:41</span></span></span>
+    <span class="msg__stack">${MSGS[kind].map(([t, line, when]) => `<span class="msg__note" data-pos="3">${appIcon(40, "msg__av")}<span class="msg__text"><b>${t}</b><span>${line}</span></span><small>${when}</small></span>`).join("")}</span>
   </div>`;
 const messages = () => `
-  <section class="ill ill--msg" aria-labelledby="msg-title">
+  <section class="look look--msg" aria-labelledby="msg-title">
     ${msgArt("call")}
-    <h2 class="ill__title" id="msg-title">Start with a free call</h2>
-    <p class="ill__sub">An expert goes through your profile with you and plans your next steps.</p>
-    ${bookBtn("Book a free call", "ds-btn--48 ds-btn--block ill__cta")}
+    <h2 class="look__title" id="msg-title">Start with a <span class="look__accent">free call</span></h2>
+    <p class="look__sub">An expert plans your next steps with you.</p>
+    ${bookBtn("Book a free call", "ds-btn--48 ds-btn--block look__cta")}
   </section>`;
 
-// Pen (editorial covers): your profile on paper, and an expert's pen marking what to fix first. It
-// writes, tags, rests, then starts again.
-const PEN = `<svg viewBox="0 0 132 24" aria-hidden="true"><defs><linearGradient id="pen-nib" x1="0" x2="1"><stop stop-color="#B1060F"/><stop offset="1" stop-color="#ED9C00"/></linearGradient></defs><path d="M0 12 15 5.5v13z" fill="url(#pen-nib)"/><rect x="14" y="4" width="10" height="16" rx="2" fill="#616161"/><rect x="22" y="2" width="96" height="20" rx="10" fill="#212121"/><rect x="30" y="5" width="72" height="3" rx="1.5" fill="#fff" fill-opacity=".14"/><rect x="108" y="1" width="24" height="22" rx="11" fill="#424242"/></svg>`;
-const pen = () => `
-  <section class="ill ill--pen" aria-labelledby="pen-title">
-    <div class="ill__art pen" aria-hidden="true">
-      <span class="pen__paper pen__paper--back"></span>
-      <span class="pen__sheet">
-      <span class="pen__paper">
-        <span class="pen__head"><i class="pen__av">${initial}</i><span class="pen__hl"><i></i><i></i></span></span>
-        <span class="pen__line" style="--y:70px"></span>
-        <span class="pen__line" style="--y:92px;--f:.88"><i class="pen__mark pen__mark--a"></i></span>
-        <span class="pen__line" style="--y:114px;--f:.94"><i class="pen__mark pen__mark--b"></i></span>
-        <span class="pen__line" style="--y:136px;--f:.64"></span>
-        <span class="pen__line" style="--y:158px;--f:.82"></span>
-      </span>
-        <span class="pen__tag">Fix first</span>
-        <span class="pen__pen">${PEN}</span>
-      </span>
-    </div>
-    ${illWords("pen-title", "Profile audit", "Get a free profile review", "An expert goes through your profile and marks what to fix first.", "Get my free audit")}
-  </section>`;
-
-// Radar (a profile card): your profile's shape, drawn as it's read, under a slow sweep; the free
-// call waits beside it and a pointer taps it now and then. No numbers or labels: only a picture.
-const hexPt = (k, r) => { const t = (Math.PI / 3) * k - Math.PI / 2; return `${(Math.cos(t) * r).toFixed(1)},${(Math.sin(t) * r).toFixed(1)}`; };
-const hex = (r) => [0, 1, 2, 3, 4, 5].map((k) => hexPt(k, r)).join(" ");
+// Radar: your profile's shape, drawn as it's read, under a slow sweep; the free call rests on the
+// card's corner. No numbers or labels: only a picture.
+const hexPt = (k, r) => { const t = (Math.PI / 3) * k - Math.PI / 2; return [+(Math.cos(t) * r).toFixed(1), +(Math.sin(t) * r).toFixed(1)]; };
+const hex = (r) => [0, 1, 2, 3, 4, 5].map((k) => hexPt(k, r).join(",")).join(" ");
 const RADAR = [0.84, 0.58, 0.76, 0.46, 0.7, 0.54];
+const RADAR_B = [0.7, 0.74, 0.6, 0.62, 0.82, 0.48];   // the same profile, read again: the shape shifts a little
+const shape = (fs, cls) => `<g class="rad__shape ${cls}"><polygon points="${fs.map((f, k) => hexPt(k, 52 * f).join(",")).join(" ")}" fill="url(#rad-fill)" stroke="#B1060F" stroke-width="1.5" stroke-linejoin="round"/>${fs.map((f, k) => { const [x, y] = hexPt(k, 52 * f); return `<circle cx="${x}" cy="${y}" r="2.5" fill="#B1060F"/>`; }).join("")}</g>`;
 const radarSvg = `
-  <svg class="rad__svg" viewBox="-64 -64 128 128" aria-hidden="true">
-    <defs><linearGradient id="rad-fill" x1="0" y1="-1" x2="0" y2="1"><stop stop-color="#ED9C00" stop-opacity=".34"/><stop offset="1" stop-color="#B1060F" stop-opacity=".2"/></linearGradient></defs>
-    <g fill="none" stroke="#EEEEEE">${[56, 40, 24].map((r) => `<polygon points="${hex(r)}"/>`).join("")}${[0, 1, 2].map((k) => `<line x1="${hexPt(k, 56).split(",")[0]}" y1="${hexPt(k, 56).split(",")[1]}" x2="${hexPt(k + 3, 56).split(",")[0]}" y2="${hexPt(k + 3, 56).split(",")[1]}"/>`).join("")}</g>
-    <g class="rad__shape"><polygon points="${RADAR.map((f, k) => hexPt(k, 56 * f)).join(" ")}" fill="url(#rad-fill)" stroke="#B1060F" stroke-width="1.5" stroke-linejoin="round"/>${RADAR.map((f, k) => `<circle cx="${hexPt(k, 56 * f).split(",")[0]}" cy="${hexPt(k, 56 * f).split(",")[1]}" r="2.5" fill="#B1060F"/>`).join("")}</g>
+  <svg class="rad__svg" viewBox="-60 -60 120 120" aria-hidden="true">
+    <defs><linearGradient id="rad-fill" x1="0" y1="-1" x2="0" y2="1"><stop stop-color="#ED9C00" stop-opacity=".3"/><stop offset="1" stop-color="#B1060F" stop-opacity=".16"/></linearGradient></defs>
+    <g fill="none" stroke="#EEEEEE">${[52, 35, 18].map((r) => `<polygon points="${hex(r)}"/>`).join("")}${[0, 1, 2].map((k) => { const [x1, y1] = hexPt(k, 52), [x2, y2] = hexPt(k + 3, 52); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }).join("")}</g>
+    ${shape(RADAR, "rad__shape--a")}${shape(RADAR_B, "rad__shape--b")}
   </svg>`;
-const CURSOR = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5 19 11l-6.2 1.6L9.6 19z" fill="#212121" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
 const radar = () => `
-  <section class="ill ill--rad" aria-labelledby="rad-title">
-    <div class="ill__art rad" aria-hidden="true">
+  <section class="look look--rad" aria-labelledby="rad-title">
+    <div class="look__art rad" aria-hidden="true">
       <span class="rad__card">
-        <span class="rad__tag">Your profile</span>
-        <span class="rad__who"><i class="rad__av">${initial}</i><b>${esc(first)}</b><span class="rad__lines"><i></i><i></i></span></span>
+        <span class="rad__who"><i class="rad__av">${esc(first[0].toUpperCase())}</i><b>${esc(first)}</b><span class="rad__lines"><i></i><i></i></span></span>
         <span class="rad__chart"><span class="rad__clip"><span class="rad__sweep"></span></span>${radarSvg}</span>
       </span>
-      <span class="rad__call"><i class="rad__tile">${I.headphone}</i><span><b>Free expert call</b><small>Pick a time</small></span></span>
-      <span class="rad__cursor">${CURSOR}</span>
-      ${[0, 1, 2].map((i) => `<span class="rad__star rad__star--${i}">${STAR}</span>`).join("")}
+      <span class="rad__call">${itile(I.headphone, 32)}<span><b>Free expert call</b><small>Pick a time</small></span></span>
     </div>
-    ${illWords("rad-title", "Where you stand", "Your profile, read by an expert", "See what’s strong and what to work on, on a free call.", "Book a free call")}
+    <h2 class="look__title" id="rad-title">Your profile, <span class="look__accent">mapped</span></h2>
+    <p class="look__sub">An expert explains it on a free call.</p>
+    ${bookBtn("Book a free call", "ds-btn--48 ds-btn--block look__cta")}
   </section>`;
 
-// Spark (a composer): a question is typed and sent, and the answer is drafted line by line under a
-// four-pointed star in the brand's red into amber.
-const SPARK_Q = "Which programs fit my profile?";
-const spark = () => `
-  <section class="ill ill--spk" aria-labelledby="spk-title">
-    <div class="ill__art spk" aria-hidden="true">
-      <span class="spk__glow"></span>
-      <span class="spk__card">
-        <span class="spk__top">${I.arrowLeft}<i></i></span>
-        <span class="spk__chips"><i></i><i></i></span>
-        <span class="spk__lines">${["100%", "86%", "64%"].map((w, i) => `<i style="--w:${w};--i:${i}"><b></b></i>`).join("")}</span>
-        <span class="spk__box"><i class="spk__wand">${STAR}</i><span class="spk__q">${SPARK_Q.split(" ").map((w, i) => `<span style="--i:${i}">${w}</span>`).join(" ")}</span><i class="spk__send">${I.arrowUp}</i></span>
-      </span>
-      <span class="spk__star"></span>
-    </div>
-    ${illWords("spk-title", "Free expert call", "Ask an expert anything", "Bring your questions to a free call. We’ll go through each one.", "Book a free call")}
-  </section>`;
-
-const APP = { hero, slots, audit, alert: alerts, messages, pen, radar, spark };
+const APP = { hero, audit, messages, radar };
 
 // Proof, right under the ask: similar students' admits on a slow strip (the website's testimonial
 // cards, marked "confirm before use"), those with your countries and degree first. Hover, or touch
@@ -697,23 +585,46 @@ const APP = { hero, slots, audit, alert: alerts, messages, pen, radar, spark };
 // scrolls by hand. Dashboard data: loading shows still placeholders; with no stories, or when they
 // fail to load, it steps aside (a strip of proof with nothing in it helps no one).
 const similar = [...STORIES].sort((x, y) => score(y) - score(x));
-const mqCard = (x) => `
-  <li class="mq__card">
+// Three looks for its cards (prototype settings: Students strip):
+//   roomy  the photo, the university's mark on it, the name and the program, with room around them
+//   photo  a portrait card: the photo large, then the name and the university's mark
+//   uni    the university first, its full logo, then the student small under it
+const STRIPS = ["roomy", "photo", "uni"];
+let stripLook = (() => { let v = params.get("strip"); try { v = v || sessionStorage.getItem("ambitio-proto-strip"); } catch {} return STRIPS.includes(v) ? v : "roomy"; })();
+const progParts = (x) => { const [deg, ...rest] = x.prog.split(", "); return [deg, rest.join(", ") || deg]; };
+const MQ_CARD = {
+  roomy: (x) => `
+  <li class="mq__card mq__card--roomy">
     <span class="mq__who"><img class="mq__photo" src="assets/stories/${x.photo}.jpg" alt=""><span class="mq__badge"><img src="${mark(x.logos[0])}" alt=""></span></span>
-    <span class="mq__text"><b>${esc(x.short)}</b><span>${esc(x.prog)}</span></span>
-  </li>`;
-const mqSkeleton = `<li class="mq__card"><span class="sk sk--photo"></span><span class="sk__lines">${sk("88px")}${sk("168px")}</span></li>`;
+    <span class="mq__text"><b>${esc(x.short)}</b><span>${esc(progParts(x)[0])}</span><span>${esc(progParts(x)[1])}</span></span>
+  </li>`,
+  photo: (x) => `
+  <li class="mq__card mq__card--photo">
+    <img class="mq__pic" src="assets/stories/${x.photo}.jpg" alt="">
+    <span class="mq__foot"><span class="mq__text"><b>${esc(x.short)}</b><span>${esc(progParts(x)[0])}</span></span><span class="mq__mark"><img src="${mark(x.logos[0])}" alt=""></span></span>
+  </li>`,
+  uni: (x) => `
+  <li class="mq__card mq__card--uni">
+    <span class="mq__logo"><img src="${logo(x.logos[0])}" alt="${esc(LOGO_ALT[x.logos[0]] || "")}"></span>
+    <span class="mq__by"><img class="mq__face" src="assets/stories/${x.photo}.jpg" alt=""><span class="mq__text"><b>${esc(x.short)}</b><span>${esc(progParts(x)[0])}</span></span></span>
+  </li>`,
+};
+const MQ_SK = {
+  roomy: `<li class="mq__card mq__card--roomy"><span class="sk sk--photo"></span><span class="sk__lines">${sk("88px")}${sk("120px")}${sk("148px")}</span></li>`,
+  photo: `<li class="mq__card mq__card--photo"><span class="sk mq__pic"></span><span class="sk__lines">${sk("88px")}${sk("64px")}</span></li>`,
+  uni: `<li class="mq__card mq__card--uni"><span class="sk mq__logo"></span><span class="sk__lines">${sk("88px")}${sk("64px")}</span></li>`,
+};
 const marquee = (state) => {
   if (state === "empty" || state === "error") return "";
   const still = state === "loading";
-  const group = (hide) => `<ul class="mq__group" role="list"${hide ? ' aria-hidden="true"' : ""}>${still ? mqSkeleton.repeat(3) : similar.map(mqCard).join("")}</ul>`;
+  const group = (hide) => `<ul class="mq__group" role="list"${hide ? ' aria-hidden="true"' : ""}>${still ? MQ_SK[stripLook].repeat(3) : similar.map(MQ_CARD[stripLook]).join("")}</ul>`;
   return `
   <section class="mq" aria-labelledby="mq-title"${still ? ' aria-busy="true"' : ""}>
     <div class="mq__head">
       <h2 class="mq__title" id="mq-title">Students like you got in</h2>
       <a class="sec__all" href="#" ${soon("Admit Finder")}>View all${I.chevRight}</a>
     </div>
-    <div class="mq__view${still ? " is-still" : ""}" data-mq><div class="mq__track">${group(false)}${still ? "" : group(true)}</div></div>
+    <div class="mq__view mq__view--${stripLook}${still ? " is-still" : ""}" data-mq><div class="mq__track">${group(false)}${still ? "" : group(true)}</div></div>
   </section>`;
 };
 
@@ -855,7 +766,14 @@ if (!LIVE) {
     dataKeys.forEach((k) => setSection(k, data));
     const strip = document.querySelector("[data-mq-slot]");
     if (strip) { strip.innerHTML = marquee(data); wireMarquee(); }
-    slotState = data; teaserDraw(); bookDraw("times");
+    slotState = data; bookDraw("times");
+  });
+  // Students strip, from the prototype panel: draw the strip again in the look picked.
+  window.addEventListener("proto:strip", (e) => {
+    if (!STRIPS.includes(e.detail)) return;
+    stripLook = e.detail;
+    const strip = document.querySelector("[data-mq-slot]");
+    if (strip) { strip.innerHTML = marquee(data); wireMarquee(); }
   });
   // Phone top, from the prototype panel: draw the phone home again in the look picked.
   window.addEventListener("proto:top", (e) => { if (TOPS.includes(e.detail)) { topLook = e.detail; if (PHONE.matches) { draw(); scrollTo(0, 0); } } });
@@ -870,7 +788,7 @@ if (!LIVE) {
     await wait(900);
     setSection(key, "ready");
   });
-  // Booking: every ask opens the sheet (a time on Home opens it with that time picked). In it, the
+  // Booking: every ask opens the sheet. In it, the
   // day, the time, Book, Change the time and Try again are drawn in place, so the day's thumb and
   // the time's ring glide to the pick.
   const pickDay = (day) => {
@@ -921,9 +839,9 @@ if (!LIVE) {
       closeSheet("book");
     } else if ("slotsRetry" in d) {
       if (!navigator.onLine) { toast(OFFLINE); return; }
-      slotState = "loading"; teaserDraw(); bookDraw("times");
+      slotState = "loading"; bookDraw("times");
       await wait(900);
-      slotState = "ready"; teaserDraw(); bookDraw("times");
+      slotState = "ready"; bookDraw("times");
     }
   });
 
@@ -973,11 +891,6 @@ function wireOurs() {
   nx.addEventListener("cancel", (e) => { e.preventDefault(); closeNx(); });
 }
 
-// Slots on Home: drawn again when the times' state changes (Dashboard data, Try again).
-function teaserDraw() {
-  const card = document.querySelector("[data-slots-card]");
-  if (card) card.innerHTML = slotsTeaser();
-}
 // The booking sheet: its times (and its button), or the whole of it, drawn again in place.
 function bookDraw(part) {
   const body = sheets.book?.open && sheets.book.querySelector("[data-asheet-body]");
@@ -1118,7 +1031,7 @@ const callBody = () => (PHONE.matches
   : `<div class="pop">
       <div class="pop__art" aria-hidden="true"><span class="pop__tilt">${popRow(similar, "pop__row--a")}${popRow([...similar].reverse(), "pop__row--b")}</span></div>
       ${appIcon(64, "pop__icon")}
-      <span class="ill__pill">Free expert call</span>
+      <span class="pop__pill">Free expert call</span>
       <h2 class="pop__title" id="pop-title">Know where you stand <span class="pop__accent">before you apply</span></h2>
       <p class="pop__sub">An expert goes through your profile with you and tells you what to work on first.</p>
       <div class="pop__ctas">
