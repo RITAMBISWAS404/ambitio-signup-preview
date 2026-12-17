@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ambitio · Phone screens, side by side</title>
   <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/tokens.css?v=132">
+  <link rel="stylesheet" href="styles/tokens.css?v=133">
   <style>
     /* Every phone option, side by side, so the team can pick. Each phone is the real page in a
        390 by 844 frame (an iPhone 15), drawn at 72%. Press a phone to open it full size. */
@@ -54,6 +54,12 @@
       <div class="row" data-row="top"></div>
     </section>
 
+    <section aria-labelledby="h-backdrop">
+      <h2 id="h-backdrop">Dashboard: behind the ask</h2>
+      <p>White into the faintest grey, then the strip on white; or all white. Prototype settings: Banner backdrop.</p>
+      <div class="row" data-row="backdrop"></div>
+    </section>
+
     <section aria-labelledby="h-strip">
       <h2 id="h-strip">Dashboard: students like you got in</h2>
       <p>The strip under the ask, in three card looks. Prototype settings: Students strip.</p>
@@ -86,6 +92,10 @@
         ["messages", "Messages", "Messages about the call arrive over a pale phone, as on Apple’s alert screens."],
         ["radar", "Radar", "Your profile’s shape under a slow sweep, the free call on its corner."],
       ].map(([k, nm, d, pick]) => ({ href: `flow-dashboard.html?top=${k}`, nm, d, pick })),
+      backdrop: [
+        ["fade", "Fade", "White at the top into the faintest grey; the strip starts on white, as a card would.", true],
+        ["white", "White", "All white."],
+      ].map(([k, nm, d, pick]) => ({ href: `flow-dashboard.html?backdrop=${k}`, nm, d, pick })),
       strip: [
         ["roomy", "Roomy", "The photo with the university’s mark, the name, the degree and the university.", true],
         ["photo", "Photo", "Portrait cards: the photo large, then the name and the university’s mark."],

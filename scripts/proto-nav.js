@@ -18,6 +18,7 @@ const TOP_KEY = "ambitio-proto-top";
 const APP_KEY = "ambitio-proto-app";
 const POP_KEY = "ambitio-proto-pop";
 const STRIP_KEY = "ambitio-proto-strip";
+const BACKDROP_KEY = "ambitio-proto-backdrop";
 const FLOW_KEY = "ambitio-flow";
 
 // [id, name, what it does]
@@ -46,6 +47,11 @@ const TOPS = [
   ["audit", "Audit", "A preview of the audit: its scores fill in, then frost over until the call."],
   ["messages", "Messages", "Messages about the call arrive over a pale phone, as on Apple’s alert screens."],
   ["radar", "Radar", "Your profile’s shape under a slow sweep, the free call on its corner."],
+];
+// Behind the ask on phones.
+const BACKDROPS = [
+  ["fade", "Fade", "White at the top into the faintest grey; the strip below starts on white, as a card would."],
+  ["white", "White", "All white."],
 ];
 // The cards on the strip of similar students under the ask (phones).
 const STRIPS = [
@@ -120,6 +126,7 @@ const DASH_TRIES = [
   ["Ask AI, offline", "turn off the internet, then send"],
   ["Locked stage", "a stage in the journey with a badge"],
   ["Phone top", "Mobile, then Phone top: Hero, Audit, Messages or Radar"],
+  ["Banner backdrop", "Fade (white into the faintest grey) or White"],
   ["Students strip", "Roomy, Photo or University cards"],
   ["Booking", "any Book button opens the sheet: pick a day and a time, Book, then Done or Change the time; on a phone, swipe it down"],
   ["No times today", "Dashboard data: Empty, then Book (or Slots on Home)"],
@@ -188,6 +195,7 @@ const state = {
   app: pick(APPS, APP_KEY, "app", "landing"),
   pop: pick(POPS, POP_KEY, "pop", "call"),
   strip: pick(STRIPS, STRIP_KEY, "strip", "roomy"),
+  backdrop: pick(BACKDROPS, BACKDROP_KEY, "backdrop", "fade"),
 };
 if (flowPage) Object.assign(document.body.dataset, { layout: state.layout, buttons: state.buttons, answers: state.answers, invite: state.invite, split: state.split, progressMode: state.progress, phonebg: state.phonebg });
 const setLogos = (v) => document.body.classList.toggle("logos-map", !!panel && v === "map");
@@ -404,6 +412,7 @@ function build() {
         ${panel ? seg("logos", "University logos", LOGOS, state.logos, "pset__sec--map") : ""}
         ${onDash && !cmp ? seg("view", "Dashboard", VIEWS, live ? "live" : "ours") : ""}
         ${onDash && (!live || cmp) ? seg("top", "Phone top", TOPS, state.top) : ""}
+        ${onDash && (!live || cmp) ? seg("backdrop", "Banner backdrop", BACKDROPS, state.backdrop) : ""}
         ${onDash && (!live || cmp) ? seg("strip", "Students strip", STRIPS, state.strip) : ""}
         ${onDash && (!live || cmp) ? seg("pop", "Pop-up", POPS, state.pop) : ""}
         ${onDash && (!live || cmp) ? seg("app", "Pop-up shows", APPS, state.app) : ""}
@@ -488,7 +497,7 @@ function build() {
   document.addEventListener("pointerdown", (e) => { if (!root.contains(e.target)) open(false); });
 
   // Mark the chosen option and say what it does.
-  const LISTS = { device: DEVICES, zoom: ZOOMS, compare: COMPARES, layout: LAYOUTS, buttons: BUTTONS, answers: ANSWERS, invite: INVITES, map: MAPS, logos: LOGOS, view: VIEWS, data: DATA, split: SPLITS, progress: PROGRESSES, phonebg: PHONEBGS, top: TOPS, app: APPS, pop: POPS, strip: STRIPS };
+  const LISTS = { device: DEVICES, zoom: ZOOMS, compare: COMPARES, layout: LAYOUTS, buttons: BUTTONS, answers: ANSWERS, invite: INVITES, map: MAPS, logos: LOGOS, view: VIEWS, data: DATA, split: SPLITS, progress: PROGRESSES, phonebg: PHONEBGS, top: TOPS, app: APPS, pop: POPS, strip: STRIPS, backdrop: BACKDROPS };
   const choose = (key, b) => {
     root.querySelectorAll(`[data-${key}]`).forEach((x) => x.setAttribute("aria-checked", String(x === b)));
     const tip = root.querySelector(`[data-tip="${key}"]`);
@@ -532,6 +541,9 @@ function build() {
       choose("app", b); store(APP_KEY, d.app); setParam("app", d.app);
       open(false);
       emit("proto:app", d.app);
+    } else if (d.backdrop) {
+      choose("backdrop", b); store(BACKDROP_KEY, d.backdrop); setParam("backdrop", d.backdrop);
+      emit("proto:backdrop", d.backdrop);
     } else if (d.strip) {
       choose("strip", b); store(STRIP_KEY, d.strip); setParam("strip", d.strip);
       emit("proto:strip", d.strip);

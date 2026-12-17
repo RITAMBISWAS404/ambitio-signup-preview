@@ -6,14 +6,15 @@
    then the page as it is. Every Book button opens a sheet (styled here): a bottom sheet on phones,
    a card in the middle on computers. A pop-up offers the free call or the app once a visit.
    No greeting above any of them. Every app icon sits in .appicon; every other icon on .itile.
-   Cards stay white. Warm light sits only in the middle of a look, never under the header or the
-   tab bar, fades out on every side, and drifts slowly. */
+   Cards stay white. Warm light sits only in the middle of a look, never under the header, fades
+   out on every side, and drifts slowly; red leads it, amber is only a hint. Phones have no tab
+   bar, as in the live dashboard. */
 
 /* A critically damped spring (no bounce, response 0.45s), sampled for linear(); older browsers
    get the nearest curve. */
 .dash, .asheet { --spring: cubic-bezier(0.22, 1, 0.36, 1); }
 /* Warm light rising from a card's foot, so its top stays white */
-.dash { --glow-foot: radial-gradient(70% 90% at 50% 130%, rgb(237 156 0 / 0.12), rgb(237 156 0 / 0) 70%), radial-gradient(44% 70% at 18% 120%, rgb(177 6 15 / 0.07), rgb(177 6 15 / 0) 70%); }
+.dash { --glow-foot: radial-gradient(70% 90% at 50% 130%, rgb(177 6 15 / 0.06), rgb(177 6 15 / 0) 70%), radial-gradient(40% 60% at 80% 124%, rgb(237 156 0 / 0.05), rgb(237 156 0 / 0) 70%); }
 @supports (animation-timing-function: linear(0, 1)) {
   .dash, .asheet { --spring: linear(0, 0.032 3%, 0.108 6.1%, 0.205 9.1%, 0.307 12.1%, 0.407 15.2%, 0.542 19.7%, 0.654 24.2%, 0.768 30.3%, 0.848 36.4%, 0.902 42.4%, 0.944 50%, 0.969 57.6%, 0.985 66.7%, 0.993 75.8%, 0.997 87.9%, 1); }
 }
@@ -44,19 +45,27 @@
 @media (hover: hover) { .store:hover { background: var(--surface-tile); } }
 .store:active { transform: scale(0.97); }
 
+/* ---------- The ask's block (.lead): room above and below, and its backdrop ----------
+   It runs edge to edge under the header. Fade: white at the top (under the header, nothing
+   coloured) into the faintest grey, the dashboard's own ground; the strip below starts on white
+   with a clean edge, as if the rest of Home were a card laid over it. White: all white. */
+.lead { position: relative; isolation: isolate; margin: -16px -16px 0; padding: 32px 16px; }
+.lead--fade { background: linear-gradient(180deg, var(--white) 16%, var(--grey-50) 56%, var(--grey-100) 100%); }
+.lead--white { padding-bottom: 16px; }
+
 /* ---------- What the four looks share ----------
-   A title (28/36, one accent at most), one line under it, the free call. Kept short, so the proof
-   under the ask shows on the first screen. Pictures sit on a warm wash that drifts slowly, amber
-   in the middle and a little red low on the left, gone before the top and the sides. */
+   A title (28/36, one accent at most), one line under it, the free call, with room to breathe
+   and still the proof under the ask on the first screen. Pictures sit on a soft wash that drifts
+   slowly, a faint red in the middle with a hint of amber, gone before the top and the sides. */
 .look { position: relative; margin: 0; text-align: center; }
 .look__title { margin: 0; font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; animation: ds-fade 400ms ease-out 120ms backwards, ds-rise 500ms var(--ease-out) 120ms backwards; }
 .look__accent { color: var(--red-500); white-space: nowrap; }
-.look__sub { max-width: 320px; margin: 4px auto 0; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: balance; animation: ds-fade 400ms ease-out 180ms backwards; }
-.look__cta { margin-top: 16px; animation: ds-fade 400ms ease-out 240ms backwards; }
+.look__sub { max-width: 320px; margin: 8px auto 0; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: balance; animation: ds-fade 400ms ease-out 180ms backwards; }
+.look__cta { margin-top: 24px; animation: ds-fade 400ms ease-out 240ms backwards; }
 .look__art { position: relative; isolation: isolate; display: block; margin: 0 -16px; overflow-x: clip; }
 .look__art::before, .msg::before {
   content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none;
-  background: radial-gradient(40% 44% at 50% 60%, rgb(237 156 0 / 0.14), rgb(237 156 0 / 0)), radial-gradient(26% 30% at 38% 70%, rgb(177 6 15 / 0.07), rgb(177 6 15 / 0));
+  background: radial-gradient(40% 44% at 46% 62%, rgb(177 6 15 / 0.07), rgb(177 6 15 / 0)), radial-gradient(24% 28% at 60% 52%, rgb(237 156 0 / 0.06), rgb(237 156 0 / 0));
   animation: ds-fade 900ms ease-out backwards, look-drift 9s ease-in-out 1s infinite alternate;
 }
 @keyframes look-drift { to { transform: translate(4%, -3%) scale(1.06); } }
@@ -76,15 +85,15 @@
    What the student brings flows in from the left along two faint curves and into the app, which
    takes each in with a small pulse; the answers come out on the right, one after another, on a
    card whose ring keeps turning, a second card behind it like a deck. Warm light turns slowly
-   round the app and a thin arc orbits it. One clock for all of it: a step every 2.4s (9.6s for
+   round the app. One clock for all of it: a step every 2.4s (9.6s for
    the four), so each answer lands as an input goes in. The light stays round the app and is gone
    well before the screen's edges. Only opacity and transforms move. */
-.hero2 { position: relative; isolation: isolate; margin: 4px -16px 0; padding: 0 16px; text-align: center; }
+.hero2 { position: relative; isolation: isolate; margin: 0 -16px; padding: 0 16px; text-align: center; }
 /* The highlighted words, drawn as a selection on a phone: a tint (red into amber), a bar at each
    end, a dot on each bar */
 .hero2__mark { position: relative; isolation: isolate; display: inline-block; padding: 0 6px; color: var(--red-500); }
 .hero2__sel {
-  position: absolute; inset: 2px 0; z-index: -1; background: linear-gradient(90deg, rgb(177 6 15 / 0.08), rgb(237 156 0 / 0.16));
+  position: absolute; inset: 2px 0; z-index: -1; background: linear-gradient(90deg, rgb(177 6 15 / 0.08), rgb(177 6 15 / 0.05) 70%, rgb(237 156 0 / 0.08));
   transform-origin: left center; animation: hero2-select 640ms var(--ease-out) 360ms backwards;
 }
 .hero2__h { position: absolute; top: 0; bottom: 0; width: 2px; border-radius: 1px; background: var(--red-500); animation: hero2-pop 320ms var(--ease-out) 920ms backwards; }
@@ -94,7 +103,7 @@
 .hero2__h--b { right: -1px; }
 .hero2__h--b::after { bottom: -6px; }
 
-.hero2__stage { position: relative; height: 168px; margin: 8px -16px 0; overflow-x: clip; }
+.hero2__stage { position: relative; height: 176px; margin: 16px -16px 0; overflow-x: clip; }
 .hero2__lines {
   position: absolute; left: 50%; top: 50%; width: 400px; height: 168px; margin: -84px 0 0 -200px; overflow: visible; pointer-events: none;
   -webkit-mask-image: linear-gradient(90deg, transparent 4%, #000 40%); mask-image: linear-gradient(90deg, transparent 4%, #000 40%);
@@ -103,31 +112,24 @@
 /* A thin bright line through the app, with a soft light under it; gone well before the edges */
 .hero2__line {
   position: absolute; left: 50%; top: 50%; width: 224px; height: 2px; margin: -1px 0 0 -112px; border-radius: 1px; pointer-events: none;
-  background: linear-gradient(90deg, rgb(177 6 15 / 0), rgb(177 6 15 / 0.24) 30%, var(--white) 50%, rgb(237 156 0 / 0.5) 70%, rgb(237 156 0 / 0));
+  background: linear-gradient(90deg, rgb(177 6 15 / 0), rgb(177 6 15 / 0.2) 30%, var(--white) 50%, rgb(177 6 15 / 0.14) 72%, rgb(237 156 0 / 0));
   animation: hero2-line 900ms var(--ease-out) 320ms backwards, hero2-shimmer 4s ease-in-out 1.4s infinite alternate;
 }
 /* Warm light turning slowly round the app, red into amber, behind its white halo */
 .hero2__aurora {
   position: absolute; z-index: 0; left: 50%; top: 50%; width: 184px; height: 184px; margin: -92px 0 0 -92px; border-radius: 50%; pointer-events: none;
-  background: conic-gradient(rgb(177 6 15 / 0.46), rgb(237 156 0 / 0.5) 25%, rgb(237 156 0 / 0) 42%, rgb(177 6 15 / 0.3) 64%, rgb(177 6 15 / 0) 82%, rgb(177 6 15 / 0.46));
-  filter: blur(24px); opacity: 0.55;
+  background: conic-gradient(rgb(177 6 15 / 0.36), rgb(237 156 0 / 0.16) 22%, rgb(177 6 15 / 0) 40%, rgb(177 6 15 / 0.24) 64%, rgb(177 6 15 / 0) 82%, rgb(177 6 15 / 0.36));
+  filter: blur(24px); opacity: 0.5;
   animation: ds-fade 1200ms ease-out 300ms backwards, hero2-turn 14s linear infinite;
 }
 .hero2__halo {
   position: absolute; z-index: 1; left: 50%; top: 50%; width: 144px; height: 144px; margin: -72px 0 0 -72px; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(closest-side, var(--white) 46%, rgb(237 156 0 / 0.14) 68%, rgb(237 156 0 / 0));
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.9) 46%, rgb(177 6 15 / 0.05) 68%, rgb(177 6 15 / 0));
   animation: ds-fade 600ms ease-out 200ms backwards, hero2-flare 2.4s var(--ease-out) 4.2s infinite;
-}
-/* A thin arc of light orbiting the app while it works */
-.hero2__orbit {
-  position: absolute; z-index: 1; left: 50%; top: 50%; width: 100px; height: 100px; margin: -50px 0 0 -50px; border-radius: 50%; pointer-events: none;
-  background: conic-gradient(rgb(177 6 15 / 0), rgb(177 6 15 / 0.4) 16%, rgb(237 156 0 / 0.8) 28%, rgb(237 156 0 / 0) 40%);
-  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px)); mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
-  animation: ds-fade 800ms ease-out 700ms backwards, hero2-turn 3.2s linear infinite;
 }
 .hero2__icon {
   position: absolute; z-index: 2; left: 50%; top: 50%; margin: -36px 0 0 -36px;
-  box-shadow: 0 0 0 1px rgb(33 33 33 / 0.06), 0 0 0 5px rgb(255 255 255 / 0.92), 0 16px 32px -14px rgb(177 6 15 / 0.5), 0 0 40px rgb(237 156 0 / 0.28);
+  box-shadow: 0 0 0 1px rgb(33 33 33 / 0.06), 0 0 0 5px rgb(255 255 255 / 0.92), 0 16px 32px -14px rgb(177 6 15 / 0.45), 0 0 40px rgb(177 6 15 / 0.14);
   animation: hero2-pop 700ms var(--ease-out) 220ms backwards, hero2-gulp 2.4s var(--ease-out) 4.2s infinite;
 }
 /* A glint across the app now and then, as light catching glass */
@@ -156,7 +158,7 @@
   animation: hero2-tick 2.4s var(--ease-out) 4.2s infinite;
 }
 .hero2__spin {
-  flex: none; width: 24px; height: 24px; border-radius: 50%; background: conic-gradient(var(--red-500), var(--yellow-500) 64%, var(--grey-100) 66%);
+  flex: none; width: 24px; height: 24px; border-radius: 50%; background: conic-gradient(var(--red-500), rgb(177 6 15 / 0.5) 48%, rgb(237 156 0 / 0.6) 64%, var(--grey-100) 66%);
   -webkit-mask: radial-gradient(closest-side, transparent 64%, #000 67%); mask: radial-gradient(closest-side, transparent 64%, #000 67%);
   animation: hero2-turn 2.4s linear infinite;
 }
@@ -165,7 +167,7 @@
 .hero2__swap small { font-size: 12px; line-height: 16px; color: var(--fg-secondary); white-space: nowrap; }
 .hero2__swap b { font-size: 12px; line-height: 18px; font-weight: 500; white-space: nowrap; }
 @supports (corner-shape: superellipse(2)) { .hero2__in, .hero2__ghost, .hero2__card { corner-shape: superellipse(1.8); } }
-.hero2 .look__cta { margin-top: 8px; }
+.hero2 .look__cta { margin-top: 16px; }
 
 @keyframes hero2-select { from { transform: scaleX(0); } }
 @keyframes hero2-pop { from { opacity: 0; transform: scale(0.9); } }
@@ -237,9 +239,9 @@
    The bars fill once (a spring, one after another), the frost settles over them, the lock pops
    in; then light keeps moving along the bars under the frost, and a glint crosses it now and
    then. No numbers anywhere: the bars are only a picture. */
-.audb { margin: 4px 0 0; text-align: center; }
+.audb { margin: 0; text-align: center; }
 .audb__card {
-  position: relative; margin-top: 16px; padding: 16px; text-align: left;
+  position: relative; margin-top: 24px; padding: 16px; text-align: left;
   border-radius: calc(16px * var(--corner-scale)); background: var(--glow-foot), var(--white); box-shadow: var(--shadow-card);
   animation: ds-fade 400ms ease-out 140ms backwards, ask-rise 700ms var(--spring) 140ms backwards;
 }
@@ -251,7 +253,7 @@
 .audb__row { display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: center; gap: 12px; font-size: 14px; line-height: 20px; color: var(--fg-secondary); }
 .audb__bar { display: block; height: 8px; border-radius: 4px; background: var(--grey-100); overflow: hidden; }
 .audb__bar b {
-  position: relative; display: block; height: 100%; overflow: hidden; border-radius: 4px; background: linear-gradient(90deg, var(--red-500), var(--yellow-500));
+  position: relative; display: block; height: 100%; overflow: hidden; border-radius: 4px; background: linear-gradient(90deg, var(--red-500), rgb(177 6 15 / 0.5) 80%, rgb(237 156 0 / 0.5));
   transform: scaleX(var(--f)); transform-origin: left; animation: audb-fill 1000ms var(--spring) calc(480ms + var(--i) * 90ms) backwards;
 }
 .audb__bar b::after {
@@ -376,11 +378,11 @@
    the messages overhang the phone by about a tenth); its wallpaper's light drifts. The messages
    arrive one at a time (scripts: wireMsgs), frosted over the phone, the newest on top, the oldest
    fading out below. The phone melts into the page at its foot. */
-.msg { position: relative; isolation: isolate; display: block; height: 256px; margin: 0 -16px; overflow: hidden; }
+.msg { position: relative; isolation: isolate; display: block; height: 256px; margin: 0 -16px; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 8%); mask-image: linear-gradient(transparent, #000 8%); }
 .msg__phone {
   position: absolute; left: 50%; top: 8px; width: 272px; height: 300px; margin-left: -136px; padding: 6px; border-radius: 48px;
   background: linear-gradient(160deg, var(--grey-100), var(--white) 44%, var(--grey-50));
-  box-shadow: inset 0 0 0 1px rgb(33 33 33 / 0.08), 0 24px 48px -24px rgb(177 6 15 / 0.2);
+  box-shadow: inset 0 0 0 1px rgb(33 33 33 / 0.08), 0 24px 48px -24px rgb(177 6 15 / 0.16);
   -webkit-mask-image: linear-gradient(#000 40%, transparent 78%); mask-image: linear-gradient(#000 40%, transparent 78%);
   animation: ds-fade 700ms ease-out 80ms backwards, msg-rise 900ms var(--spring) 80ms backwards;
 }
@@ -389,7 +391,7 @@
 /* The wallpaper: warm light low on the screen, drifting; the top stays white */
 .msg__wall {
   position: absolute; inset: 20% -30% -40%; pointer-events: none;
-  background: radial-gradient(50% 50% at 30% 60%, rgb(177 6 15 / 0.1), rgb(177 6 15 / 0)), radial-gradient(50% 50% at 70% 50%, rgb(237 156 0 / 0.18), rgb(237 156 0 / 0));
+  background: radial-gradient(50% 50% at 34% 60%, rgb(177 6 15 / 0.1), rgb(177 6 15 / 0)), radial-gradient(44% 44% at 72% 50%, rgb(237 156 0 / 0.07), rgb(237 156 0 / 0));
   animation: msg-wall 12s ease-in-out infinite alternate;
 }
 @keyframes msg-wall { to { transform: translate(-8%, -4%) rotate(8deg); } }
@@ -413,7 +415,7 @@
 .msg__text span { font-size: 14px; line-height: 20px; color: var(--fg-secondary); white-space: nowrap; }
 .msg__note small { align-self: flex-start; flex: none; font-size: 12px; line-height: 18px; color: var(--fg-faint); }
 @media (prefers-reduced-transparency: reduce) { .msg__note { background: var(--white); -webkit-backdrop-filter: none; backdrop-filter: none; } }
-.look--msg .look__title { margin-top: 4px; }
+.look--msg .look__title { margin-top: 12px; }
 
 /* ---------- Radar: your profile's shape under a slow sweep ----------
    A plain card: you (the header's own avatar), and your profile's shape, which grows from the
@@ -437,7 +439,7 @@
 .rad__clip { position: absolute; inset: 9px; clip-path: polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%); }
 .rad__sweep {
   position: absolute; inset: -20%; pointer-events: none;
-  background: conic-gradient(rgb(237 156 0 / 0) 0 72%, rgb(237 156 0 / 0.22));
+  background: conic-gradient(rgb(177 6 15 / 0) 0 72%, rgb(177 6 15 / 0.12));
   animation: ds-fade 600ms ease-out 900ms backwards, hero2-turn 4s linear infinite;
 }
 .rad__svg { position: relative; display: block; width: 112px; height: 112px; overflow: visible; }
@@ -458,7 +460,7 @@
 .rad__call > span { display: grid; }
 .rad__call b { font-size: 12px; line-height: 18px; font-weight: 500; white-space: nowrap; }
 .rad__call small { font-size: 12px; line-height: 18px; color: var(--fg-secondary); white-space: nowrap; }
-.look--rad .look__title { margin-top: 8px; }
+.look--rad .look__title { margin-top: 16px; }
 
 /* ---------- Sheets: the booking, the free call and the app ----------
    Phones: over the lower part of the screen (above). Computers: a card in the middle of the
@@ -524,7 +526,7 @@
 .pop__cta { margin-top: 24px; }
 .pop__art {
   position: relative; display: block; width: calc(100% + 64px); height: 208px; margin: 0 -32px; overflow: hidden;
-  background: radial-gradient(60% 70% at 50% 60%, rgb(237 156 0 / 0.14), rgb(237 156 0 / 0));
+  background: radial-gradient(60% 70% at 50% 60%, rgb(177 6 15 / 0.06), rgb(177 6 15 / 0)), radial-gradient(30% 40% at 64% 50%, rgb(237 156 0 / 0.05), rgb(237 156 0 / 0));
   -webkit-mask-image: linear-gradient(rgb(0 0 0 / 0.2), #000 24%, #000 56%, transparent 94%), linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
   -webkit-mask-composite: source-in; mask-image: linear-gradient(rgb(0 0 0 / 0.2), #000 24%, #000 56%, transparent 94%), linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-composite: intersect;
 }
@@ -562,7 +564,7 @@ body.is-phone .banner { background-position: 32% bottom; background-size: 640px 
   /* Nothing drifts, floats, turns or loops: the looks arrive with a fade and show one still frame */
   .look__title, .look__sub, .look__cta, .look__art::before, .msg::before, .hero2__sel, .hero2__h, .hero2__lines, .hero2__line, .hero2__aurora, .hero2__halo,
   .hero2__icon, .hero2__out, .audb__card, .audb__frost, .audb__lock, .msg__phone, .rad__card, .rad__call, .rad__shape--a, .bk__tick, .pop__icon, .mq { animation: ds-fade 200ms ease backwards; }
-  .hero2__orbit, .hero2__icon::after, .audb__frost::after, .audb__bar b::after, .rad__sweep { animation: none; opacity: 0; }
+  .hero2__icon::after, .audb__frost::after, .audb__bar b::after, .rad__sweep { animation: none; opacity: 0; }
   .hero2__card, .hero2__spin, .msg__wall, .slots__now, .rad__shape--b, .pop__run { animation: none; }
   .hero2__in { animation: none; opacity: 1; transform: translate(-48px, var(--y)); }
   .hero2__in--more { display: none; }

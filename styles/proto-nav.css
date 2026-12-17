@@ -146,8 +146,8 @@ body.flow-page .pset__fab { top: calc(16px + env(safe-area-inset-top)); bottom: 
 /* On a computer's dashboard the sidebar's card and its Upgrade button sit at the bottom left, so the
    button floats just past the sidebar, over the page that scrolls, and never covers a fixed control */
 @media (min-width: 961px) { body.dash .pset__fab, body.dash .pset__panel { left: calc(var(--side-w, 272px) + 16px); } }
-/* On the dashboard, sit above the phone tab bar */
-@media (max-width: 960px) { body.dash:not(.is-live) .pset__fab { bottom: calc(80px + env(safe-area-inset-bottom)); } }
+/* On the dashboard on a phone, level with the help button across the foot */
+@media (max-width: 960px) { body.dash:not(.is-live) .pset__fab { bottom: calc(16px + env(safe-area-inset-bottom)); } }
 
 /* ---------- View as: the page on an iPhone screen ----------
    The page itself steps aside; the same page runs in a phone frame in the middle of the window, at

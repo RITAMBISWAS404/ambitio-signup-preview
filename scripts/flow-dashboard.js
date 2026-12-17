@@ -12,7 +12,7 @@
 //   phone it is the same web page, laid out to fit (the live code's separate phone Home is not
 //   shown: the team compares the web pages).
 // Reads the answers saved by the flow; opened directly, it uses sample answers.
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=132";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=133";
 
 const KEY = "ambitio-flow";
 const SAMPLE = { name: "Aarav", degree: "Master’s", countries: ["us", "gb", "de"], field: "Computer Science", intake: "Fall 2027" };
@@ -127,12 +127,6 @@ document.querySelectorAll(".side__head").forEach((b) => b.addEventListener("clic
   document.getElementById(b.getAttribute("aria-controls")).hidden = !open;
 }));
 
-// Phones (ours only): the app's tab bar
-if (!LIVE) {
-  document.querySelector("[data-tabs]").innerHTML = [["Home", "home", "homeOn", true], ["Explore", "book"], ["Ask AI", "ai"], ["Profile", "chart"]]
-    .map(([nm, ic, icOn, on]) => `<a class="dash__tab${on ? " is-on" : ""}" href="#" ${on ? 'aria-current="page"' : soon(nm)}>${I[on ? icOn : ic]}<span>${say(nm)}</span></a>`).join("");
-}
-
 // ---------- The header ----------
 const header = `
   <header class="head">
@@ -162,7 +156,7 @@ const sectionHead = (ic, title, id, link) => `
 const quick = `
   <nav class="quick ds-enter" ${at()} aria-label="Quick actions">
     ${[["Explore", "explore", finder], ["Shortlist", "shortlist", "Manage Shortlist"], ["Applications", "applications", "Manage Applications"]]
-      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=132" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
+      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=133" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
   </nav>`;
 
 // The profile card, kept simple: a heading, one line under it, and one button at the bottom left.
@@ -374,8 +368,8 @@ const ours = () => `
 //   messages  messages about the call arriving over a pale phone, as on Apple's alert screens
 //   radar     your profile's shape under a slow sweep, the free call on its corner
 // No greeting on any of them: the height goes to the ask.
-// The warm light sits only in the middle of each look and fades to white towards the top: the
-// header above and the tab bar below stay on white. Gradients move, slowly.
+// The warm light sits only in the middle of each look and fades out towards the top: the header
+// above stays on white. Red leads; amber is only a hint. Gradients move, slowly.
 const PHONE = matchMedia("(max-width: 600px)");
 const TOPS = ["hero", "audit", "messages", "radar"];
 let topLook = (() => { let v = params.get("top"); try { v = v || sessionStorage.getItem("ambitio-proto-top"); } catch {} return TOPS.includes(v) ? v : "hero"; })();
@@ -400,7 +394,7 @@ const APP_LINE = "Chat with your expert and join calls on the go.";
 // The app's icon in our own container. The store art has rounder corners of its own baked in, so
 // it is drawn a little larger and cut by a corner from our scale (a quarter of its size, rounded up
 // to even), as every tile is. Sizes: 28 to 88.
-const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=132" alt="" width="${s}" height="${s}"></span>`;
+const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=133" alt="" width="${s}" height="${s}"></span>`;
 
 // Hero (our pick): a free profile audit. What the student brings flows in from the left and into
 // the app; the app takes each one in with a small pulse and answers on the right, one answer after
@@ -416,7 +410,7 @@ const outDelay = (i) => `${(((4.2 + i * 2.4) % 9.6) - 9.6).toFixed(1)}s`;
 const heroLines = `
   <svg class="hero2__lines" viewBox="-200 -84 400 168" aria-hidden="true">
     <defs>
-      <linearGradient id="h2-cin" x1="-200" x2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#B1060F" stop-opacity="0"/><stop offset=".6" stop-color="#B1060F" stop-opacity=".22"/><stop offset="1" stop-color="#ED9C00" stop-opacity=".6"/></linearGradient>
+      <linearGradient id="h2-cin" x1="-200" x2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#B1060F" stop-opacity="0"/><stop offset=".7" stop-color="#B1060F" stop-opacity=".2"/><stop offset="1" stop-color="#B1060F" stop-opacity=".36"/></linearGradient>
     </defs>
     <g fill="none" stroke="url(#h2-cin)" stroke-width="1.5" stroke-linecap="round"><path d="M-200 -60Q-90 0 0 0"/><path d="M-200 60Q-90 0 0 0"/></g>
   </svg>
@@ -429,7 +423,6 @@ const hero = () => `
       ${heroLines}
       <span class="hero2__aurora"></span>
       <span class="hero2__halo"></span>
-      <span class="hero2__orbit"></span>
       ${appIcon(72, "hero2__icon")}
       ${FEED.map(([ic, t], i) => `<span class="hero2__in${i > 1 ? " hero2__in--more" : ""}" style="--i:${i};--y:${FEED_Y[i]}px">${I[ic]}<span>${t}</span></span>`).join("")}
       <span class="hero2__out">
@@ -559,7 +552,7 @@ const RADAR_B = [0.7, 0.74, 0.6, 0.62, 0.82, 0.48];   // the same profile, read 
 const shape = (fs, cls) => `<g class="rad__shape ${cls}"><polygon points="${fs.map((f, k) => hexPt(k, 52 * f).join(",")).join(" ")}" fill="url(#rad-fill)" stroke="#B1060F" stroke-width="1.5" stroke-linejoin="round"/>${fs.map((f, k) => { const [x, y] = hexPt(k, 52 * f); return `<circle cx="${x}" cy="${y}" r="2.5" fill="#B1060F"/>`; }).join("")}</g>`;
 const radarSvg = `
   <svg class="rad__svg" viewBox="-60 -60 120 120" aria-hidden="true">
-    <defs><linearGradient id="rad-fill" x1="0" y1="-1" x2="0" y2="1"><stop stop-color="#ED9C00" stop-opacity=".3"/><stop offset="1" stop-color="#B1060F" stop-opacity=".16"/></linearGradient></defs>
+    <defs><linearGradient id="rad-fill" x1="0" y1="-1" x2="0" y2="1"><stop stop-color="#B1060F" stop-opacity=".2"/><stop offset="1" stop-color="#ED9C00" stop-opacity=".08"/></linearGradient></defs>
     <g fill="none" stroke="#EEEEEE">${[52, 35, 18].map((r) => `<polygon points="${hex(r)}"/>`).join("")}${[0, 1, 2].map((k) => { const [x1, y1] = hexPt(k, 52), [x2, y2] = hexPt(k + 3, 52); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }).join("")}</g>
     ${shape(RADAR, "rad__shape--a")}${shape(RADAR_B, "rad__shape--b")}
   </svg>`;
@@ -630,7 +623,13 @@ const marquee = (state) => {
 
 // The top of Home: on phones the ask, the proof, then the profile card with a white button;
 // elsewhere the profile card alone, its button dark.
-const top = () => (!PHONE.matches ? banner() : `${APP[topLook]()}<div class="mq-slot" data-mq-slot>${marquee(data)}</div>${banner(false)}`);
+// Behind the ask (prototype settings: Banner backdrop):
+//   fade   white at the top into the faintest grey (the dashboard's own ground), then the strip
+//          starts on white with a clean edge, as if the rest of Home were a card laid over it
+//   white  all white
+const BACKDROPS = ["fade", "white"];
+let backdrop = (() => { let v = params.get("backdrop"); try { v = v || sessionStorage.getItem("ambitio-proto-backdrop"); } catch {} return BACKDROPS.includes(v) ? v : "fade"; })();
+const top = () => (!PHONE.matches ? banner() : `<div class="lead lead--${backdrop}" data-lead>${APP[topLook]()}</div><div class="mq-slot" data-mq-slot>${marquee(data)}</div>${banner(false)}`);
 
 
 // ---------- Live today: the live dashboard's free PG home, rebuilt from its code ----------
@@ -767,6 +766,13 @@ if (!LIVE) {
     const strip = document.querySelector("[data-mq-slot]");
     if (strip) { strip.innerHTML = marquee(data); wireMarquee(); }
     slotState = data; bookDraw("times");
+  });
+  // Banner backdrop, from the prototype panel: only the ask's backdrop changes.
+  window.addEventListener("proto:backdrop", (e) => {
+    if (!BACKDROPS.includes(e.detail)) return;
+    backdrop = e.detail;
+    const lead = document.querySelector("[data-lead]");
+    if (lead) lead.className = `lead lead--${backdrop}`;
   });
   // Students strip, from the prototype panel: draw the strip again in the look picked.
   window.addEventListener("proto:strip", (e) => {
