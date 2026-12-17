@@ -12,7 +12,7 @@
 //   phone it is the same web page, laid out to fit (the live code's separate phone Home is not
 //   shown: the team compares the web pages).
 // Reads the answers saved by the flow; opened directly, it uses sample answers.
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=136";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=137";
 
 const KEY = "ambitio-flow";
 const SAMPLE = { name: "Aarav", degree: "Master’s", countries: ["us", "gb", "de"], field: "Computer Science", intake: "Fall 2027" };
@@ -156,7 +156,7 @@ const sectionHead = (ic, title, id, link) => `
 const quick = `
   <nav class="quick ds-enter" ${at()} aria-label="Quick actions">
     ${[["Explore", "explore", finder], ["Shortlist", "shortlist", "Manage Shortlist"], ["Applications", "applications", "Manage Applications"]]
-      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=136" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
+      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=137" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
   </nav>`;
 
 // The profile card, kept simple: a heading, one line under it, and one button at the bottom left.
@@ -394,25 +394,27 @@ const APP_LINE = "Chat with your expert and join calls on the go.";
 // The app's icon in our own container. The store art has rounder corners of its own baked in, so
 // it is drawn a little larger and cut by a corner from our scale (a quarter of its size, rounded up
 // to even), as every tile is. Sizes: 28 to 88.
-const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=136" alt="" width="${s}" height="${s}"></span>`;
+const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=137" alt="" width="${s}" height="${s}"></span>`;
 
-// Hero (our pick): a free profile audit. What the student brings flows in from the left and into
-// the app; the app takes each one in with a small pulse and answers on the right, one answer after
-// another, its ring turning. Warm light turns slowly round the app. The inputs, the pulse and the
-// answers share one clock (a step every 2.4s), so each answer lands as an input goes in. Every line
-// of light fades out well before the screen's edges. Sample content.
+// Hero (our pick): a free profile audit. What the student brings flows in from the left, from high,
+// low and the middle, and into the app; the app takes each one in with a small pulse and answers on
+// the right, on a stack of cards that turns like a picker: the answer in the middle is lifted, the
+// next waits below and the last one above, both smaller and faded. Warm light turns slowly round
+// the app. The inputs, the pulse and the stack share one clock (a step every 2.4s, the first at
+// 1.8s), so the stack turns as an input goes in. Every line of light fades out well before the
+// screen's edges. Sample content.
 const FEED = [["docText", "Transcript"], ["note", "Test scores"], ["task", "Work experience"], ["book", "Shortlist"]];
-const FEED_Y = [-44, 30, -14, 50];
+const FEED_Y = [-58, 54, -2, 28];   // high, low, the middle, a little low
 const OUT = [["Profile audit", "Ready"], ["Expert call", "Thu, 5 pm"], ["Your plan", "Next steps"], ["Shortlist", "Updated"]];
-// Each answer shows for one step; it starts where the clock already is, so the first one is there
-// on landing and each later one arrives as an input goes in (at 4.2s, then every 2.4s).
-const outDelay = (i) => `${(((4.2 + i * 2.4) % 9.6) - 9.6).toFixed(1)}s`;
+// Each card runs the same loop a step apart, already under way: the first answer is in the middle
+// on landing and the next comes forward as each input goes in (at 1.8s, then every 2.4s).
+const outDelay = (i) => `${(((9.0 + i * 2.4) % 9.6) - 9.6).toFixed(1)}s`;
 const heroLines = `
   <svg class="hero2__lines" viewBox="-200 -84 400 168" aria-hidden="true">
     <defs>
       <linearGradient id="h2-cin" x1="-200" x2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#B1060F" stop-opacity="0"/><stop offset=".7" stop-color="#B1060F" stop-opacity=".2"/><stop offset="1" stop-color="#B1060F" stop-opacity=".36"/></linearGradient>
     </defs>
-    <g fill="none" stroke="url(#h2-cin)" stroke-width="1.5" stroke-linecap="round"><path d="M-200 -60Q-90 0 0 0"/><path d="M-200 60Q-90 0 0 0"/></g>
+    <g fill="none" stroke="url(#h2-cin)" stroke-width="1.5" stroke-linecap="round"><path d="M-200 -72Q-90 0 0 0"/><path d="M-200 72Q-90 0 0 0"/></g>
   </svg>
   <span class="hero2__line"></span>`;
 const hero = () => `
@@ -425,10 +427,7 @@ const hero = () => `
       <span class="hero2__halo"></span>
       ${appIcon(72, "hero2__icon")}
       ${FEED.map(([ic, t], i) => `<span class="hero2__in${i > 1 ? " hero2__in--more" : ""}" style="--i:${i};--y:${FEED_Y[i]}px">${I[ic]}<span>${t}</span></span>`).join("")}
-      <span class="hero2__out">
-        <span class="hero2__ghost"></span>
-        <span class="hero2__card"><i class="hero2__spin"></i><span class="hero2__swap">${OUT.map(([s, b], i) => `<span style="--d:${outDelay(i)}"><small>${s}</small><b>${b}</b></span>`).join("")}</span></span>
-      </span>
+      <span class="hero2__out">${OUT.map(([s, b], i) => `<span class="hero2__oc" style="--d:${outDelay(i)}"><i class="hero2__spin"></i><span class="hero2__txt"><small>${s}</small><b>${b}</b></span></span>`).join("")}</span>
     </div>
     ${bookBtn("Book a free call", "ds-btn--48 ds-btn--block look__cta")}
   </section>`;

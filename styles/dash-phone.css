@@ -83,9 +83,8 @@
 
 /* ---------- Hero (our pick): a free profile audit ----------
    What the student brings flows in from the left along two faint curves and into the app, which
-   takes each in with a small pulse; the answers come out on the right, one after another, on a
-   card whose ring keeps turning, a second card behind it like a deck. Warm light turns slowly
-   round the app. One clock for all of it: a step every 2.4s (9.6s for
+   takes each in with a small pulse; the answers come out on the right on a stack of cards that
+   turns like a picker, the one in the middle lifted. Warm light turns slowly round the app. One clock for all of it: a step every 2.4s (9.6s for
    the four), so each answer lands as an input goes in. The light stays round the app and is gone
    well before the screen's edges. Only opacity and transforms move. */
 .hero2 { position: relative; isolation: isolate; margin: 0 -16px; padding: 0 16px; text-align: center; }
@@ -125,12 +124,12 @@
 .hero2__halo {
   position: absolute; z-index: 1; left: 50%; top: 50%; width: 144px; height: 144px; margin: -72px 0 0 -72px; border-radius: 50%; pointer-events: none;
   background: radial-gradient(closest-side, rgb(255 255 255 / 0.9) 46%, rgb(177 6 15 / 0.05) 68%, rgb(177 6 15 / 0));
-  animation: ds-fade 600ms ease-out 200ms backwards, hero2-flare 2.4s var(--ease-out) 4.2s infinite;
+  animation: ds-fade 600ms ease-out 200ms backwards, hero2-flare 2.4s var(--ease-out) 1.8s infinite;
 }
 .hero2__icon {
   position: absolute; z-index: 2; left: 50%; top: 50%; margin: -36px 0 0 -36px;
   box-shadow: 0 0 0 1px rgb(33 33 33 / 0.06), 0 0 0 5px rgb(255 255 255 / 0.92), 0 16px 32px -14px rgb(177 6 15 / 0.45), 0 0 40px rgb(177 6 15 / 0.14);
-  animation: hero2-pop 700ms var(--ease-out) 220ms backwards, hero2-gulp 2.4s var(--ease-out) 4.2s infinite;
+  animation: hero2-pop 700ms var(--ease-out) 220ms backwards, hero2-gulp 2.4s var(--ease-out) 1.8s infinite;
 }
 /* A glint across the app now and then, as light catching glass */
 .hero2__icon::after {
@@ -138,35 +137,39 @@
   background: linear-gradient(105deg, rgb(255 255 255 / 0) 38%, rgb(255 255 255 / 0.42) 50%, rgb(255 255 255 / 0) 62%);
   transform: translateX(-100%); animation: ask-glint 7s cubic-bezier(0.65, 0, 0.35, 1) 2.2s infinite;
 }
-/* What goes in: small white chips, the icon in grey, drifting in from the left, then pulled into
-   the app (faster at the end, smaller, gone). Their right edge starts at the app's middle, so
+/* What goes in: small white chips, the icon in grey, drifting in from the left (high, low and the
+   middle), then pulled into the app (faster at the end, smaller, gone). The loop is already under
+   way on landing, so the first one goes in at 1.8s. Their right edge starts at the app's middle, so
    "translate(50%)" lands each one's middle on it, whatever its length. */
 .hero2__in {
   position: absolute; z-index: 1; right: 50%; top: 50%; display: flex; align-items: center; gap: 6px; height: 30px; margin-top: -15px; padding: 0 10px 0 8px; white-space: nowrap;
   border-radius: calc(8px * var(--corner-scale)); font-size: 12px; line-height: 18px; font-weight: 500; color: var(--fg-primary);
   background: var(--white); box-shadow: 0 0 0 1px rgb(33 33 33 / 0.06), 0 8px 16px -10px rgb(33 33 33 / 0.25);
-  opacity: 0; animation: hero2-feed 9.6s cubic-bezier(0.45, 0, 0.55, 1) calc(600ms + var(--i) * 2.4s) infinite backwards;
+  opacity: 0; animation: hero2-feed 9.6s cubic-bezier(0.45, 0, 0.55, 1) calc(-1.8s + var(--i) * 2.4s) infinite backwards;
 }
 .hero2__in svg { flex: none; width: 14px; height: 14px; color: var(--grey-500); }
-/* What comes out: the answers, one after another, on a card with a turning ring */
+/* What comes out: the answers, on a stack that turns like a picker. The one in the middle is
+   lifted (a warm shadow) and sharp; the next waits below and the last one above, smaller and faded,
+   as if further back. At each step the stack moves up one: the middle one rises and steps back,
+   the one below comes forward, the top one fades away and a new one fades in at the foot. Every
+   card runs the same loop a step apart; the moves take the iOS sheet's curve. */
 .hero2__out { position: absolute; z-index: 3; left: calc(50% + 56px); top: 50%; width: 128px; height: 56px; margin-top: -28px; animation: ds-fade 500ms ease-out 900ms backwards, hero2-out 800ms var(--spring) 900ms backwards; }
-.hero2__ghost { position: absolute; inset: 0; border-radius: calc(12px * var(--corner-scale)); background: var(--white); box-shadow: 0 0 0 1px rgb(33 33 33 / 0.05); transform: translate(6px, 6px) scale(0.94); opacity: 0.7; }
-.hero2__card {
+.hero2__oc {
   position: absolute; inset: 0; display: flex; align-items: center; gap: 10px; padding: 0 12px 0 10px; text-align: left;
   border-radius: calc(12px * var(--corner-scale)); background: var(--white);
-  box-shadow: 0 0 0 1px rgb(33 33 33 / 0.05), 0 1px 2px rgb(33 33 33 / 0.04), 0 14px 28px -14px rgb(177 6 15 / 0.3);
-  animation: hero2-tick 2.4s var(--ease-out) 4.2s infinite;
+  box-shadow: 0 0 0 1px rgb(33 33 33 / 0.06), 0 1px 2px rgb(33 33 33 / 0.04);
+  opacity: 0; animation: hero2-wheel 9.6s linear var(--d) infinite;
 }
+.hero2__oc::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 16px 32px -14px rgb(177 6 15 / 0.34); opacity: 0; animation: hero2-lift 9.6s linear var(--d) infinite; }
+.hero2__txt { display: grid; min-width: 0; }
+.hero2__txt small { font-size: 12px; line-height: 16px; color: var(--fg-secondary); white-space: nowrap; }
+.hero2__txt b { font-size: 12px; line-height: 18px; font-weight: 500; white-space: nowrap; }
 .hero2__spin {
   flex: none; width: 24px; height: 24px; border-radius: 50%; background: conic-gradient(var(--red-500), rgb(177 6 15 / 0.45) 52%, rgb(237 156 0 / 0.35) 64%, var(--grey-100) 66%);
   -webkit-mask: radial-gradient(closest-side, transparent 64%, #000 67%); mask: radial-gradient(closest-side, transparent 64%, #000 67%);
   animation: hero2-turn 2.4s linear infinite;
 }
-.hero2__swap { position: relative; flex: 1; height: 36px; }
-.hero2__swap > span { position: absolute; inset: 0; display: grid; align-content: center; opacity: 0; animation: hero2-swap 9.6s var(--ease-out) var(--d) infinite backwards; }
-.hero2__swap small { font-size: 12px; line-height: 16px; color: var(--fg-secondary); white-space: nowrap; }
-.hero2__swap b { font-size: 12px; line-height: 18px; font-weight: 500; white-space: nowrap; }
-@supports (corner-shape: superellipse(2)) { .hero2__in, .hero2__ghost, .hero2__card { corner-shape: superellipse(1.8); } }
+@supports (corner-shape: superellipse(2)) { .hero2__in, .hero2__oc { corner-shape: superellipse(1.8); } }
 .hero2 .look__cta { margin-top: 16px; }
 
 @keyframes hero2-select { from { transform: scaleX(0); } }
@@ -176,19 +179,26 @@
 @keyframes hero2-turn { to { transform: rotate(1turn); } }
 @keyframes hero2-gulp { 0% { scale: 1; } 8% { scale: 0.93; } 32%, 100% { scale: 1; } }
 @keyframes hero2-flare { 0% { scale: 1; } 10% { scale: 1.12; } 50%, 100% { scale: 1; } }
-@keyframes hero2-tick { 0% { scale: 0.96; } 40%, 100% { scale: 1; } }
 @keyframes hero2-out { from { transform: translateX(-32px) scale(0.9); } }
 @keyframes hero2-feed {
-  0% { opacity: 0; transform: translate(-72px, var(--y)); }
+  0% { opacity: 0; transform: translate(-80px, var(--y)); }
   8% { opacity: 1; }
-  24% { opacity: 1; transform: translate(-48px, calc(var(--y) * 0.45)) scale(0.96); animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.2); }
+  24% { opacity: 1; transform: translate(-52px, calc(var(--y) * 0.55)) scale(0.96); animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.2); }
   37.5%, 100% { opacity: 0; transform: translate(50%, 0) scale(0.3); }
 }
-@keyframes hero2-swap {
-  0% { opacity: 0; transform: translateY(10px); }
-  4%, 23% { opacity: 1; transform: none; }
-  27%, 100% { opacity: 0; transform: translateY(-10px); }
+/* One card's loop, in four steps of 2.4s: into the middle, up and back, away, then in at the foot */
+@keyframes hero2-wheel {
+  0% { z-index: 2; opacity: 0.4; transform: translateY(46px) scale(0.84); animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+  8% { z-index: 3; opacity: 1; transform: none; animation-timing-function: linear; }
+  25% { z-index: 3; opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+  33% { z-index: 2; opacity: 0.4; transform: translateY(-46px) scale(0.84); animation-timing-function: linear; }
+  50% { z-index: 1; opacity: 0.4; transform: translateY(-46px) scale(0.84); animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+  58% { z-index: 1; opacity: 0; transform: translateY(-76px) scale(0.72); animation-timing-function: step-end; }
+  66% { z-index: 1; opacity: 0; transform: translateY(76px) scale(0.72); animation-timing-function: linear; }
+  75% { z-index: 1; opacity: 0; transform: translateY(76px) scale(0.72); animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+  83%, 100% { z-index: 2; opacity: 0.4; transform: translateY(46px) scale(0.84); }
 }
+@keyframes hero2-lift { 0% { opacity: 0; } 8%, 25% { opacity: 1; } 33%, 100% { opacity: 0; } }
 
 /* ---------- The booking sheet's day and times ----------
    The day's thumb and the time's ring glide to the pick (the iOS sheet's curve); nothing else
@@ -625,11 +635,14 @@ body.is-phone .banner { background-position: 32% bottom; background-size: 640px 
   .look__title, .look__sub, .look__cta, .look__art::before, .msg::before, .hero2__sel, .hero2__h, .hero2__lines, .hero2__line, .hero2__aurora, .hero2__halo,
   .hero2__icon, .hero2__out, .audb__card, .audb__frost, .audb__lock, .msg__phone, .rad__card, .rad__call, .rad__shape--a, .bk__tick, .pop__icon, .mq { animation: ds-fade 200ms ease backwards; }
   .hero2__icon::after, .audb__frost::after, .audb__bar b::after, .rad__sweep { animation: none; opacity: 0; }
-  .hero2__card, .hero2__spin, .msg__wall, .slots__now, .rad__shape--b, .rad__go, .pop__run, .apb__track, .apb__aura { animation: none; }
+  .hero2__spin, .msg__wall, .slots__now, .rad__shape--b, .rad__go, .pop__run, .apb__track, .apb__aura { animation: none; }
   .hero2__in { animation: none; opacity: 1; transform: translate(-48px, var(--y)); }
   .hero2__in--more { display: none; }
-  .hero2__swap > span { animation: none; }
-  .hero2__swap > span:first-child { opacity: 1; }
+  .hero2__oc, .hero2__oc::after { animation: none; }
+  .hero2__oc:nth-child(1) { z-index: 3; opacity: 1; }
+  .hero2__oc:nth-child(1)::after { opacity: 1; }
+  .hero2__oc:nth-child(2) { opacity: 0.4; transform: translateY(46px) scale(0.84); }
+  .hero2__oc:nth-child(4) { opacity: 0.4; transform: translateY(-46px) scale(0.84); }
   .audb__bar b { animation: none; }
   .msg__note { transition: opacity 200ms ease; }
   .slots__thumb, .slots__pick, .slots__time { transition: none; }
