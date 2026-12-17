@@ -4,7 +4,7 @@
 // Prototype only: no code is sent and any 6 digits work. Answers live in sessionStorage so the
 // dashboard can read them. Each screen has its own link (#otp, #name ...).
 
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=139";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=140";
 
 const KEY = "ambitio-flow";
 const MAX_COUNTRIES = 5;
@@ -945,9 +945,36 @@ addEventListener("resize", checkScroll);
 document.fonts?.ready.then(checkScroll);
 document.querySelector(".flow__host")?.addEventListener("animationend", () => checkScroll());   // a step's 4px rise ends
 
-// ---------- Phones: no map, a soft warm glow at the foot that shifts a little on every step ----------
+// ---------- Phones: no map, a soft warm glow that shifts a little on every step ----------
 // Each light drifts to a new place worked out from the step number, so Back returns it exactly.
 const glow = document.querySelector("[data-glow]");
+// And it pulses: on every step (strength 1), when a step becomes ready to go on (0.6) and when an
+// answer is picked (0.4), each light swells, mostly inward and barely taller, brightens, then
+// settles slowly, like wax rising in a lava lamp. A new pulse starts from wherever the last one is,
+// so quick taps never jump. Reduced motion: only the brightening. Nothing on a computer (no glow).
+const pulses = new WeakMap();
+let lastPulse = { at: -1e4, strength: 0 };
+function pulseGlow(strength = 1) {
+  if (!glow || getComputedStyle(glow).display === "none") return;
+  // One tap can both pick an answer and make the step ready: keep the stronger pulse.
+  const t = performance.now();
+  if (t - lastPulse.at < 200 && strength <= lastPulse.strength) return;
+  lastPulse = { at: t, strength };
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const sides = document.body.dataset.phonebg !== "glow";
+  const [gx, gy] = sides ? [0.34, 0.05] : [0.16, 0.1];   // the sides swell inward; the foot swells up and out
+  glow.querySelectorAll("i").forEach((el, j) => {
+    const now = getComputedStyle(el);
+    pulses.get(el)?.cancel();
+    const at = (scale, opacity) => (still ? { opacity } : { scale, opacity });
+    const peak = 0.88 + 0.12 * strength;
+    pulses.set(el, el.animate([
+      { ...at(now.scale === "none" ? "1" : now.scale, now.opacity), easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
+      { ...at(`${(1 + gx * strength).toFixed(3)} ${(1 + gy * strength).toFixed(3)}`, String(peak)), offset: 0.26, easing: "cubic-bezier(0.45, 0, 0.55, 1)" },
+      at("1", "0.88"),
+    ], { duration: (still ? 900 : 1600) + j * 140 }));
+  });
+}
 function moveGlow(k) {
   glow?.querySelectorAll("i").forEach((b, j) => {
     const a = k * 0.9 + j * 2.1;
@@ -956,6 +983,8 @@ function moveGlow(k) {
     b.style.setProperty("--s", (1 + Math.sin(a * 0.7) * 0.08).toFixed(3));
   });
 }
+
+host?.addEventListener("click", (e) => { if (e.target.closest(".flow__tile")) pulseGlow(0.4); });
 
 // ---------- Rendering ----------
 let first = null;   // the step on screen
@@ -971,6 +1000,7 @@ function render(id, dir = 1) {
   setTimeout(() => checkScroll(), 0); setTimeout(() => checkScroll(), 700);
   setProgress(screen);
   moveGlow(ORDER.indexOf(screen));
+  if (first && first !== screen) pulseGlow(1);
   const column = host.parentElement, before = column.getBoundingClientRect().top;   // for the glide below
   // The old step fades out where it is while the new one fades in (styles/flow.css). Enter and
   // the last code digit move on the same soft way as a click: a cut felt abrupt between questions.
@@ -998,7 +1028,13 @@ function render(id, dir = 1) {
   if (topBack) { const on = !!form.querySelector(".flow__back"); topBack.classList.toggle("is-on", on); topBack.inert = !on; }
 
   const next = form.querySelector('button[type="submit"]');
-  const ready = (ok) => { if (next) next.disabled = !ok; };
+  // A step that becomes ready to go on gives the glow a smaller pulse (not on arrival).
+  let wasReady = null;
+  const ready = (ok) => {
+    if (next) next.disabled = !ok;
+    if (ok && wasReady === false) pulseGlow(0.6);
+    wasReady = !!ok;
+  };
   const submit = () => form.requestSubmit();
   const valid = s.wire(form, ready, submit);
 

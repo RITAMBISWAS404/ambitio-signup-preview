@@ -38,9 +38,8 @@ const BUTTONS = [
 ];
 // Phones have no map: what sits behind the questions instead.
 const PHONEBGS = [
-  ["sides", "Side glow", "Our pick. A soft curve of light down each edge, red on the left, yellow on the right."],
-  ["glow", "Foot glow", "A warm glow at the foot of the screen that shifts on every step."],
-  ["sunrise", "Top glow", "The same glow at the top, behind the logo and the question."],
+  ["sides", "Side glow", "Our pick. A soft curve of light down each edge, red on the left, yellow on the right. It breathes, and swells on every step."],
+  ["glow", "Foot glow", "A warm glow at the foot of the screen. It breathes, and swells and shifts on every step."],
 ];
 // The ask at the top of the phone dashboard: the free call, then similar students on a strip, then
 // the profile card (phones only; open Phone screens to see them side by side).

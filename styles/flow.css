@@ -19,7 +19,7 @@
                          whole half over a dashed line. stack, top and bleed apply on phones too.
      body[data-phonebg]  phones only (no map): the warm yellow and red glow. sides (default): a soft
                          curve down each edge, red left, yellow right. glow at the foot, behind the
-                         buttons; sunrise at the top, behind the logo and question.
+                         buttons. Both breathe while nothing happens and swell on every step.
      body[data-answers]  list (default): each answer a full-width row, one under another.
                          grid: two to a row.
    The spacing steps up with the screen's height (2pt grid, no in-between values):
@@ -385,9 +385,15 @@
   .flow-page[data-layout="anchored"] .flow-main { padding-bottom: 0; }
 }
 
-/* ---------- Phones: the soft warm glow at the foot (the Lava split's palette) ----------
-   Three large, soft lights (rose on the left, honey on the right, blush between) under a fade to
-   white. Each step moves them a little (scripts/flow.js sets --x, --y, --s), slowly. */
+/* ---------- Phones: the soft warm glow (the Lava split's palette) ----------
+   Large, soft lights (rose on the left, honey on the right, blush between) under a fade to white.
+   Three motions, each on its own layer, so none fights another:
+     the light (i)        each step moves it a little (scripts/flow.js sets --x, --y, --s), slowly
+     its pulse (i scale)  on every step, an answer picked and a step made ready, it swells inward
+                          and brightens, then settles, like wax in a lava lamp (scripts/flow.js)
+     its body (b)         while nothing happens it breathes: a slow sway, stretch and turn, the
+                          two sides out of step
+   Reduced motion: the lights stay still; a step only brightens them a moment. */
 .flow-glow { display: none; }
 @media (max-width: 860px) {
   .flow-glow {
@@ -396,31 +402,41 @@
     -webkit-mask-image: linear-gradient(to top, #000 30%, transparent); mask-image: linear-gradient(to top, #000 30%, transparent);
   }
   .flow-glow i {
-    position: absolute; bottom: -72vw; width: 120vw; height: 120vw; border-radius: 50%;
+    position: absolute; bottom: -72vw; width: 120vw; height: 120vw; opacity: 0.88;
     transform: translate3d(var(--x, 0), var(--y, 0), 0) scale(var(--s, 1));
     transition: transform 1600ms var(--ease-out);
   }
-  .flow-glow i:nth-child(1) { left: -62vw; background: radial-gradient(closest-side, rgb(214 104 110 / 0.58), rgb(214 104 110 / 0)); }
-  .flow-glow i:nth-child(2) { right: -62vw; background: radial-gradient(closest-side, rgb(240 176 84 / 0.62), rgb(240 176 84 / 0)); }
-  .flow-glow i:nth-child(3) { left: 10vw; bottom: -46vw; width: 80vw; height: 80vw; background: radial-gradient(closest-side, rgb(236 150 138 / 0.56), rgb(236 150 138 / 0)); }
-  /* Sunrise: the same three lights, at the top, behind the logo and the question */
-  /* Top glow: the same three lights, as strong, at the top behind the logo and the question */
-  [data-phonebg="sunrise"] .flow-glow { top: 0; bottom: auto; height: min(40dvh, 340px); -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent); mask-image: linear-gradient(to bottom, #000 35%, transparent); }
-  [data-phonebg="sunrise"] .flow-glow i { bottom: auto; top: -62vw; }
-  [data-phonebg="sunrise"] .flow-glow i:nth-child(3) { top: -38vw; }
+  .flow-glow b { position: absolute; inset: 0; border-radius: 50%; animation: glow-breathe 10s ease-in-out infinite; }
+  .flow-glow i:nth-child(2) b { animation-duration: 12.4s; animation-delay: -4.6s; }
+  .flow-glow i:nth-child(3) b { animation-duration: 11.2s; animation-delay: -7.8s; }
+  .flow-glow i:nth-child(1) { left: -62vw; }
+  .flow-glow i:nth-child(1) b { background: radial-gradient(closest-side, rgb(214 104 110 / 0.62), rgb(214 104 110 / 0)); }
+  .flow-glow i:nth-child(2) { right: -62vw; }
+  .flow-glow i:nth-child(2) b { background: radial-gradient(closest-side, rgb(240 176 84 / 0.62), rgb(240 176 84 / 0)); }
+  .flow-glow i:nth-child(3) { left: 10vw; bottom: -46vw; width: 80vw; height: 80vw; }
+  .flow-glow i:nth-child(3) b { background: radial-gradient(closest-side, rgb(236 150 138 / 0.58), rgb(236 150 138 / 0)); }
   /* Sides: a soft curve of light down each edge, red on the left and yellow on the right, widest
-     beside the answers and fading out above the question and below the buttons. The middle stays
-     white for the words. Two tall ovals, mostly off screen: their edges make the curve. */
+     beside the answers. It starts under the question and ends above the buttons, so the top and
+     the foot stay clear. The middle stays white for the words. Two tall ovals, mostly off screen:
+     their edges make the curve; a fuller body (the stop at 52%) makes it read stronger. */
   [data-phonebg="sides"] .flow-glow {
     top: 0; height: auto;
-    -webkit-mask-image: linear-gradient(transparent 6%, #000 28%, #000 76%, transparent 98%); mask-image: linear-gradient(transparent 6%, #000 28%, #000 76%, transparent 98%);
+    -webkit-mask-image: linear-gradient(transparent 12%, #000 32%, #000 68%, transparent 90%); mask-image: linear-gradient(transparent 12%, #000 32%, #000 68%, transparent 90%);
   }
-  [data-phonebg="sides"] .flow-glow i { top: 14dvh; bottom: auto; width: 60vw; height: 78dvh; }
-  [data-phonebg="sides"] .flow-glow i:nth-child(1) { left: -42vw; background: radial-gradient(closest-side, rgb(214 104 110 / 0.5), rgb(214 104 110 / 0)); }
-  [data-phonebg="sides"] .flow-glow i:nth-child(2) { left: auto; right: -42vw; background: radial-gradient(closest-side, rgb(240 176 84 / 0.56), rgb(240 176 84 / 0)); }
+  [data-phonebg="sides"] .flow-glow i { top: 18dvh; bottom: auto; width: 66vw; height: 66dvh; }
+  [data-phonebg="sides"] .flow-glow i:nth-child(1) { left: -38vw; }
+  [data-phonebg="sides"] .flow-glow i:nth-child(1) b { background: radial-gradient(closest-side, rgb(214 104 110 / 0.74), rgb(214 104 110 / 0.4) 52%, rgb(214 104 110 / 0)); }
+  [data-phonebg="sides"] .flow-glow i:nth-child(2) { left: auto; right: -38vw; }
+  [data-phonebg="sides"] .flow-glow i:nth-child(2) b { background: radial-gradient(closest-side, rgb(240 176 84 / 0.7), rgb(240 176 84 / 0.36) 52%, rgb(240 176 84 / 0)); }
   [data-phonebg="sides"] .flow-glow i:nth-child(3) { display: none; }
 }
-@media (max-width: 860px) and (prefers-reduced-motion: reduce) { .flow-glow i { transition: none; } }
+/* The breathing: a slow sway, stretch and turn, never far, so the curve looks alive, not busy */
+@keyframes glow-breathe {
+  0%, 100% { opacity: 1; transform: none; }
+  32% { opacity: 0.86; transform: translate(4%, -2%) rotate(3deg) scale(1.08, 0.98); }
+  66% { opacity: 1; transform: translate(-3%, 2%) rotate(-2deg) scale(0.96, 1.02); }
+}
+@media (max-width: 860px) and (prefers-reduced-motion: reduce) { .flow-glow i { transition: none; } .flow-glow b { animation: none; } }
 
 @media (max-width: 600px) {
   .flow__progress { margin-bottom: 32px; }
