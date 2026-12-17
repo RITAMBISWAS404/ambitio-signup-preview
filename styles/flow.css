@@ -455,33 +455,47 @@
 /* The free height between the words and the buttons. It takes all of it (the step reaches the
    foot of the screen in the anchored layout and on phones) and shows as many cards as fit: three at
    the least, five at the most, centred in it. A card is 80 tall and each laps the last by 10, so n
-   cards stand 70n + 10; a fourth or fifth shows only with 16 of air above and below it. Its top
+   cards stand 70n + 10; a fourth or fifth shows only with 16 of air above and below it (the count
+   is set in scripts/flow.js, once, so the entrance never restarts; contain: size keeps the
+   space from growing with the cards). Its top
    margin matches the room the buttons keep above themselves (32, 24 on phones), so the cards sit
    visibly midway between the words and the button. At the least it is three cards tall (220) and a
    little air: the space the three took before, so short screens don't scroll. */
 .stack-area {
   flex: 1 1 auto; width: 100%; min-height: 228px; margin-top: 32px;
-  display: flex; align-items: center; container-type: size; container-name: stack;
+  display: flex; align-items: center; contain: size;
 }
 .stack { width: 100%; margin: 0; padding: 0; list-style: none; display: grid; text-align: left; }
-.stack__card:nth-child(n+4) { display: none; }
-@container stack (min-height: 322px) { .stack__card:nth-child(4) { display: flex; } }
-@container stack (min-height: 392px) { .stack__card:nth-child(5) { display: flex; } }
+.stack__card[hidden] { display: none; }
+/* The entrance, after Apple's fluid motion: each card rises 24px into place on a critically
+   damped spring (response 0.45s, no overshoot: nothing was thrown), sampled below as a CSS curve.
+   A spring starts softly, moves quickly, then settles for a long while, so there is no hard start
+   and no stop. It fades in faster than it moves (320ms) and grows from 97%. Each card already
+   sits at its own tilt and offset: only the rise moves it, so nothing twists or slides sideways.
+   They follow one another a little closer each time (60, 50, 40, 30ms apart), like a hand
+   dealing. Only opacity and transform move. */
+.stack {
+  --spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@supports (animation-timing-function: linear(0, 1)) {
+  .stack { --spring: linear(0, 0.032 3%, 0.108 6.1%, 0.205 9.1%, 0.307 12.1%, 0.407 15.2%, 0.542 19.7%, 0.654 24.2%, 0.768 30.3%, 0.848 36.4%, 0.902 42.4%, 0.944 50%, 0.969 57.6%, 0.985 66.7%, 0.993 75.8%, 0.997 87.9%, 1); }
+}
 .stack__card {
-  --x: 0px; --r: 0deg;
+  --x: 0px; --r: 0deg; --in: 120ms;
   position: relative; display: flex; align-items: center; gap: 12px; padding: 16px;
   box-shadow: var(--shadow-card-hover);
   translate: var(--x) 0; rotate: var(--r);
   transition: translate 300ms var(--ease-out), rotate 300ms var(--ease-out);
-  animation: stack-in 560ms var(--ease-out) backwards; animation-delay: calc(140ms + var(--i) * 70ms);
+  animation: stack-rise 660ms var(--spring) var(--in) backwards, stack-fade 320ms ease-out var(--in) backwards;
 }
 .stack__card + .stack__card { margin-top: -10px; }
 .stack__card:nth-child(1) { --x: -10px; --r: -1.4deg; z-index: 1; }
-.stack__card:nth-child(2) { --x: 12px; --r: 1.1deg; z-index: 2; }
-.stack__card:nth-child(3) { --x: -4px; --r: -0.6deg; z-index: 3; }
-.stack__card:nth-child(4) { --x: 8px; --r: 0.9deg; z-index: 4; }
-.stack__card:nth-child(5) { --x: -8px; --r: -1deg; z-index: 5; }
-@keyframes stack-in { from { opacity: 0; translate: 0 28px; rotate: 0deg; scale: 0.96; } }
+.stack__card:nth-child(2) { --x: 12px; --r: 1.1deg; z-index: 2; --in: 180ms; }
+.stack__card:nth-child(3) { --x: -4px; --r: -0.6deg; z-index: 3; --in: 230ms; }
+.stack__card:nth-child(4) { --x: 8px; --r: 0.9deg; z-index: 4; --in: 270ms; }
+.stack__card:nth-child(5) { --x: -8px; --r: -1deg; z-index: 5; --in: 300ms; }
+@keyframes stack-rise { from { translate: var(--x) 24px; scale: 0.97; } }
+@keyframes stack-fade { from { opacity: 0; } }
 @media (hover: hover) { .stack__card:hover { z-index: 6; rotate: 0deg; translate: var(--x) -4px; } }
 @media (prefers-reduced-motion: reduce) { .stack__card { animation: ds-fade 200ms ease backwards; transition: none; } }
 

@@ -4,7 +4,7 @@
 // Prototype only: no code is sent and any 6 digits work. Answers live in sessionStorage so the
 // dashboard can read them. Each screen has its own link (#otp, #name ...).
 
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=128";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=129";
 
 const KEY = "ambitio-flow";
 const MAX_COUNTRIES = 5;
@@ -775,13 +775,13 @@ const SCREENS = {
       // Stack: the Shortlist's rows, each lifted into its own card. They overlap a little and sit
       // slightly off true, like cards laid on a table, then settle when pointed at. Five are drawn;
       // the space between the words and the buttons shows three, four or five of them, whichever
-      // fit, centred in it (styles/flow.css, .stack-area).
+      // fit, centred in it (wire below, and styles/flow.css, .stack-area).
       if (look === "stack") return `
         ${words()}
         <div class="stack-area">
         <ol class="stack" aria-label="Universities students like you got into">
           ${ranked.slice(0, 5).map((x, i) => `
-            <li class="stack__card ds-card" style="--i:${i}">
+            <li class="stack__card ds-card">
               <span class="match__logo"><img src="${mark(x.logo)}" alt=""></span>
               <span class="match__text"><b>${esc(x.uni)}</b><span>${esc(x.student)} got in, ${esc(x.degree)}</span></span>
               <span class="match__chance"><span>Your chances</span>${locked}</span>
@@ -857,6 +857,19 @@ const SCREENS = {
         ${buttons}`;
     },
     wire(form) {
+      // Stack: how many cards the free height holds (3, 4 or 5), settled before the first frame
+      // and again if the window changes. Done here, not by a CSS container query: hiding and
+      // showing by query restarted the fourth and fifth cards' entrance while the step settled,
+      // so they hung back and then jumped in late.
+      const area = form.querySelector(".stack-area");
+      if (area) {
+        const fit = () => {
+          const h = area.clientHeight, n = h >= 392 ? 5 : h >= 322 ? 4 : 3;
+          area.querySelectorAll(".stack__card").forEach((c, k) => { if (c.hidden !== k >= n) c.hidden = k >= n; });
+        };
+        fit();
+        new ResizeObserver(fit).observe(area);
+      }
       const root = form.querySelector("[data-unis]");
       if (!root) return () => true;
       const cards = [...root.querySelectorAll(".uni")];
