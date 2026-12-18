@@ -390,7 +390,7 @@
 .mq__by { display: flex; align-items: center; gap: 10px; padding: 0 6px; }
 .mq__face { flex: none; width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
 @supports (corner-shape: superellipse(2)) { .mq__card, .mq__photo, .mq__badge, .mq__pic, .mq__mark, .mq__logo, .audb__card, .itile, .slots__time, .slots__seg, .slots__thumb, .slots__pick, .asheet__panel, .anote,
-  .msg__note, .rad__card, .apc, .apc__photo, .pop__tile, .pop__photo, .asheet__x { corner-shape: superellipse(1.8); } }
+  .msg__note, .rad__card, .apc, .apc__photo, .apc__badge, .pop__tile, .pop__photo, .asheet__x { corner-shape: superellipse(1.8); } }
 
 /* ---------- Sheets, apart from the page: the booking, the free call and the app ----------
    Phones: over the lower part of the screen, rising on the iOS sheet's curve. It follows a finger
@@ -560,7 +560,7 @@
    and both stores stacked, the phone's own first (the one dark button). The cross in the corner is
    quiet, a small grey mark on frosted white, but its tap is a full 44px. */
 .apb { display: grid; justify-items: center; text-align: center; }
-.apb__art { position: relative; isolation: isolate; display: block; width: calc(100% + 48px); height: 212px; margin: -12px -24px 0; }   /* not clipped: the mask already cuts the cards, and the glow fades out on its own */
+.apb__art { position: relative; isolation: isolate; display: block; width: calc(100% + 48px); height: 212px; margin: 12px -24px 0; }   /* not clipped: the mask already cuts the cards, and the glow fades out on its own */
 .apb__cols {
   position: absolute; inset: 0; display: flex; justify-content: center; gap: 10px;
   -webkit-mask-image: linear-gradient(transparent 4%, #000 36%, #000 50%, transparent 88%), linear-gradient(90deg, transparent 2%, #000 26%, #000 74%, transparent 98%);
@@ -576,10 +576,16 @@
 @keyframes apb-up { to { transform: translateY(-50%); } }
 @keyframes apb-down { from { transform: translateY(-50%); } }
 .apc {
-  display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; text-align: left; white-space: nowrap;
+  display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; text-align: left; white-space: nowrap;
   border-radius: calc(12px * var(--corner-scale)); background: var(--white); box-shadow: 0 0 0 1px rgb(33 33 33 / 0.05), 0 6px 14px -8px rgb(33 33 33 / 0.16);
 }
-.apc__photo { flex: none; width: 36px; height: 36px; border-radius: calc(10px * var(--corner-scale)); object-fit: cover; }
+.apc__who { position: relative; flex: none; width: 36px; height: 36px; }
+.apc__photo { display: block; width: 36px; height: 36px; border-radius: calc(10px * var(--corner-scale)); object-fit: cover; }
+.apc__badge {
+  position: absolute; right: -5px; bottom: -5px; display: grid; place-items: center; width: 20px; height: 20px;
+  border-radius: calc(6px * var(--corner-scale)); background: var(--white); box-shadow: 0 0 0 1px rgb(33 33 33 / 0.06), 0 2px 4px rgb(33 33 33 / 0.08);
+}
+.apc__badge img { width: 14px; height: 14px; object-fit: contain; }
 .apc__text { display: grid; min-width: 0; }
 .apc__text b { font-size: 12px; line-height: 18px; font-weight: 500; }
 .apc__text span { overflow: hidden; text-overflow: ellipsis; font-size: 12px; line-height: 18px; color: var(--fg-secondary); }
@@ -597,9 +603,13 @@
 }
 .apb .pop__pill { margin-top: 20px; }
 .apb__title { margin: 12px 0 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
-.apb__stores { display: grid; gap: 8px; width: 100%; margin-top: 24px; }
-.asheet .store { height: 48px; color: var(--white); background: var(--fg-primary); box-shadow: none; }
-.asheet .store b { font-size: 16px; line-height: 24px; }
+/* Both stores side by side, each a store badge: a small line over the store's name */
+.apb__stores { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin-top: 24px; }
+.asheet .store { height: 52px; gap: 10px; padding: 0 12px; color: var(--white); background: var(--fg-primary); box-shadow: none; }
+.asheet .store b, .apphero .store b { display: grid; text-align: left; font-size: 16px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; }
+.asheet .store b small, .apphero .store b small { font-size: 10px; line-height: 14px; font-weight: 400; letter-spacing: 0; opacity: 0.72; }
+.asheet .store, .apphero .store { border-radius: calc(14px * var(--corner-scale)); }
+.asheet .store svg, .apphero .store svg { width: 22px; height: 22px; }
 .asheet .store.store--white { color: var(--fg-primary); background: var(--white); box-shadow: inset 0 0 0 1px var(--edge-default); }
 @media (hover: hover) { .asheet .store.store--white:hover { background: var(--surface-tile); } }
 /* The way out on the store card, on phones too: a small grey cross on frosted white, its tap 44px */
@@ -635,9 +645,9 @@
    Not now. Computers: students like you drifting past in two tilted rows at the card's top, soft
    on every side; the app's icon over their foot; a tag, two lines, Maybe later and the free call. */
 .pop { position: relative; display: grid; justify-items: center; text-align: center; }
-.pop--phone .msg { width: calc(100% + 48px); margin: 4px -24px 0; }
+.pop--phone .msg { width: calc(100% + 48px); margin: 20px -24px 0; }
 .pop__title { margin: 16px 0 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
-.pop--phone .pop__title { margin-top: 0; }
+.pop--phone .pop__title { margin-top: 16px; }
 .pop__accent { color: var(--red-500); }
 .pop__sub { max-width: 320px; margin: 8px 0 0; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: balance; }
 .pop__cta { margin-top: 24px; }
@@ -725,34 +735,34 @@ body.is-apphome .dash__panel { background: var(--grey-100); }
 .apphero__pill { margin-top: 24px; }
 .apphero__title { margin: 12px 0 0; font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
 .apphero__sub { max-width: 320px; margin: 8px 0 0; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: balance; }
-.apphero__stores { display: grid; gap: 8px; width: 100%; margin-top: 24px; }
+.apphero__stores { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin-top: 24px; }
 .apphero__pill, .apphero__title, .apphero__sub, .apphero__stores { animation: ds-fade 360ms ease-out backwards, ds-rise 640ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
 .apphero__title { animation-delay: 60ms; }
 .apphero__sub { animation-delay: 110ms; }
 .apphero__stores { animation-delay: 160ms; }
-.apphero .store { height: 48px; color: var(--white); background: var(--fg-primary); box-shadow: none; }
-.apphero .store b { font-size: 16px; line-height: 24px; }
+.apphero .store { height: 52px; gap: 10px; padding: 0 12px; color: var(--white); background: var(--fg-primary); box-shadow: none; }
 .apphero .store.store--white { color: var(--fg-primary); background: var(--white); box-shadow: inset 0 0 0 1px var(--edge-default); }
 @media (hover: hover) {
   .apphero .store:hover { background: var(--black); }
   .apphero .store.store--white:hover { background: var(--surface-tile); }
 }
 
-/* Students like you got in: a row to swipe, a card at a time; its cards are the strip's (Students
-   strip). The row runs edge to edge; room under it keeps the cards' shadows whole. */
+/* Students like you got in: a row that moves on its own, slowly, one way (about 20px a second),
+   edge to edge with soft ends; its cards are the strip's (Students strip). A touch holds it; off
+   screen it rests; with reduced motion it stands and can be swiped. */
 .ss { margin: 0 -16px; animation: ds-fade 500ms ease-out 200ms backwards; }
 .ss__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px; }
 .ss__title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; }
-.ss__row {
-  display: flex; gap: 12px; margin: 8px 0 0; padding: 4px 16px 12px; list-style: none;
-  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; scrollbar-width: none;
-}
-.ss__row::-webkit-scrollbar { display: none; }
-.ss__row > li { flex: none; scroll-snap-align: start; }
-.ss__row--roomy > li { max-width: calc(100vw - 64px); }
+.ss__mq { padding-bottom: 12px; }
+.ss__mq .mq__card--roomy { max-width: calc(100vw - 64px); }
+
+/* The cards under the stories carry the computer dashboard's warm glow (its guidance and upgrade
+   cards): red with a touch of amber in the top left corner, fading to white. The small shortcut
+   cards get a smaller, fainter one. */
+.home--app .quick__item { background: radial-gradient(64px 64px at 12px 10px, rgb(237 156 0 / 0.08), rgb(237 156 0 / 0) 70%), radial-gradient(110px 96px at 20px 0, rgb(177 6 15 / 0.09), rgb(177 6 15 / 0) 72%), var(--white); }
 
 /* Open on a computer: a quiet card, its button white */
-.desk { display: flex; align-items: flex-start; gap: 12px; padding: 16px; background: var(--white); box-shadow: var(--shadow-card); }
+.desk { display: flex; align-items: flex-start; gap: 12px; padding: 16px; background: var(--glow-warm), var(--white); box-shadow: var(--shadow-card); }
 @supports (corner-shape: superellipse(2)) { .desk, .callcard { corner-shape: superellipse(1.8); } }
 .desk__text { min-width: 0; }
 .desk__title { margin: 8px 0 0; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; }
@@ -763,7 +773,7 @@ body.is-apphome .dash__panel { background: var(--grey-100); }
 /* The free call, at the foot of Home: for whoever closed the pop-up */
 .callcard {
   display: grid; justify-items: center; text-align: center; padding: 28px 20px 20px;
-  background: var(--glow-foot), var(--white); box-shadow: var(--shadow-card);
+  background: var(--glow-warm), var(--glow-foot), var(--white); box-shadow: var(--shadow-card);
 }
 .callcard .pop__pill { margin-top: 16px; }
 .callcard__title { margin: 12px 0 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }

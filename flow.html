@@ -7,16 +7,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/tokens.css?v=148">
-  <link rel="stylesheet" href="styles/split.css?v=148">
-  <link rel="stylesheet" href="styles/showcase.css?v=148">
-  <link rel="stylesheet" href="styles/stories.css?v=148">
-  <link rel="stylesheet" href="styles/map-stories.css?v=148">
-  <link rel="stylesheet" href="styles/map-styles.css?v=148">
-  <link rel="stylesheet" href="styles/atlas-panel.css?v=148">
-  <link rel="stylesheet" href="styles/ds.css?v=148">
-  <link rel="stylesheet" href="styles/flow.css?v=148">
-  <link rel="stylesheet" href="styles/proto-nav.css?v=148">
+  <link rel="stylesheet" href="styles/tokens.css?v=149">
+  <link rel="stylesheet" href="styles/split.css?v=149">
+  <link rel="stylesheet" href="styles/showcase.css?v=149">
+  <link rel="stylesheet" href="styles/stories.css?v=149">
+  <link rel="stylesheet" href="styles/map-stories.css?v=149">
+  <link rel="stylesheet" href="styles/map-styles.css?v=149">
+  <link rel="stylesheet" href="styles/atlas-panel.css?v=149">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="styles/atlas-final.css?v=149">
+  <link rel="stylesheet" href="styles/ds.css?v=149">
+  <link rel="stylesheet" href="styles/flow.css?v=149">
+  <link rel="stylesheet" href="styles/proto-nav.css?v=149">
 </head>
 <body class="split showcase stories-page map-stories-page map-outline-page map-atlas-page flow-page">
   <!-- The full signup flow on the Ambitio design system: phone, code, the onboarding questions
@@ -46,6 +48,18 @@
     </aside>
 
     <!-- The Atlas (the default right panel): the numbers and top destinations, the map below. -->
+    <aside class="showcase__panel atlasf" data-atlasf aria-labelledby="atlasf-title">
+      <div class="atlasf__top">
+        <h2 class="atlasf__title" id="atlasf-title" style="--i:0">Where our students got offers</h2>
+        <p class="atlasf__num" style="--i:1"><b data-n="big">19</b><span><em data-n="word">countries</em><i><span data-n="unis">163</span> universities<span data-n="where"></span></i></span></p>
+        <h3 class="atlasf__label" style="--i:2">Top destinations, by students</h3>
+        <ul class="atlasf__list" data-atlasf-list></ul>
+      </div>
+      <div class="atlasf__map" aria-hidden="true">
+        <div class="atlasf__gl"></div>
+        <div class="atlasf__edge"></div>
+      </div>
+    </aside>
     <aside class="showcase__panel atlas" data-atlas aria-labelledby="atlas-title">
       <div class="atlas__top">
         <h2 class="atlas__title" id="atlas-title" style="--i:0">Where our students got offers</h2>
@@ -62,9 +76,10 @@
     </aside>
   </main>
 
-  <script type="module" src="scripts/proto-nav.js?v=148"></script>
-  <script type="module" src="scripts/flow.js?v=148"></script>
-  <script type="module" src="scripts/map-outline.js?v=148"></script>
-  <script type="module" src="scripts/atlas-panel.js?v=148"></script>
+  <script type="module" src="scripts/proto-nav.js?v=149"></script>
+  <script type="module" src="scripts/flow.js?v=149"></script>
+  <script type="module" src="scripts/map-outline.js?v=149"></script>
+  <script type="module" src="scripts/atlas-panel.js?v=149"></script>
+  <script type="module" src="scripts/atlas-final.js?v=149"></script>
 </body>
 </html>

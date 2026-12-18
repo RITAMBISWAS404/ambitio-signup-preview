@@ -4,8 +4,8 @@
 // Prototype only: no code is sent and any 6 digits work. Answers live in sessionStorage so the
 // dashboard can read them. Each screen has its own link (#otp, #name ...).
 
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=148";
-import { matchAdmits, markSrc, logoSrc, campusSrc } from "./admits.js?v=148";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=149";
+import { matchAdmits, markSrc, logoSrc, campusSrc } from "./admits.js?v=149";
 
 const KEY = "ambitio-flow";
 const MAX_COUNTRIES = 5;
@@ -323,6 +323,8 @@ function openMenu(o) {
       const on = chosen.includes(x.id);
       return `<li><button class="ds-menu__row${x.id === active ? " is-active" : ""}" type="button" role="option" id="${id}-${x.id}" aria-selected="${on}" data-id="${esc(x.id)}"${x.disabled && !on ? " disabled" : ""}>${x.lead || ""}<span class="ds-menu__name">${esc(x.name)}</span>${x.detail ? `<span class="ds-menu__detail">${esc(x.detail)}</span>` : ""}${on ? `<span class="ds-menu__tick">${TICK}</span>` : ""}</button></li>`;
     }).join("") : `<li class="ds-menu__empty">${esc(o.empty(query()))}</li>`;
+    // A list long enough to scroll keeps its rows clear of the scrollbar (styles/ds.css).
+    list.classList.toggle("is-scrolling", list.scrollHeight > list.clientHeight + 1);
     if (clearBtn) clearBtn.hidden = !q.value;
     if (active) q.setAttribute("aria-activedescendant", `${id}-${active}`); else q.removeAttribute("aria-activedescendant");
   };
@@ -891,14 +893,15 @@ const SCREENS = {
         ${buttons}`;
     },
     wire(form) {
-      // Stack: how many cards the free height holds (3, 4 or 5), settled before the first frame
+      // Stack: how many cards the free height holds (3, 4 or 5; 2 on a short computer screen, so
+      // the step never scrolls), settled before the first frame
       // and again if the window changes. Done here, not by a CSS container query: hiding and
       // showing by query restarted the fourth and fifth cards' entrance while the step settled,
       // so they hung back and then jumped in late.
       const area = form.querySelector(".stack-area");
       if (area) {
         const fit = () => {
-          const h = area.clientHeight, n = h >= 392 ? 5 : h >= 322 ? 4 : 3;
+          const h = area.clientHeight, n = h >= 392 ? 5 : h >= 322 ? 4 : h >= 220 ? 3 : 2;
           area.querySelectorAll(".stack__card").forEach((c, k) => { if (c.hidden !== k >= n) c.hidden = k >= n; });
         };
         fit();

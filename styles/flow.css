@@ -650,3 +650,31 @@
 }
 @property --fade-b { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @property --fade-t { syntax: "<length>"; inherits: false; initial-value: 0px; }
+
+/* ---------- Computers: no step ever scrolls ----------
+   The page holds still at the window's height. On a short laptop screen (700px or less, as on
+   most 13 to 14 inch laptops once the browser's bars are counted) the spacing steps down one more
+   time; the answers then scroll on their own between the question and the buttons, fading at
+   the edge where there is more, as on phones; and the last step shows two cards if three don't
+   fit. The step's 4px rise and the cards' entrance never make a scrollbar flash. */
+@media (min-width: 601px) {
+  .flow-page[data-layout="anchored"] .flow-main { height: 100vh; height: 100dvh; min-height: 0; overflow: clip; }
+  .flow-page[data-layout="anchored"] :is(.flow, .flow__host, .flow__step) { min-height: 0; }
+  .flow-page[data-layout="anchored"]:is([data-step="degree"], [data-step="countries"], [data-step="field"], [data-step="intake"]) .flow__step > .flow__body:not(.flow__body--invite) {
+    flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+    width: calc(100% + 16px); margin-left: -8px; margin-right: -8px; padding: 8px;
+    margin-top: calc(var(--flow-gap) - 8px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-t), #000 calc(100% - var(--fade-b)), transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-t), #000 calc(100% - var(--fade-b)), transparent);
+    transition: --fade-b 280ms var(--ease-out), --fade-t 280ms var(--ease-out);
+  }
+  .flow-page[data-layout="anchored"] .stack-area { flex-shrink: 1; min-height: 150px; }
+}
+@media (min-width: 601px) and (max-height: 700px) {
+  .flow-page { --flow-top: 16px; --flow-gap: 24px; --flow-foot: 24px; }
+  .flow-page .flow-main { padding-top: 24px; }
+  .flow-page .flow__progress { margin-bottom: 24px; }
+  .flow-page .flow__step > .flow__actions { padding-top: 24px; }
+  .flow-page .flow__title--invite { margin-top: 0; }
+  .flow-page .stack-area { margin-top: 24px; }
+}

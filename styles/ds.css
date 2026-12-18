@@ -325,7 +325,10 @@
 .ds-menu__search { padding: 4px 4px 8px; }
 .ds-menu__search .ds-field { height: 36px; border-radius: calc(10px * var(--corner-scale)); }
 .ds-menu__search .ds-field input { font-size: 14px; line-height: 20px; }
-.ds-menu__list { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow-y: auto; overscroll-behavior: contain; }
+.ds-menu__list { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--grey-300) transparent; }
+/* When the list scrolls, the rows step 10px in from the right, so a chosen row's tick never sits
+   under or against the scrollbar */
+.ds-menu__list.is-scrolling { padding-right: 10px; }
 .ds-menu__row {
   display: flex; align-items: center; gap: 12px; width: 100%; margin: 0; padding: 10px 8px;
   border: 0; border-radius: calc(8px * var(--corner-scale)); background: none; cursor: pointer;

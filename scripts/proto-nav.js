@@ -9,7 +9,7 @@
 
 const MAP_KEY = "ambitio-proto-map";
 const LOGOS_KEY = "ambitio-proto-logos";
-const PANEL_KEY = "ambitio-proto-panel";
+const PANEL_KEY = "ambitio-proto-panel-2";
 const LAYOUT_KEY = "ambitio-proto-layout-2";
 const BUTTONS_KEY = "ambitio-proto-buttons";
 const ANSWERS_KEY = "ambitio-proto-answers-2";
@@ -101,7 +101,8 @@ const MAPS = [
 ];
 // The computer signup's right half.
 const PANELS = [
-  ["atlas", "Atlas", "The design team's Atlas: how many countries and universities, the top destinations, and the map under them."],
+  ["final", "Atlas final", "Our pick. The Atlas map as the design team built it (real map tiles: light roads and state lines show as it comes closer), a tighter top, and numbers that change with each place."],
+  ["atlas", "Atlas", "Our first Atlas: the countries and universities, the top destinations, and a drawn map under them."],
   ["stories", "Student stories", "The earlier map: one student at a time, the map flying between their cities."],
 ];
 const LOGOS = [
@@ -138,6 +139,8 @@ if (locks.phonebg === "sides" || locks.answers === "list") {
   try { localStorage.setItem(LOCKS_KEY, JSON.stringify(locks)); } catch {}
 }
 // 18 Dec: the phone Home now leads with the app (Phone top: App). A lock on an older top goes.
+// 18 Dec: the right panel is now Atlas final. A lock on an older panel goes.
+if (locks.panel && locks.panel !== "final") { delete locks.panel; try { localStorage.setItem(LOCKS_KEY, JSON.stringify(locks)); } catch {} }
 if (locks.top && locks.top !== "app") { delete locks.top; try { localStorage.setItem(LOCKS_KEY, JSON.stringify(locks)); } catch {} }
 // Forget a lock on an option that no longer exists.
 Object.keys(locks).forEach((k) => { const d = DECIDE.find(([key]) => key === k); if (!d || !d[2].some(([id]) => id === locks[k])) delete locks[k]; });
@@ -164,7 +167,7 @@ const TRIES = [
   ["Name error", "digits or symbols"],
   ["Offline", "turn off the internet, then press Next"],
   ["Menu open", "on a computer, open a country or field menu: the rest fades back"],
-  ["Atlas", "on a computer: it walks through the destinations; hover holds it, a click picks one; add ?atlas=nomap to the address to see it when the map cannot draw"],
+  ["Atlas", "on a computer: it walks through the destinations and the numbers change with each; hover holds it, a click picks one; add ?atlas=nomap to the address (or go offline) to see it when the map cannot draw"],
   ["Decisions", "Lock beside a choice, then the Decisions tab: Copy summary, Clear all (tap twice)"],
 ];
 // The same for the dashboard.
@@ -248,7 +251,7 @@ const state = {
   invite: pick(INVITES, INVITE_KEY, "got", "stack", "invite"),
   logos: pick(LOGOS, LOGOS_KEY, "logos", "both", "logos"),
   split: pick(SPLITS, SPLIT_KEY, "split", "half", "split"),
-  panel: pick(PANELS, PANEL_KEY, "panel", "atlas", "panel"),
+  panel: pick(PANELS, PANEL_KEY, "panel", "final", "panel"),
   progress: pick(PROGRESSES, PROGRESS_KEY, "progress", "questions", "progress"),
   phonebg: pick(PHONEBGS, PHONEBG_KEY, "bg", "glow", "phonebg"),
   top: pick(TOPS, TOP_KEY, "top", "app", "top"),

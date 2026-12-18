@@ -5,14 +5,14 @@
 /* Ws Paradose: the accent word in show headings (design system), here "countries" as in the Atlas. */
 @font-face {
   font-family: "Ws Paradose";
-  src: url("../assets/fonts/WsParadose-Regular.ttf?v=148") format("truetype");
+  src: url("../assets/fonts/WsParadose-Regular.ttf?v=149") format("truetype");
   font-weight: 400; font-style: normal; font-display: swap;
 }
 
-/* Which right panel shows (prototype settings: Right panel). The Atlas unless the stories map
-   was picked. */
+/* Which right panel shows (prototype settings: Right panel). This one only when picked; the
+   final Atlas (atlas-final.css) is the default. */
 .flow-page:not([data-panel="stories"]) .mapstories { display: none; }
-.flow-page[data-panel="stories"] .atlas { display: none; }
+.flow-page:not([data-panel="atlas"]) .atlas { display: none; }
 
 .atlas {
   --atlas-ink: var(--ink);

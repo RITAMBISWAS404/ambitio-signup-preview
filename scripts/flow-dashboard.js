@@ -12,8 +12,8 @@
 //   phone it is the same web page, laid out to fit (the live code's separate phone Home is not
 //   shown: the team compares the web pages).
 // Reads the answers saved by the flow; opened directly, it uses sample answers.
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=148";
-import { matchAdmits, logoSrc, markSrc, photoSrc, who } from "./admits.js?v=148";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=149";
+import { ADMITS, matchAdmits, logoSrc, markSrc, photoSrc, who } from "./admits.js?v=149";
 
 const KEY = "ambitio-flow";
 const SAMPLE = { name: "Aarav", degree: "Master’s", countries: ["us", "gb", "de"], field: "Computer Science", intake: "Fall 2027" };
@@ -155,7 +155,7 @@ const sectionHead = (ic, title, id, link) => `
 const quick = `
   <nav class="quick ds-enter" ${at()} aria-label="Quick actions">
     ${[["Explore", "explore", finder], ["Shortlist", "shortlist", "Manage Shortlist"], ["Applications", "applications", "Manage Applications"]]
-      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=148" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
+      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=149" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
   </nav>`;
 
 // The profile card, kept simple: a heading, one line under it, and one button at the bottom left.
@@ -393,7 +393,7 @@ const APP_LINE = "Chat with your expert and join calls on the go.";
 // The app's icon in our own container. The store art has rounder corners of its own baked in, so
 // it is drawn a little larger and cut by a corner from our scale (a quarter of its size, rounded up
 // to even), as every tile is. Sizes: 28 to 88.
-const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=148" alt="" width="${s}" height="${s}"></span>`;
+const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=149" alt="" width="${s}" height="${s}"></span>`;
 
 // Hero (our pick): a free profile audit. One beat runs it all: every 4.5s one thing the student brings
 // goes into the app and becomes the task in the middle of the stack on the right.
@@ -649,7 +649,10 @@ const appHome = () => !LIVE && PHONE.matches && topLook === "app";
 const STORIES_URL = "";
 const storiesAll = () => (STORIES_URL ? `<a class="sec__all" href="${STORIES_URL}">View all${I.chevRight}</a>` : `<a class="sec__all" href="#" data-toast="The success stories page comes next in this prototype.">View all${I.chevRight}</a>`);
 const hasStories = (state) => state !== "empty" && state !== "error" && similar.length > 0;
-const heroCols = () => [0, 1, 2].map((c) => [0, 1, 2, 3, 4].map((k) => similar[(c * 3 + k) % similar.length]));
+// Behind the app's icon: Ambitio students with their photos, each with the crest of the university
+// that took them. Each column starts two further on, so no one sits beside themselves.
+const FACES = ADMITS.filter((x) => x.photo);
+const heroCols = () => [0, 1, 2].map((c) => [0, 1, 2, 3, 4].map((k) => FACES[(c * 2 + k) % FACES.length]));
 const appHero = (state) => `
   <section class="apphero" aria-labelledby="apphero-title">
     <div class="apphero__art" aria-hidden="true">
@@ -663,14 +666,21 @@ const appHero = (state) => `
     <p class="apphero__sub">${APP_LINE}</p>
     <div class="apphero__stores">${storeOrder.map((k, i) => storeCta(k, i === 0)).join("")}</div>
   </section>`;
-const storiesRow = (state) => (!hasStories(state) ? "" : `
-  <section class="ss" aria-labelledby="ss-title"${state === "loading" ? ' aria-busy="true"' : ""}>
+// The row moves on its own, slowly, one way (the strip's marquee: it stops while held, and rests
+// off screen); while loading it stands still with its placeholders.
+const storiesRow = (state) => {
+  if (!hasStories(state)) return "";
+  const still = state === "loading";
+  const group = (hide) => `<ul class="mq__group" role="list"${hide ? ' aria-hidden="true"' : ""}>${still ? MQ_SK[stripLook].repeat(3) : similar.map(MQ_CARD[stripLook]).join("")}</ul>`;
+  return `
+  <section class="ss" aria-labelledby="ss-title"${still ? ' aria-busy="true"' : ""}>
     <div class="ss__head">
       <h2 class="ss__title" id="ss-title">Students like you got in</h2>
       ${storiesAll()}
     </div>
-    <ul class="ss__row ss__row--${stripLook}" role="list">${state === "loading" ? MQ_SK[stripLook].repeat(3) : similar.map(MQ_CARD[stripLook]).join("")}</ul>
-  </section>`);
+    <div class="mq__view mq__view--${stripLook} ss__mq${still ? " is-still" : ""}" data-mq data-mq-speed="20"><div class="mq__track">${group(false)}${still ? "" : group(true)}</div></div>
+  </section>`;
+};
 const MONITOR = svg('<path d="M6.44 2h11.11C21.11 2 22 2.89 22 6.43v6.33c0 3.55-.89 4.43-4.44 4.43H6.44C2.89 17.2 2 16.32 2 12.77V6.43C2 2.89 2.89 2 6.44 2zM12 17.2V22M2 13h20M7.5 22h9"/>');
 const DESK_URL = "https://dashboard.ambitio.club";
 const deskCard = `
@@ -990,7 +1000,7 @@ function wireMarquee() {
   const v = document.querySelector("[data-mq]");
   if (!v || v.classList.contains("is-still")) return;
   const w = v.querySelector(".mq__group").offsetWidth;
-  v.style.setProperty("--dur", `${Math.max(20, Math.round(w / 28))}s`);
+  v.style.setProperty("--dur", `${Math.max(20, Math.round(w / (Number(v.dataset.mqSpeed) || 28)))}s`);   // px a second
   const hold = (on) => () => v.classList.toggle("is-held", on);
   v.addEventListener("pointerdown", hold(true));
   ["pointerup", "pointercancel", "pointerleave"].forEach((t) => v.addEventListener(t, hold(false)));
@@ -1129,9 +1139,12 @@ const callBody = () => (PHONE.matches
 // middle one the other way), soft on every side; the app's icon over their foot on a slow warm
 // glow; a tag, the words, both stores (the phone's own first, the one dark button). The way out is
 // the quiet cross in the corner, still a full 44px tap, or a swipe down, or a tap outside.
-const APP_COLS = [0, 1, 2].map((c) => [0, 1, 2, 3].map((k) => similar[(c * 2 + k) % similar.length]));
-const appCard = (x) => `<span class="apc">${face(x, "apc__photo")}<span class="apc__text"><b>${esc(byline(x))}</b><span>${esc(who(x) ? x.short : x.course)}</span></span></span>`;
-const storeCta = (k, dark) => { const s = STORES[k]; return `<a class="store store--cta${dark ? "" : " store--white"}" href="${s.href}" target="_blank" rel="noopener">${s.mark}<b>${s.small} ${s.name}</b></a>`; };
+const APP_COLS = [0, 1, 2].map((c) => [0, 1, 2, 3].map((k) => FACES[(c * 2 + k) % FACES.length]));
+// A student's card: their photo with their university's crest on its corner, their name and the
+// university.
+const appCard = (x) => `<span class="apc"><span class="apc__who"><img class="apc__photo" src="${photoSrc(x)}" alt=""><span class="apc__badge"><img src="${mark(x.logo)}" alt=""></span></span><span class="apc__text"><b>${esc(who(x))}</b><span>${esc(x.short)}</span></span></span>`;
+// A store badge, as the stores draw theirs: a small line over the store's name. Two fit side by side.
+const storeCta = (k, dark) => { const s = STORES[k]; return `<a class="store store--cta${dark ? "" : " store--white"}" href="${s.href}" target="_blank" rel="noopener" aria-label="${s.small} ${s.name}">${s.mark}<b><small>${s.small}</small>${s.name}</b></a>`; };
 const appBody = () => `
   <div class="apb">
     <div class="apb__art" aria-hidden="true">
