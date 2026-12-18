@@ -12,7 +12,8 @@
   container-type: inline-size;
   display: flex; flex-direction: column;
   overflow: hidden;                       /* the map is cut to the panel's round corners */
-  background: var(--white);
+  --atlas-ground: #f1f1f1;                /* the Atlas's ground: its sea's grey, as on our website */
+  background: var(--atlas-ground);
   color: var(--ink);
   font-family: var(--font);
 }

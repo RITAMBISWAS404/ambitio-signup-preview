@@ -1,14 +1,15 @@
 // The Atlas's top (prototype settings: Atlas top): how the numbers are told on the design team's
-// map on the computer signup's right half (the map itself: scripts/atlas-final.js). The words sit
-// straight on the map, as on our website's Atlas: behind them the map fades into white on a long,
-// eased curve, and its other edges melt away too. No frames or cards inside the panel, and no logos
+// map on the computer signup's right half (the map itself: scripts/atlas-final.js). The map sits on
+// the Atlas's grey ground, as on our website, and the words sit straight on it: behind them the map
+// fades into that grey on a long, eased curve. No frames or cards inside the panel, and no logos
 // outside the map (its tags already show them).
-//   headline   Flags, then one sentence that changes with the map: its number rolls over while the
-//              map flies; the details land when it does.
+//   bars       Our pick. The destinations as a small bar chart at the foot, students per place, the
+//              one the map shows in our red; the place and its universities and cities on top.
+//   corner     A big red number in the top corner, the map fading in round it; the flags down the
+//              right edge.
+//   headline   Flags, then one sentence that changes with the map.
 //   stats      The two numbers, in our red, that turn to the place the map flies to.
-//   mapfirst   The map takes the panel; the flags, the place and its three numbers sit at its foot.
-//   split      The flags at the top, the number and its place at the foot: the map flies between,
-//              fading out at both ends.
+//   mapfirst   The map takes the panel; the place, its three numbers and the flags at its foot.
 // Every figure comes from the Atlas data (atlas-data.js): nothing is made up. A count added up across
 // several countries keeps the Atlas's small star.
 //
@@ -17,9 +18,9 @@
 // with it: they change as it takes off, the number rolls while it flies, the details land with it.
 // Then hold(ms) as it settles (-1: held by a click), pause(on) while the pointer is over the panel,
 // and clear() for the part of the map the words leave clear. A click on a flag calls ctx.pick(i).
-import { CITIES } from "./atlas-data.js?v=167";
+import { CITIES } from "./atlas-data.js?v=168";
 
-export const DEFAULT_TOP = "headline";
+export const DEFAULT_TOP = "bars";
 
 const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -40,15 +41,16 @@ const placeOf = (ctx, steps, i) => (i > 0 && steps[i].dest ? ctx.byId.get(steps[
 const citiesOf = (ctx, d) => (d ? ctx.MORE[d.id].cities.length : CITIES.length);
 
 // When things happen in a step, from the map's flight: the words change as it takes off, the number
-// rolls while it flies, the details land with it. A first look or a key: everything at once.
+// rolls while it flies, the details land with it. A key: everything at once. The first look
+// ("intro"): the count rolls up from nothing while the map's offers ripple out from India.
 const beats = (how, t, from, to) => {
-  const w = t?.wait || 0, d = t?.dur || 0, instant = how === "init" || how === "key";
+  const intro = how === "intro", w = intro ? 240 : t?.wait || 0, d = t?.dur || 0, instant = how === "init" || how === "key";
   return {
-    instant, wait: w, dur: d,
+    instant, intro, wait: w, dur: d,
     dir: from && to && from !== to ? Math.sign(to.end[0] - from.end[0]) : 0,
     take: w + (d ? Math.min(240, d * 0.18) : 0),
     land: w + d + (d ? 380 : 120),   // with the map's logo tags, which come once its settle stops
-    roll: d ? Math.max(760, Math.min(1500, d)) : 900,
+    roll: intro ? 1500 : d ? Math.max(760, Math.min(1500, d)) : 900,
     ease: d ? FLIGHT : EASE,
   };
 };
@@ -111,8 +113,10 @@ const odometer = (host, reduce) => {
 };
 
 // The places as round flags (the world first), with no track behind them: the one the map shows is
-// in full colour, a short line under it that fills in red while the map holds there.
-const tabs = (host, ctx, steps) => {
+// in full colour, a short line under it (or beside it, down the side) that fills in red while the
+// map holds there.
+const tabs = (host, ctx, steps, { down = false } = {}) => {
+  const S = down ? "scaleY" : "scaleX";
   const { D, reduce, pick } = ctx;
   host.innerHTML = steps.map((s, k) => {
     const d = s.dest && ctx.byId.get(s.dest), name = stepName(D, s);
@@ -125,7 +129,9 @@ const tabs = (host, ctx, steps) => {
   const put = (instant) => {
     const b = btns[at], still = instant || reduce.matches;
     line.style.transition = still ? "none" : "";
-    line.style.transform = `translateX(${b.offsetLeft + (b.offsetWidth - line.offsetWidth) / 2}px)`;
+    line.style.transform = down
+      ? `translateY(${b.offsetTop + (b.offsetHeight - line.offsetHeight) / 2}px)`
+      : `translateX(${b.offsetLeft + (b.offsetWidth - line.offsetWidth) / 2}px)`;
     if (still) { line.getBoundingClientRect(); line.style.transition = ""; }
   };
   const ro = new ResizeObserver(() => put(true));
@@ -135,42 +141,44 @@ const tabs = (host, ctx, steps) => {
       at = Math.max(0, i);
       put(instant);
       btns.forEach((x, k) => x.setAttribute("aria-pressed", String(k === at)));
-      anim?.cancel(); anim = null; bar.style.transform = "scaleX(0)";
+      anim?.cancel(); anim = null; bar.style.transform = `${S}(0)`;
     },
     hold(ms) {
       anim?.cancel(); anim = null;
-      if (ms < 0 || reduce.matches) { bar.style.transform = "scaleX(1)"; return; }
-      anim = bar.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: ms, easing: "linear", fill: "forwards" });
+      if (ms < 0 || reduce.matches) { bar.style.transform = `${S}(1)`; return; }
+      anim = bar.animate([{ transform: `${S}(0)` }, { transform: `${S}(1)` }], { duration: ms, easing: "linear", fill: "forwards" });
     },
     pause(on) { if (anim && anim.playState !== "finished") on ? anim.pause() : anim.play(); },
     destroy() { ro.disconnect(); anim?.cancel(); },
   };
 };
 
-// The white the map fades into behind the words, as on our website's Atlas: solid under them, then
-// a long eased fade. Words in the top half of the panel get it from the top, words in the bottom half
-// from the bottom; the map keeps its places clear of both (clear()). Measured from the layout, so
-// the parts rising into place do not throw it off.
-const FADE = 160, SOFT = 72;
-const stage = (ctx) => {
+// The grey the map fades into behind the words, as on our website's Atlas: solid under them, then a
+// long eased fade. Words in the top half of the panel get it from the top, words in the bottom half
+// from the bottom; with { corner }, the words in the top corner get it round them instead. Where no
+// words sit, the map runs to the panel's edge. The map keeps its places clear of the words (clear()).
+// Measured from the layout, so the parts rising into place do not throw it off.
+const FADE = 160;
+const stage = (ctx, { corner = false } = {}) => {
   const { root, el } = ctx;
-  let t = -1, b = -1;
+  let t = -1, b = -1, r = -1;
   const lay = () => {
-    const H = root.clientHeight, oy = el.offsetTop;
+    const H = root.clientHeight, ox = el.offsetLeft, oy = el.offsetTop;
     if (!H || !el.offsetHeight) return;
-    let top = 0, foot = 0;
+    let top = 0, foot = 0, right = 0;
     for (const c of el.children) {
       if (!c.offsetHeight || getComputedStyle(c).position === "absolute") continue;
       const y0 = oy + c.offsetTop, y1 = y0 + c.offsetHeight;
-      if ((y0 + y1) / 2 < H / 2) top = Math.max(top, y1 + 16); else foot = Math.max(foot, H - y0 + 16);
+      if ((y0 + y1) / 2 < H / 2) { top = Math.max(top, y1 + 16); right = Math.max(right, ox + c.offsetLeft + c.offsetWidth + 16); }
+      else foot = Math.max(foot, H - y0 + 16);
     }
-    if (Math.abs(top - t) < 2 && Math.abs(foot - b) < 2) return;
+    if (Math.abs(top - t) < 2 && Math.abs(foot - b) < 2 && Math.abs(right - r) < 2) return;
     const big = Math.abs(top - t) > 20 || Math.abs(foot - b) > 20;
-    t = top; b = foot;
-    root.style.setProperty("--atlas-solid-t", `${t}px`);
-    root.style.setProperty("--atlas-solid-b", `${b}px`);
-    root.style.setProperty("--atlas-fade-t", `${t ? FADE : SOFT}px`);
-    root.style.setProperty("--atlas-fade-b", `${b ? FADE : SOFT}px`);
+    t = top; b = foot; r = right;
+    const set = (k, v) => root.style.setProperty(k, `${v}px`);
+    if (corner) { root.dataset.fade = "corner"; set("--atlas-corner-x", r); set("--atlas-corner-y", t); set("--atlas-solid-t", 0); set("--atlas-fade-t", 0); }
+    else { delete root.dataset.fade; set("--atlas-solid-t", t); set("--atlas-fade-t", t ? FADE : 0); }
+    set("--atlas-solid-b", b); set("--atlas-fade-b", b ? FADE : 0);
     if (big) ctx.refit();
   };
   const ro = new ResizeObserver(lay);
@@ -180,12 +188,16 @@ const stage = (ctx) => {
   return {
     clear() {
       lay();
-      // The sides keep a little room from the panel's soft edges; less on a narrow panel, so the
-      // whole world still fits.
-      const side = Math.round(Math.min(48, root.clientWidth * 0.04));
-      return { t: t ? t + FADE * 0.5 : 40, b: b ? b + FADE * 0.5 : 40, l: side, r: side };
+      const side = Math.round(Math.min(40, root.clientWidth * 0.04));
+      // In a corner, the places sit below the words (the map still runs up beside them), and the
+      // tags keep out from under them (k).
+      if (corner) return { t: t + 8, b: b ? b + FADE * 0.5 : 32, l: side, r: 88, k: [r, t] };
+      return { t: t ? t + FADE * 0.5 : 32, b: b ? b + FADE * 0.5 : 32, l: side, r: side };
     },
-    destroy() { ro.disconnect(); ["--atlas-solid-t", "--atlas-solid-b", "--atlas-fade-t", "--atlas-fade-b"].forEach((k) => root.style.removeProperty(k)); },
+    destroy() {
+      ro.disconnect(); delete root.dataset.fade;
+      ["--atlas-solid-t", "--atlas-solid-b", "--atlas-fade-t", "--atlas-fade-b", "--atlas-corner-x", "--atlas-corner-y"].forEach((k) => root.style.removeProperty(k));
+    },
   };
 };
 
@@ -318,32 +330,101 @@ function mapfirst(ctx) {
 }
 
 // ================================================================================================
-// Split: the flags at the top; at the foot the number, big and red as on our website, with its place.
+// Bars: the destinations as a small bar chart at the foot (students per place, tallest first), the
+// one the map shows in our red. On top, the place and its universities and cities. A bar is also the
+// way to pick a place.
 // ================================================================================================
-function split(ctx) {
-  const { el, D, reduce } = ctx;
-  const steps = destSteps(D);
+function bars(ctx) {
+  const { el, D, ATLAS, reduce, pick } = ctx;
+  const order = [...D].sort((a, b) => b.students - a.students);
+  const steps = [{ dest: null }, ...order.map((d) => ({ dest: d.id }))];
+  const most = Math.max(...order.map((d) => d.students));
   el.innerHTML = `
-    <div class="atop-tabs" role="group" aria-label="Destinations" style="--i:0"></div>
-    <div class="atop-s" style="--i:1">
-      <h2 class="atop-s__h" id="atlasf-title">
-        <span class="atop-sr"></span>
-        <span class="atop-odo atop-odo--red" aria-hidden="true"></span>
-        <span class="atop-s__words" aria-hidden="true">
-          <span class="atop-s__unit atop-swapper"></span>
-          <span class="atop-s__place atop-swapper"></span>
-        </span>
-      </h2>
-      <p class="atop-s__more atop-swapper" aria-hidden="true"></p>
+    <div class="atop-b__head" style="--i:0">
+      <h2 class="atop-b__title" id="atlasf-title">Where our students got offers</h2>
+      <p class="atop-b__place atop-swapper" aria-hidden="true"></p>
+      <p class="atop-b__more"><span class="atop-sr"></span><b class="atop-odo" aria-hidden="true"></b><span class="atop-b__unit atop-swapper" aria-hidden="true"></span></p>
+    </div>
+    <div class="atop-b" role="group" aria-label="Students with offers, by destination" style="--i:1">
+      ${order.map((d, k) => `<button type="button" class="atop-b__col" data-k="${k + 1}" aria-pressed="false" aria-label="${esc(d.name)}: ${d.students} students" style="--h:${(d.students / most).toFixed(3)};--j:${k}">
+        <span class="atop-b__n">${d.students}${d.sum ? "<i>*</i>" : ""}</span>
+        <span class="atop-b__bar"><i></i></span>
+        ${flagStack(d.flags, 20, 2)}
+      </button>`).join("")}
+      <span class="atop-b__line" aria-hidden="true"><b></b></span>
     </div>`;
-  const nav = tabs(el.querySelector(".atop-tabs"), ctx, steps);
-  const odo = odometer(el.querySelector(".atop-odo"), reduce);
-  const sr = el.querySelector(".atop-sr"), unit = el.querySelector(".atop-s__unit"), placeEl = el.querySelector(".atop-s__place"), more = el.querySelector(".atop-s__more");
+  const placeEl = el.querySelector(".atop-b__place"), sr = el.querySelector(".atop-b__more .atop-sr");
+  const odo = odometer(el.querySelector(".atop-b__more .atop-odo"), reduce), unit = el.querySelector(".atop-b__unit");
+  const group = el.querySelector(".atop-b"), cols = [...group.querySelectorAll(".atop-b__col")];
+  const line = group.querySelector(".atop-b__line"), fill = line.querySelector("b");
+  cols.forEach((c) => c.addEventListener("click", (e) => pick(Number(c.dataset.k), e)));
+  let at = 0, anim = null;
+  const put = (instant) => {
+    const c = cols[at - 1];
+    group.dataset.on = c ? "1" : "0";
+    if (!c) return;
+    line.style.transition = instant || reduce.matches ? "none" : "";
+    line.style.transform = `translateX(${c.offsetLeft + (c.offsetWidth - line.offsetWidth) / 2}px)`;
+    if (instant) { line.getBoundingClientRect(); line.style.transition = ""; }
+  };
+  const ro = new ResizeObserver(() => put(true));
+  ro.observe(group);
   const st = stage(ctx);
   let was = null;
   return {
     steps,
-    layout: "split",
+    layout: "bars",
+    show(i, how, t) {
+      const d = placeOf(ctx, steps, i), b = beats(how, t, was, d), o = { reduce, instant: b.instant, dir: b.dir };
+      was = d;
+      at = Math.max(0, i);
+      // The bar lights as the map takes off, so it reads as where the map is going.
+      const light = () => cols.forEach((c, k) => c.setAttribute("aria-pressed", String(k + 1 === at)));
+      if (b.instant || !b.take) light(); else setTimeout(light, b.take);
+      put(b.instant);
+      anim?.cancel(); anim = null; fill.style.transform = "scaleX(0)";
+      swap(placeEl, d ? `<em>${PLACE[d.id]}</em>` : `<em>${ATLAS.countries} countries</em>`, { ...o, at: b.take });
+      const unis = d ? d.unis : ATLAS.universities, cities = citiesOf(ctx, d);
+      odo.set(unis, { instant: b.instant, delay: b.wait, dur: b.roll, ease: b.ease });
+      swap(unit, `universities in ${cities} ${cities === 1 ? "city" : "cities"}`, { ...o, at: b.take + 60 });
+      sr.textContent = d ? `${d.students} students got offers in ${PLACE[d.id]}, at ${d.unis} universities in ${cities} cities` : `${ATLAS.universities} universities in ${ATLAS.countries} countries`;
+    },
+    hold(ms) {
+      anim?.cancel(); anim = null;
+      if (ms < 0 || reduce.matches) { fill.style.transform = "scaleX(1)"; return; }
+      anim = fill.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: ms, easing: "linear", fill: "forwards" });
+    },
+    pause(on) { if (anim && anim.playState !== "finished") on ? anim.pause() : anim.play(); },
+    clear: () => st.clear(),
+    destroy() { ro.disconnect(); anim?.cancel(); st.destroy(); },
+  };
+}
+
+// ================================================================================================
+// Corner: a big red number in the top corner, the map fading in round it; the flags down the right.
+// ================================================================================================
+function corner(ctx) {
+  const { el, D, reduce } = ctx;
+  const steps = destSteps(D);
+  el.innerHTML = `
+    <div class="atop-k" style="--i:0">
+      <h2 class="atop-k__h" id="atlasf-title">
+        <span class="atop-sr"></span>
+        <span class="atop-odo atop-odo--red" aria-hidden="true"></span>
+        <span class="atop-k__unit atop-swapper" aria-hidden="true"></span>
+        <span class="atop-k__place atop-swapper" aria-hidden="true"></span>
+      </h2>
+      <p class="atop-k__more atop-swapper" aria-hidden="true"></p>
+    </div>
+    <div class="atop-tabs atop-tabs--down" role="group" aria-label="Destinations" style="--i:1"></div>`;
+  const nav = tabs(el.querySelector(".atop-tabs"), ctx, steps, { down: true });
+  const odo = odometer(el.querySelector(".atop-odo"), reduce);
+  const sr = el.querySelector(".atop-sr"), unit = el.querySelector(".atop-k__unit"), placeEl = el.querySelector(".atop-k__place"), more = el.querySelector(".atop-k__more");
+  const st = stage(ctx, { corner: true });
+  let was = null;
+  return {
+    steps,
+    layout: "corner",
     show(i, how, t) {
       const d = placeOf(ctx, steps, i), b = beats(how, t, was, d), w = words(ctx, d), o = { reduce, instant: b.instant, dir: b.dir };
       was = d;
@@ -362,4 +443,4 @@ function split(ctx) {
   };
 }
 
-export const TOPS = { headline, stats, mapfirst, split };
+export const TOPS = { bars, corner, headline, stats, mapfirst };

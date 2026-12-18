@@ -5,15 +5,18 @@
 // no place names). The world view is the map alone. Picking a destination flies there on the
 // Atlas's path (a long arc that lifts out and settles in), with a red trail from India (or from
 // the last place) that fades in behind its head; on landing the cities with an offer turn into red
-// dots, India gets its ring, and the universities' logos come in on small tags.
+// dots, India gets its ring, and the universities' logos come in on small tags. Out at the world,
+// every city with an offer glows softly in red, the dots rippling out from India as the world shows.
+// The map sits on the Atlas's grey ground (its sea's grey), as on our website, and repeats sideways,
+// so it never shows an empty edge.
 // With it, the numbers told one of several ways (prototype settings: Atlas top,
-// scripts/atlas-tops.js), set straight on the map with the map fading into white behind them. The
+// scripts/atlas-tops.js), set straight on the map with the map fading into the grey behind them. The
 // map walks through the top's steps on its own (hovering holds it; a click picks one until the
 // pointer leaves), and tells the top how each flight goes, so the words move with the map.
 //
 // States to try: ?atlas=nomap (or no internet) shows the panel when the map cannot draw.
-import { ATLAS, DEST_MORE } from "./atlas-data.js?v=167";
-import { TOPS, DEFAULT_TOP } from "./atlas-tops.js?v=167";
+import { ATLAS, DEST_MORE, CITIES } from "./atlas-data.js?v=168";
+import { TOPS, DEFAULT_TOP } from "./atlas-tops.js?v=168";
 
 const root = document.querySelector("[data-atlasf]");
 const MAPLIBRE = "https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.mjs";
@@ -30,11 +33,14 @@ const poly = (pts) => ({ type: "Polygon", coordinates: [[...pts, pts[0]]] });
 // Where state lines show: the lower 48 of the US, and Australia.
 const US48 = poly([[-125.2,48.5],[-123.2,49.06],[-95.2,49.06],[-94.9,49.45],[-94.5,48.75],[-89.6,48.1],[-87,47.6],[-84.6,46.6],[-83.5,45.6],[-82.4,43.2],[-83,42.1],[-79,42.8],[-79,43.4],[-76.5,43.7],[-75,45.02],[-71.5,45.06],[-70.8,45.4],[-70.1,46.7],[-69.2,47.46],[-68.3,47.4],[-67.8,47.08],[-67.78,45.7],[-67.4,45.1],[-66.8,44.7],[-65,43],[-69,40],[-73,38],[-75,34],[-78,31],[-79,27],[-79,24],[-83,24],[-86,27.5],[-90,28],[-94,28],[-97,25.5],[-99.1,26.3],[-100.1,27.5],[-101.1,29.4],[-102.4,29.75],[-103.1,28.95],[-104.5,29.6],[-106.5,31.7],[-108.2,31.74],[-108.2,31.3],[-111.07,31.3],[-114.8,32.45],[-117.12,32.5],[-118.5,32],[-121,33.3],[-123,36],[-124.8,40],[-125.2,43]]);
 const AUS = poly([[112.5,-44.8],[154.8,-44.8],[154.8,-10.4],[112.5,-10.4]]);
+// Everything south of 60°S (Antarctica, where no one studies), painted in the sea's grey, so the world
+// view ends in sea instead of a white block.
+const SOUTH = { type: "Feature", properties: {}, geometry: poly([[-180, -60], [180, -60], [180, -85.06], [-180, -85.06]]) };
 const byZoom = (a, b, s = 1) => ["interpolate", ["linear"], ["zoom"], 3.2, a * s, 9, b * s];
 const STYLE = {
   version: 8,
   name: "Ambitio atlas (ambitio)",
-  sources: { omt: { type: "vector", url: TILES, attribution: "© OpenMapTiles © OpenStreetMap contributors" } },
+  sources: { omt: { type: "vector", url: TILES, attribution: "© OpenMapTiles © OpenStreetMap contributors" }, south: { type: "geojson", data: SOUTH } },
   layers: [
     { id: "background", type: "background", paint: { "background-color": C.land } },
     { id: "landcover", type: "fill", source: "omt", "source-layer": "landcover", filter: ["in", ["get", "class"], ["literal", ["wood", "grass"]]], paint: { "fill-color": C.cover, "fill-opacity": 1 } },
@@ -42,6 +48,7 @@ const STYLE = {
     { id: "park", type: "fill", source: "omt", "source-layer": "park", paint: { "fill-color": C.park, "fill-opacity": 1 } },
     { id: "water", type: "fill", source: "omt", "source-layer": "water", paint: { "fill-color": C.water } },
     { id: "coast", type: "line", source: "omt", "source-layer": "water", paint: { "line-color": C.coast, "line-width": ["interpolate", ["linear"], ["zoom"], 1, 0.5, 6, 0.8, 10, 1] } },
+    { id: "south", type: "fill", source: "south", paint: { "fill-color": C.water } },
     { id: "river", type: "line", source: "omt", "source-layer": "waterway", minzoom: 4.5, filter: ["==", ["get", "class"], "river"], paint: { "line-color": C.river, "line-width": ["interpolate", ["linear"], ["zoom"], 4.5, 0.4, 9, 1.2] } },
     { id: "state-border", type: "line", source: "omt", "source-layer": "boundary", minzoom: 3.5, filter: ["all", ["==", ["get", "admin_level"], 4], ["!=", ["get", "maritime"], 1], ["any", ["within", US48], ["within", AUS]]], paint: { "line-color": C.state, "line-width": 0.6, "line-dasharray": [3, 2] } },
     { id: "country-border", type: "line", source: "omt", "source-layer": "boundary", filter: ["all", ["==", ["get", "admin_level"], 2], ["==", ["get", "maritime"], 0]], paint: { "line-color": C.border, "line-opacity": C.borderOpacity, "line-width": ["interpolate", ["linear"], ["zoom"], 3, C.borderWidth, 8, C.borderWidth * 1.6] } },
@@ -105,7 +112,7 @@ if (root) {
   // destination, or a student and where they got in. Each step holds, then the next one comes; the
   // hold pauses while the pointer is over the panel or after a click (until the pointer leaves),
   // and picks up where it was, so a top's progress bar can stop and go on with it.
-  const HOLD = 5600, WORLD_HOLD = 3400;
+  const HOLD = 5600, WORLD_HOLD = 2600;
   let cur = null, si = -1, top = null, steps = [];
   const paused = { hover: false, hidden: document.hidden, off: false, pick: false };
   const isPaused = () => paused.hover || paused.hidden || paused.off || paused.pick;
@@ -178,8 +185,8 @@ if (root) {
   mount(document.body.dataset.atop);
   si = top.start ?? 0;
   cur = si >= 0 ? steps[si].dest : null;
-  top.show(si, "init", { wait: 0, dur: 0 });
-  schedule(holdOf(si) + 600);
+  top.show(si, "intro", { wait: 0, dur: 0 });   // the first look: the count rolls up from nothing
+  schedule(holdOf(si) + 300);
   addEventListener("proto:atop", (e) => {
     clearTimeout(timer); timer = 0; armed = false; paused.pick = false;
     mount(e.detail);
@@ -200,10 +207,7 @@ if (root) {
     try {
       map = new ml.Map({
         container: mapEl, style: STYLE, center: [20, 25], zoom: 0.6, interactive: false,
-        attributionControl: false, fadeDuration: 0, renderWorldCopies: false, pixelRatio: Math.min(2, devicePixelRatio || 1),
-        // The map frames itself (show()); on a tall panel the whole world is shorter than the map,
-        // and its ends fade out (poles()) instead of the map zooming in to fill the height.
-        transformConstrain: (center, zoom) => ({ center, zoom }),
+        attributionControl: false, fadeDuration: 0, renderWorldCopies: true, pixelRatio: Math.min(2, devicePixelRatio || 1),
       });
     } catch { return noMap(); }
     let ready = false;
@@ -215,14 +219,18 @@ if (root) {
     const W = () => mapEl.clientWidth || 1, H = () => mapEl.clientHeight || 1;
     // The clear part of the map: what the top leaves uncovered (its words on the map, or a card
     // floating on it), measured as a flight starts and whenever the map is framed again.
-    let edges = { t: 40, b: 40, l: 40, r: 40 };
-    const measure = () => { edges = { t: 40, b: 40, l: 40, r: 40, ...(top?.clear?.() || {}) }; };
+    let edges = { t: 40, b: 40, l: 40, r: 40, k: null };
+    const measure = () => { edges = { t: 40, b: 40, l: 40, r: 40, k: null, ...(top?.clear?.() || {}) }; };
     const ET = () => edges.t, EB = () => edges.b, EL = () => edges.l, ER = () => edges.r;
     // The world: every destination in view, inside the clear part with 8px to spare.
+    // When the panel is too narrow for all of them (the map never zooms out past the poles), the
+    // world starts at the American west coast and runs as far east as it fits.
     const worldCam = () => {
       const x0 = mx(-128), x1 = mx(178), y0 = my(64), y1 = my(-46);
       const k = Math.max(1, Math.min((W() - EL() - ER() - 16) / (x1 - x0), (H() - ET() - EB() - 16) / (y1 - y0)));
-      return [(x0 + x1) / 2, (y0 + y1) / 2, W() / k];
+      const kk = Math.max(k, H() * 1.003);
+      const cx = kk > k ? x0 + (W() / 2 - EL() - 8) / kk : (x0 + x1) / 2;
+      return [cx, (y0 + y1) / 2, W() / k];
     };
     // A place: centred on its most central city, close enough that all its cities sit inside the
     // map with room to spare (the Atlas keeps 96px on its full-screen map; this smaller map keeps a
@@ -245,10 +253,12 @@ if (root) {
     const sized = () => mapEl.clientWidth > EL() + ER() + 40 && mapEl.clientHeight > ET() + EB() + 40;
     const show = ([x, y, w]) => {
       if (!sized() || !(w > 0)) return;   // hidden (another panel, or a phone): nothing to frame
-      // Never so far out that the world is narrower than the map; on a tall map the world may be
-      // shorter than it, and its ends fade into the panel's white (poles()).
-      const K = W(), z = Math.max(Math.log2(K / (512 * w)), Math.log2(Math.min(K, H()) / 512) + 0.004), k = 512 * 2 ** z;
-      const cx = x - (EL() - ER()) / 2 / k, cy = y - (ET() - EB()) / 2 / k;
+      // Never so far out that the world is shorter than the map (nothing past the poles); sideways
+      // the world repeats, so a narrow panel shows the middle of it with no empty edge.
+      const K = W(), z = Math.max(Math.log2(K / (512 * w)), Math.log2(H() / 512) + 0.004), k = 512 * 2 ** z;
+      const cx = x - (EL() - ER()) / 2 / k, h2 = H() / 2 / k;
+      // Kept inside the world from top to bottom, so the map never has to zoom in to hide a pole.
+      const cy = Math.min(1 - h2, Math.max(h2, y - (ET() - EB()) / 2 / k));
       map.jumpTo({ center: [lonOf(cx), latOf(cy)], zoom: z, bearing: 0, pitch: 0 });
     };
     let cam = null;           // the camera now, [x, y, w]
@@ -345,16 +355,17 @@ if (root) {
       const items = await Promise.all(d.tags.map(async (t) => ({ t, im: await loadLogo(t.logo) })));
       if (token !== tagToken || cur !== d.id) return;
       const w = W(), h = H(), clear = { l: Math.max(16, EL()), t: ET(), r: w - Math.max(20, ER()), b: h - Math.max(16, EB()) };
+      const keep = edges.k;   // words in a corner: no tag under them
       const narrow = w < 520, max = w < 420 ? 4 : w < 560 ? 6 : 9;
       const dots = DEST_MORE[d.id].cities.map((ll) => map.project(ll));
       const cands = items.filter((it) => it.im).map((it) => { const q = map.project(it.t.at); return { ...it, x: q.x, y: q.y }; })
-        .filter((c) => c.x >= clear.l + 4 && c.x <= clear.r - 4 && c.y >= clear.t + 4 && c.y <= clear.b - 4);
+        .filter((c) => c.x >= clear.l + 4 && c.x <= clear.r - 4 && c.y >= clear.t + 4 && c.y <= clear.b - 4 && !(keep && c.x < keep[0] && c.y < keep[1]));
       const out = [];
       for (const c of cands) {
         if (out.length >= max) break;
         const g = sizeOf(narrow, c.t.ar, c.im.naturalWidth / 2);
         for (const strict of [true, false]) {
-          const s = spots(c.x, c.y, g.w, g.h, 7).find((s) => s.l >= clear.l && s.r <= clear.r && s.t >= clear.t && s.b <= clear.b
+          const s = spots(c.x, c.y, g.w, g.h, 7).find((s) => s.l >= clear.l && s.r <= clear.r && s.t >= clear.t && s.b <= clear.b && !(keep && s.l < keep[0] && s.t < keep[1])
             && !out.some((p) => s.l < p.r + 6 && s.r > p.l - 6 && s.t < p.b + 6 && s.b > p.t - 6)
             && !(strict && dots.some((o) => Math.hypot(o.x - c.x, o.y - c.y) > 1 && o.x > s.l - 5 && o.x < s.r + 5 && o.y > s.t - 5 && o.y < s.b + 5)));
           if (s) { out.push({ ...s, g, c }); break; }
@@ -374,6 +385,34 @@ if (root) {
       });
       moveTags();
       tagHost.dataset.on = "1";
+    };
+
+    // ---------- The world: every city with an offer, rippling out from India ----------
+    // A soft red glow where the offers gather, and a dot for each city. Both show only while the map
+    // is out at the world, fading as it comes closer. Each time the world shows, the dots come in as
+    // a ripple from India outwards, nearest first, while the top's count rolls up; the glow follows.
+    const HX = mx(HOME[0]), HY = my(HOME[1]);
+    const far = Math.max(...CITIES.map(([lon, lat]) => Math.hypot(mx(lon) - HX, my(lat) - HY)));
+    const offers = { type: "FeatureCollection", features: CITIES.map(([lon, lat]) => ({ type: "Feature", properties: { d: Math.hypot(mx(lon) - HX, my(lat) - HY) / far }, geometry: { type: "Point", coordinates: [lon, lat] } })) };
+    const OUT = [1.4, 2.4];   // between these zooms the world's dots and glow fade away
+    const waveAt = (r) => {
+      const k = ["-", r, ["get", "d"]];
+      map.setPaintProperty("offers-dot", "circle-opacity", ["interpolate", ["linear"], ["zoom"], OUT[0], ["interpolate", ["linear"], k, -0.001, 0, 0.03, 1], OUT[1], 0]);
+      map.setPaintProperty("offers-dot", "circle-radius", ["interpolate", ["linear"], k, -0.001, 0, 0.03, 4.5, 0.16, 2.2]);
+      map.setPaintProperty("offers-glow", "heatmap-opacity", ["interpolate", ["linear"], ["zoom"], OUT[0], clamp01((r - 0.45) / 0.6), OUT[1], 0]);
+    };
+    let waveRaf = 0;
+    const wave = (still) => {
+      cancelAnimationFrame(waveRaf);
+      if (still || reduce.matches) { waveAt(2); return; }
+      const t0 = performance.now(), T = 1400;
+      const step = (t) => {
+        const p = clamp01((t - t0) / T);
+        waveAt(p < 1 ? 1.2 * cubicOut(p) : 2);
+        if (p < 1) waveRaf = requestAnimationFrame(step);
+      };
+      waveAt(0);
+      waveRaf = requestAnimationFrame(step);
     };
 
     // ---------- What a place shows once the map is there ----------
@@ -397,6 +436,7 @@ if (root) {
       if (!cam || reduce.matches || how === "key") {
         cancelAnimationFrame(raf); flying = false; trail = null; drawTrail(0);
         cam = toCam; show(cam); showPlace(id);
+        if (!id) wave(true);
         if (reduce.matches && how !== "key") mapEl.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 280, easing: "ease-out" });
         landedOnce = !!id; prevId = id;
         if (id) setTimeout(() => token === run && placeTags(false), 120);
@@ -425,7 +465,7 @@ if (root) {
       const nl = Math.hypot(nx, ny) || 1;
       trail = { a, b, c: [(a[0] + b[0]) / 2 + (nx / nl) * dist * 0.28, (a[1] + b[1]) / 2 + (ny / nl) * dist * 0.28], t0, dur, landedAt: null };
       landedOnce = false; flying = true;
-      if (!id) showPlace(null);
+      if (!id) { showPlace(null); cancelAnimationFrame(waveRaf); waveAt(0); }
       let landAt = 0, vel = 0;
       const tick = (t) => {
         if (token !== run) return;
@@ -442,7 +482,8 @@ if (root) {
             trail.landedAt = t;
             landedOnce = !!id;
             showPlace(id);
-            if (id) setTimeout(() => token === run && placeTags(true), 460);   // once the settle has stopped, so the tags sit where they stay
+            if (id) setTimeout(() => token === run && placeTags(true), 460);
+            else wave();   // once the settle has stopped, so the tags sit where they stay
             prevId = id;
           }
           // A critically damped settle (about 90 ms), from the wider end to the place.
@@ -461,6 +502,14 @@ if (root) {
     };
 
     map.on("load", () => {
+      map.addSource("offers", { type: "geojson", data: offers });
+      map.addLayer({ id: "offers-glow", type: "heatmap", source: "offers", paint: {
+        "heatmap-weight": 1, "heatmap-intensity": 0.6,
+        "heatmap-radius": ["interpolate", ["linear"], ["zoom"], 0, 14, 2.4, 30],
+        "heatmap-color": ["interpolate", ["linear"], ["heatmap-density"], 0, "rgba(177,6,15,0)", 0.2, "rgba(177,6,15,0.08)", 0.55, "rgba(177,6,15,0.18)", 1, "rgba(177,6,15,0.3)"],
+        "heatmap-opacity": 0,
+      } });
+      map.addLayer({ id: "offers-dot", type: "circle", source: "offers", paint: { "circle-color": RED, "circle-radius": 2.2, "circle-opacity": 0 } });
       map.addSource("cities", { type: "geojson", data: none });
       map.addLayer({ id: "cities-dot", type: "circle", source: "cities", layout: { visibility: "none" }, paint: { "circle-radius": 2.5, "circle-color": RED } });
       const host = map.getCanvasContainer();
@@ -472,18 +521,10 @@ if (root) {
       prevId = cur;
       show(cam); showPlace(cur);
       if (cur) placeTags(false);
-      map.once("idle", () => root.classList.add("is-mapped"));
+      waveAt(cur ? 2 : 0);
+      map.once("idle", () => { root.classList.add("is-mapped"); if (!cur) wave(); });
     });
-    // Where the world ends above or below the map's middle (a tall panel shows more than the
-    // world), it fades into the panel's white over 96px, as on our website's Atlas.
-    const poles = () => {
-      const h = H(), t = Math.round(map.project([0, 85.0511]).y), b = Math.round(h - map.project([0, -85.0511]).y);
-      const m = t > -96 || b > -96 ? `linear-gradient(180deg, transparent ${t}px, #000 ${t + 96}px, #000 ${h - b - 96}px, transparent ${h - b}px)` : "";
-      if (mapEl.dataset.wm === m) return;
-      mapEl.dataset.wm = m;
-      mapEl.style.webkitMaskImage = m; mapEl.style.maskImage = m;
-    };
-    map.on("move", () => { moveTags(); homeShow(); poles(); });
+    map.on("move", () => { moveTags(); homeShow(); });
     // A new size, or the map moving to the top: it takes its view again (a flight in progress
     // keeps going).
     refit = () => {
