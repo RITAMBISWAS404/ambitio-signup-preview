@@ -169,7 +169,9 @@
   flex: none; padding: 8px 12px 10px;
   font-size: 12px; line-height: 18px; font-weight: 500; color: var(--ink); white-space: nowrap;
 }
-@supports (corner-shape: superellipse(2)) { .atop-card > button, .atop-card__face { corner-shape: superellipse(1.8); } }
+/* The white layer and its shadow take the card's own corner shape, so the picked card's edge is the
+   same curve as the rest. */
+@supports (corner-shape: superellipse(2)) { .atop-card > button, .atop-card__face, .atop-card__face::after { corner-shape: superellipse(1.8); } }
 @media (hover: hover) and (pointer: fine) { .atop-card > button:hover .atop-card__face { transform: translateY(-2px); } }
 .atop-card > button:active .atop-card__face { transform: scale(0.98); }
 @media (prefers-reduced-motion: reduce) { .atop-card__face { transition: none; } }

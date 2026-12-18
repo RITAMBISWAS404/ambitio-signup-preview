@@ -29,8 +29,8 @@
 // flight leaves after wait ms and takes dur ms; both 0 when the map just jumps), so whatever changes
 // moves with it. clear() says which part of the map the top leaves clear; map lists what the map adds
 // for this version. A click on a row calls ctx.pick(i).
-import { CITIES } from "./atlas-data.js?v=172";
-import { cardSpecs, drawCards } from "./atlas-cards.js?v=172";
+import { CITIES } from "./atlas-data.js?v=173";
+import { cardSpecs, drawCards } from "./atlas-cards.js?v=173";
 
 export const DEFAULT_TOP = "flags";
 
@@ -258,7 +258,10 @@ const cardsTop = (ctx, o = {}) => {
   const flags = !!o.flags;
   const { el, D, byId, ATLAS, MORE, reduce, pick } = ctx;
   const steps = [{ dest: null }, ...D.map((d) => ({ dest: d.id }))];
-  const N = steps.length;
+  // The row's cards, by step: every step for map cards; for flags, only the places (the world shows
+  // first, with nothing picked, and the row waits with the first place at its front).
+  const deckSteps = flags ? D.map((_, k) => k + 1) : steps.map((_, k) => k);
+  const N = deckSteps.length;
   const destOf = (i) => (i > 0 && steps[i]?.dest ? byId.get(steps[i].dest) : null);
   const nameOf = (i) => { const d = destOf(i); return d ? SHORT[d.id] || d.name : "All destinations"; };
   const labelOf = (i) => { const d = destOf(i); return d ? `${nameOf(i)}, ${d.students} students` : `All destinations, ${ATLAS.countries} countries`; };
@@ -285,7 +288,7 @@ const cardsTop = (ctx, o = {}) => {
         <span class="atop-sr"></span>
       </p>
     </div>
-    <ul class="atop-deck" style="--i:2" aria-label="Destinations">${steps.map((_, k) => `
+    <ul class="atop-deck" style="--i:2" aria-label="Destinations">${deckSteps.map((k) => `
       <li class="atop-card" data-k="${k}">
         <button type="button" aria-pressed="false" aria-label="${esc(labelOf(k))}"${flags ? ` title="${esc(nameOf(k))}"` : ""}>
           <span class="atop-card__face">${faceOf(k)}</span>
@@ -341,11 +344,12 @@ const cardsTop = (ctx, o = {}) => {
     return true;
   };
   const rel = new Array(N).fill(-1);
+  let calm = false;   // flags at the world: none picked, the whole row a step back
   const place = (card, r, { ms = 0, delay = 0, ease = EASE } = {}) => {
     const shown = r < geo.n;
     card.style.transition = ms ? `transform ${ms}ms ${ease} ${delay}ms, opacity ${Math.min(ms, 700)}ms ease ${delay}ms` : "none";
     card.style.transform = `translateX(${geo.xs[Math.min(r, geo.n)]}px) scale(${r ? SMALL : 1})`;
-    card.style.opacity = shown ? OPACITY[Math.min(r, OPACITY.length - 1)] : 0;
+    card.style.opacity = shown ? OPACITY[Math.min(r + (calm ? 1 : 0), OPACITY.length - 1)] : 0;
     card.inert = !shown;
   };
   const leave = (card, r, delay) => {
@@ -403,20 +407,26 @@ const cardsTop = (ctx, o = {}) => {
       if (!geo) measure();
       if (geo) {
         const still = b.instant || first || reduce.matches;
+        const front = flags ? Math.max(0, i - 1) : i, picked = !flags || i > 0;
+        calm = !picked;
         cards.forEach((card, k) => {
-          const r = (k - i + N) % N, was = rel[k];
+          const r = (k - front + N) % N, was = rel[k], on = picked && r === 0;
           clearTimeout(card._t); clearTimeout(card._on);
-          card.querySelector("button").setAttribute("aria-pressed", String(r === 0));
+          card.querySelector("button").setAttribute("aria-pressed", String(on));
           // The picked look moves as the row starts to slide, not before.
-          if (still) card.classList.toggle("is-on", r === 0);
-          else card._on = setTimeout(() => card.classList.toggle("is-on", r === 0), b.wait);
+          if (still) card.classList.toggle("is-on", on);
+          else card._on = setTimeout(() => card.classList.toggle("is-on", on), b.wait);
           if (still || was < 0) place(card, r);
           else if (r > was && was < geo.n) leave(card, r, b.wait);
           else place(card, r, { ms: b.roll, delay: b.wait, ease: b.ease });
           rel[k] = r;
         });
         if (reduce.matches && !b.instant && !first) deck.animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: 280, easing: "ease" });
-      } else cards.forEach((card, k) => { rel[k] = (k - i + N) % N; card.querySelector("button").setAttribute("aria-pressed", String(rel[k] === 0)); card.classList.toggle("is-on", rel[k] === 0); });
+      } else {
+        const front = flags ? Math.max(0, i - 1) : i, picked = !flags || i > 0;
+        calm = !picked;
+        cards.forEach((card, k) => { rel[k] = (k - front + N) % N; const on = picked && rel[k] === 0; card.querySelector("button").setAttribute("aria-pressed", String(on)); card.classList.toggle("is-on", on); });
+      }
       first = false;
     },
     // Flags: the map is its own space above the bar; its foot fades into the bar, so places keep

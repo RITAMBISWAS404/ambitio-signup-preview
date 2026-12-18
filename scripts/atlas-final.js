@@ -15,8 +15,8 @@
 // the pointer leaves), and tells the top how each flight goes, so the numbers move with the map.
 //
 // States to try: ?atlas=nomap (or no internet) shows the panel when the map cannot draw.
-import { ATLAS, DEST_MORE, CITIES, ROUTES } from "./atlas-data.js?v=172";
-import { TOPS, DEFAULT_TOP } from "./atlas-tops.js?v=172";
+import { ATLAS, DEST_MORE, CITIES, ROUTES } from "./atlas-data.js?v=173";
+import { TOPS, DEFAULT_TOP } from "./atlas-tops.js?v=173";
 
 const root = document.querySelector("[data-atlasf]");
 const MAPLIBRE = "https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.mjs";
