@@ -22,6 +22,7 @@
 //              the title small, Live's number with the place's name, and on the right a row of small
 //              square cards, each holding the place's round flags, the current one leading in our
 //              selected-chip style. The row slides along with each flight.
+//   tray, spot, tiles   Three more takes on Flag cards (see barTop below).
 // Every figure comes from the Atlas data (atlas-data.js): nothing is made up. A count added up across
 // several countries keeps the Atlas's small star (not in the card versions, where it read as noise).
 //
@@ -29,8 +30,8 @@
 // flight leaves after wait ms and takes dur ms; both 0 when the map just jumps), so whatever changes
 // moves with it. clear() says which part of the map the top leaves clear; map lists what the map adds
 // for this version. A click on a row calls ctx.pick(i).
-import { CITIES } from "./atlas-data.js?v=174";
-import { cardSpecs, drawCards } from "./atlas-cards.js?v=174";
+import { CITIES } from "./atlas-data.js?v=175";
+import { cardSpecs, drawCards } from "./atlas-cards.js?v=175";
 
 export const DEFAULT_TOP = "flags";
 
@@ -441,6 +442,248 @@ const cardsTop = (ctx, o = {}) => {
   };
 };
 
+// ================================================================================================
+// Three more takes on Flag cards: the same map on top fading into the same grey bar, with the same
+// words, each laying the bar out its own way.
+//   tray   The number on the left, as in Flag cards. On the right the places sit still, in order, in
+//          one soft tray; a white thumb glides from flag to flag with the map, and a thin line under
+//          the flag fills while the place holds, so it's clear the walk goes on by itself.
+//   spot   The place on show gets the spotlight: one white card holds its flags, its number and its
+//          name. The places still to come wait beside it, the next one first, and each lifts into the
+//          card in turn.
+//   tiles  The number over a row of equal tiles, one per place, each with its flags and its own
+//          count, so the places compare at a glance; the place on show turns white.
+// ================================================================================================
+const barTop = (ctx, o) => {
+  const kind = o.kind;
+  const { el, D, byId, ATLAS, MORE, reduce, pick } = ctx;
+  const steps = [{ dest: null }, ...D.map((d) => ({ dest: d.id }))];
+  const N = D.length;
+  const destOf = (i) => (i > 0 && steps[i]?.dest ? byId.get(steps[i].dest) : null);
+  const nameOf = (d) => SHORT[d.id] || d.name;
+  const subOf = (d) => (d
+    ? `students at ${d.unis} universities in ${MORE[d.id].countries > 1 ? `${MORE[d.id].countries} countries` : `${MORE[d.id].cities.length} cities`}`
+    : `${ATLAS.universities} universities`);
+  const flagsOf = (fl) => `<span class="atop-fc__flags" data-n="${Math.min(3, fl.length)}">${fl.slice(0, 3).map((f) => `<img src="assets/atlas/flags/${f}.svg" alt="" width="28" height="28">`).join("")}</span>`;
+  // Out at the world, the spotlight holds the first three places' flags together.
+  const WORLD_FLAGS = D.slice(0, 3).map((d) => d.flags[0]);
+  const btn = (d, k, inner, cls) => `<button type="button" class="${cls}" data-k="${k}" aria-pressed="false" aria-label="${esc(`${nameOf(d)}, ${d.students} students`)}" title="${esc(nameOf(d))}">${inner}</button>`;
+  const title = `<h2 class="atlas__title" id="atlasf-title">Where our students got offers</h2>`;
+  const num = `<p class="atlas__num atop-live">
+        <b class="atop-big atop-odo atop-odo--red" aria-hidden="true"></b>
+        <span aria-hidden="true"><em class="atop-em atop-swapper"></em><i class="atop-sub atop-swapper"></i></span>
+        <span class="atop-sr"></span>
+      </p>`;
+
+  el.classList.add("atlas__top");
+  if (kind === "tray") el.innerHTML = `
+    <div class="atop-lead" style="--i:0">${title}${num}</div>
+    <div class="atop-tray" role="group" aria-label="Destinations" style="--i:1">
+      <span class="atop-thumb" aria-hidden="true"><i class="atop-prog"></i></span>
+      ${D.map((d, k) => btn(d, k + 1, flagsOf(d.flags), "atop-slot")).join("")}
+    </div>`;
+  else if (kind === "tiles") el.innerHTML = `
+    <div class="atop-lead" style="--i:0">${title}${num}</div>
+    <div class="atop-tiles" role="group" aria-label="Destinations" style="--i:1">
+      ${D.map((d, k) => btn(d, k + 1, `<span class="atop-tile__in">${flagsOf(d.flags)}<b>${d.students}</b></span>`, "atop-tile")).join("")}
+    </div>`;
+  else el.innerHTML = `
+    ${title}
+    <span class="atop-next" aria-hidden="true">Up next</span>
+    <div class="atop-spot" style="--i:0">
+      <span class="atop-spot__flag atop-swapper" aria-hidden="true"></span>
+      ${num}
+    </div>
+    <ul class="atop-queue" aria-label="Destinations" style="--i:1">${D.map((d, k) => `
+      <li class="atop-q" data-k="${k + 1}">${btn(d, k + 1, flagsOf(d.flags), "atop-q__b")}</li>`).join("")}
+    </ul>`;
+
+  const big = el.querySelector(".atop-big"), em = el.querySelector(".atop-em"), subEl = el.querySelector(".atop-sub");
+  const sr = el.querySelector(".atop-sr"), prog = el.querySelector(".atop-prog");
+  const odo = odometer(big, reduce);
+  const buttons = [...el.querySelectorAll("button[data-k]")];
+  buttons.forEach((b) => b.addEventListener("click", (e) => pick(Number(b.dataset.k), e)));
+
+  // The words keep one width through every step (the widest name and line they will show), so
+  // nothing beside them shifts as they change.
+  const sizeWords = () => {
+    const probe = (host, html) => {
+      const s = document.createElement("span");
+      s.className = "atop-swap"; s.style.cssText = "position:absolute;visibility:hidden"; s.innerHTML = html;
+      host.append(s); const w = s.getBoundingClientRect().width; s.remove(); return w;
+    };
+    const names = Math.max(...["countries", ...D.map(nameOf)].map((n) => probe(em, esc(n))));
+    const line = Math.max(...[null, ...D].map((d) => probe(subEl, subOf(d))));
+    const cs = getComputedStyle(big), t = document.createElement("span");
+    t.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap";
+    ["fontFamily", "fontSize", "fontWeight", "letterSpacing", "fontVariantNumeric"].forEach((k) => { t.style[k] = cs[k]; });
+    t.textContent = "88";
+    el.append(t); const digits = t.getBoundingClientRect().width; t.remove();
+    const gap = parseFloat(getComputedStyle(big.parentElement).columnGap) || 12;
+    el.style.setProperty("--words", `${Math.ceil(digits + parseFloat(cs.fontSize) * 0.24 + gap + Math.max(names, line) + 2)}px`);
+  };
+
+  // ---- Tray: a white thumb glides between still flags ----
+  const slots = kind === "tray" ? buttons : [];
+  const thumb = el.querySelector(".atop-thumb");
+  let thumbAt = 0;
+  const putThumb = (k, { ms = 0, delay = 0, ease = EASE, on = true } = {}) => {
+    const s = slots[k - 1];
+    if (!s) return;
+    thumb.style.width = `${s.offsetWidth}px`;
+    if (reduce.matches && ms >= 0) {
+      // Reduced motion: no glide, it just fades in at the new flag.
+      thumb.style.transition = "none";
+      thumb.style.transform = `translateX(${s.offsetLeft - slots[0].offsetLeft}px)`;
+      thumb.dataset.on = on ? "1" : "0";
+      if (on) thumb.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, delay, easing: "ease", fill: "backwards" });
+      return;
+    }
+    thumb.style.transition = ms < 0 ? "none" : ms
+      ? `transform ${ms}ms ${ease} ${delay}ms, opacity 240ms ease ${delay}ms`
+      : `opacity ${on ? 320 : 200}ms ease ${delay}ms, transform ${on ? 320 : 200}ms ${EASE} ${delay}ms`;
+    thumb.style.transform = `translateX(${s.offsetLeft - slots[0].offsetLeft}px) scale(${on ? 1 : 0.92})`;
+    thumb.dataset.on = on ? "1" : "0";
+  };
+
+  // ---- Spotlight: the places still to come, in a row beside the card ----
+  const qs = kind === "spot" ? [...el.querySelectorAll(".atop-q")] : [];
+  const queue = el.querySelector(".atop-queue");
+  const Q_OPACITY = [1, 0.8, 0.66, 0.54, 0.44, 0.36];
+  let qgeo = null;
+  const qrel = new Array(N).fill(-2);     // -1: in the card; 0 on: its place in the row
+  const qMeasure = () => {
+    const S = qs[0]?.offsetWidth;
+    if (!S) return false;
+    const GAP = 8, room = queue.clientWidth;
+    let n = 0;
+    while (n < N && n * (S + GAP) + S <= room - 8) n++;
+    qgeo = { S, GAP, n: Math.max(1, n) };
+    return true;
+  };
+  const qPlace = (q, r, { ms = 0, delay = 0, ease = EASE } = {}) => {
+    const shown = r >= 0 && r < qgeo.n;
+    q.style.transition = ms ? `transform ${ms}ms ${ease} ${delay}ms, opacity ${Math.min(ms, 600)}ms ease ${delay}ms` : "none";
+    q.style.transform = `translateX(${Math.max(0, Math.min(r, qgeo.n)) * (qgeo.S + qgeo.GAP)}px)`;
+    q.style.opacity = shown ? Q_OPACITY[Math.min(r, Q_OPACITY.length - 1)] : 0;
+    q.inert = !shown;
+  };
+  // The next place lifts into the card: it slips left towards it as it fades, while the card's
+  // flags come in from the right.
+  const qLift = (q, delay) => {
+    q.style.transition = `transform 360ms ${EASE} ${delay}ms, opacity 220ms ease ${delay}ms`;
+    q.style.transform = "translateX(-20px) scale(0.92)";
+    q.style.opacity = 0;
+    q.inert = true;
+  };
+  // A place back in the row after its turn waits unseen at its spot, then fades in there.
+  const qReturn = (q, r, delay) => {
+    qPlace(q, r);
+    q.style.opacity = 0;
+    q.getBoundingClientRect();
+    q._t = setTimeout(() => qPlace(q, r, { ms: 420 }), delay);
+  };
+  const relOf = (k, cur) => (cur > 0 ? (k === cur ? -1 : (k - cur - 1 + N) % N) : k - 1);
+
+  const layout = () => {
+    if (kind === "tray" && thumbAt > 0) putThumb(thumbAt, { ms: -1 });
+    if (kind === "spot" && qMeasure()) qs.forEach((q, k) => { if (qrel[k] >= 0) { clearTimeout(q._t); qPlace(q, qrel[k]); } });
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(el);
+  const onResize = () => sizeWords();
+  addEventListener("resize", onResize);
+  sizeWords();
+  document.fonts?.ready.then(() => { if (el.isConnected) { sizeWords(); layout(); } });
+
+  // ---- The hold line (tray): fills while a place holds, stops while paused ----
+  let line = null, onT = 0;
+  const lineOff = () => { line?.cancel(); line = null; if (prog) prog.dataset.on = "0"; };
+  const hold = (ms) => {
+    lineOff();
+    if (!prog || ms <= 0 || at <= 0 || reduce.matches) return;
+    prog.dataset.on = "1";
+    line = prog.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: ms, easing: "linear", fill: "forwards" });
+  };
+
+  let first = true, at = -1;
+  return {
+    steps, start: 0, layout: "bar",
+    map: { worldDots: false, routes: false, ripple: true, labels: false, homeWorld: false },
+    show(i, how, t) {
+      const d = destOf(i), from = destOf(at), b = beats(how, t, from, d);
+      at = i;
+      lineOff();
+      sr.textContent = d
+        ? `${d.students} students got offers in ${PLACE[d.id]}, at ${d.unis} universities`
+        : `${ATLAS.countries} countries, ${ATLAS.universities} universities`;
+      const n = d ? d.students : ATLAS.countries;
+      if (first) { odo.set(0, { instant: true }); odo.set(n, { delay: 260, dur: 1400 }); }
+      else odo.set(n, { instant: b.instant, delay: b.wait, dur: b.roll, ease: b.ease });
+      if (first && !d) {
+        swap(em, "countries", { instant: true, reduce });
+        const u = swap(subEl, `<span class="atop-unis">${ATLAS.universities}</span> universities`, { instant: true, reduce });
+        countUp(u.querySelector(".atop-unis"), ATLAS.universities, 320, reduce);
+      } else {
+        swap(em, d ? esc(nameOf(d)) : "countries", { at: b.take, instant: b.instant, reduce, dir: b.dir });
+        swap(subEl, subOf(d), { at: b.take + 40, instant: b.instant, reduce, dir: b.dir });
+      }
+      const still = b.instant || first || reduce.matches;
+      buttons.forEach((x) => x.setAttribute("aria-pressed", String(Number(x.dataset.k) === i)));
+      // The picked look moves as the map takes off, not before.
+      const mark = () => buttons.forEach((x) => x.classList.toggle("is-on", Number(x.dataset.k) === i));
+      clearTimeout(onT);
+      if (still) mark(); else onT = setTimeout(mark, b.wait);
+
+      if (kind === "tray") {
+        if (i <= 0) { if (thumbAt > 0) putThumb(thumbAt, { on: false, delay: still ? 0 : b.wait }); thumbAt = 0; }
+        else if (thumbAt > 0 && !still) { putThumb(i, { ms: b.roll, delay: b.wait, ease: b.ease }); thumbAt = i; }
+        else {
+          // From the world (or at once): it settles in at the new flag where it is.
+          putThumb(i, { ms: -1, on: false }); thumb.getBoundingClientRect();
+          putThumb(i, { delay: still ? 0 : b.wait }); thumbAt = i;
+        }
+        if (reduce.matches && !b.instant && !first) el.querySelector(".atop-tray").animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 280, easing: "ease" });
+      }
+
+      if (kind === "spot") {
+        swap(el.querySelector(".atop-spot__flag"), flagsOf(d ? d.flags : WORLD_FLAGS), { at: b.take, instant: still, reduce, dir: b.dir });
+        if (!qgeo) qMeasure();
+        // The walk's own step: the front place lifts into the card, the rest move up one. Any other
+        // change (a click further along) is a reshuffle: the row fades, settles in its new order
+        // and comes back front first, rather than places crossing over each other.
+        const step = qrel[i - 1] === 0;
+        if (qgeo) qs.forEach((q, k) => {
+          const r = relOf(k + 1, i), before = qrel[k];
+          clearTimeout(q._t);
+          if (still || before === -2) { qPlace(q, r < 0 ? qgeo.n : r); if (r < 0) q.style.opacity = 0; }
+          else if (r === -1) qLift(q, b.wait);
+          else if (before === -1) qReturn(q, r, b.wait + 360);
+          else if (step || i <= 0) { if (r !== before) qPlace(q, r, { ms: b.roll, delay: b.wait, ease: b.ease }); }
+          else {
+            q.style.transition = `opacity 160ms ease ${b.wait}ms`;
+            q.style.opacity = 0;
+            q.inert = true;
+            q._t = setTimeout(() => qReturn(q, r, 40 * Math.min(r, 4)), b.wait + 180);
+          }
+          qrel[k] = r;
+        });
+        if (reduce.matches && !b.instant && !first) queue.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 280, easing: "ease" });
+      }
+      first = false;
+    },
+    hold,
+    pause(p) { if (!line) return; if (p) line.pause(); else line.play(); },
+    clear: () => ({ t: 24, b: 56, l: 24, r: 24 }),
+    destroy() {
+      ro.disconnect(); removeEventListener("resize", onResize); clearTimeout(onT); lineOff();
+      qs.forEach((q) => clearTimeout(q._t));
+      el.classList.remove("atlas__top");
+      el.style.removeProperty("--words");
+    },
+  };
+};
+
 const original = (ctx) => atlasTop(ctx);
 const live = (ctx) => atlasTop(ctx, { live: true, ripple: true });
 const ranked = (ctx) => atlasTop(ctx, { ranked: true, worldDots: true });
@@ -451,4 +694,8 @@ const framed = (ctx) => atlasTop(ctx, { frame: true, worldDots: true });
 const cards = (ctx) => cardsTop(ctx);
 const flagsTop = (ctx) => cardsTop(ctx, { flags: true });
 
-export const TOPS = { original, live, cards, flags: flagsTop, ranked, routes, countries, framed };
+const tray = (ctx) => barTop(ctx, { kind: "tray" });
+const spot = (ctx) => barTop(ctx, { kind: "spot" });
+const tiles = (ctx) => barTop(ctx, { kind: "tiles" });
+
+export const TOPS = { original, live, cards, flags: flagsTop, tray, spot, tiles, ranked, routes, countries, framed };
