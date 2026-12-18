@@ -6,12 +6,13 @@
 // Atlas's path (a long arc that lifts out and settles in), with a red trail from India (or from
 // the last place) that fades in behind its head; on landing the cities with an offer turn into red
 // dots, India gets its ring, and the universities' logos come in on small tags.
-// Ours on top of it: the numbers above change with the place (students and universities there),
-// the top is tighter so the map has more room, and it walks through the destinations on its own
-// (hovering holds it; a click picks one until the pointer leaves).
+// On top, our first Atlas's numbers and list (19 countries, 163 universities, the top
+// destinations), a step tighter on shorter screens so the map keeps its room; the picked row's
+// grey glides along with the map. It walks through the destinations on its own (hovering holds it;
+// a click picks one until the pointer leaves).
 //
 // States to try: ?atlas=nomap (or no internet) shows the panel when the map cannot draw.
-import { ATLAS, DEST_MORE } from "./atlas-data.js?v=149";
+import { ATLAS, DEST_MORE } from "./atlas-data.js?v=150";
 
 const root = document.querySelector("[data-atlasf]");
 const MAPLIBRE = "https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.mjs";
@@ -91,67 +92,52 @@ if (root) {
   const box = root.querySelector(".atlasf__map");
   const mapEl = box.querySelector(".atlasf__gl");
 
-  // ---------- The numbers: the world's, or the place's ----------
-  const big = root.querySelector("[data-n=big]"), word = root.querySelector("[data-n=word]");
-  const unisEl = root.querySelector("[data-n=unis]"), where = root.querySelector("[data-n=where]");
-  const figures = (id) => {
-    const d = id && byId.get(id);
-    return d
-      ? { big: d.students, word: "students", unis: d.unis, where: ` in ${DEST_MORE[id].place}` }
-      : { big: ATLAS.countries, word: "countries", unis: ATLAS.universities, where: "" };
-  };
-  // Counting from the number shown to the next, on the same curve as the map; each keeps the width
-  // of its widest figure, so nothing beside it shifts.
-  const counts = new Map();
-  const countTo = (el, to, delay) => {
-    const from = Number(el.textContent) || 0;
-    cancelAnimationFrame(counts.get(el));
-    if (reduce.matches || from === to) { el.textContent = to; return; }
-    const t0 = performance.now() + delay, ms = 900;
+  // ---------- The numbers: the world's totals, as in our first Atlas ----------
+  // They count up once as the panel comes in, each holding its final width from the start so the
+  // words beside it never shift.
+  const big = root.querySelector("[data-n=big]"), unisEl = root.querySelector("[data-n=unis]");
+  const countUp = (el, to, delay) => {
+    el.style.minWidth = `${String(to).length}ch`;
+    if (reduce.matches) { el.textContent = to; return; }
+    el.textContent = "0";
+    const t0 = performance.now() + delay, ms = 1100;
     const step = (now) => {
       const t = clamp01((now - t0) / ms);
-      el.textContent = Math.round(from + (to - from) * expoOut(t));
-      if (t < 1) counts.set(el, requestAnimationFrame(step));
+      el.textContent = Math.round(to * expoOut(t));
+      if (t < 1) requestAnimationFrame(step);
     };
-    counts.set(el, requestAnimationFrame(step));
+    requestAnimationFrame(step);
   };
-  // A word changes by fading out and rising back in; if the place changes again meanwhile, the
-  // last one asked for is the one that shows.
-  const want = new Map();
-  const swapText = (el, text, delay) => {
-    const busy = want.has(el);
-    want.set(el, text);
-    if (busy) return;
-    if (el.textContent === text) { want.delete(el); return; }
-    if (reduce.matches) { el.textContent = text; want.delete(el); return; }
-    el.animate([{ opacity: 1, translate: "0 0" }, { opacity: 0, translate: "0 -4px" }], { duration: 140, delay, easing: "ease-in", fill: "forwards" })
-      .finished.then(() => {
-        el.textContent = want.get(el);
-        want.delete(el);
-        el.animate([{ opacity: 0, translate: "0 6px" }, { opacity: 1, translate: "0 0" }], { duration: 420, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "forwards" });
-      });
-  };
-  const showFigures = (id, delay = 120) => {
-    const f = figures(id);
-    countTo(big, f.big, delay); countTo(unisEl, f.unis, delay + 60);
-    swapText(word, f.word, delay); swapText(where, f.where, delay);
-  };
-
-  // ---------- The list ----------
-  list.innerHTML = D.map((d, i) => `
-    <li style="--i:${i + 3}">
-      <button type="button" class="atlasf__row" data-dest="${d.id}" aria-pressed="false">
-        <span class="atlasf__flags">${d.flags.map((f) => `<img src="assets/atlas/flags/${f}.svg" alt="" width="24" height="24">`).join("")}</span>
-        <span class="atlasf__name">${d.name}</span>
-        <b class="atlasf__count">${d.students}</b>
-      </button>
-    </li>`).join("");
-  const rows = [...list.querySelectorAll(".atlasf__row")];
-
-  // The first count, as the panel comes in.
-  big.textContent = "0"; unisEl.textContent = "0";
-  const firstCount = () => { countTo(big, ATLAS.countries, 260); countTo(unisEl, ATLAS.universities, 320); };
+  const firstCount = () => { countUp(big, ATLAS.countries, 260); countUp(unisEl, ATLAS.universities, 320); };
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(firstCount); else firstCount();
+
+  // ---------- The list: our first Atlas's rows (flags, the place and its universities, students) ----------
+  const ARROW = `<svg class="atlas__arrow" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10m0 0L8.5 3.5M13 8l-4.5 4.5"/></svg>`;
+  list.innerHTML = D.map((d, i) => `
+    <li style="--i:${i + 4}">
+      <button type="button" class="atlas__row" data-dest="${d.id}" aria-pressed="false">
+        <span class="atlas__flags">${d.flags.map((f) => `<img src="assets/atlas/flags/${f}.svg" alt="" width="28" height="28">`).join("")}</span>
+        <span class="atlas__name">${d.name}<i>${d.unis} universities</i></span>
+        <span class="atlas__count"><b${d.sum ? ` data-sum title="Added up across its countries"` : ""}>${d.students}</b><i>students</i></span>
+        ${ARROW}
+      </button>
+    </li>`).join("") + `<li class="atlasf__hl" aria-hidden="true"></li>`;
+  const rows = [...list.querySelectorAll(".atlas__row")];
+
+  // The picked row's grey glides from row to row with the map (a key moves it at once); on the
+  // world view it fades away where it is.
+  const hl = list.querySelector(".atlasf__hl");
+  let hlOn = false;
+  const moveHl = (id, instant) => {
+    const li = id ? rows.find((b) => b.dataset.dest === id)?.parentElement : null;
+    if (!li) { hl.dataset.on = "0"; hlOn = false; return; }
+    const jump = instant || !hlOn || reduce.matches;
+    hl.style.transition = jump ? "opacity 200ms ease" : "";
+    hl.style.width = `${li.offsetWidth}px`; hl.style.height = `${li.offsetHeight}px`;
+    hl.style.transform = `translate(${li.offsetLeft}px, ${li.offsetTop}px)`;
+    hl.dataset.on = "1"; hlOn = true;
+  };
+  new ResizeObserver(() => { if (cur) moveHl(cur, true); }).observe(list);
 
   // ---------- Error: no map ----------
   const noMap = () => {
@@ -179,11 +165,9 @@ if (root) {
     if (id === cur) return;
     cur = id;
     rows.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.dest === id)));
+    moveHl(id, how === "key");
     clearTimeout(timer); waiting = false;
-    // The numbers leave with the map: after its short pause when it leaves a place.
-    const wait = fly ? fly(id, how) || 0 : 0;
-    showFigures(id, wait + 120);
-    if (!fly) schedule(id ? HOLD : WORLD_HOLD);
+    if (fly) fly(id, how); else schedule(id ? HOLD : WORLD_HOLD);
   }
   const landed = () => { if (!paused.pick) schedule(cur ? HOLD : WORLD_HOLD); };
 
