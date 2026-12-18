@@ -1,8 +1,8 @@
 /* The Atlas's top (scripts/atlas-tops.js): the words over the design team's map (atlas-final.css),
-   told one of four ways (prototype settings: Atlas top). Original's parts and type are the first
-   Atlas's (atlas-panel.css); this file adds the rest. No cards and no rules between the words and the
-   map: the map fades into the white the words sit on. Corners and motion follow the design system:
-   expo out, only opacity and position move, fades for reduced motion, hover for a mouse only. */
+   told one of six ways (prototype settings: Atlas top). Every one keeps the first Atlas's order of
+   type (atlas-panel.css): a 28px title, one big red number with its word in our accent type, a grey
+   line, then the smaller figures. Corners and motion follow the design system: corners from the
+   scale, expo out, only opacity and position move, fades for reduced motion, hover for a mouse only. */
 
 .atlasf { --ease-x: cubic-bezier(0.16, 1, 0.3, 1); }
 .atlasf .atlasf__top { position: relative; z-index: 4; }
@@ -71,19 +71,43 @@
 }
 
 /* ================================================================================================
-   Statement, Figures and Logos: the totals first, in plain words, then the place the map is on.
+   The other tops (Statement, Figures, Pass, Poster, Bento)
    ================================================================================================ */
-.atop-n { display: inline-block; text-align: right; font-variant-numeric: tabular-nums; color: var(--brand); }
+/* Small grey lines read at 4.5:1 on white in Grey 600 (the first Atlas's own keeps its Grey 500). */
+.atlasf:not([data-top="original"]) .atlas__num > span > i { color: var(--grey-600); }
+/* The big number on reels: each digit carries the red gradient, so the box carries none, and the
+   digits keep the number's own size (not the grey line's). */
+.atlasf .atlas__num > b.atop-odo { display: inline-flex; background: none; -webkit-text-fill-color: currentColor; color: var(--ink); text-align: left; }
+.atlas__num .atop-odo__r i { font: inherit; line-height: inherit; letter-spacing: inherit; }
+/* Reels have no baseline of their own to line the words up on, so the words sit on the number's foot. */
+.atlasf .atlas__num:has(> b.atop-odo) { align-items: flex-end; }
 
-/* ---------- The places' round flags, to pick one (Figures, Logos) ----------
+/* Round flags and India's ring: their size comes from where they sit (--s). */
+.atop-fl { display: flex; flex: none; }
+.atop-fl img { display: block; width: var(--s, 32px); height: var(--s, 32px); border-radius: 50%; background: var(--white); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1); }
+.atop-fl img:first-child { position: relative; z-index: 2; }
+.atop-fl img:nth-child(2) { position: relative; z-index: 1; }
+.atop-fl img + img { margin-left: calc(var(--s, 32px) * -0.3); box-shadow: 0 0 0 2px var(--white), 0 0 0 3px rgb(0 0 0 / 0.06); }
+.atop-ring { flex: none; display: grid; place-items: center; width: var(--s, 32px); height: var(--s, 32px); border-radius: 50%; background: rgb(177 6 15 / 0.08); }
+.atop-ring::before { content: ""; width: calc(var(--s, 32px) / 2 - 2px); height: calc(var(--s, 32px) / 2 - 2px); box-sizing: border-box; border: 2.5px solid var(--brand); border-radius: 50%; background: var(--white); }
+
+/* Two smaller figures beside the big number, their bottoms on its grey line's. */
+.atop-more { display: flex; gap: 32px; padding-bottom: 6px; }
+.atop-more p { margin: 0; display: flex; flex-direction: column; gap: 2px; }
+.atop-more b { display: inline-flex; font-size: 28px; line-height: 32px; font-weight: 500; letter-spacing: -0.02em; color: var(--ink); }
+.atop-more p > i { font-style: normal; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--grey-600); }
+.atop-nav { margin: 12px 0 0 -8px; }
+
+/* ---------- The places' round flags, to pick one ----------
    Quiet until it is the place on show; a short line under it fills while the place holds. */
-.atop-pager { position: relative; display: flex; flex: none; margin-right: -8px; }
+.atop-pager { position: relative; display: flex; flex: none; }
 .atop-pg {
   display: grid; place-items: center; width: 40px; height: 44px; padding: 0; border: 0; background: none;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: transform 100ms ease-out;
 }
 .atop-pg:active { transform: scale(0.97); }
+.atop-pg:focus-visible { outline: 1.5px solid rgb(33 33 33 / 0.45); outline-offset: -4px; border-radius: calc(10px * var(--corner-scale)); }
 .atop-pg__flags { display: flex; opacity: 0.4; transform: scale(0.9); transition: opacity 320ms ease, transform 560ms var(--ease-x); }
 .atop-pg__flags img { display: block; width: 24px; height: 24px; border-radius: 50%; background: var(--white); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1); }
 .atop-pg__flags[data-n="2"] img + img { margin-left: -10px; box-shadow: 0 0 0 1.5px var(--white), 0 0 0 2.5px rgb(0 0 0 / 0.08); }
@@ -97,47 +121,13 @@
 .atop-pager__line[data-on="1"] { opacity: 1; }
 .atop-prog { position: absolute; inset: 0; background: var(--brand); transform: scaleX(0); transform-origin: left; }
 
-/* ---------- Statement: one sentence over the map, the place at its foot ---------- */
-.atlasf[data-layout="window"] .atlas__top { padding-top: 40px; }
-.atop-state {
-  margin: 0; max-width: 18em;
-  font-size: 36px; line-height: 44px; font-weight: 500; letter-spacing: -0.025em; color: var(--ink);
-  text-wrap: balance;
-}
-.atlasf[data-layout="window"] .atlasf__map { margin-top: 0; }
-/* The foot: on the white the map fades down into, over its last 72px (the same curve as the top). */
-.atop-foot {
-  position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; pointer-events: none;
-  padding: 72px var(--atlas-pad) 10px;
-  background: linear-gradient(to bottom,
-    rgb(255 255 255 / 0) 0, rgb(255 255 255 / 0.028) 7px, rgb(255 255 255 / 0.104) 14px, rgb(255 255 255 / 0.216) 22px,
-    rgb(255 255 255 / 0.352) 29px, rgb(255 255 255 / 0.5) 36px, rgb(255 255 255 / 0.648) 43px, rgb(255 255 255 / 0.784) 50px,
-    rgb(255 255 255 / 0.896) 58px, rgb(255 255 255 / 0.972) 65px, rgb(255 255 255 / 1) 72px);
-  animation: atlas-in 720ms var(--ease-x) 360ms both;
-}
-.atop-place { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.atop-place__who { min-width: 0; }
-.atop-who { display: flex; align-items: center; gap: 12px; }
-.atop-who__fl { display: flex; flex: none; }
-.atop-who__fl img { display: block; width: 32px; height: 32px; border-radius: 50%; background: var(--white); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1); }
-.atop-who__fl img:first-child { position: relative; z-index: 2; }
-.atop-who__fl img:nth-child(2) { position: relative; z-index: 1; }
-.atop-who__fl img + img { margin-left: -10px; box-shadow: 0 0 0 2px var(--white), 0 0 0 3px rgb(0 0 0 / 0.06); }
-.atop-who__t { display: flex; flex-direction: column; gap: 2px; }
-.atop-who__t b { font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); }
-.atop-who__t i { font-style: normal; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--grey-600); }
-/* From India, out at the world: India's own red ring (the map's). */
-.atop-ring { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: rgb(177 6 15 / 0.08); }
-.atop-ring::before { content: ""; width: 14px; height: 14px; box-sizing: border-box; border: 2.5px solid var(--brand); border-radius: 50%; background: var(--white); }
-.atop-place__n { display: flex; align-items: baseline; gap: 6px; flex: none; }
-.atop-place__n > b { display: inline-flex; font-size: 36px; line-height: 40px; font-weight: 500; letter-spacing: -0.03em; color: var(--ink); }
-.atop-place__n > i { font-style: normal; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--grey-600); }
-/* The places in order: a short line each, the one on show filling red while it holds. */
-.atop-seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; margin-top: -4px; pointer-events: auto; }
+/* ---------- The places in order: a short line each, the one on show filling red while it holds ---------- */
+.atop-seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; margin-top: 4px; pointer-events: auto; }
 .atop-seg__b {
   position: relative; height: 44px; padding: 0; border: 0; background: none; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
+.atop-seg__b:focus-visible { outline: 1.5px solid rgb(33 33 33 / 0.45); outline-offset: -8px; border-radius: calc(8px * var(--corner-scale)); }
 .atop-seg__b::before, .atop-seg__done, .atop-seg__on {
   content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; border-radius: 1px;
 }
@@ -147,72 +137,182 @@
 .atop-seg__on { background: var(--brand); transform: scaleX(0); transform-origin: left; }
 @media (hover: hover) and (pointer: fine) { .atop-seg__b:hover::before { background: var(--grey-400); } }
 
-/* ---------- Figures: three numbers that roll with the map ---------- */
-.atop-fig__bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; }
-.atop-fig__place { margin: 0; min-width: 0; }
-.atop-fig__place em, .atop-logos__line em {
-  font-family: "Ws Paradose", var(--font); font-style: normal; font-weight: 400; letter-spacing: 0;
+/* ---------- A foot on the map: on the white the map fades down into (Statement, Poster) ---------- */
+.atlasf[data-layout="window"] .atlasf__map { margin-top: 0; }
+.atop-foot {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; pointer-events: none;
+  padding: 72px var(--atlas-pad) 12px;
+  background: linear-gradient(to bottom,
+    rgb(255 255 255 / 0) 0, rgb(255 255 255 / 0.028) 7px, rgb(255 255 255 / 0.104) 14px, rgb(255 255 255 / 0.216) 22px,
+    rgb(255 255 255 / 0.352) 29px, rgb(255 255 255 / 0.5) 36px, rgb(255 255 255 / 0.648) 43px, rgb(255 255 255 / 0.784) 50px,
+    rgb(255 255 255 / 0.896) 58px, rgb(255 255 255 / 0.972) 65px, rgb(255 255 255 / 1) 72px);
+  animation: atlas-in 720ms var(--ease-x) 360ms both;
 }
-.atop-fig__place em { display: grid; font-size: 28px; line-height: 32px; }
-.atop-fig__place em > .atop-swap {
+
+/* ---------- Statement: the sentence on top, the place at the foot ---------- */
+.atop-place { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.atop-place__who { min-width: 0; }
+.atop-who { --s: 40px; display: flex; align-items: center; gap: 14px; }
+.atop-who__t { display: flex; flex-direction: column; gap: 2px; }
+.atop-who__t b { font-size: 20px; line-height: 26px; font-weight: 500; letter-spacing: -0.02em; color: var(--ink); }
+.atop-who__t i { font-style: normal; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--grey-600); }
+.atop-place__n { display: flex; align-items: baseline; gap: 8px; flex: none; }
+.atop-place__n > b { display: inline-flex; font-size: 40px; line-height: 44px; font-weight: 500; letter-spacing: -0.03em; color: var(--ink); }
+.atop-place__n > i { font-style: normal; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--grey-600); }
+
+/* ---------- Figures: the big number, two smaller beside it, the flags under ---------- */
+.atop-fx { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 32px; margin-top: 12px; }
+.atlasf .atop-fx .atlas__num { margin: 0; }
+
+/* ---------- Pass: a boarding pass floating on the map ----------
+   Two notches cut where the perforation runs; the shadow follows the cut shape. */
+.atop-pass {
+  position: absolute; left: 24px; right: 24px; bottom: 24px; z-index: 4; pointer-events: none;
+  filter: drop-shadow(0 0 1px rgb(33 33 33 / 0.16)) drop-shadow(0 8px 20px rgb(33 33 33 / 0.08));
+  animation: atlas-in 720ms var(--ease-x) 360ms both;
+}
+.atop-pass__card {
+  --cut: 96px; --r: 12px;
+  background: var(--white);
+  border-radius: calc(16px * var(--corner-scale));
+  -webkit-mask:
+    radial-gradient(circle at 0 var(--cut), #0000 var(--r), #000 calc(var(--r) + 0.5px)) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% var(--cut), #0000 var(--r), #000 calc(var(--r) + 0.5px)) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle at 0 var(--cut), #0000 var(--r), #000 calc(var(--r) + 0.5px)) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% var(--cut), #0000 var(--r), #000 calc(var(--r) + 0.5px)) right / 51% 100% no-repeat;
+}
+@supports (corner-shape: superellipse(2)) { .atop-pass__card { corner-shape: superellipse(1.8); } }
+.atop-pass__trip { box-sizing: border-box; height: var(--cut); display: flex; align-items: flex-end; gap: 16px; padding: 0 24px 20px; }
+.atop-pass__end { display: flex; flex-direction: column; gap: 6px; flex: none; min-width: 0; }
+.atop-pass__end--to { flex: 0 1 auto; align-items: flex-end; }
+.atop-pass__k { font-style: normal; font-size: 12px; line-height: 18px; color: var(--grey-600); }
+.atop-pass__who { --s: 32px; display: flex; align-items: center; gap: 10px; }
+.atop-pass__who b { font-size: 20px; line-height: 26px; font-weight: 500; letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; }
+.atop-pass__to { justify-items: end; }
+/* The trip: fine grey dots; the dot runs along them with the flight, a red line filling behind it. */
+.atop-pass__line {
+  position: relative; flex: 1 1 0; min-width: 32px; height: 2px; margin-bottom: 15px;
+  background: radial-gradient(circle, var(--grey-300) 1px, transparent 1.25px) 0 50% / 6px 2px repeat-x;
+}
+.atop-pass__done {
+  position: absolute; inset: 0; border-radius: 1px; transform-origin: left; transform: scaleX(1);
+  background: linear-gradient(90deg, rgb(177 6 15 / 0.12), var(--brand));
+}
+.atop-pass__run { position: absolute; inset: 0; transform: translateX(100%); }
+.atop-pass__run i { position: absolute; left: -5px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 3px var(--white); }
+/* The stub, under the perforation. */
+.atop-pass__stub { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 32px; padding: 20px 24px 24px; }
+.atop-pass__stub::before {
+  content: ""; position: absolute; left: calc(var(--r) + 10px); right: calc(var(--r) + 10px); top: 0; height: 1px;
+  background: repeating-linear-gradient(90deg, var(--grey-300) 0 4px, transparent 4px 8px);
+}
+.atlasf .atop-pass__stub .atlas__num { margin: 0; }
+
+/* ---------- Poster: the place's number as big as the panel allows ---------- */
+.atop-poster {
+  padding-top: 48px;
+  background: linear-gradient(to bottom,
+    rgb(255 255 255 / 0) 0, rgb(255 255 255 / 0.104) 16px, rgb(255 255 255 / 0.352) 32px, rgb(255 255 255 / 0.648) 48px,
+    rgb(255 255 255 / 0.896) 64px, rgb(255 255 255 / 1) 80px);
+}
+.atop-poster__hero { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 24px; }
+.atop-poster__hero > b {
+  display: inline-flex; margin-left: -0.05em;
+  font-size: 176px; line-height: 168px; font-weight: 500; letter-spacing: -0.06em; font-variant-numeric: tabular-nums;
+}
+.atop-poster__cap { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-bottom: 22px; }
+.atop-poster__cap em {
+  display: grid; margin-bottom: 4px;
+  font-family: "Ws Paradose", var(--font); font-style: normal; font-weight: 400; font-size: 36px; line-height: 40px; letter-spacing: 0;
+}
+.atop-poster__cap em > .atop-swap {
   width: fit-content; padding-right: 0.08em;
   background: linear-gradient(96deg, #b10612, #8a0007, #8a0007, #b10612);
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
 }
-.atop-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 10px; }
-.atop-fig { display: flex; flex-direction: column; gap: 4px; }
-.atop-fig > b { display: inline-flex; font-size: 48px; line-height: 52px; font-weight: 500; letter-spacing: -0.035em; color: var(--ink); }
-.atop-fig > i { font-style: normal; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--grey-600); }
-.atop-fig:first-child > b .atop-odo__r i {
-  background: linear-gradient(165deg, var(--brand), var(--brand-deep));
-  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+.atop-poster__cap i { font-style: normal; font-size: 16px; line-height: 22px; letter-spacing: -0.01em; color: var(--ink); }
+.atop-poster__cap i:last-child { font-size: 14px; line-height: 20px; color: var(--grey-600); }
+
+/* ---------- Bento: tiles, the place on our red one, the map on its own tile ---------- */
+.atlasf[data-layout="bento"] { padding: 8px; gap: 8px; }
+.atlasf[data-layout="bento"] .atlasf__top { padding: 0; }
+.atlasf[data-layout="bento"] .atlasf__top > .atop-bento { animation: none; }
+.atlasf[data-layout="bento"] .atlasf__map { margin-top: 0; overflow: hidden; border-radius: calc(12px * var(--corner-scale)); }
+.atlasf[data-layout="bento"] .atlasf__edge { inset: 0; height: auto; background: none; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--edge-soft); }
+@supports (corner-shape: superellipse(2)) {
+  .atlasf[data-layout="bento"] .atlasf__map, .atlasf[data-layout="bento"] .atlasf__edge, .atop-tile, .atop-pill { corner-shape: superellipse(1.8); }
+}
+.atop-bento { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 8px; }
+.atop-tile {
+  position: relative; min-width: 0; padding: 24px; border-radius: calc(12px * var(--corner-scale));
+  animation: atlas-in 720ms var(--ease-x) both; animation-delay: calc(80ms + var(--i, 0) * 80ms);
+}
+.atop-tile--head { background: var(--surface-tile); box-shadow: inset 0 0 0 1px var(--edge-soft); }
+.atlasf .atop-tile--head .atlas__num { margin-top: 16px; }
+.atop-tile--head .atlas__title { text-wrap: pretty; }
+.atop-tile--place { display: flex; flex-direction: column; padding-bottom: 28px; color: var(--white); background: var(--gradient-brand); overflow: hidden; }
+.atop-tile__row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.atop-tile__row > b { display: inline-flex; font-size: 56px; line-height: 56px; font-weight: 500; letter-spacing: -0.04em; }
+.atop-tile__fl { --s: 32px; }
+.atop-tile__fl .atop-fl img { box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.9); }
+.atop-tile__fl .atop-fl img + img { box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.9), 0 0 0 3px rgb(75 3 6 / 0.3); }
+.atop-tile .atop-ring { background: rgb(255 255 255 / 0.14); }
+.atop-tile .atop-ring::before { border-color: var(--white); background: transparent; }
+.atop-tile__k { margin-top: auto; padding-top: 16px; font-style: normal; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: rgb(255 255 255 / 0.84); }
+.atop-tile__name { font-family: "Ws Paradose", var(--font); font-style: normal; font-weight: 400; font-size: 28px; line-height: 32px; letter-spacing: 0; color: var(--white); }
+.atop-tile__name > .atop-swap { padding-right: 0.08em; }
+.atop-tile__bar { position: absolute; left: 24px; right: 24px; bottom: 14px; height: 2px; border-radius: 1px; overflow: hidden; background: rgb(255 255 255 / 0.24); }
+.atop-tile__bar .atop-prog { background: var(--white); }
+/* The places' flags on a small white bar at the map tile's foot. */
+.atop-pill {
+  position: absolute; left: 20px; bottom: 20px; z-index: 4; padding: 0 4px;
+  background: var(--white); border-radius: calc(12px * var(--corner-scale)); box-shadow: var(--shadow-card);
+  animation: atlas-in 720ms var(--ease-x) 320ms both;
 }
 
-/* ---------- Logos: the map on top, the words and the universities under it ---------- */
-.atlasf[data-layout="under"] .atlasf__map { order: 1; margin-top: 0; }
-.atlasf[data-layout="under"] .atlasf__top { order: 2; padding: 0 var(--atlas-pad) 28px; }
-.atlasf[data-layout="under"] .atlasf__edge { top: auto; bottom: 0; transform: scaleY(-1); }
-/* and comes out of the white at the panel's top, over a shorter fade */
-.atlasf[data-layout="under"] .atlasf__map::before {
-  content: ""; position: absolute; z-index: 3; left: 0; right: 0; top: 0; height: 56px; pointer-events: none;
-  background: linear-gradient(to bottom, rgb(255 255 255 / 1) 0%, rgb(255 255 255 / 0.896) 20%, rgb(255 255 255 / 0.648) 40%,
-    rgb(255 255 255 / 0.352) 60%, rgb(255 255 255 / 0.104) 80%, rgb(255 255 255 / 0) 100%);
-}
-.atop-logos__line {
-  margin: 0; font-size: 28px; line-height: 34px; font-weight: 500; letter-spacing: -0.02em; color: var(--ink);
-  text-wrap: balance;
-}
-.atop-logos__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; }
-.atop-logos__place { display: flex; flex-direction: column; gap: 2px; min-width: 0; margin: 0; }
-.atop-logos__place > b { font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); }
-.atop-logos__place > i { font-style: normal; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--grey-600); }
-.atop-logos__row { display: grid; height: 40px; margin-top: 16px; }
-.atop-logos__set { grid-area: 1 / 1; display: flex; align-items: center; gap: 28px; min-width: 0; }
-.atop-logos__set img { display: block; flex: none; object-fit: contain; }
-
-/* Shorter screens: the new tops a step smaller too. */
+/* ---------- Shorter screens: the same parts, a step smaller, so the map keeps its room ---------- */
 @media (max-height: 820px) {
-  .atlasf[data-layout="window"] .atlas__top { padding-top: 32px; }
-  .atop-state { font-size: 32px; line-height: 40px; }
-  .atop-foot { padding-bottom: 6px; }
-  .atop-fig > b { font-size: 44px; line-height: 48px; }
-  .atop-fig__bar { margin-top: 10px; }
-  .atop-logos__line { font-size: 24px; line-height: 30px; }
-  .atlasf[data-layout="under"] .atlasf__top { padding-bottom: 24px; }
+  .atop-place__n > b { font-size: 36px; line-height: 40px; }
+  .atop-foot { padding-bottom: 8px; }
+  .atop-pass__card { --cut: 88px; }
+  .atop-pass__trip { padding-bottom: 16px; }
+  .atop-pass__stub { padding: 16px 24px 20px; }
+  .atop-poster__hero > b { font-size: 144px; line-height: 136px; }
+  .atop-poster__cap { padding-bottom: 16px; }
+  .atop-tile { padding: 20px; }
+  .atop-tile__row > b { font-size: 48px; line-height: 48px; }
 }
 @media (max-height: 700px) {
-  .atlasf[data-layout="window"] .atlas__top { padding-top: 24px; }
-  .atop-state { font-size: 28px; line-height: 34px; }
-  .atop-place__n > b { font-size: 28px; line-height: 32px; }
-  .atop-fig > b { font-size: 40px; line-height: 44px; }
-  .atop-fig__place em { font-size: 24px; line-height: 28px; }
-  .atop-logos__row { margin-top: 12px; }
+  .atop-who { --s: 32px; }
+  .atop-who__t b { font-size: 18px; line-height: 24px; }
+  .atop-place__n > b { font-size: 32px; line-height: 36px; }
+  .atop-more b { font-size: 24px; line-height: 28px; }
+  .atop-nav { margin-top: 8px; }
+  .atop-pass { bottom: 16px; }
+  .atop-pass__card { --cut: 80px; }
+  .atop-pass__who { --s: 28px; }
+  .atop-pass__who b { font-size: 18px; line-height: 24px; }
+  .atop-pass__line { margin-bottom: 13px; }
+  .atop-pass__stub { padding: 14px 24px 16px; }
+  .atop-poster__hero > b { font-size: 120px; line-height: 112px; }
+  .atop-poster__cap em { font-size: 30px; line-height: 34px; }
+  .atop-tile { padding: 16px 20px; }
+  .atop-tile__row > b { font-size: 44px; line-height: 44px; }
+  .atop-tile__name { font-size: 24px; line-height: 28px; }
 }
-/* A narrow panel: the flags go under the title, the figures closer together. */
-@container (max-width: 519px) {
-  .atop-state { font-size: 30px; line-height: 38px; }
-  .atop-figs { gap: 16px; }
-  .atop-fig > b { font-size: 40px; line-height: 44px; }
+/* A narrower panel: tighter cards, the smaller figures closer together. */
+@container (max-width: 559px) {
+  .atop-more { gap: 20px; }
+  .atop-pass { left: 16px; right: 16px; bottom: 16px; }
+  .atop-pass__trip { gap: 12px; padding-inline: 20px; }
+  .atop-pass__stub { padding-inline: 20px; }
+  .atop-pass__who { --s: 28px; gap: 8px; }
+  .atop-pass__who b { font-size: 16px; line-height: 22px; }
+  .atop-pass__line { margin-bottom: 13px; }
+  .atop-poster__hero > b { font-size: 128px; line-height: 120px; }
+  .atop-bento { grid-template-columns: minmax(0, 1fr); }
+  .atop-tile__k { padding-top: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .atop-pg__flags { transform: none; transition: opacity 200ms ease; }

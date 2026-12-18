@@ -93,9 +93,11 @@ const PANELS = [
 // The computer signup's right half (Atlas final): how the numbers over the map are told.
 const ATOPS = [
   ["original", "Original", "The first Atlas after the website's, as built: 19 countries, 163 universities and the top destinations on top, the map below. The one to compare the others with."],
-  ["statement", "Statement", "One plain sentence on top: our students got offers from 163 universities in 19 countries. Under it the map, with a route from India to each country, fading out at both ends; at its foot, the place it flies to, its students, and a line for each place that fills while it holds."],
-  ["figures", "Figures", "Three numbers that roll with the map: countries, universities and cities out at the world, then each place's students, universities and cities, the place named in our accent type. Round flags by the title pick a place."],
-  ["logos", "Logos", "The map on top, fading into white. Under it: offers from 163 universities in 19 countries, the place on show, and the logos of a few of its universities, coming in one after another with each flight."],
+  ["statement", "Statement", "The first Atlas's order of type as a sentence: our students got offers from 163 universities in 19 countries. The map draws a dotted route from India to each country, one after another; at its foot, the place it flies to and a line for each place."],
+  ["figures", "Figures", "The place's students as the big red number, its name in our accent type, its universities and cities beside them, and round flags to pick a place."],
+  ["pass", "Pass", "A boarding pass floating on the map: from India to the place, a dot running along the trip with the flight, and under the perforation the place's students, universities and cities."],
+  ["poster", "Poster", "The place's students as big as the panel allows, at the map's foot, with its name in our accent type and a line for each place."],
+  ["bento", "Bento", "The numbers on tiles: the totals on grey, the place on our red tile, and the map on its own tile with the places' flags on a small white bar."],
 ];
 const LOGOS = [
   ["both", "Card and map", "The logo sits in the story card, and in a pop-up with a small arrow above the city."],
@@ -256,7 +258,7 @@ const here = () => (onDash ? (params.get("next") === "profile" ? "dash-profile" 
 // Links between the two pages carry the build (v=), so a browser never shows a page it saved
 // before the last update (GitHub Pages lets it keep one for 10 minutes).
 const hrefFor = (id) =>
-  id === "dash" ? `flow-dashboard.html?v=176${live ? "&view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile&v=176" : `flow.html?v=176#${id}`;
+  id === "dash" ? `flow-dashboard.html?v=177${live ? "&view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile&v=177" : `flow.html?v=177#${id}`;
 // (The flow keeps its answers in memory, so after filling them in it needs a reload.)
 const go = (id, filled) => {
   const inFlow = !id.startsWith("dash");

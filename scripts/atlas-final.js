@@ -9,15 +9,15 @@
 // sideways and never zooms out past the poles, so it never shows an empty edge.
 // With it, the words: our first Atlas's numbers and list, or one of the ways after it (prototype
 // settings: Atlas top, scripts/atlas-tops.js). Each version can ask the map for a little more or less
-// (top.map): a dot for every city with an offer out at the world (worldDots), lines from India to
-// each country (routes), the place's dots rippling out from where the trail lands (ripple), the
+// (top.map): a dot for every city with an offer out at the world (worldDots), dotted routes from India
+// to each country (routes), the place's dots rippling out from where the trail lands (ripple), the
 // countries named at a place (labels), or no logo tags (tags: false) when the words show the
 // universities themselves. The map walks through the steps on its own (hovering holds it; a click picks one until
 // the pointer leaves), and tells the top how each flight goes, so the numbers move with the map.
 //
 // States to try: ?atlas=nomap (or no internet) shows the panel when the map cannot draw.
-import { ATLAS, DEST_MORE, CITIES, ROUTES } from "./atlas-data.js?v=176";
-import { TOPS, DEFAULT_TOP } from "./atlas-tops.js?v=176";
+import { ATLAS, DEST_MORE, CITIES, ROUTES } from "./atlas-data.js?v=177";
+import { TOPS, DEFAULT_TOP } from "./atlas-tops.js?v=177";
 
 const root = document.querySelector("[data-atlasf]");
 const MAPLIBRE = "https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.mjs";
@@ -476,9 +476,11 @@ if (root) {
     };
 
     // ---------- The world: a line from India to each country (routes) ----------
-    // The Atlas's routes: one to each country our students got into, bending north like the trail,
-    // thicker where more students went, each ending in a small red dot. Out at the world they draw
-    // in from India one after another, nearest first; flying to a place, they fade away.
+    // A dotted route to each country our students got into, bending north like the trail: faint
+    // where it leaves India, so the lines never pile up into a blot there, and fuller towards the
+    // country. They draw in one after another, nearest first, a small dot at each head; where one
+    // lands, its dot (bigger where more students went) comes up with one soft ring. Flying to a
+    // place, they fade away.
     const routeCv = document.createElement("canvas");
     routeCv.className = "atlasf__routes";
     routeCv.dataset.on = "0";
@@ -486,9 +488,11 @@ if (root) {
       const a = [HX, HY], b = [mx(lon), my(lat)], dist = Math.hypot(b[0] - a[0], b[1] - a[1]);
       let nx = -(b[1] - a[1]), ny = b[0] - a[0];
       if (ny > 0) { nx = -nx; ny = -ny; }
-      const nl = Math.hypot(nx, ny) || 1;
-      return { a, b, dist, w: 0.75 + 2.25 * Math.sqrt(n / 59), c: [(a[0] + b[0]) / 2 + (nx / nl) * dist * 0.22, (a[1] + b[1]) / 2 + (ny / nl) * dist * 0.22] };
+      const nl = Math.hypot(nx, ny) || 1, k = Math.sqrt(n / 59);
+      return { a, b, dist, dot: 2 + 1.6 * k, c: [(a[0] + b[0]) / 2 + (nx / nl) * dist * 0.22, (a[1] + b[1]) / 2 + (ny / nl) * dist * 0.22] };
     }).sort((p, q) => p.dist - q.dist);
+    // When: the first leaves a moment after the map shows, then one every 90ms; each takes 1s.
+    const R_LEAD = 360, R_GAP = 90, R_DRAW = 1000, R_LAND = 640;
     let routeT0 = -1, routeRaf = 0;
     const drawRoutes = (now = performance.now()) => {
       const g = routeCv.getContext("2d"), w = W(), h = H(), dpr = Math.min(2, devicePixelRatio || 1);
@@ -503,21 +507,35 @@ if (root) {
       let more = false;
       g.lineCap = "round";
       RT.forEach((r, i) => {
-        const q = reduce.matches ? 1 : cubicOut(clamp01((el - i * 60) / 760));
-        if (q < 1) more = true;
-        if (q <= 0) return;
+        const t = reduce.matches ? 1e9 : el - R_LEAD - i * R_GAP;
+        if (t < R_DRAW + R_LAND) more = true;
+        if (t <= 0) return;
+        const q = fl(clamp01(t / R_DRAW));
         const P = [];
-        for (let k = 0; k <= 28; k++) {
-          const s = (q * k) / 28, u = 1 - s;
+        for (let k = 0; k <= 32; k++) {
+          const s = (q * k) / 32, u = 1 - s;
           P.push(map.project([lonOf(u * u * r.a[0] + 2 * u * s * r.c[0] + s * s * r.b[0]), latOf(u * u * r.a[1] + 2 * u * s * r.c[1] + s * s * r.b[1])]));
         }
-        g.strokeStyle = "rgba(177, 6, 15, 0.42)"; g.lineWidth = r.w;
+        // Faint at India, fuller towards the country, along the whole route (so the head shows how far it has come).
+        const A = map.project(HOME), B = map.project([lonOf(r.b[0]), latOf(r.b[1])]);
+        const grad = g.createLinearGradient(A.x, A.y, B.x, B.y);
+        grad.addColorStop(0, "rgba(177, 6, 15, 0.06)"); grad.addColorStop(0.35, "rgba(177, 6, 15, 0.3)"); grad.addColorStop(1, "rgba(177, 6, 15, 0.7)");
+        g.setLineDash([0.01, 4.5]); g.lineWidth = 1.7; g.strokeStyle = grad;
         g.beginPath(); g.moveTo(P[0].x, P[0].y); P.forEach((p) => g.lineTo(p.x, p.y)); g.stroke();
-        if (q >= 1) {
-          const e = P[28];
-          g.fillStyle = RED; g.strokeStyle = "#fff"; g.lineWidth = 1.5;
-          g.beginPath(); g.arc(e.x, e.y, 1.6 + r.w * 0.5, 0, 6.2832); g.fill(); g.stroke();
+        g.setLineDash([]);
+        const e = P[32];
+        if (q < 1) {
+          g.fillStyle = RED; g.beginPath(); g.arc(e.x, e.y, 2.2, 0, 6.2832); g.fill();
+          return;
         }
+        // Landed: the dot comes up to its size, with one ring that widens and fades.
+        const p = clamp01((t - R_DRAW) / R_LAND), grow = 1 - Math.pow(2, -10 * Math.min(1, p * 1.6));
+        if (p < 1) {
+          g.strokeStyle = `rgba(177, 6, 15, ${(0.32 * (1 - p)).toFixed(3)})`; g.lineWidth = 1.25;
+          g.beginPath(); g.arc(e.x, e.y, r.dot + 2 + 9 * cubicOut(p), 0, 6.2832); g.stroke();
+        }
+        g.fillStyle = RED; g.strokeStyle = "#fff"; g.lineWidth = 1.5;
+        g.beginPath(); g.arc(e.x, e.y, 2.2 + (r.dot - 2.2) * grow, 0, 6.2832); g.fill(); g.stroke();
       });
       return more;
     };
