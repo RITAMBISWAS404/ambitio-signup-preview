@@ -143,14 +143,15 @@
 .sc--faces .sc__badge { right: -6px; bottom: -4px; border-radius: 50%; }
 .sc--faces .sc__text { justify-self: stretch; justify-items: center; text-align: center; }
 .mq__group { display: flex; gap: 12px; margin: 0; padding: 0 12px 0 0; list-style: none; }
-@supports (corner-shape: superellipse(2)) { .sc--compact, .sc--row, .sc--logo, .sc--compact .sc__pic, .sc--row .sc__pic, .sc--logo .sc__pic, .sc--compact .sc__badge, .sc__mark, .slots__time, .slots__seg, .slots__thumb, .slots__pick, .asheet__panel, .anote,
-  .msg__note, .apc, .apc__photo, .apc__badge, .pop__tile, .pop__photo, .asheet__x { corner-shape: superellipse(1.8); } }
+@supports (corner-shape: superellipse(2)) { .sc--compact, .sc--row, .sc--logo, .sc--compact .sc__pic, .sc--row .sc__pic, .sc--logo .sc__pic, .sc--compact .sc__badge, .sc__mark, .slots__time, .slots__seg, .slots__thumb, .slots__pick, .asheet__panel,
+  .msg__note, .apc, .apc__photo, .apc__badge, .asheet__x { corner-shape: superellipse(1.8); } }
 
 /* ---------- Sheets, apart from the page: the booking, the free call and the app ----------
    Phones: over the lower part of the screen, rising on the iOS sheet's curve. It follows a finger
    down and closes past a third, or on a flick. */
 .asheet { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; overflow: hidden; }
-.asheet::backdrop { background: rgb(33 33 33 / 0.32); animation: ds-fade 400ms ease-out; }
+.asheet::backdrop { background: rgb(33 33 33 / 0.4);   /* the design system scrim, Black at 40% */
+  animation: ds-fade 400ms ease-out; }
 .asheet.is-closing::backdrop { animation: asheet-out 300ms ease forwards; }
 @keyframes asheet-out { to { opacity: 0; } }
 .asheet__panel {
@@ -161,31 +162,6 @@
 }
 @keyframes asheet-up { from { transform: translateY(100%); } }
 .asheet__grab { width: 36px; height: 4px; border-radius: 2px; background: var(--grey-300); }
-/* Computers: a small notice in the top right, under the header. It slides in from the right and
-   leaves the same way, on its own after a while, unless the pointer rests on it. */
-.anote {
-  position: fixed; z-index: 40; top: 76px; right: 24px; display: flex; align-items: flex-start; gap: 12px; width: 360px; padding: 16px;
-  border-radius: calc(16px * var(--corner-scale)); background: rgb(255 255 255 / 0.94);
-  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
-  box-shadow: 0 0 0 1px rgb(33 33 33 / 0.06), 0 12px 32px -8px rgb(33 33 33 / 0.16);
-  opacity: 0; transform: translateX(24px); transition: opacity 200ms ease, transform 240ms var(--ease-out);
-}
-.anote.is-on { opacity: 1; transform: none; transition: opacity 400ms ease-out, transform 640ms var(--spring); }
-.anote[hidden] { display: none; }
-.anote__text { flex: 1; min-width: 0; padding-right: 24px; }
-.anote__title { margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; }
-.anote__line { margin: 2px 0 0; font-size: 12px; line-height: 18px; color: var(--fg-secondary); text-wrap: balance; }
-.anote__stores { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-.anote .store { height: 36px; padding: 0 12px; border-radius: calc(10px * var(--corner-scale)); }
-.anote .store svg { width: 16px; height: 16px; }
-.anote .store b { font-size: 12px; line-height: 18px; }
-.anote__x {
-  position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 32px; height: 32px; border: 0;
-  border-radius: calc(8px * var(--corner-scale)); background: none; color: var(--grey-500); cursor: pointer;
-}
-.anote__x svg { width: 16px; height: 16px; }
-@media (hover: hover) { .anote__x:hover { background: var(--surface-tile); color: var(--fg-primary); } }
-@media (prefers-reduced-transparency: reduce) { .anote { background: var(--white); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 
 /* ---------- Messages (Apple's alert screens) ----------
    As on the reference: a pale phone, its island the same pale grey as its frame, shown from the
@@ -351,8 +327,8 @@
 @keyframes slots-pop { from { opacity: 0; transform: scale(0.8); } }
 
 /* The free call, as a pop-up. Phones: the messages over a phone (above), the words, the free call,
-   Not now. Computers: students like you drifting past in two tilted rows at the card's top, soft
-   on every side; the app's icon over their foot; a tag, two lines, Maybe later and the free call. */
+   Not now. Computers: the same picture on a soft panel on the left, a tag, the words, Maybe later
+   and the free call on the right, and under them a live dot when there are times to book. */
 .pop { position: relative; display: grid; justify-items: center; text-align: center; }
 .pop--phone .msg { width: calc(100% + 48px); margin: 20px -24px 0; }
 .pop__title { margin: 16px 0 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
@@ -360,34 +336,42 @@
 .pop__accent { color: var(--red-500); }
 .pop__sub { max-width: 320px; margin: 8px 0 0; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: balance; }
 .pop__cta { margin-top: 24px; }
-.pop__art {
-  position: relative; display: block; width: calc(100% + 64px); height: 208px; margin: 0 -32px; overflow: hidden;
-  background: radial-gradient(60% 70% at 50% 60%, rgb(177 6 15 / 0.06), rgb(177 6 15 / 0)), radial-gradient(30% 40% at 64% 50%, rgb(237 156 0 / 0.05), rgb(237 156 0 / 0));
-  -webkit-mask-image: linear-gradient(rgb(0 0 0 / 0.2), #000 24%, #000 56%, transparent 94%), linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
-  -webkit-mask-composite: source-in; mask-image: linear-gradient(rgb(0 0 0 / 0.2), #000 24%, #000 56%, transparent 94%), linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-composite: intersect;
-}
-.pop__tilt { position: absolute; left: 50%; top: 44%; display: grid; gap: 12px; width: 760px; margin-left: -380px; transform: translateY(-50%) rotate(-8deg); }
-.pop__row { display: block; }
-.pop__run { display: flex; gap: 12px; width: max-content; animation: mq-run 48s linear infinite; }
-@keyframes mq-run { to { transform: translateX(-50%); } }
-.pop__row--b .pop__run { animation-direction: reverse; animation-duration: 56s; translate: -80px 0; }
-.pop__tile {
-  display: flex; align-items: center; gap: 10px; height: 64px; padding: 8px 14px 8px 8px; white-space: nowrap; text-align: left;
-  border-radius: calc(16px * var(--corner-scale)); background: var(--white); box-shadow: var(--shadow-card);
-}
-.pop__tile--logo { justify-content: center; width: 128px; padding: 0 16px; }
-.pop__tile--logo img { max-width: 96px; max-height: 32px; object-fit: contain; }
-.pop__photo { width: 48px; height: 48px; border-radius: calc(12px * var(--corner-scale)); object-fit: cover; }
-.pop__who { display: grid; }
-.pop__who b { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; }
-.pop__who small { font-size: 12px; line-height: 18px; color: var(--fg-secondary); }
-.pop__icon { margin-top: -28px; box-shadow: 0 0 0 4px var(--white), 0 16px 32px -12px rgb(177 6 15 / 0.45); animation: hero2-pop 600ms var(--spring) 200ms backwards; }
 .pop__pill {
   display: inline-flex; align-items: center; height: 28px; margin-top: 16px; padding: 0 12px; border-radius: 999px;
   font-size: 12px; line-height: 18px; font-weight: 500; color: var(--red-500); background: var(--red-50);
 }
 .pop__ctas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; margin-top: 24px; }
 .pop__ctas .ds-btn__face { padding: 0 16px; }
+.pop__soon { display: flex; align-items: center; gap: 12px; margin: 20px 0 0; font-size: 14px; line-height: 20px; color: var(--fg-secondary); }
+@media (min-width: 601px) {
+  .asheet--call .asheet__panel { max-width: 800px; padding: 0; }
+  .pop--desk { display: grid; grid-template-columns: 360px minmax(0, 1fr); justify-items: stretch; text-align: left; }
+  .pop__side {
+    display: grid; align-content: center; min-height: 440px; padding: 32px 0; overflow: hidden;
+    background: radial-gradient(90% 60% at 50% 100%, rgb(177 6 15 / 0.05), rgb(177 6 15 / 0)), var(--grey-50);
+  }
+  .pop--desk .msg { width: 100%; margin: 0; }
+  .pop__main { display: grid; justify-items: start; align-content: center; padding: 56px 48px 48px; }
+  .pop--desk .pop__pill { margin-top: 0; }
+  .pop--desk .pop__title { margin-top: 16px; font-size: 32px; line-height: 40px; }
+  .pop--desk .pop__sub { max-width: 340px; margin-top: 12px; }
+  .pop--desk .pop__ctas { margin-top: 32px; }
+}
+/* A narrow window: one column, the picture on top, the words centred under it */
+@media (min-width: 601px) and (max-width: 879px) {
+  .asheet--call .asheet__panel { max-width: 440px; }
+  .pop--desk { grid-template-columns: minmax(0, 1fr); text-align: center; }
+  .pop__side { min-height: 0; padding: 24px 0 8px; }
+  .pop__main { justify-items: center; padding: 24px 32px 32px; }
+  .pop--desk .pop__title { font-size: 24px; line-height: 32px; }
+  .pop--desk .pop__ctas { margin-top: 24px; }
+  .pop--desk .pop__soon { justify-content: center; }
+}
+/* Narrow and short as well: the words and buttons alone, so nothing has to scroll */
+@media (min-width: 601px) and (max-width: 879px) and (max-height: 719px) {
+  .pop__side { display: none; }
+  .pop__main { padding-top: 56px; }
+}
 
 /* Slots on Home: today's free times; each opens the booking sheet with it picked */
 .slots__label { margin: 0 0 8px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--fg-secondary); }
@@ -538,8 +522,8 @@ body.is-apphome .dash__panel { background: var(--white); }
 
 @media (prefers-reduced-motion: reduce) {
   /* Nothing drifts, floats, turns or loops: things arrive with a fade and show one still frame */
-  .msg::before, .msg__phone, .bk__tick, .pop__icon { animation: ds-fade 200ms ease backwards; }
-  .msg__wall, .slots__now, .pop__run, .apb__track, .apb__aura { animation: none; }
+  .msg::before, .msg__phone, .bk__tick { animation: ds-fade 200ms ease backwards; }
+  .msg__wall, .slots__now, .apb__track, .apb__aura { animation: none; }
   .apphero__track, .apphero__aura { animation: none; }
   .apphero__icon, .apphero__pill, .apphero__title, .apphero__sub, .apphero__stores, .ss { animation: ds-fade 200ms ease backwards; }
   .msg__note { transition: opacity 200ms ease; }
@@ -548,7 +532,6 @@ body.is-apphome .dash__panel { background: var(--white); }
   /* The students' row moves only by hand, a card at a time */
   .ss__view { scroll-snap-type: x mandatory; scroll-padding-left: 16px; }
   .sc { scroll-snap-align: start; }
-  .anote, .anote.is-on { transform: none; transition: opacity 200ms ease; }
   .desk__copy > span { transition: opacity 160ms ease; transform: none !important; }
   .desk__link:active { transform: none; }
 }

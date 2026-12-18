@@ -12,8 +12,8 @@
 //   phone it is the same web page, laid out to fit (the live code's separate phone Home is not
 //   shown: the team compares the web pages).
 // Reads the answers saved by the flow; opened directly, it uses sample answers.
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=162";
-import { ADMITS, matchAdmits, logoSrc, markSrc, photoSrc, who } from "./admits.js?v=162";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=163";
+import { ADMITS, matchAdmits, logoSrc, markSrc, photoSrc, who } from "./admits.js?v=163";
 
 const KEY = "ambitio-flow";
 const SAMPLE = { name: "Aarav", degree: "Master’s", countries: ["us", "gb", "de"], field: "Computer Science", intake: "Fall 2027" };
@@ -100,7 +100,7 @@ const navItem = ([name, ic, icOn, on, locked]) => `
 
 document.querySelector("[data-side]").innerHTML = `
   <div class="side__logo">
-    <a href="flow.html?v=162" aria-label="Ambitio, back to signup"><img src="assets/ambitio-wordmark-dot.svg" alt="Ambitio"></a>
+    <a href="flow.html?v=163" aria-label="Ambitio, back to signup"><img src="assets/ambitio-wordmark-dot.svg" alt="Ambitio"></a>
   </div>
   <button class="side__search" type="button" ${soon("Search")}>${I.search}<span>Search</span><span class="side__keys"><kbd>⌘ K</kbd></span></button>
   <div class="side__menu">
@@ -131,7 +131,7 @@ document.querySelectorAll(".side__head").forEach((b) => b.addEventListener("clic
 // ---------- The header ----------
 const header = `
   <header class="head">
-    <a class="head__mark" href="flow.html?v=162" aria-label="Ambitio"><img src="assets/ambitio-wordmark-dot.svg" alt=""></a>
+    <a class="head__mark" href="flow.html?v=163" aria-label="Ambitio"><img src="assets/ambitio-wordmark-dot.svg" alt=""></a>
     <h1 class="head__title">${I.home}<span>Home</span></h1>
     <div class="head__tools">
       ${LIVE ? `<button class="head__pill" type="button" ${soon("The questionnaire")}><span class="head__pill-icon">${I.note}</span><span>Fill out the questionnaire</span></button>` : ""}
@@ -161,7 +161,7 @@ const RED = 'fill="url(#glyph-red)"';
 const quick = `
   <nav class="quick ds-enter" ${at()} aria-label="Quick actions">
     ${[["Explore", "explore", finder], ["Shortlist", "shortlist", "Manage Shortlist"], ["Applications", "applications", "Manage Applications"]]
-      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=162" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
+      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=163" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
   </nav>`;
 
 // The profile card, kept simple: a heading, one line under it, and one button at the bottom left.
@@ -374,7 +374,6 @@ const STORES = {
 const ua = navigator.userAgent;
 const os = /Android/i.test(ua) ? "android" : /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) ? "ios" : null;
 const storeOrder = os === "android" ? ["android", "ios"] : ["ios", "android"];
-const storeLink = (k) => { const s = STORES[k]; return `<a class="store" href="${s.href}" target="_blank" rel="noopener" aria-label="${s.small} ${s.name}">${s.mark}<b>${s.name}</b></a>`; };
 const myStores = os ? [os] : storeOrder;   // a phone shows its own store; a computer both
 const appHref = STORES[os || "ios"].href;
 // The live app banner's words (GetAppBanner.js), made short enough for one line on a phone
@@ -383,7 +382,7 @@ const APP_LINE = "Chat and join calls with your expert.";
 // The app's icon in our own container. The store art has rounder corners of its own baked in, so
 // it is drawn a little larger and cut by a corner from our scale (a quarter of its size, rounded up
 // to even), as every tile is. Sizes: 28 to 88.
-const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=162" alt="" width="${s}" height="${s}"></span>`;
+const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=163" alt="" width="${s}" height="${s}"></span>`;
 
 // ---------- Booking the free call: a sheet of its own ----------
 // Every ask on Home opens it, so nothing is booked at the top of the page: a bottom sheet on phones
@@ -468,7 +467,6 @@ const msgArt = (kind) => `
 // mark), like the success stories page View all leads to. It moves on its own, slowly, and can be
 // swiped by hand (scripts: wireStrip). Dashboard data: loading shows still placeholders; with no
 // stories, or when they fail to load, it steps aside.
-const similar = matched.slice(0, 8);
 const FACES = ADMITS.filter((x) => x.photo);
 const stripFaces = [...matched.filter((x) => x.photo), ...FACES.filter((x) => !matched.includes(x))];
 // A student's admit, in one of four simple cards (prototype settings: Success stories card):
@@ -478,7 +476,7 @@ const stripFaces = [...matched.filter((x) => x.photo), ...FACES.filter((x) => !m
 //   faces    no card: a round photo with the crest, the name and the university under it
 // The photos are 96px, so none is shown larger than 56.
 const STORY_CARDS = ["compact", "row", "logo", "faces"];
-let storyCard = (() => { let v = params.get("scard"); try { v = v || sessionStorage.getItem("ambitio-proto-scard"); } catch {} return STORY_CARDS.includes(v) ? v : "compact"; })();
+let storyCard = (() => { let v = params.get("scard"); try { v = v || sessionStorage.getItem("ambitio-proto-scard-2"); } catch {} return STORY_CARDS.includes(v) ? v : "row"; })();
 const crest = (x) => `<span class="sc__badge"><img src="${mark(x.logo)}" alt=""></span>`;
 const pic = (x) => `<span class="sc__who">${face(x, "sc__pic")}${crest(x)}</span>`;
 const STORY = {
@@ -1000,30 +998,33 @@ async function openBook() {
   openSheet("book", bookBody(), "bk-title");
 }
 
-// The free call, offered once a visit (prototype settings: Pop-up). Phones: the messages over a
-// phone, as Apple's alert screens do. Computers: a card in the middle of the screen, students like
-// you drifting past at its top, the app's icon, one line, and the free call.
-const popTiles = (xs) => xs.map((x, i) => (i % 2 || !x.photo
-  ? `<span class="pop__tile pop__tile--logo"><img src="${logo(x.logo)}" alt=""></span>`
-  : `<span class="pop__tile"><img class="pop__photo" src="${photoSrc(x)}" alt=""><span class="pop__who"><b>${esc(who(x))}</b><small>${esc(x.uni)}</small></span></span>`)).join("");
-const popRow = (xs, cls) => `<span class="pop__row ${cls}"><span class="pop__run">${popTiles(xs)}${popTiles(xs)}</span></span>`;
+// The free call, offered once a visit (prototype settings: Pop-up): the messages about the call
+// arriving over a phone, as Apple's alert screens do, the words, the free call. Phones: a sheet,
+// the picture on top, Not now under the button. Computers: a card in the middle of the screen over
+// the dimmed page, the picture on its own soft panel on the left, the words and two buttons on the
+// right (stacked, the picture on top, in a narrow window). Under the buttons, when there are times
+// to book, a live dot says so (Dashboard data: Empty, tomorrow; Loading or Error, nothing).
+const popSoon = () => (slotState === "ready" ? "today" : slotState === "empty" ? "tomorrow" : "");
+const popWords = `
+      <h2 class="pop__title" id="pop-title">Start with a free call</h2>
+      <p class="pop__sub">An expert goes through your profile with you and plans your next steps.</p>`;
 const callBody = () => (PHONE.matches
   ? `<div class="pop pop--phone">
       ${msgArt("call")}
-      <h2 class="pop__title" id="pop-title">Start with a free call</h2>
-      <p class="pop__sub">An expert goes through your profile with you and plans your next steps.</p>
+      ${popWords}
       ${bookBtn("Book a free call", "ds-btn--48 ds-btn--block pop__cta")}
       <button class="asheet__later" type="button" data-asheet-close data-autofocus>Not now</button>
     </div>`
-  : `<div class="pop">
-      <div class="pop__art" aria-hidden="true"><span class="pop__tilt">${popRow(similar, "pop__row--a")}${popRow([...similar].reverse(), "pop__row--b")}</span></div>
-      ${appIcon(64, "pop__icon")}
-      <span class="pop__pill">Free expert call</span>
-      <h2 class="pop__title" id="pop-title">Know where you stand <span class="pop__accent">before you apply</span></h2>
-      <p class="pop__sub">An expert goes through your profile with you and tells you what to work on first.</p>
-      <div class="pop__ctas">
-        <button class="ds-btn ds-btn--white ds-btn--48" type="button" data-asheet-close data-autofocus><span class="ds-btn__face">Maybe later</span></button>
-        ${bookBtn("Book a free call", "ds-btn--48")}
+  : `<div class="pop pop--desk">
+      <div class="pop__side">${msgArt("call")}</div>
+      <div class="pop__main">
+        <span class="pop__pill">Free expert call</span>
+        ${popWords}
+        <div class="pop__ctas">
+          <button class="ds-btn ds-btn--white ds-btn--48" type="button" data-asheet-close data-autofocus><span class="ds-btn__face">Maybe later</span></button>
+          ${bookBtn("Book a free call", "ds-btn--48")}
+        </div>
+        ${popSoon() ? `<p class="pop__soon"><i class="slots__now" aria-hidden="true"></i>Times open ${popSoon()}</p>` : ""}
       </div>
     </div>`);
 // The app, on phones, as a store card: students like you drifting past in three columns (the
@@ -1050,45 +1051,10 @@ const appBody = () => `
     <div class="apb__stores">${storeOrder.map((k, i) => storeCta(k, i === 0)).join("")}</div>
   </div>`;
 
-// The app, on computers: a small notice in the top right that leaves on its own unless the pointer
-// rests on it.
-let note = null, noteTimer = 0;
-function showNote() {
-  if (!note) {
-    note = document.createElement("aside");
-    note.className = "anote";
-    note.setAttribute("aria-labelledby", "anote-title");
-    note.innerHTML = `
-      ${appIcon(40, "anote__icon")}
-      <div class="anote__text">
-        <p class="anote__title" id="anote-title">Ambitio is on your phone too</p>
-        <p class="anote__line">${APP_LINE}</p>
-        <div class="anote__stores">${storeOrder.map(storeLink).join("")}</div>
-      </div>
-      <button class="anote__x" type="button" aria-label="Close" data-anote-close>${I.x}</button>`;
-    document.body.append(note);
-    note.querySelector("[data-anote-close]").addEventListener("click", () => hideNote());
-    const rest = (on) => () => { clearTimeout(noteTimer); if (!on) noteTimer = setTimeout(() => hideNote(), 4000); };
-    note.addEventListener("pointerenter", rest(true));
-    note.addEventListener("pointerleave", rest(false));
-    note.addEventListener("focusin", rest(true));
-  }
-  note.hidden = false;
-  void note.offsetWidth;   // start from the hidden state, so it slides in
-  note.classList.add("is-on");
-  clearTimeout(noteTimer);
-  noteTimer = setTimeout(() => hideNote(), 10000);
-}
-function hideNote(now) {
-  if (!note || note.hidden) return;
-  clearTimeout(noteTimer);
-  note.classList.remove("is-on");
-  if (now || still()) { note.hidden = true; return; }
-  setTimeout(() => { if (!note.classList.contains("is-on")) note.hidden = true; }, 240);
-}
 
 // ---------- The pop-up, once a visit (prototype settings: Pop-up and Pop-up shows) ----------
-// What: the free call (our pick: the page's goal) or the app. When: a moment after landing, once
+// What: the free call (our pick: the page's goal) or the app (phones only: a computer always offers
+// the free call, as the app means little there). When: a moment after landing, once
 // the student has scrolled past the ask, or never. Picking one in the panel shows it again.
 // Never in the live view, on the page behind the prototype's phone frame (the page inside the
 // frame offers it), or in the small previews on other pages (phones.html).
@@ -1109,9 +1075,8 @@ function offerApp(force) {
   if (Object.values(sheets).some((d) => d.open)) return;   // never over a sheet the student opened
   ss.set(OFFERED_KEY, "1");
   // On the App Home the app is already the top of the page, so the pop-up offers the free call.
-  if (popWhat === "call" || appHome()) openSheet("call", callBody(), "pop-title");
-  else if (PHONE.matches) openSheet("app", appBody(), "app-title");
-  else showNote();
+  if (popWhat === "app" && PHONE.matches && !appHome()) openSheet("app", appBody(), "app-title");
+  else openSheet("call", callBody(), "pop-title");
 }
 function pastTheAsk() {
   const ask = document.querySelector(".home__main > :first-child");
@@ -1125,7 +1090,7 @@ function armOffer(force) {
 }
 if (!LIVE) {
   armOffer();
-  const again = () => { ss.set(OFFERED_KEY, ""); closeAll(); hideNote(true); if (appPrompt === "scroll") scrollTo(0, 0); armOffer(true); };
+  const again = () => { ss.set(OFFERED_KEY, ""); closeAll(); if (appPrompt === "scroll") scrollTo(0, 0); armOffer(true); };
   window.addEventListener("proto:app", (e) => { if (PROMPTS.includes(e.detail)) { appPrompt = e.detail; again(); } });
   window.addEventListener("proto:scard", (e) => { if (STORY_CARDS.includes(e.detail)) { storyCard = e.detail; if (appHome()) draw(); } });
   window.addEventListener("proto:pop", (e) => { if (POPS.includes(e.detail)) { popWhat = e.detail; if (appPrompt === "off") appPrompt = "landing"; again(); } });
@@ -1142,7 +1107,7 @@ function draw() {
   const hero = panelEl.querySelector(".apphero");
   if (hero) new IntersectionObserver(([en]) => hero.classList.toggle("is-away", !en.isIntersecting)).observe(hero);
 }
-PHONE.addEventListener("change", () => { if (!LIVE) { closeAll(); hideNote(true); draw(); } });
+PHONE.addEventListener("change", () => { if (!LIVE) { closeAll(); draw(); } });
 draw();
 // ?at= opens App Home at a part of it: stories, desk (the computer card) or call. The phones page
 // shows Home this way. This page scrolls itself only, so a frame showing it leaves the page around

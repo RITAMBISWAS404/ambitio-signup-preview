@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ambitio · Phone screens, side by side</title>
   <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/tokens.css?v=162">
+  <link rel="stylesheet" href="styles/tokens.css?v=163">
   <style>
     /* Every phone option, side by side, so the team can pick. Each phone is the real page in a
        390 by 844 frame (an iPhone 15), drawn at 72%. Press a phone to open it full size. */
@@ -87,8 +87,8 @@
         ["call", "The free call", "The pop-up’s picture, messages about the call arriving over a phone, then the one dark button."],
       ].map(([k, nm, d]) => ({ href: `flow-dashboard.html${k ? `?at=${k}` : ""}`, nm, d })),
       cards: [
-        ["compact", "Compact", "A small card: the photo with the crest, the name, the university.", true],
-        ["row", "Row", "The photo beside the name and program, the crest at the end."],
+        ["compact", "Compact", "A small card: the photo with the crest, the name, the university."],
+        ["row", "Row", "The team's pick. The photo beside the name and program, the crest at the end.", true],
         ["logo", "Logo", "The photo, name and program, the university's logo under a hairline."],
         ["faces", "Faces", "No card: a round photo with the crest, the name and the university."],
       ].map(([k, nm, d, pick]) => ({ href: `flow-dashboard.html?at=stories&scard=${k}`, nm, d, pick })),

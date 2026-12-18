@@ -18,7 +18,7 @@ const PROGRESS_KEY = "ambitio-proto-progress";
 const PHONEBG_KEY = "ambitio-proto-phonebg-2";
 const APP_KEY = "ambitio-proto-app";
 const POP_KEY = "ambitio-proto-pop";
-const SCARD_KEY = "ambitio-proto-scard";
+const SCARD_KEY = "ambitio-proto-scard-2";   // -2: Row became the default
 const FLOW_KEY = "ambitio-flow";
 
 // [id, name, what it does]
@@ -41,13 +41,13 @@ const PHONEBGS = [
 ];
 // A pop-up once a visit, apart from the page: the free call (the page's goal) or the app.
 const POPS = [
-  ["call", "Free call", "Phones: messages over a phone, then Book a free call. Computers: a card in the middle of the screen."],
-  ["app", "App", "Phones: a store card, students like you drifting behind the app’s icon, both stores. Computers: a small notice in the top right."],
+  ["call", "Free call", "Messages about the call over a phone, then Book a free call. Phones: a sheet. Computers: a card in the middle of the screen, the phone on its left."],
+  ["app", "App", "Phones only: a store card, students like you drifting behind the app’s icon, both stores. Computers still offer the free call."],
 ];
 // Success stories on the phone Home: how each student's card looks.
 const SCARDS = [
   ["compact", "Compact", "A small card: the photo with the university's crest on its corner, the name, the university."],
-  ["row", "Row", "A wider card: the photo beside the name and program, the crest at the end."],
+  ["row", "Row", "The team's pick. A wider card: the photo beside the name and program, the crest at the end."],
   ["logo", "Logo", "The photo beside the name and program, the university's logo under a hairline."],
   ["faces", "Faces", "No card: a round photo with the crest, the name and the university under it."],
 ];
@@ -233,7 +233,7 @@ const state = {
   phonebg: pick(PHONEBGS, PHONEBG_KEY, "bg", "glow", "phonebg"),
   app: pick(APPS, APP_KEY, "app", "landing", "app"),
   pop: pick(POPS, POP_KEY, "pop", "call", "pop"),
-  scard: pick(SCARDS, SCARD_KEY, "scard", "compact", "scard"),
+  scard: pick(SCARDS, SCARD_KEY, "scard", "row", "scard"),
 };
 if (flowPage) Object.assign(document.body.dataset, { layout: state.layout, buttons: state.buttons, answers: state.answers, invite: state.invite, split: state.split, panel: state.panel, progressMode: state.progress, phonebg: state.phonebg });
 const setLogos = (v) => document.body.classList.toggle("logos-map", !!panel && v === "map");
@@ -246,7 +246,7 @@ const here = () => (onDash ? (params.get("next") === "profile" ? "dash-profile" 
 // Links between the two pages carry the build (v=), so a browser never shows a page it saved
 // before the last update (GitHub Pages lets it keep one for 10 minutes).
 const hrefFor = (id) =>
-  id === "dash" ? `flow-dashboard.html?v=162${live ? "&view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile&v=162" : `flow.html?v=162#${id}`;
+  id === "dash" ? `flow-dashboard.html?v=163${live ? "&view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile&v=163" : `flow.html?v=163#${id}`;
 // (The flow keeps its answers in memory, so after filling them in it needs a reload.)
 const go = (id, filled) => {
   const inFlow = !id.startsWith("dash");
