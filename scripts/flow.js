@@ -4,8 +4,8 @@
 // Prototype only: no code is sent and any 6 digits work. Answers live in sessionStorage so the
 // dashboard can read them. Each screen has its own link (#otp, #name ...).
 
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=157";
-import { matchAdmits, markSrc, logoSrc, campusSrc } from "./admits.js?v=157";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=158";
+import { matchAdmits, markSrc, logoSrc, campusSrc } from "./admits.js?v=158";
 
 const KEY = "ambitio-flow";
 const MAX_COUNTRIES = 5;
@@ -318,10 +318,9 @@ function openMenu(o) {
   }
   list = root.querySelector(".ds-menu__list");
   const clearBtn = root.querySelector(".ds-field__clear"), note = root.querySelector(".ds-menu__note");
-  // On a computer, while there is more below the list fades out at its foot (more above: at its
-  // top), so it plainly goes on (styles/ds.css).
+  // While there is more below, the list fades out at its foot (more above: at its top), so it
+  // plainly goes on; on a phone the search above it stays put (styles/ds.css).
   const edges = () => {
-    if (phone) return;
     list.classList.toggle("is-more-below", list.scrollHeight - list.clientHeight - list.scrollTop > 1);
     list.classList.toggle("is-more-above", list.scrollTop > 1);
   };
@@ -432,7 +431,7 @@ function openMenu(o) {
   // A single choice opens with the chosen row in view (India sits in the middle of the list).
   const row = !o.multi && list.querySelector('[aria-selected="true"]');
   if (row) {
-    const sc = phone ? root.querySelector(".ds-sheet__body") : list;
+    const sc = list;
     sc.scrollTop += row.getBoundingClientRect().top - sc.getBoundingClientRect().top - (sc.clientHeight - row.offsetHeight) / 2;
   }
   return api;
@@ -711,9 +710,9 @@ const SCREENS = {
   countries: {
     html: () => `
       ${head("countries", "Where do you want to study?", `Pick up to ${MAX_COUNTRIES} countries.`)}
-      <div class="flow__body">
+      <div class="flow__body has-search">
         ${search("Search all countries", "countries")}
-        <div class="flow__chips flow__chips--countries" role="group" aria-label="Countries" data-chips></div>
+        <div class="flow__scroll"><div class="flow__chips flow__chips--countries" role="group" aria-label="Countries" data-chips></div></div>
         <p class="flow__note" data-count aria-live="polite"></p>
       </div>
       ${actions("Next")}`,
@@ -722,12 +721,15 @@ const SCREENS = {
     wire(form, ready) {
       const list = form.querySelector("[data-chips]"), count = form.querySelector("[data-count]");
       const paint = () => {
-        const shown = COUNTRIES.filter(([c], i) => state.countries.includes(c) || i < featured());
         const full = state.countries.length >= MAX_COUNTRIES;
-        list.innerHTML = shown.map(([c, n]) => chip(c, n, { on: state.countries.includes(c), multi: true, lead: flag(c) })).join("");
-        fitTwo(list);
         const k = state.countries.length;
         count.textContent = k ? (full ? `${k} of ${MAX_COUNTRIES} picked. Remove one to change.` : `${k} of ${MAX_COUNTRIES} picked`) : "";
+        fitRows(form, list, featured(), (most) => {
+          let room = most - state.countries.length;   // the picked ones, then the most popular others
+          const shown = COUNTRIES.filter(([c]) => state.countries.includes(c) || room-- > 0);
+          list.innerHTML = shown.map(([c, n]) => chip(c, n, { on: state.countries.includes(c), multi: true, lead: flag(c) })).join("");
+          fitTwo(list);
+        });
         ready(k > 0);
       };
       // Full: nothing greys out; a sixth tap says why (the count turns red and shakes).
@@ -772,17 +774,20 @@ const SCREENS = {
   field: {
     html: () => `
       ${head("field", state.degree === "PhD" ? "What’s your research area?" : "What do you want to study?", "Choose a broad field for now. You can narrow it later.")}
-      <div class="flow__body">
+      <div class="flow__body has-search">
         ${search("Search all fields", "fields")}
-        <div class="flow__chips" role="radiogroup" aria-label="Field of study" data-chips></div>
+        <div class="flow__scroll"><div class="flow__chips" role="radiogroup" aria-label="Field of study" data-chips></div></div>
       </div>
       ${actions("Next")}`,
     wire(form, ready) {
       const list = form.querySelector("[data-chips]");
       const paint = () => {
-        const shown = FIELDS.filter((f, i) => f === state.field || i < FEATURED_FIELDS);
-        list.innerHTML = shown.map((f) => chip(f, f, { on: state.field === f })).join("");
-        fitTwo(list);
+        fitRows(form, list, FEATURED_FIELDS, (most) => {
+          let room = most - (state.field ? 1 : 0);
+          const shown = FIELDS.filter((f) => f === state.field || room-- > 0);
+          list.innerHTML = shown.map((f) => chip(f, f, { on: state.field === f })).join("");
+          fitTwo(list);
+        });
         ready(!!state.field);
       };
       list.addEventListener("click", (e) => {
@@ -1006,6 +1011,28 @@ function single(form, ready, key, missing) {
 // otherwise this step's answers go one to a row, as the list. Measured from the words themselves
 // (at the chosen weight, the widest), so the choice never flips back and forth as it changes.
 const measure = document.createElement("canvas").getContext("2d");
+// Steps with a search over their answers: the answers scroll on their own under it (styles/flow.css,
+// .flow__body.has-search). Only as many answers show as fit there, in whole rows: the picked ones
+// first in place, then the most popular others; picked ones always show, scrolling if they must.
+// Worked out again when the window changes size.
+function fitRows(form, list, most, draw) {
+  const sc = list.closest(".flow__scroll");
+  const run = () => {
+    let n = most;
+    draw(n);
+    if (!sc) return;
+    const step = () => (document.body.dataset.answers === "grid" && !list.classList.contains("is-one") ? 2 : 1);
+    while (n - step() >= 2 && sc.scrollHeight > sc.clientHeight + 1) { n -= step(); draw(n); }
+  };
+  form._refit = run;
+  run();
+}
+let refitting = 0;
+addEventListener("resize", () => {
+  cancelAnimationFrame(refitting);
+  refitting = requestAnimationFrame(() => document.querySelectorAll(".flow__step:not(.is-leaving)").forEach((f) => f._refit?.()));
+});
+
 function fitTwo(group) {
   if (!group) return;
   const check = () => {
@@ -1163,7 +1190,7 @@ function render(id, dir = 1) {
   };
   const submit = () => form.requestSubmit();
   const valid = s.wire(form, ready, submit);
-  form.querySelectorAll(".flow__body:not(.flow__body--invite)").forEach(edgeFade);
+  form.querySelectorAll(".flow__body:not(.flow__body--invite)").forEach((b) => edgeFade(b.querySelector(":scope > .flow__scroll") || b));
 
   // Focus: the field if there is one (not on a phone, where the keyboard would cover the screen
   // before the person has read the question), otherwise the title.

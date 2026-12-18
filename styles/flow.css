@@ -654,6 +654,22 @@
 @property --fade-b { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @property --fade-t { syntax: "<length>"; inherits: false; initial-value: 0px; }
 
+/* Steps with a search over their answers (countries, field): the search stays put and only the
+   answers under it scroll, fading out where there is more (72px at the foot, 24px at the top once
+   scrolled); the count stays put under them. The scroller keeps 8px of room round the answers so a
+   chosen one's foot and a press are never cut; its negative margins keep the spacing as it was. */
+.flow-page.flow-page .flow__step > .flow__body.has-search:not(.flow__body--invite) { overflow: visible; -webkit-mask-image: none; mask-image: none; }
+.flow__scroll { width: 100%; }
+.flow-page .flow__body.has-search > .flow__scroll {
+  flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  width: calc(100% + 16px); margin: -8px; padding: 8px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-t), #000 calc(100% - var(--fade-b)), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-t), #000 calc(100% - var(--fade-b)), transparent);
+  transition: --fade-b 280ms var(--ease-out), --fade-t 280ms var(--ease-out);
+}
+.flow-page .flow__scroll.is-more-below { --fade-b: 72px; }
+.flow-page .flow__scroll.is-more-above { --fade-t: 24px; }
+
 /* ---------- Computers: no step ever scrolls ----------
    The page holds still at the window's height. On a short laptop screen (700px or less, as on
    most 13 to 14 inch laptops once the browser's bars are counted) the spacing steps down one more

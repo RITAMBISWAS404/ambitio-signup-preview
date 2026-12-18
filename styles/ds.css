@@ -378,11 +378,21 @@
 .ds-sheet__title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; }
 .ds-sheet__close { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: calc(12px * var(--corner-scale)); background: none; color: var(--fg-primary); cursor: pointer; }
 .ds-sheet__close svg { width: 20px; height: 20px; }
-.ds-sheet__body { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px max(16px, env(safe-area-inset-bottom)); }
+/* The search stays put at the top; only the rows under it scroll (and bounce at their ends), fading
+   out where there is more: 48px at the foot, 24px at the top once scrolled. */
+.ds-sheet__body { min-height: 0; flex: 1; display: flex; flex-direction: column; overflow: hidden; padding: 0 16px max(16px, env(safe-area-inset-bottom)); }
 .ds-sheet__panel.has-foot .ds-sheet__body { padding-bottom: 12px; }
-.ds-sheet__search { position: sticky; top: 0; z-index: 1; padding-bottom: 8px; background: var(--surface-panel); }
+.ds-sheet__search { flex: none; padding-bottom: 8px; }
 .ds-sheet__search .ds-field { height: 44px; }
-.ds-sheet .ds-menu__list { max-height: none; overflow: visible; }
+.ds-sheet .ds-menu__list {
+  flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; overscroll-behavior: contain;
+  margin: 0 -16px; padding: 0 16px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-t, 0px), #000 calc(100% - var(--fade-b, 0px)), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-t, 0px), #000 calc(100% - var(--fade-b, 0px)), transparent);
+  transition: --fade-b 200ms ease, --fade-t 200ms ease;
+}
+.ds-sheet .ds-menu__list.is-more-below { --fade-b: 48px; }
+.ds-sheet .ds-menu__list.is-more-above { --fade-t: 24px; }
 .ds-sheet .ds-menu__row { min-height: 48px; padding: 0 12px; border-radius: calc(12px * var(--corner-scale)); font-size: 16px; line-height: 24px; }
 .ds-sheet .ds-menu__tick { width: 20px; height: 20px; }
 .ds-sheet__foot { display: flex; gap: 12px; padding: 12px 16px max(16px, env(safe-area-inset-bottom)); border-top: 1px solid var(--edge-soft); }
