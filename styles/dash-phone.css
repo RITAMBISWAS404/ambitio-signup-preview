@@ -5,7 +5,8 @@
      the profile card, its button white
    then the page as it is. Every Book button opens a sheet (styled here): a bottom sheet on phones,
    a card in the middle on computers. A pop-up offers the free call or the app once a visit.
-   No greeting above any of them. Every app icon sits in .appicon; every other icon on .itile.
+   No greeting above any of them. Every app icon sits in .appicon; every other icon on a tile of its own sits on the
+   brand icon tile (.btile, styles/ds.css), as on the computer.
    Cards stay white. Warm light sits only in the middle of a look, never under the header, fades
    out on every side, and drifts slowly; red leads it, amber is only a hint. Phones have no tab
    bar, as in the live dashboard. */
@@ -72,14 +73,6 @@
 @media (max-width: 389px) { .look__art > *, .msg > *, .hero2__stage > * { zoom: 0.92; } }
 @media (max-width: 349px) { .look__art > *, .msg > *, .hero2__stage > * { zoom: 0.84; } }
 
-/* The dashboard's icon tile, as the journey's: grey into white, a hairline, the icon in red. Every
-   icon in a look, a card or a sheet sits on it. Sizes 32, 40 and 48 (corners a quarter). */
-.itile { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: calc(10px * var(--corner-scale)); color: var(--red-500); background: linear-gradient(180deg, var(--grey-100) 6%, var(--white) 100%); box-shadow: inset 0 0 0 1px var(--grey-100); }
-.itile svg { width: 20px; height: 20px; }
-.itile--32 { width: 32px; height: 32px; border-radius: calc(8px * var(--corner-scale)); }
-.itile--32 svg { width: 18px; height: 18px; }
-.itile--48 { width: 48px; height: 48px; border-radius: calc(12px * var(--corner-scale)); }
-.itile--48 svg { width: 24px; height: 24px; }
 
 /* ---------- Hero (our pick): a free profile audit ----------
    What the student brings flows in from the left along two faint curves and into the app, which
@@ -389,7 +382,7 @@
 .mq__logo img { max-width: 168px; max-height: 36px; object-fit: contain; }
 .mq__by { display: flex; align-items: center; gap: 10px; padding: 0 6px; }
 .mq__face { flex: none; width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
-@supports (corner-shape: superellipse(2)) { .mq__card, .mq__photo, .mq__badge, .mq__pic, .mq__mark, .mq__logo, .audb__card, .itile, .slots__time, .slots__seg, .slots__thumb, .slots__pick, .asheet__panel, .anote,
+@supports (corner-shape: superellipse(2)) { .mq__card, .mq__photo, .mq__badge, .mq__pic, .mq__mark, .mq__logo, .audb__card, .slots__time, .slots__seg, .slots__thumb, .slots__pick, .asheet__panel, .anote,
   .msg__note, .rad__card, .apc, .apc__photo, .apc__badge, .pop__tile, .pop__photo, .asheet__x { corner-shape: superellipse(1.8); } }
 
 /* ---------- Sheets, apart from the page: the booking, the free call and the app ----------
@@ -759,9 +752,12 @@ body.is-apphome .dash__panel { background: var(--grey-100); }
 /* Glows on Home are kept for two places only: the app's banner at the top and the free call at
    the foot (the two asks). The shortcuts and the computer card stay plain white. */
 
-/* Open on a computer: a small laptop showing the computer dashboard on a pale grey ground, then
-   the words, then the address with Copy beside it. Greys, with the brand's red in two small
-   places on the screen; no glow. */
+/* Open on a computer (App Home), four ways (prototype settings: Computer card). Every way is a
+   plain white card, no glow, and ends in the address: to copy, or (Email me) to send.
+     laptop   a small laptop showing the computer dashboard on a pale grey ground, then the words
+     screens  this Home on a small phone and the computer dashboard on a laptop, a dot hopping over
+     list     the brand icon tile and the words in a row, then three things easier on a computer
+     email    the same row, the email from signup, and a white button that sends the link */
 .desk { position: relative; padding: 0; background: var(--white); box-shadow: var(--shadow-card); }
 @supports (corner-shape: superellipse(2)) { .desk, .callcard { corner-shape: superellipse(1.8); } }
 .desk__art {
@@ -827,11 +823,85 @@ body.is-apphome .dash__panel { background: var(--grey-100); }
 @keyframes desk-rise { from { opacity: 0; transform: translateY(16px); } }
 @media (prefers-reduced-motion: reduce) { .desk__copy > span { transition: opacity 160ms ease; transform: none !important; } .desk__link:active { transform: none; } }
 
+/* Two screens: the phone at the left, the laptop at the right (four fifths size), a dashed arc
+   between them that a dot hops along three times as the card arrives. */
+.desk__art--two { gap: 8px; align-items: flex-end; }
+.desk__art--two .desk__laptop { zoom: 0.8; }
+.desk__phone { flex: none; width: 60px; height: 112px; margin-bottom: 4px; padding: 3px; box-sizing: border-box; border-radius: 14px; background: var(--ink); filter: drop-shadow(0 10px 12px rgb(33 33 33 / 0.1)); }
+.desk__pscreen { display: grid; align-content: start; gap: 5px; height: 100%; padding: 10px 6px 6px; box-sizing: border-box; border-radius: 11px; background: var(--white); }
+.desk__pscreen i, .desk__pscreen b { display: block; }
+.desk__ptop { width: 40%; height: 3px; border-radius: 2px; background: var(--grey-200); }
+.desk__pbanner { height: 26px; border-radius: 4px; background: var(--red-50); }
+.desk__pquick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+.desk__pquick i { height: 12px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--grey-150); }
+.desk__pline { height: 3px; border-radius: 2px; background: var(--grey-200); }
+.desk__pline + .desk__pline { width: 60%; }
+.desk__hop { position: relative; flex: none; width: 48px; height: 24px; margin-bottom: 52px; }
+.desk__hop svg { display: block; width: 48px; height: 24px; }
+.desk__hop path { stroke: var(--grey-300); stroke-width: 1.5; stroke-dasharray: 2 4; stroke-linecap: round; }
+.desk__dot { position: absolute; left: 0; top: 0; width: 8px; height: 8px; margin: -1px 0 0 -2px; opacity: 0; }
+.desk__dot b { display: block; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 3px rgb(177 6 15 / 0.12); }
+@media (prefers-reduced-motion: no-preference) {
+  .desk__dot { animation: desk-hop-x 1400ms linear 600ms 3; }
+  .desk__dot b { animation: desk-hop-y 1400ms 600ms 3; }
+}
+@keyframes desk-hop-x { 0% { opacity: 0; transform: translateX(0); } 12% { opacity: 1; } 88% { opacity: 1; } 100% { opacity: 0; transform: translateX(46px); } }
+@keyframes desk-hop-y {
+  0% { transform: translateY(20px); animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.6); }
+  50% { transform: translateY(5px); animation-timing-function: cubic-bezier(0.33, 0.4, 0.67, 1); }
+  100% { transform: translateY(20px); }
+}
+
+/* What's better and Email me: the brand icon tile and the words in a row, then the list or the
+   email, then the address or the button. */
+.desk--list .desk__body, .desk--email .desk__body { padding: 20px; }
+.desk__head { display: flex; align-items: center; gap: 16px; }
+.desk__head .desk__line { margin-top: 2px; }
+.desk__list { display: grid; gap: 12px; margin: 20px 0 0; padding: 16px 0 0; list-style: none; box-shadow: inset 0 1px 0 var(--edge-soft); }
+.desk__list li { display: flex; align-items: center; gap: 12px; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--fg-primary); }
+.desk__list svg { flex: none; width: 20px; height: 20px; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .desk__list li { animation: desk-row linear both; animation-timeline: view(); animation-range: entry calc(20% + var(--i) * 12%) entry calc(60% + var(--i) * 12%); }
+  }
+}
+@keyframes desk-row { from { opacity: 0; transform: translateX(-8px); } }
+
+/* Email me: the address it goes to, then the button; once sent, the button gives way to a line. */
+.desk__to { display: flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 20px; padding: 0 14px; border-radius: calc(12px * var(--corner-scale)); background: var(--grey-50); box-shadow: inset 0 0 0 1px var(--edge-soft); font-size: 14px; line-height: 20px; letter-spacing: -0.01em; }
+.desk__to span { color: var(--fg-faint); }
+.desk__to b { min-width: 0; overflow-wrap: anywhere; font-weight: 500; color: var(--fg-primary); }
+.desk__send { display: grid; margin-top: 12px; }
+.desk__send > * { grid-area: 1 / 1; }
+.desk__mail .ds-btn__face { display: grid; place-items: center; }
+.desk__mail .ds-btn__face > span { grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: opacity 160ms ease, visibility 0s; }
+.desk__mail-busy { opacity: 0; visibility: hidden; }
+.desk__send.is-busy .desk__mail-idle { opacity: 0; visibility: hidden; }
+.desk__send.is-busy .desk__mail-busy { opacity: 1; visibility: visible; }
+.desk__send.is-busy .desk__mail { pointer-events: none; }
+.desk__spin { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--grey-200); border-top: 2px solid var(--fg-primary); box-sizing: border-box; animation: desk-spin 700ms linear infinite; }
+@keyframes desk-spin { to { transform: rotate(1turn); } }
+.desk__sent { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin: 0; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--fg-primary); opacity: 0; visibility: hidden; transform: translateY(4px); pointer-events: none; transition: opacity 200ms ease, transform 300ms var(--ease-out), visibility 0s 300ms; }
+.desk__sent svg { flex: none; width: 20px; height: 20px; }
+.desk__send.is-sent .desk__mail { opacity: 0; visibility: hidden; transform: translateY(-4px); pointer-events: none; transition: opacity 160ms ease, transform 200ms var(--ease-out), visibility 0s 200ms; }
+.desk__send.is-sent .desk__sent { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.desk__alt {
+  all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; margin-top: 4px;
+  font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--fg-secondary); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  text-decoration: underline; text-decoration-color: var(--grey-300); text-underline-offset: 4px;
+}
+.desk__alt:focus-visible { outline: 1.5px solid rgb(33 33 33 / 0.45); outline-offset: -2px; border-radius: calc(12px * var(--corner-scale)); }
+@media (hover: hover) and (pointer: fine) { .desk__alt:hover { color: var(--fg-primary); } }
+@media (prefers-reduced-motion: reduce) {
+  .desk__sent, .desk__send.is-sent .desk__mail { transform: none; }
+  .desk__spin { animation-duration: 1400ms; }
+}
+
 /* The free call, at the foot of Home: for whoever closed the pop-up */
 .callcard {
   display: grid; justify-items: center; text-align: center; padding: 28px 20px 20px;
-  /* One soft glow, from the top behind the icon: the free call is the ask this card is for. */
-  background: radial-gradient(64% 120px at 50% 0, rgb(177 6 15 / 0.07), rgb(177 6 15 / 0) 100%), var(--white); box-shadow: var(--shadow-card);
+  /* The ask glow (as Ask AI's on the computer), from the top behind the 64px icon tile. */
+  background: var(--glow-ask), var(--white); box-shadow: var(--shadow-card);
 }
 .callcard .pop__pill { margin-top: 16px; }
 .callcard__title { margin: 12px 0 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
@@ -870,8 +940,4 @@ body.is-apphome .dash__panel { background: var(--grey-100); }
   .anote, .anote.is-on { transform: none; transition: opacity 200ms ease; }
 }
 
-/* Phones, the other Home tops: Ask AI and the guidance card lose their glow; the profile banner
-   (the ask on those tops) keeps its own. */
-@media (max-width: 600px) {
-  .dash .ask, .dash .help { background: var(--white); }
-}
+

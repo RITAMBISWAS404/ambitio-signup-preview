@@ -22,6 +22,7 @@ const APP_KEY = "ambitio-proto-app";
 const POP_KEY = "ambitio-proto-pop";
 const STRIP_KEY = "ambitio-proto-strip";
 const BACKDROP_KEY = "ambitio-proto-backdrop";
+const DESK_KEY = "ambitio-proto-desk";
 const FLOW_KEY = "ambitio-flow";
 
 // [id, name, what it does]
@@ -61,6 +62,13 @@ const STRIPS = [
   ["roomy", "Roomy", "The photo with the university’s mark, the name, the degree and the university, with room around them."],
   ["photo", "Photo", "Portrait cards: the photo large, then the name and the university’s mark."],
   ["uni", "University", "The university first, its full logo, then the student small under it."],
+];
+// The card on App Home (phones) that asks to open Ambitio on a computer.
+const DESKS = [
+  ["laptop", "Laptop", "A small laptop showing the computer dashboard, then the address with Copy."],
+  ["screens", "Two screens", "This Home on a small phone and the computer dashboard on a laptop, a dot hopping between them; then the address with Copy."],
+  ["list", "What’s better", "Three things that are easier on a computer, each with a tick; then the address with Copy."],
+  ["email", "Email me", "Sends the link to the email given at signup, to open later; copying stays as the second way."],
 ];
 // A pop-up once a visit, apart from the page: the free call (the page's goal) or the app.
 const POPS = [
@@ -126,6 +134,7 @@ const DECIDE = [
   ["top", "Phone top", TOPS, "dash", "top"],
   ["backdrop", "Banner backdrop", BACKDROPS, "dash", "backdrop"],
   ["strip", "Students strip", STRIPS, "dash", "strip"],
+  ["desk", "Computer card", DESKS, "dash", "desk"],
   ["pop", "Pop-up", POPS, "dash", "pop"],
   ["app", "Pop-up shows", APPS, "dash", "app"],
 ];
@@ -184,6 +193,7 @@ const DASH_TRIES = [
   ["App Home, no students", "Dashboard data: Empty or Error: the row and the drifting cards step aside; Loading shows the row’s placeholders"],
   ["Banner backdrop", "Fade (white into the faintest grey) or White"],
   ["Students strip", "Roomy, Photo or University cards"],
+  ["Computer card", "Mobile, App top: Laptop, Two screens, What’s better or Email me; Copy turns into Copied; Email me shows Sending, then Sent (offline, it says so)"],
   ["Booking", "any Book button opens the sheet: pick a day and a time, Book, then Done or Change the time; on a phone, swipe it down"],
   ["No times today", "Dashboard data: Empty, then Book (or Slots on Home)"],
   ["Times fail", "Dashboard data: Error, then Book, then Try again"],
@@ -258,6 +268,7 @@ const state = {
   app: pick(APPS, APP_KEY, "app", "landing", "app"),
   pop: pick(POPS, POP_KEY, "pop", "call", "pop"),
   strip: pick(STRIPS, STRIP_KEY, "strip", "roomy", "strip"),
+  desk: pick(DESKS, DESK_KEY, "desk", "laptop", "desk"),
   backdrop: pick(BACKDROPS, BACKDROP_KEY, "backdrop", "fade", "backdrop"),
 };
 if (flowPage) Object.assign(document.body.dataset, { layout: state.layout, buttons: state.buttons, answers: state.answers, invite: state.invite, split: state.split, panel: state.panel, progressMode: state.progress, phonebg: state.phonebg });
@@ -509,6 +520,7 @@ function build() {
         ${onDash && (!live || cmp) ? seg("top", "Phone top", TOPS, state.top) : ""}
         ${onDash && (!live || cmp) ? seg("backdrop", "Banner backdrop", BACKDROPS, state.backdrop) : ""}
         ${onDash && (!live || cmp) ? seg("strip", "Students strip", STRIPS, state.strip) : ""}
+        ${onDash && (!live || cmp) ? seg("desk", "Computer card", DESKS, state.desk) : ""}
         ${onDash && (!live || cmp) ? seg("pop", "Pop-up", POPS, state.pop) : ""}
         ${onDash && (!live || cmp) ? seg("app", "Pop-up shows", APPS, state.app) : ""}
         ${onDash && (!live || cmp) ? seg("data", "Dashboard data", DATA, DATA.some(([id]) => id === params.get("data")) ? params.get("data") : "ready") : ""}
@@ -668,7 +680,7 @@ function build() {
   });
 
   // Mark the chosen option and say what it does.
-  const LISTS = { device: DEVICES, zoom: ZOOMS, compare: COMPARES, layout: LAYOUTS, buttons: BUTTONS, answers: ANSWERS, invite: INVITES, map: MAPS, logos: LOGOS, view: VIEWS, data: DATA, split: SPLITS, panel: PANELS, progress: PROGRESSES, phonebg: PHONEBGS, top: TOPS, app: APPS, pop: POPS, strip: STRIPS, backdrop: BACKDROPS };
+  const LISTS = { device: DEVICES, zoom: ZOOMS, compare: COMPARES, layout: LAYOUTS, buttons: BUTTONS, answers: ANSWERS, invite: INVITES, map: MAPS, logos: LOGOS, view: VIEWS, data: DATA, split: SPLITS, panel: PANELS, progress: PROGRESSES, phonebg: PHONEBGS, top: TOPS, app: APPS, pop: POPS, strip: STRIPS, desk: DESKS, backdrop: BACKDROPS };
   const choose = (key, b) => {
     root.querySelectorAll(`[data-${key}]`).forEach((x) => x.setAttribute("aria-checked", String(x === b)));
     const tip = root.querySelector(`[data-tip="${key}"]`);
@@ -720,6 +732,9 @@ function build() {
     } else if (d.strip) {
       choose("strip", b); store(STRIP_KEY, d.strip); setParam("strip", d.strip);
       emit("proto:strip", d.strip);
+    } else if (d.desk) {
+      choose("desk", b); store(DESK_KEY, d.desk); setParam("desk", d.desk);
+      emit("proto:desk", d.desk);
     } else if (d.pop) {
       choose("pop", b); store(POP_KEY, d.pop); setParam("pop", d.pop);
       open(false);

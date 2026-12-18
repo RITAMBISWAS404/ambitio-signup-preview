@@ -12,8 +12,8 @@
 //   phone it is the same web page, laid out to fit (the live code's separate phone Home is not
 //   shown: the team compares the web pages).
 // Reads the answers saved by the flow; opened directly, it uses sample answers.
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=151";
-import { ADMITS, matchAdmits, logoSrc, markSrc, photoSrc, who } from "./admits.js?v=151";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=152";
+import { ADMITS, matchAdmits, logoSrc, markSrc, photoSrc, who } from "./admits.js?v=152";
 
 const KEY = "ambitio-flow";
 const SAMPLE = { name: "Aarav", degree: "Master’s", countries: ["us", "gb", "de"], field: "Computer Science", intake: "Fall 2027" };
@@ -44,6 +44,8 @@ const I = {
 const ELITE = `<span class="elite" role="img" aria-label="Ambitio student">${I.eliteOn}</span>`;
 const TIER = isPhD ? { name: "Apex", icon: I.apexOn } : { name: "Elite", icon: I.eliteOn };
 document.body.insertAdjacentHTML("afterbegin", ICON_DEFS);
+// Our own tile glyphs share the live dashboard's red (red to deep red, top to bottom).
+document.body.insertAdjacentHTML("afterbegin", '<svg class="icon-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="glyph-red" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#B1060F"/><stop offset="1" stop-color="#4B0306"/></linearGradient></defs></svg>');
 
 // ---------- The answers, in words ----------
 const COUNTRY = { us: "USA", gb: "UK", ca: "Canada", au: "Australia", ie: "Ireland", de: "Germany", fr: "France", nl: "Netherlands", ch: "Switzerland", it: "Italy", se: "Sweden", nz: "New Zealand", sg: "Singapore" };
@@ -111,7 +113,7 @@ document.querySelector("[data-side]").innerHTML = `
   </div>
   <div class="side__foot">
     <div class="upsell">
-      <span class="upsell__icon">${I.eliteOn}</span>
+      <span class="upsell__icon${LIVE ? "" : " btile btile--32"}">${I.eliteOn}</span>
       <p class="upsell__title">${LIVE ? "Reach Your Dream School" : "Reach your dream school"}</p>
       <p class="upsell__text">${LIVE ? "Expert guidance that actually makes a difference." : "Work one to one with an Ambitio expert."}</p>
       ${LIVE
@@ -155,7 +157,7 @@ const sectionHead = (ic, title, id, link) => `
 const quick = `
   <nav class="quick ds-enter" ${at()} aria-label="Quick actions">
     ${[["Explore", "explore", finder], ["Shortlist", "shortlist", "Manage Shortlist"], ["Applications", "applications", "Manage Applications"]]
-      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=151" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
+      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><span class="btile btile--48 quick__tile" aria-hidden="true"><img src="assets/dash/quick-${k}-glyph.svg?v=152" alt="" width="48" height="48"></span><span>${nm}</span></a>`).join("")}
   </nav>`;
 
 // The profile card, kept simple: a heading, one line under it, and one button at the bottom left.
@@ -177,7 +179,7 @@ const ASK = isPhD
   : { text: "From shortlisting to scholarships and applications. I’ll guide you step by step.", qs: ["What should I do first?", "Common application mistakes", "Choose the right programs", "How scholarships work", "Improve my profile"] };
 const ask = `
   <section class="ask ds-card ds-enter" ${at()} aria-labelledby="ask-title">
-    <span class="ask__icon r16" aria-hidden="true">${I.askAiOn}</span>
+    <span class="ask__icon btile" aria-hidden="true">${I.askAiOn}</span>
     <h2 class="ask__title" id="ask-title">Ask me anything</h2>
     <p class="ask__text">${ASK.text}</p>
     <div class="ask__chips">${ASK.qs.map((q) => `<button class="ask__chip" type="button" data-ask-q>${q}</button>`).join("")}</div>
@@ -316,7 +318,7 @@ const journey = `
 
 const guidance = `
   <section class="ds-card help ds-enter" ${at()} aria-labelledby="help-title">
-    <span class="help__icon r8" aria-hidden="true">${TIER.icon}</span>
+    <span class="help__icon btile btile--32" aria-hidden="true">${TIER.icon}</span>
     <h2 class="help__title" id="help-title">Want personalised guidance?</h2>
     <p class="help__text">Talk through your ${intake ? `${esc(intake)} ` : ""}plan and next steps with an Ambitio admissions expert.</p>
     <button class="ds-btn ds-btn--white" type="button" data-nextstep><span class="ds-btn__face"><span class="ds-arrow-label">Speak to an expert${I.arrow}</span></span></button>
@@ -393,7 +395,7 @@ const APP_LINE = "Chat with your expert and join calls on the go.";
 // The app's icon in our own container. The store art has rounder corners of its own baked in, so
 // it is drawn a little larger and cut by a corner from our scale (a quarter of its size, rounded up
 // to even), as every tile is. Sizes: 28 to 88.
-const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=151" alt="" width="${s}" height="${s}"></span>`;
+const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=152" alt="" width="${s}" height="${s}"></span>`;
 
 // Hero (our pick): a free profile audit. One beat runs it all: every 4.5s one thing the student brings
 // goes into the app and becomes the task in the middle of the stack on the right.
@@ -482,7 +484,7 @@ const bookBody = () => `<div class="bk">${slot.booked
       <button class="bk__link" type="button" data-bk-change>Change the time</button>
     </div>`
   : `<div class="bk__head">
-      ${itile(I.headphone, 48)}
+      ${itile(HEADSET, 48)}
       <h2 class="bk__title" id="bk-title">Book your free call</h2>
       <p class="bk__sub">An expert calls you at the time you pick and goes through your profile with you.</p>
     </div>
@@ -495,7 +497,15 @@ const bookBtn = (label, cls = "") => `<button class="ds-btn ds-btn--dark ${cls}"
 // The looks share one set of words: a title (one accent at most), one line, the free call. Icons
 // sit on the dashboard's own tile (grey into white, a hairline, the icon in red), as the journey's
 // do.
-const itile = (icon, s = 40) => `<span class="itile itile--${s}" aria-hidden="true">${icon}</span>`;
+// Every icon on a tile of its own sits on the brand icon tile (styles/ds.css, .btile).
+const itile = (icon, s = 40) => `<span class="btile btile--${s}" aria-hidden="true">${icon}</span>`;
+// Tile glyphs drawn for this page, in the live dashboard's filled style: a few chunky shapes in the
+// red gradient, a lighter plane behind where there are two, white details.
+const G = (inner) => `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">${inner}</svg>`;
+const RED = 'fill="url(#glyph-red)"';
+const HEADSET = G(`<path ${RED} opacity=".55" d="M3 17V12a9 9 0 0 1 18 0v5h-2.4v-5a6.6 6.6 0 0 0-13.2 0v5z"/><rect ${RED} x="2" y="12" width="7.2" height="9.6" rx="3.2"/><rect ${RED} x="14.8" y="12" width="7.2" height="9.6" rx="3.2"/>`);
+const SCREEN = G(`<path ${RED} opacity=".45" d="M10 16h4v4h3a1 1 0 0 1 0 2H7a1 1 0 0 1 0-2h3z"/><rect ${RED} x="2" y="2.5" width="20" height="14.5" rx="3.6"/><rect fill="#fff" x="9" y="12.6" width="6" height="1.6" rx=".8"/>`);
+const MAIL = G(`<rect ${RED} x="2" y="4" width="20" height="16" rx="4.5"/><path d="M6.5 9.2l4.1 3.1c.8.6 2 .6 2.8 0l4.1-3.1" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`);
 
 // Audit: what the free audit covers, its scores frosted until the call. The bars fill once, the
 // frost settles over them, and warm light keeps moving under the frost. No numbers: the bars are
@@ -563,7 +573,7 @@ const radar = () => `
           <span class="rad__who"><i class="rad__av">${esc(first[0].toUpperCase())}</i><b>${esc(first)}</b><span class="rad__lines"><i></i><i></i><i></i></span></span>
           <span class="rad__chart"><span class="rad__clip"><span class="rad__sweep"></span></span>${radarSvg}</span>
         </span>
-        <span class="rad__call">${itile(I.headphone, 32)}<span><b>Free expert call</b><small>Pick a time</small></span><span class="rad__go">${I.chevRight}</span></span>
+        <span class="rad__call">${itile(HEADSET, 32)}<span><b>Free expert call</b><small>Pick a time</small></span><span class="rad__go">${I.chevRight}</span></span>
       </span>
     </div>
     <h2 class="look__title" id="rad-title">Your profile, <span class="look__accent">mapped</span></h2>
@@ -681,19 +691,23 @@ const storiesRow = (state) => {
     <div class="mq__view mq__view--${stripLook} ss__mq${still ? " is-still" : ""}" data-mq data-mq-speed="20"><div class="mq__track">${group(false)}${still ? "" : group(true)}</div></div>
   </section>`;
 };
-const MONITOR = svg('<path d="M6.44 2h11.11C21.11 2 22 2.89 22 6.43v6.33c0 3.55-.89 4.43-4.44 4.43H6.44C2.89 17.2 2 16.32 2 12.77V6.43C2 2.89 2.89 2 6.44 2zM12 17.2V22M2 13h20M7.5 22h9"/>');
 const DESK_URL = "https://dashboard.ambitio.club";
 const LINK = svg('<path d="M13.06 10.94a5.74 5.74 0 0 1 0 8.13c-2.25 2.24-5.89 2.25-8.13 0-2.24-2.25-2.25-5.89 0-8.13"/><path d="M10.59 13.41c-2.34-2.34-2.34-6.14 0-8.49 2.34-2.34 6.14-2.34 8.49 0 2.34 2.34 2.34 6.14 0 8.49"/>');
 const COPY = svg('<path d="M16 12.9v4.2c0 3.5-1.4 4.9-4.9 4.9H6.9C3.4 22 2 20.6 2 17.1v-4.2C2 9.4 3.4 8 6.9 8h4.2c3.5 0 4.9 1.4 4.9 4.9z"/><path d="M22 6.9v4.2c0 3.5-1.4 4.9-4.9 4.9H16v-3.1C16 9.4 14.6 8 11.1 8H8V6.9C8 3.4 9.4 2 12.9 2h4.2C20.6 2 22 3.4 22 6.9z"/>');
 const TICK = svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
-// Open on a computer: a small laptop showing the computer dashboard (its sidebar, the profile
-// banner, Ask AI and the journey), then the words, then the address with Copy beside it. Copying
-// turns Copy into Copied for a moment, said aloud too.
-const deskCard = `
-  <section class="desk r16" aria-labelledby="desk-title">
-    <div class="desk__art" aria-hidden="true">
-      <div class="desk__laptop">
-        <div class="desk__screen"><div class="desk__ui">
+// Open on a computer (phones, App Home): four ways to ask, picked in the prototype settings
+// (Computer card). Each ends in the dashboard's address, to copy or to send.
+const DESKS = ["laptop", "screens", "list", "email"];
+let deskLook = (() => { let v = params.get("desk"); try { v = v || sessionStorage.getItem("ambitio-proto-desk"); } catch {} return DESKS.includes(v) ? v : "laptop"; })();
+const deskEmail = esc(a.email || `${first.toLowerCase()}@example.com`);
+// The address with Copy beside it: one 48px control. Copy turns into Copied for a moment.
+const linkRow = `
+      <button class="desk__link" type="button" data-copy-link aria-label="Copy the link, dashboard.ambitio.club">
+        <span class="desk__url">${LINK}<span>dashboard.ambitio.club</span></span>
+        <span class="desk__copy"><span class="is-idle">${COPY}Copy</span><span class="is-done">${TICK}Copied</span></span>
+      </button>`;
+// A small copy of the computer dashboard: its sidebar, the profile banner, Ask AI and the journey.
+const miniUi = `<div class="desk__ui">
           <span class="desk__nav"><i class="desk__logo"></i><i class="is-on"></i><i></i><i></i><i></i></span>
           <span class="desk__main">
             <i class="desk__top"></i>
@@ -701,23 +715,58 @@ const deskCard = `
             <span class="desk__jr"><i class="is-on"></i><i></i><i></i><i></i></span>
             <span class="desk__ask"><b></b><i></i></span>
           </span>
-        </div></div>
-        <div class="desk__base"></div>
-      </div>
-    </div>
+        </div>`;
+const laptop = `<div class="desk__laptop"><div class="desk__screen">${miniUi}</div><div class="desk__base"></div></div>`;
+// The same Home on a phone: the app's banner, the shortcuts, a few lines.
+const miniPhone = `<div class="desk__phone"><div class="desk__pscreen"><i class="desk__ptop"></i><b class="desk__pbanner"></b><span class="desk__pquick"><i></i><i></i><i></i></span><i class="desk__pline"></i><i class="desk__pline"></i></div></div>`;
+const DESK_LOOK = {
+  laptop: () => `
+    <div class="desk__art" aria-hidden="true">${laptop}</div>
     <div class="desk__body">
       <h2 class="desk__title" id="desk-title">Open Ambitio on a computer</h2>
       <p class="desk__line">Your shortlist, applications and timeline have more room on a bigger screen.</p>
-      <button class="desk__link" type="button" data-copy-link aria-label="Copy the link, dashboard.ambitio.club">
-        <span class="desk__url">${LINK}<span>dashboard.ambitio.club</span></span>
-        <span class="desk__copy"><span class="is-idle">${COPY}Copy</span><span class="is-done">${TICK}Copied</span></span>
-      </button>
+      ${linkRow}
+    </div>`,
+  screens: () => `
+    <div class="desk__art desk__art--two" aria-hidden="true">
+      ${miniPhone}
+      <span class="desk__hop"><svg viewBox="0 0 48 24" fill="none"><path d="M2 22C10 3 38 3 46 22"/></svg><i class="desk__dot"><b></b></i></span>
+      ${laptop}
     </div>
+    <div class="desk__body">
+      <h2 class="desk__title" id="desk-title">Same Ambitio, bigger screen</h2>
+      <p class="desk__line">What you do here is on your computer too, with room to see it all at once.</p>
+      ${linkRow}
+    </div>`,
+  list: () => `
+    <div class="desk__body">
+      <div class="desk__head">${itile(SCREEN, 48)}<div><h2 class="desk__title" id="desk-title">Easier on a computer</h2><p class="desk__line">Open Ambitio there when you sit down to plan.</p></div></div>
+      <ul class="desk__list">
+        <li style="--i:0">${I.tickCircleOn}<span>Your shortlist, with room to compare</span></li>
+        <li style="--i:1">${I.tickCircleOn}<span>Every application in one view</span></li>
+        <li style="--i:2">${I.tickCircleOn}<span>Your whole timeline at a glance</span></li>
+      </ul>
+      ${linkRow}
+    </div>`,
+  email: () => `
+    <div class="desk__body">
+      <div class="desk__head">${itile(MAIL, 48)}<div><h2 class="desk__title" id="desk-title">Send yourself the link</h2><p class="desk__line">It waits in your inbox for when you are at your computer.</p></div></div>
+      <div class="desk__to"><span>To</span><b>${deskEmail}</b></div>
+      <div class="desk__send" data-desk-send>
+        <button class="ds-btn ds-btn--white ds-btn--44 ds-btn--block desk__mail" type="button" data-desk-email><span class="ds-btn__face"><span class="desk__mail-idle">Email me the link</span><span class="desk__mail-busy"><i class="desk__spin" aria-hidden="true"></i>Sending</span></span></button>
+        <p class="desk__sent">${I.tickCircleOn}<span>Sent to ${deskEmail}</span></p>
+      </div>
+      <button class="desk__alt" type="button" data-copy-link>Or copy the link</button>
+    </div>`,
+};
+const deskCard = () => `
+  <section class="desk desk--${deskLook} r16" aria-labelledby="desk-title">
+    ${DESK_LOOK[deskLook]()}
     <span class="visually-hidden" role="status" data-copy-say></span>
   </section>`;
 const callCard = `
   <section class="callcard r20" aria-labelledby="callcard-title">
-    ${itile(I.headphone, 48)}
+    <span class="btile" aria-hidden="true">${HEADSET}</span>
     <span class="pop__pill">Free expert call</span>
     <h2 class="callcard__title" id="callcard-title">Start with a free call</h2>
     <p class="callcard__sub">An expert goes through your profile with you and plans your next steps.</p>
@@ -729,7 +778,7 @@ const phoneHome = () => `
       ${appHero(data)}
       ${storiesRow(data)}
       ${quick}
-      ${deskCard}
+      ${deskCard()}
       ${callCard}
     </div>
   </div>
@@ -885,6 +934,8 @@ if (!LIVE) {
     if (strip) { strip.innerHTML = marquee(data); wireMarquee(); }
     if (appHome()) draw();
   });
+  // Computer card, from the prototype panel: draw Home again with the card picked.
+  window.addEventListener("proto:desk", (e) => { if (DESKS.includes(e.detail)) { deskLook = e.detail; if (appHome()) { draw(); toDesk(); } } });
   // Phone top, from the prototype panel: draw the phone home again in the look picked.
   window.addEventListener("proto:top", (e) => { if (TOPS.includes(e.detail)) { topLook = e.detail; if (PHONE.matches) { draw(); scrollTo(0, 0); } } });
 
@@ -1275,6 +1326,13 @@ function draw() {
 }
 PHONE.addEventListener("change", () => { if (!LIVE) { closeAll(); hideNote(true); draw(); } });
 draw();
+// ?at=desk opens Home at the computer card (the phones page shows each card this way). This page
+// scrolls itself only, so a frame showing it leaves the page around it where it is.
+function toDesk() {
+  const el = document.querySelector(".desk");
+  if (el) scrollTo(0, Math.max(0, el.getBoundingClientRect().top + scrollY - (innerHeight - el.offsetHeight) / 2));
+}
+if (params.get("at") === "desk") requestAnimationFrame(toDesk);
 
 // ---------- Jumps, and links that lead outside the prototype ----------
 const toProfile = (smooth) => {
@@ -1291,13 +1349,27 @@ document.addEventListener("click", async (e) => {
   const btn = e.target.closest("[data-copy-link]");
   try {
     await navigator.clipboard.writeText(DESK_URL);
+    const say = btn.closest(".desk")?.querySelector("[data-copy-say]");
     if (!btn.classList.contains("desk__link")) { toast("Link copied. Open it on your computer."); return; }
     btn.classList.add("is-copied");
-    const say = btn.closest(".desk").querySelector("[data-copy-say]");
     if (say) say.textContent = "Link copied. Open it on your computer.";
     clearTimeout(btn._t);
     btn._t = setTimeout(() => { btn.classList.remove("is-copied"); if (say) say.textContent = ""; }, 2400);
   } catch { toast("Couldn’t copy. On your computer, go to dashboard.ambitio.club"); }
+});
+// Email me the link (Computer card: Email me). Prototype only: it waits a moment, then says sent.
+// Offline, it says so and stays ready to try again.
+document.addEventListener("click", async (e) => {
+  const btn = e.target.closest("[data-desk-email]");
+  if (!btn) return;
+  const box = btn.closest("[data-desk-send]"), say = btn.closest(".desk").querySelector("[data-copy-say]");
+  if (!navigator.onLine) { toast(OFFLINE); return; }
+  if (box.classList.contains("is-busy") || box.classList.contains("is-sent")) return;
+  box.classList.add("is-busy"); btn.setAttribute("aria-disabled", "true");
+  if (say) say.textContent = "Sending the link.";
+  await new Promise((r) => setTimeout(r, 900));
+  box.classList.remove("is-busy"); box.classList.add("is-sent");
+  if (say) say.textContent = `Link sent to ${btn.closest(".desk").querySelector(".desk__to b").textContent}.`;
 });
 
 document.addEventListener("click", (e) => {

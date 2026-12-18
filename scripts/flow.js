@@ -4,8 +4,8 @@
 // Prototype only: no code is sent and any 6 digits work. Answers live in sessionStorage so the
 // dashboard can read them. Each screen has its own link (#otp, #name ...).
 
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=151";
-import { matchAdmits, markSrc, logoSrc, campusSrc } from "./admits.js?v=151";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=152";
+import { matchAdmits, markSrc, logoSrc, campusSrc } from "./admits.js?v=152";
 
 const KEY = "ambitio-flow";
 const MAX_COUNTRIES = 5;
@@ -173,7 +173,7 @@ const STEP_ICON = {
 document.body.insertAdjacentHTML("afterbegin", ICON_DEFS + '<svg class="icon-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="flow-icon-red" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#B1060F"/><stop offset="1" stop-color="#4B0306"/></linearGradient></defs></svg>');
 
 const head = (id, title, desc) => `
-  ${STEP_ICON[id] ? `<span class="flow__icon" aria-hidden="true">${STEP_ICON[id]}</span>` : ""}
+  ${STEP_ICON[id] ? `<span class="flow__icon btile" aria-hidden="true">${STEP_ICON[id]}</span>` : ""}
   <h1 class="flow__title type-title" tabindex="-1">${title}</h1>
   ${desc ? `<p class="flow__desc">${desc}</p>` : ""}`;
 

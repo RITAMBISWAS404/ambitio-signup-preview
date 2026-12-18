@@ -409,3 +409,27 @@
   .ds-field__error { margin-right: 6px; }
   .ds-link { min-height: 44px; border-radius: calc(12px * var(--corner-scale)); }
 }
+
+/* ---------- Brand icon tile: one look for every icon that sits on a tile of its own ----------
+   The signup's question icon (Figma "Onboarding") is the source: white warming to the faintest
+   red, a red hairline, a red-tinted shadow under it and a soft warm light behind, the glyph a red
+   gradient (red to deep red, top to bottom) with white details, half the tile's size. Used the
+   same on phones and computers: the signup's questions, Ask AI, the free call, the Elite and
+   guidance cards, the shortcuts and the computer card. List rows (the journey) keep their grey
+   tile, which says where a step stands rather than what a card is for.
+   Sizes 32, 40, 48 and 64; corners a quarter of the size. */
+.btile {
+  --bt: 64px; --bt-r: 16px;
+  position: relative; display: grid; place-items: center; flex: none; width: var(--bt); height: var(--bt);
+  border-radius: calc(var(--bt-r) * var(--corner-scale));
+  background: linear-gradient(180deg, var(--white), var(--red-25));
+  box-shadow: 0 0 0 1px rgb(177 6 15 / 0.06), 0 1px 2px rgb(33 33 33 / 0.04), 0 12px 24px -12px rgb(177 6 15 / 0.3), 0 0 40px rgb(237 156 0 / 0.16);
+  color: var(--brand);
+}
+.btile > svg { width: 50%; height: 50%; }
+.btile--48 { --bt: 48px; --bt-r: 12px; box-shadow: 0 0 0 1px rgb(177 6 15 / 0.06), 0 1px 2px rgb(33 33 33 / 0.04), 0 10px 20px -10px rgb(177 6 15 / 0.28), 0 0 28px rgb(237 156 0 / 0.14); }
+.btile--40 { --bt: 40px; --bt-r: 10px; box-shadow: 0 0 0 1px rgb(177 6 15 / 0.06), 0 1px 2px rgb(33 33 33 / 0.04), 0 8px 16px -8px rgb(177 6 15 / 0.26), 0 0 22px rgb(237 156 0 / 0.12); }
+.btile--32 { --bt: 32px; --bt-r: 8px; box-shadow: 0 0 0 1px rgb(177 6 15 / 0.06), 0 1px 2px rgb(33 33 33 / 0.04), 0 6px 12px -6px rgb(177 6 15 / 0.24), 0 0 16px rgb(237 156 0 / 0.1); }
+.btile--32 > svg { width: 20px; height: 20px; }
+@supports (corner-shape: superellipse(2)) { .btile { corner-shape: superellipse(1.8); } }
+
