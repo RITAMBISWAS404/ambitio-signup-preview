@@ -1,5 +1,5 @@
 /* The Atlas's top (scripts/atlas-tops.js): the words over the design team's map (atlas-final.css),
-   told one of six ways (prototype settings: Atlas top). Every one keeps the first Atlas's order of
+   told one of eight ways (prototype settings: Atlas top). Every one keeps the first Atlas's order of
    type (atlas-panel.css): a 28px title, one big red number with its word in our accent type, a grey
    line, then the smaller figures. Corners and motion follow the design system: corners from the
    scale, expo out, only opacity and position move, fades for reduced motion, hover for a mouse only. */
@@ -73,7 +73,7 @@
 }
 
 /* ================================================================================================
-   The other tops (Statement, Sheet, Tiles, Deck, Carousel)
+   The other tops (Statement, Carousel, Masthead, Caption, Pill, Dock, Ticket)
    ================================================================================================ */
 /* Small grey lines read at 4.5:1 on white in Grey 600 (the first Atlas's own keeps its Grey 500). */
 .atlasf:not([data-top="original"]) .atlas__num > span > i { color: var(--grey-600); }
@@ -91,22 +91,6 @@
 .atop-fl img:nth-child(2) { position: relative; z-index: 1; }
 .atop-fl img + img { margin-left: calc(var(--s, 32px) * -0.3); box-shadow: 0 0 0 2px var(--white), 0 0 0 3px rgb(0 0 0 / 0.06); }
 
-/* ---------- The places in order: a short line each, the one on show filling red while it holds ---------- */
-.atop-seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; margin-top: 4px; pointer-events: auto; }
-.atop-seg__b {
-  position: relative; height: 44px; padding: 0; border: 0; background: none; cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.atop-seg__b:focus-visible { outline: 1.5px solid rgb(33 33 33 / 0.45); outline-offset: -8px; border-radius: calc(8px * var(--corner-scale)); }
-.atop-seg__b::before, .atop-seg__done, .atop-seg__on {
-  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; border-radius: 1px;
-}
-.atop-seg__b::before { background: var(--grey-200); transition: background-color 160ms ease; }
-.atop-seg__done { background: var(--grey-300); opacity: 0; transition: opacity 300ms ease; }
-.atop-seg__b.is-done .atop-seg__done { opacity: 1; }
-.atop-seg__on { background: var(--brand); transform: scaleX(0); transform-origin: left; }
-@media (hover: hover) and (pointer: fine) { .atop-seg__b:hover::before { background: var(--grey-400); } }
-
 /* ---------- A foot on the map: on the white the map fades down into ---------- */
 .atlasf[data-layout="window"] .atlasf__map { margin-top: 0; }
 .atop-foot {
@@ -119,154 +103,82 @@
   animation: atlas-in 720ms var(--ease-x) 360ms both;
 }
 
-/* ---------- Statement: the hop, then the place's figures in a row ---------- */
+/* ---------- The map the panel's full height, the head floating on it (layout full) ----------
+   The head sits on white that fades into the map over 56px, on the same smooth curve as the foot. */
+.atlasf[data-layout="full"] .atlasf__top { position: absolute; left: 0; right: 0; top: 0; padding-bottom: 4px; background: var(--white); }
+.atlasf[data-layout="full"] .atlasf__top::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 56px; pointer-events: none;
+  background: linear-gradient(to top,
+    rgb(255 255 255 / 0) 0%, rgb(255 255 255 / 0.028) 10%, rgb(255 255 255 / 0.104) 20%, rgb(255 255 255 / 0.216) 30%,
+    rgb(255 255 255 / 0.352) 40%, rgb(255 255 255 / 0.5) 50%, rgb(255 255 255 / 0.648) 60%, rgb(255 255 255 / 0.784) 70%,
+    rgb(255 255 255 / 0.896) 80%, rgb(255 255 255 / 0.972) 90%, rgb(255 255 255 / 1) 100%);
+}
+.atlasf[data-layout="full"] .atlasf__map { margin-top: 0; }
+.atlasf[data-layout="full"] .atlasf__edge { display: none; }
+
+/* ---------- The ring that fills round a flag while its place holds (atlas-tops.js, hold) ----------
+   A faint track, and two halves of a red ring that turn into view one after the other. */
+.atop-fl--tm { align-items: center; }
+.atop-fl__lead { position: relative; z-index: 2; display: block; flex: none; }
+.atop-fl--tm > img { position: relative; z-index: 1; margin-left: calc(var(--s, 32px) * -0.3); box-shadow: 0 0 0 2px var(--white), 0 0 0 3px rgb(0 0 0 / 0.06); }
+.atop-tm { position: absolute; inset: -5px; border-radius: 50%; pointer-events: none; box-shadow: inset 0 0 0 2px rgb(33 33 33 / 0.07); transition: opacity 240ms ease; }
+.atop-tm__h { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; }
+.atop-tm__h--r { right: 0; }
+.atop-tm__h--l { left: 0; }
+.atop-tm__h i { position: absolute; top: 0; width: 200%; height: 100%; box-sizing: border-box; border: 2px solid transparent; border-radius: 50%; transform: rotate(45deg); }
+.atop-tm__h--r i { right: 0; border-bottom-color: var(--brand); border-left-color: var(--brand); }
+.atop-tm__h--l i { left: 0; border-top-color: var(--brand); border-right-color: var(--brand); }
+/* In a part made for one place, only the place on show has its ring. */
+[data-stop]:not(.is-stop) .atop-tm { opacity: 0; }
+/* A part as wide as its widest words, so it never jumps as they change: every version laid in one
+   cell, unseen, with the one on show over them. */
+.atop-size { display: grid; visibility: hidden; }
+.atop-size > * { grid-area: 1 / 1; }
+
+/* ---------- The places in order as dots: the one on show a step bigger, in ink ---------- */
+.atop-dots { display: flex; align-items: center; justify-content: center; pointer-events: auto; }
+.atop-dot {
+  all: unset; position: relative; box-sizing: border-box; width: 16px; height: 24px;
+  display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.atop-dot::before { content: ""; position: absolute; inset: -10px 0; }
+.atop-dot i { position: relative; width: 6px; height: 6px; border-radius: 50%; background: var(--grey-300); transition: transform 320ms var(--ease-x); }
+.atop-dot i::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--ink); opacity: 0; transition: opacity 200ms ease; }
+.atop-dot.is-on i { transform: scale(1.34); }
+.atop-dot.is-on i::after { opacity: 1; }
+.atop-dot:focus-visible { outline: 1.5px solid rgb(33 33 33 / 0.45); outline-offset: -2px; border-radius: 6px; }
+@media (hover: hover) and (pointer: fine) { .atop-dot:not(.is-on):hover i::after { opacity: 0.4; } }
+
+/* ---------- Statement: the hop and the dots, then the place's figures in a row ---------- */
+.atop-st__row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; }
 .atop-hop { display: flex; align-items: center; gap: 16px; min-width: 0; }
 .atop-hop__from, .atop-hop__go { --s: 28px; display: flex; align-items: center; gap: 10px; }
 .atop-hop__go { gap: 16px; }
-.atop-hop__go .atop-fl { margin-right: -6px; }
 .atop-hop b { font-size: 20px; line-height: 26px; font-weight: 500; letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; }
 .atop-hop__from b { font-weight: 400; }
 .atop-hop__to { min-width: 0; }
 .atop-hop__arrow { flex: none; color: var(--grey-400); }
 /* The figures: one column each, a hairline between them. */
-.atop-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 20px; }
+.atop-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 16px; }
 .atop-stats p { margin: 0; display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-left: 20px; border-left: 1px solid var(--grey-200); transition: opacity 320ms ease; }
 .atop-stats p:first-child { padding-left: 0; border-left: 0; }
 .atop-stats p[data-off="1"] { opacity: 0; }
 .atop-stats b { display: inline-flex; font-size: 32px; line-height: 36px; font-weight: 500; letter-spacing: -0.03em; color: var(--ink); }
 .atop-stats p > i { font-style: normal; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--grey-600); }
-.atop-st .atop-seg { margin-top: 8px; }
 
-/* ---------- Sheet: the top destinations list on a white sheet over the map's foot ----------
-   Its rows start where the head's words do (12 + 8 + 12 = the panel's 32). */
-.atop-sheet {
-  position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 4;
-  padding: 16px 8px 8px; border-radius: calc(20px * var(--corner-scale));
-  background: var(--white); box-shadow: var(--shadow-card-hover);
-  animation: atlas-in 720ms var(--ease-x) 320ms both;
-}
-@supports (corner-shape: superellipse(2)) { .atop-sheet { corner-shape: superellipse(1.8); } }
-.atlasf .atop-sheet .atlas__label { padding: 0 12px; }
-.atlasf .atop-sheet .atlas__list { margin: 0; }
-.atlasf .atop-sheet .atlas__row { border-radius: calc(12px * var(--corner-scale)); }
-.atop-sheet__by { display: none; }
-/* A narrower panel: the sheet closer to the edges, and "students" said once, in the label, so
-   every name keeps to one line. */
-@container (max-width: 599px) {
-  .atop-sheet { left: 8px; right: 8px; bottom: 8px; padding: 12px 4px 4px; }
-  .atlasf .atop-sheet .atlas__label { padding: 0 10px; }
-  .atop-sheet__by { display: inline; }
-  .atlasf .atop-sheet .atlas__count i { display: none; }
-}
-.atop-sheet__alt { display: none; }
-/* The narrowest: still two to a row, one flag each, the students under the name. */
-@container (max-width: 439px) {
-  .atop-sheet__by { display: none; }
-  .atlasf .atop-sheet .atlas__list { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, auto); grid-auto-flow: column; column-gap: 4px; }
-  .atlasf .atop-sheet .atlas__list li:nth-child(4)::before { display: none; }
-  .atlasf .atop-sheet .atlas__row { gap: 10px; padding-inline: 10px; }
-  .atlasf .atop-sheet .atlas__flags { width: 24px; }
-  .atlasf .atop-sheet .atlas__flags img { width: 24px; height: 24px; }
-  .atlasf .atop-sheet .atlas__flags img + img { display: none; }
-  .atlasf .atop-sheet .atlas__name { font-size: 14px; }
-  .atlasf .atop-sheet .atlas__name i:not(.atop-sheet__alt), .atlasf .atop-sheet .atlas__count, .atlasf .atop-sheet .atlas__arrow { display: none; }
-  .atop-sheet__alt { display: block; }
-}
-/* The picked grey moves as the map takes off (is-on), not on the click. */
-.atlasf .atop-sheet .atlas__row[aria-pressed="true"] { background: transparent; }
-.atlasf .atop-sheet .atlas__row.is-on { background: var(--grey-100); }
-.atlasf .atop-sheet li:has(> .atlas__row.is-on)::before, .atlasf .atop-sheet li:has(> .atlas__row.is-on) + li::before { border-top-color: transparent; }
-
-/* ---------- Tiles: six small place cards at the map's foot ----------
-   Grey tiles on the white; the place on show rises white with the card shadow (a layer that fades
-   in, so only opacity moves), its number and bar in our red. */
-.atop-tiles { padding-top: 48px; }
-.atlasf .atop-tiles .atlas__label { margin: 0 0 8px; }
-.atop-tiles__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; pointer-events: auto; }
-.atop-tl {
-  all: unset; box-sizing: border-box; position: relative; display: flex; flex-direction: column; min-width: 0;
-  padding: 12px 14px 14px; border-radius: calc(12px * var(--corner-scale));
-  background: var(--surface-tile); box-shadow: inset 0 0 0 1px var(--grey-150);
-  cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 100ms ease-out;
-  animation: atlas-in 720ms var(--ease-x) both; animation-delay: calc(420ms + var(--i, 0) * 40ms);
-}
-.atop-tl::before {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: var(--white); box-shadow: var(--shadow-card-hover); opacity: 0; transition: opacity 320ms ease;
-}
-@supports (corner-shape: superellipse(2)) { .atop-tl { corner-shape: superellipse(1.8); } }
-.atop-tl > * { position: relative; }
-.atop-tl.is-on::before { opacity: 1; }
-.atop-tl:active { transform: scale(0.97); }
-.atop-tl:focus-visible { outline: 1.5px solid rgb(33 33 33 / 0.45); outline-offset: 2px; }
-@media (hover: hover) and (pointer: fine) { .atop-tl:not(.is-on):hover::before { opacity: 0.6; } }
-.atop-tl__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.atop-tl__top .atop-fl { --s: 24px; }
-.atop-tl__top b { font-size: 20px; line-height: 24px; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--ink); }
-.atop-tl.is-on .atop-tl__top b { color: var(--brand); }
-.atop-tl__name { margin-top: 8px; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
-.atop-tl__bar { display: block; margin-top: 10px; height: 4px; border-radius: 2px; overflow: hidden; background: var(--grey-200); }
-.atop-tl__bar i { display: block; height: 100%; border-radius: inherit; background: var(--grey-400); transform-origin: left; }
-.atop-tl.is-on .atop-tl__bar i { background: var(--brand); }
-
-/* ---------- Deck: a stack of place cards at the map's foot ----------
-   The front card is the place on show; the next two peek out above it, each a step smaller and a
-   shade greyer. The front one slides away faster than the next comes forward. */
-.atop-deck { padding-top: 40px; }
-.atop-cards { display: grid; padding-top: 24px; }
-.atop-card {
-  grid-area: 1 / 1; position: relative; transform-origin: 50% 0;
-  border-radius: calc(16px * var(--corner-scale)); background: var(--white); box-shadow: var(--shadow-card-hover);
-  transition: transform 640ms var(--ease-x), opacity 320ms ease;
-}
-.atop-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--grey-100); opacity: 0; transition: opacity 320ms ease; pointer-events: none; }
-@supports (corner-shape: superellipse(2)) { .atop-card { corner-shape: superellipse(1.8); } }
-.atop-card[data-p="0"] { z-index: 3; }
-.atop-card[data-p="1"] { z-index: 2; transform: translateY(-12px) scale(0.94); }
-.atop-card[data-p="1"]::after { opacity: 0.5; }
-.atop-card[data-p="2"] { z-index: 1; transform: translateY(-24px) scale(0.88); }
-.atop-card[data-p="2"]::after, .atop-card[data-p="3"]::after { opacity: 1; }
-.atop-card[data-p="3"] { z-index: 0; transform: translateY(-24px) scale(0.88); opacity: 0; }
-.atop-card[data-p="out"] { z-index: 4; transform: translateX(calc(var(--go, -1) * 56px)) rotate(calc(var(--go, -1) * 2deg)); opacity: 0; transition-duration: 440ms, 320ms; }
-.atop-card__in { padding: 20px 24px 22px; }
-/* The card's words come in once it is in front: the name, then the number. */
-.atop-card__head, .atop-card__foot { transition: opacity 320ms ease, transform 560ms var(--ease-x); }
-.atop-card[data-p="0"] .atop-card__head { transition-delay: 140ms; }
-.atop-card[data-p="0"] .atop-card__foot { transition-delay: 220ms; }
-.atop-card:not([data-p="0"]):not([data-p="out"]) .atop-card__head,
-.atop-card:not([data-p="0"]):not([data-p="out"]) .atop-card__foot { opacity: 0; transform: translateY(6px); transition-duration: 160ms; }
-.atop-card__head { display: flex; align-items: center; gap: 12px; }
-.atop-card__head .atop-fl { --s: 32px; }
-.atop-card__head > b { flex: 1; min-width: 0; font-size: 18px; line-height: 24px; font-weight: 500; letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; }
-.atop-card__k { flex: none; font-size: 12px; line-height: 18px; color: var(--grey-600); font-variant-numeric: tabular-nums; }
-/* Under a dashed line (our story cards'): the students big, the universities and cities beside,
-   every figure's word on one baseline. */
-.atop-card__foot {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: last baseline; column-gap: 28px;
-  margin-top: 16px; padding-top: 12px;
-  background: repeating-linear-gradient(to right, var(--grey-200) 0 8px, transparent 8px 12px) top left / 100% 1px no-repeat;
-}
-.atop-card__foot p { margin: 0; }
-.atop-card__big { display: flex; align-items: last baseline; gap: 8px; }
-.atop-card__big b { font-size: 48px; line-height: 52px; font-weight: 500; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: var(--ink); }
-.atop-card__big i, .atop-card__sm i { font-style: normal; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--grey-600); }
-.atop-card__sm { display: flex; flex-direction: column; align-items: flex-end; }
-.atop-card__sm b { font-size: 20px; line-height: 24px; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--ink); }
-.atop-deck .atop-seg { margin-top: 4px; }
-
-/* ---------- Carousel: place cards in a row, like our student stories ----------
+/* ---------- Carousel: slim place cards in a row, floating on the map ----------
    The row runs the panel's full width and fades out at its edges; the place on show in the middle,
    its neighbours a step smaller with their words faded. */
-.atop-car { padding-top: 32px; }
+.atop-car { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; padding-bottom: 10px; pointer-events: none; animation: atlas-in 720ms var(--ease-x) 360ms both; }
 .atop-qcs {
-  --cw: min(344px, 62%);
-  display: grid; margin-inline: calc(var(--atlas-pad) * -1); padding: 8px 0 16px; pointer-events: auto;
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16%, #000 84%, transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0, #000 16%, #000 84%, transparent 100%);
+  --cw: min(400px, 76%);
+  display: grid; padding: 16px 0 8px; pointer-events: auto;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%);
 }
 .atop-qc {
   all: unset; box-sizing: border-box; grid-area: 1 / 1; justify-self: center; width: var(--cw);
-  display: flex; flex-direction: column; padding: 20px 20px 18px;
+  display: flex; align-items: center; gap: 16px; padding: 14px 20px 14px 18px;
   border-radius: calc(16px * var(--corner-scale)); background: var(--white); box-shadow: var(--shadow-card-hover);
   transform: translateX(calc(var(--r, 0) * (100% + 12px))) scale(0.94);
   cursor: pointer; -webkit-tap-highlight-color: transparent;
@@ -277,65 +189,152 @@
 .atop-qc > * { transition: opacity 420ms ease; }
 .atop-qc:not(.is-mid) > * { opacity: 0.45; }
 @media (hover: hover) and (pointer: fine) { .atop-qc:not(.is-mid):hover > * { opacity: 0.7; } }
-.atop-qc__n { display: flex; align-items: last baseline; gap: 8px; }
-.atop-qc__n b { font-size: 40px; line-height: 44px; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--ink); }
-.atop-qc__n i { font-style: normal; font-size: 16px; line-height: 22px; letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
-.atop-qc__q { margin-top: 4px; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--grey-600); white-space: nowrap; }
-.atop-qc__by {
-  display: flex; align-items: center; gap: 12px; margin-top: 16px; padding-top: 16px;
+.atop-qc .atop-fl { --s: 36px; margin-left: 2px; }
+.atop-qc__t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.atop-qc__t b { font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
+.atop-qc__t i { font-style: normal; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--grey-600); white-space: nowrap; }
+.atop-qc__n { flex: none; display: flex; flex-direction: column; align-items: flex-end; }
+.atop-qc__n b { font-size: 28px; line-height: 32px; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.atop-qc__n i { font-style: normal; font-size: 12px; line-height: 18px; color: var(--grey-600); }
+
+/* ---------- Masthead: everything on top, a hairline between the world and the place ---------- */
+.atop-mh { display: flex; align-items: flex-end; gap: 24px; margin-top: 12px; }
+.atlasf .atop-mh .atlas__num { margin: 0; flex: none; }
+.atop-mh__now { flex: 1; min-width: 0; align-self: stretch; display: grid; align-items: end; padding: 0 0 4px 24px; border-left: 1px solid var(--grey-200); }
+.atop-now { display: flex; align-items: center; gap: 16px; }
+.atop-now .atop-fl { --s: 36px; margin-left: 5px; }
+.atop-now__t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.atop-now__t b { font-size: 18px; line-height: 24px; font-weight: 500; letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; }
+.atop-now__t i { font-style: normal; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--grey-600); white-space: nowrap; }
+.atop-mdots { position: absolute; left: 0; right: 0; bottom: 8px; z-index: 4; display: flex; justify-content: center; pointer-events: none; animation: atlas-in 720ms var(--ease-x) 360ms both; }
+
+/* ---------- Caption: one line at the foot, like a film's subtitle ---------- */
+.atop-cap { display: flex; align-items: center; gap: 18px; padding-top: 64px; padding-bottom: 20px; }
+.atop-cap__fl { flex: none; margin-left: 5px; }
+.atop-cap__fl .atop-fl { --s: 40px; }
+.atop-cap__t { flex: 1; min-width: 0; }
+.atop-cap__a { margin: 0; font-size: 20px; line-height: 26px; letter-spacing: -0.02em; color: var(--ink); }
+.atop-cap__a b { font-weight: 500; }
+.atop-cap__b { margin: 2px 0 0; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--grey-600); }
+.atop-cap__k { flex: none; align-self: flex-end; margin: 0 0 2px; display: flex; align-items: flex-end; gap: 4px; font-size: 14px; line-height: 20px; color: var(--grey-600); transition: opacity 320ms ease; }
+.atop-cap__k b { display: inline-flex; font-weight: 500; color: var(--ink); }
+.atop-cap__k i { font-style: normal; }
+.atop-cap__k[data-off="1"] { opacity: 0; }
+
+/* ---------- Pill: a small white capsule floating over the map ----------
+   Its flag's ring sits round the capsule's own round end, the same distance all the way. The name
+   on the left, the students on the right, as in our first Atlas's rows. */
+.atop-pl-wrap { position: absolute; left: 0; right: 0; bottom: 20px; z-index: 4; display: flex; justify-content: center; pointer-events: none; animation: atlas-in 720ms var(--ease-x) 360ms both; }
+.atop-pl {
+  display: flex; align-items: center; gap: 16px; height: 56px; box-sizing: border-box; padding: 0 16px 0 12px;
+  border-radius: 28px; background: var(--white); box-shadow: var(--shadow-card-hover); pointer-events: auto;
+}
+.atop-pl__place { display: grid; }
+.atop-pl__place > * { grid-area: 1 / 1; }
+.atop-pl__u { display: flex; align-items: center; gap: 14px; }
+.atop-pl__u .atop-fl { --s: 32px; }
+.atop-pl__u b { font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
+.atop-pl__n { display: flex; align-items: flex-end; gap: 6px; margin-left: 8px; }
+.atop-pl__n b { display: inline-flex; justify-content: flex-end; min-width: 2ch; font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); }
+.atop-pl__w { display: grid; padding-bottom: 1px; }
+.atop-pl__w > * { grid-area: 1 / 1; }
+.atop-pl__w i { font-style: normal; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--grey-600); }
+.atop-pl .atop-dots { margin-right: -4px; }
+
+/* ---------- Dock: every place's flag in a capsule, a tag over the one on show ---------- */
+.atop-dk-wrap { position: absolute; left: 0; right: 0; bottom: 20px; z-index: 4; display: flex; flex-direction: column; align-items: center; pointer-events: none; animation: atlas-in 720ms var(--ease-x) 360ms both; }
+.atop-tip {
+  align-self: flex-start; display: grid; margin-bottom: 10px; padding: 8px 14px;
+  border-radius: calc(12px * var(--corner-scale)); background: var(--white); box-shadow: var(--shadow-card-hover);
+  transition: transform 640ms var(--ease-x);
+}
+@supports (corner-shape: superellipse(2)) { .atop-tip { corner-shape: superellipse(1.8); } }
+.atop-tip > * { grid-area: 1 / 1; }
+.atop-tip__c { display: flex; flex-direction: column; align-items: center; }
+.atop-tip__c b { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
+.atop-tip__c i { font-style: normal; font-size: 12px; line-height: 18px; color: var(--grey-600); white-space: nowrap; }
+.atop-dk {
+  display: flex; align-items: center; gap: 4px; height: 56px; box-sizing: border-box; padding: 0 6px;
+  border-radius: 28px; background: var(--white); box-shadow: var(--shadow-card-hover); pointer-events: auto;
+}
+.atop-dk__b { all: unset; position: relative; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.atop-dk__b .atop-fl { --s: 28px; transition: transform 420ms var(--ease-x), opacity 240ms ease; }
+.atop-dk__b:not(.is-stop) .atop-fl { transform: scale(0.86); opacity: 0.7; }
+.atop-dk__b:active .atop-fl { transform: scale(0.8); }
+.atop-dk__b:focus-visible { outline: 1.5px solid rgb(33 33 33 / 0.45); outline-offset: -2px; }
+@media (hover: hover) and (pointer: fine) { .atop-dk__b:not(.is-stop):hover .atop-fl { opacity: 1; } }
+.atop-dk__sep { flex: none; width: 1px; height: 24px; margin: 0 4px; background: var(--grey-200); }
+
+/* ---------- Ticket: a boarding pass at the foot ----------
+   Labels over values, as on a pass; a dashed line between the trip and its figures. */
+.atop-tk-wrap { position: absolute; left: 12px; right: 12px; bottom: 8px; z-index: 4; display: flex; flex-direction: column; align-items: center; pointer-events: none; animation: atlas-in 720ms var(--ease-x) 360ms both; }
+.atop-tk {
+  align-self: stretch; display: flex; flex-direction: column; padding: 16px 20px 18px;
+  border-radius: calc(16px * var(--corner-scale)); background: var(--white); box-shadow: var(--shadow-card-hover); pointer-events: auto;
+}
+@supports (corner-shape: superellipse(2)) { .atop-tk { corner-shape: superellipse(1.8); } }
+.atop-tk__trip { display: flex; align-items: flex-end; gap: 20px; min-width: 0; }
+.atop-tk__f { margin: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.atop-tk__f > i, .atop-tk .atop-stats p > i { font-style: normal; font-size: 12px; line-height: 16px; letter-spacing: 0; color: var(--grey-600); }
+.atop-tk__v, .atop-tk__go { display: flex; align-items: center; gap: 10px; }
+.atop-tk__v.atop-swapper { display: grid; }
+.atop-tk .atop-fl { --s: 24px; }
+.atop-tk__go .atop-fl--tm { margin-left: 2px; }
+.atop-tk__v b, .atop-tk__go b { font-size: 18px; line-height: 24px; font-weight: 500; letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; }
+.atop-tk .atop-hop__arrow { margin-bottom: 4px; }
+.atop-tk .atop-stats {
+  margin-top: 14px; padding-top: 14px;
   background: repeating-linear-gradient(to right, var(--grey-200) 0 8px, transparent 8px 12px) top left / 100% 1px no-repeat;
 }
-.atop-qc__by .atop-fl { --s: 32px; }
-.atop-qc__by b { font-size: 16px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); }
-.atop-car .atop-seg { margin-top: 0; }
+.atop-tk .atop-stats p { flex-direction: column-reverse; gap: 6px; }
+.atop-tk .atop-stats b { font-size: 24px; line-height: 28px; }
+.atop-tk-wrap .atop-dots { margin-top: 2px; }
+/* A wide panel: the trip and its figures side by side, the dashed line standing between them. */
+@container (min-width: 760px) {
+  .atop-tk { flex-direction: row; align-items: flex-end; gap: 24px; }
+  .atop-tk .atop-stats { flex: 1; margin: 0; padding: 0 0 0 24px; background: repeating-linear-gradient(to bottom, var(--grey-200) 0 8px, transparent 8px 12px) top left / 1px 100% no-repeat; }
+}
 
 /* ---------- Shorter screens: the same parts, a step smaller, so the map keeps its room ---------- */
 @media (max-height: 820px) {
   .atop-foot { padding-bottom: 8px; }
-  .atop-stats { margin-top: 16px; }
+  .atop-stats { margin-top: 12px; }
   .atop-stats b { font-size: 28px; line-height: 32px; }
-  .atop-tiles { padding-top: 40px; }
-  .atop-tl { padding: 10px 12px 12px; }
-  .atop-tl__name { margin-top: 6px; }
-  .atop-tl__bar { margin-top: 8px; }
-  .atop-card__in { padding: 16px 20px 18px; }
-  .atop-card__foot { margin-top: 12px; padding-top: 8px; }
-  .atop-card__big b { font-size: 40px; line-height: 44px; }
-  .atop-qc { padding: 16px 18px 14px; }
-  .atop-qc__n b { font-size: 32px; line-height: 36px; }
-  .atop-qc__by { margin-top: 12px; padding-top: 12px; }
+  .atop-qc { padding-block: 12px; }
+  .atop-cap { padding-bottom: 14px; }
+  .atop-pl-wrap, .atop-dk-wrap { bottom: 14px; }
+  .atop-tk { padding: 14px 18px 16px; }
+  .atop-tk .atop-stats { margin-top: 12px; padding-top: 12px; }
 }
 @media (max-height: 700px) {
   .atop-hop__from, .atop-hop__go { --s: 24px; }
-  .atop-hop b, .atop-card__head > b { font-size: 16px; line-height: 22px; }
-  .atop-stats { margin-top: 12px; }
+  .atop-hop b { font-size: 16px; line-height: 22px; }
   .atop-stats b { font-size: 24px; line-height: 28px; }
-  .atop-sheet .atlas__row { min-height: 44px; padding-block: 2px; }
-  .atop-tiles { padding-top: 32px; }
-  .atop-tl__top b { font-size: 18px; line-height: 22px; }
-  .atop-card__head .atop-fl { --s: 28px; }
-  .atop-card__big b { font-size: 32px; line-height: 36px; }
-  .atop-qc__by .atop-fl { --s: 28px; }
+  .atop-qc .atop-fl { --s: 32px; }
+  .atop-qc__n b { font-size: 24px; line-height: 28px; }
+  .atop-cap__a { font-size: 18px; line-height: 24px; }
+  .atop-tk .atop-stats b { font-size: 20px; line-height: 24px; }
 }
-/* A narrower panel: the figures closer together, two tiles to a row. */
+/* A narrower panel: things closer together, the least needed left out. */
 @container (max-width: 559px) {
   .atop-stats p { padding-left: 16px; }
   .atop-hop { gap: 12px; }
   .atop-hop__go { gap: 12px; }
   .atop-hop__arrow { width: 16px; }
-  .atop-qcs { --cw: 72%; }
-  .atop-card__foot { column-gap: 20px; }
-}
-@container (max-width: 439px) {
-  .atop-tiles__grid { gap: 6px; }
-  .atop-tl { padding: 10px 10px 12px; }
-  .atop-tl__top .atop-fl { --s: 20px; }
-  .atop-tl__top b { font-size: 18px; line-height: 22px; }
-  .atop-tl__name { margin-top: 6px; font-size: 12px; line-height: 18px; }
-  .atop-tl__bar { margin-top: 8px; }
+  .atop-st .atop-dots { display: none; }
+  .atop-qcs { --cw: 80%; }
+  .atop-qc { gap: 14px; padding-inline: 16px; }
+  .atop-mh { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .atop-mh__now { align-self: auto; padding: 0; border: 0; }
+  .atop-cap { gap: 16px; }
+  .atop-cap__a { font-size: 16px; line-height: 22px; }
+  .atop-cap .atop-swap { white-space: normal; text-wrap: balance; }
+  .atop-cap__k { display: none; }
+  .atop-pl .atop-dots { display: none; }
+  .atop-tk__trip { gap: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .atop-card, .atop-card__head, .atop-card__foot { transition: opacity 200ms ease !important; }
-  .atop-card[data-p="out"] { transform: none; }
-  .atop-tl:active { transform: none; }
+  .atop-dot i, .atop-dk__b .atop-fl { transition: opacity 200ms ease; }
+  .atop-dot.is-on i, .atop-dk__b:not(.is-stop) .atop-fl, .atop-dk__b:active .atop-fl { transform: none; }
+  .atop-tip { transition: none; }
 }
