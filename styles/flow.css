@@ -297,6 +297,9 @@
 .flow__step.has-menu .flow__body > :not(.is-open) { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 160ms ease, visibility 0s 160ms; }
 .flow__step.has-menu > .flow__actions { opacity: 0.16; pointer-events: none; }
 .ds-menu.is-closing { opacity: 0; pointer-events: none; transition: opacity 120ms ease; }
+/* While a menu is open, the answers' scrolling area neither cuts nor fades it: the menu shows whole,
+   its foot and corners included, over the faded buttons. */
+.flow__step.has-menu > .flow__body { overflow: visible !important; -webkit-mask-image: none !important; mask-image: none !important; }
 
 /* ---------- The code: a box per digit over one real input (paste, autofill, Backspace) ----------
    The design system's CodeField: each box 44 by 48, corner 12, 8 apart, the digit in 20px medium. */

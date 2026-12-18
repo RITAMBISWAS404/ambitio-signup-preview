@@ -4,8 +4,8 @@
 // Prototype only: no code is sent and any 6 digits work. Answers live in sessionStorage so the
 // dashboard can read them. Each screen has its own link (#otp, #name ...).
 
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=155";
-import { matchAdmits, markSrc, logoSrc, campusSrc } from "./admits.js?v=155";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=156";
+import { matchAdmits, markSrc, logoSrc, campusSrc } from "./admits.js?v=156";
 
 const KEY = "ambitio-flow";
 const MAX_COUNTRIES = 5;
@@ -317,6 +317,11 @@ function openMenu(o) {
     o.input?.setAttribute("aria-expanded", "true");
   }
   list = root.querySelector(".ds-menu__list");
+  // On a computer the menu never runs past the window: on a short screen its list gets shorter.
+  if (root.classList.contains("ds-menu")) {
+    const room = Math.floor(innerHeight - list.getBoundingClientRect().top - 24);
+    if (room < 260) list.style.maxHeight = `${Math.max(132, room)}px`;
+  }
   const clearBtn = root.querySelector(".ds-field__clear");
   const query = () => q.value.trim().toLowerCase();
   const paint = () => {
