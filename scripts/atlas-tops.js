@@ -29,8 +29,8 @@
 // flight leaves after wait ms and takes dur ms; both 0 when the map just jumps), so whatever changes
 // moves with it. clear() says which part of the map the top leaves clear; map lists what the map adds
 // for this version. A click on a row calls ctx.pick(i).
-import { CITIES } from "./atlas-data.js?v=171";
-import { cardSpecs, drawCards } from "./atlas-cards.js?v=171";
+import { CITIES } from "./atlas-data.js?v=172";
+import { cardSpecs, drawCards } from "./atlas-cards.js?v=172";
 
 export const DEFAULT_TOP = "flags";
 
@@ -334,7 +334,7 @@ const cardsTop = (ctx, o = {}) => {
     if (!S) return false;
     const xs = [0];
     for (let k = 1; k <= N; k++) xs.push(k === 1 ? S + GAP : xs[k - 1] + S * SMALL + GAP);
-    const room = deck.clientWidth - 12;
+    const room = deck.clientWidth - (flags ? 16 : 12);
     let n = 1;
     while (n < N && xs[n] < room - 24) n++;
     geo = { xs, n };
@@ -419,8 +419,9 @@ const cardsTop = (ctx, o = {}) => {
       } else cards.forEach((card, k) => { rel[k] = (k - i + N) % N; card.querySelector("button").setAttribute("aria-pressed", String(rel[k] === 0)); card.classList.toggle("is-on", rel[k] === 0); });
       first = false;
     },
-    // Flags: the map is its own space above the bar, with only its edge to keep clear of.
-    clear: () => (flags ? { t: 24, b: 24, l: 24, r: 24 } : { t: 40, b: 0, l: 0, r: 0 }),
+    // Flags: the map is its own space above the bar; its foot fades into the bar, so places keep
+    // above that.
+    clear: () => (flags ? { t: 24, b: 56, l: 24, r: 24 } : { t: 40, b: 0, l: 0, r: 0 }),
     destroy() {
       ro.disconnect(); removeEventListener("resize", onResize); clearTimeout(draw0);
       cards.forEach((c) => { clearTimeout(c._t); clearTimeout(c._on); });
