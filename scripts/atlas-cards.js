@@ -7,7 +7,7 @@
 // Map data: Natural Earth 1:50m country outlines (public domain), scripts/world-outline.js, the same
 // module the outline maps load. Cities: the Atlas data (atlas-data.js). Nothing is made up.
 import { OUTLINE } from "./world-outline.js";
-import { CITIES } from "./atlas-data.js?v=173";
+import { CITIES } from "./atlas-data.js?v=174";
 
 const RED = "#b1060f";
 // The big map's colours, grey water and near-white land with hairline borders; the card's own

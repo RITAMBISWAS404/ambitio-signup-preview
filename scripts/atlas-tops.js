@@ -23,14 +23,14 @@
 //              square cards, each holding the place's round flags, the current one leading in our
 //              selected-chip style. The row slides along with each flight.
 // Every figure comes from the Atlas data (atlas-data.js): nothing is made up. A count added up across
-// several countries keeps the Atlas's small star.
+// several countries keeps the Atlas's small star (not in the card versions, where it read as noise).
 //
 // The map tells the top how each flight goes: show(i, how, { wait, dur }) as a step starts (the
 // flight leaves after wait ms and takes dur ms; both 0 when the map just jumps), so whatever changes
 // moves with it. clear() says which part of the map the top leaves clear; map lists what the map adds
 // for this version. A click on a row calls ctx.pick(i).
-import { CITIES } from "./atlas-data.js?v=173";
-import { cardSpecs, drawCards } from "./atlas-cards.js?v=173";
+import { CITIES } from "./atlas-data.js?v=174";
+import { cardSpecs, drawCards } from "./atlas-cards.js?v=174";
 
 export const DEFAULT_TOP = "flags";
 
@@ -395,8 +395,9 @@ const cardsTop = (ctx, o = {}) => {
 
       // The number rolls to the place the map flies to, its name in our accent type beside it.
       const n = d ? d.students : ATLAS.countries;
-      if (first) { odo.set(0, { instant: true }); odo.set(n, { delay: 260, dur: 1400, star: !!d?.sum }); }
-      else odo.set(n, { instant: b.instant, delay: b.wait, dur: b.roll, ease: b.ease, star: !!d?.sum });
+      // No star on a total here: the figure reads the same for a group as for a country.
+      if (first) { odo.set(0, { instant: true }); odo.set(n, { delay: 260, dur: 1400 }); }
+      else odo.set(n, { instant: b.instant, delay: b.wait, dur: b.roll, ease: b.ease });
       if (first && !d) worldWords();
       else {
         swap(em, d ? esc(SHORT[d.id] || d.name) : "countries", { at: b.take, instant: b.instant, reduce, dir: b.dir });
