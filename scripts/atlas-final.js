@@ -7,13 +7,13 @@
 // the last place) that fades in behind its head; on landing the cities with an offer turn into red
 // dots, India gets its ring, and the universities' logos come in on small tags.
 // With it, the numbers told one of several ways (prototype settings: Atlas top,
-// scripts/atlas-tops.js): over the map in its own frame, under it, or on a card floating on it. The
+// scripts/atlas-tops.js), set straight on the map with the map fading into white behind them. The
 // map walks through the top's steps on its own (hovering holds it; a click picks one until the
 // pointer leaves), and tells the top how each flight goes, so the words move with the map.
 //
 // States to try: ?atlas=nomap (or no internet) shows the panel when the map cannot draw.
-import { ATLAS, DEST_MORE } from "./atlas-data.js?v=166";
-import { TOPS, DEFAULT_TOP } from "./atlas-tops.js?v=166";
+import { ATLAS, DEST_MORE } from "./atlas-data.js?v=167";
+import { TOPS, DEFAULT_TOP } from "./atlas-tops.js?v=167";
 
 const root = document.querySelector("[data-atlasf]");
 const MAPLIBRE = "https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.mjs";
@@ -162,7 +162,7 @@ if (root) {
 
   // Which top: the settings' pick, and again whenever it changes. The map stays where it is and
   // goes on from the new top's first step.
-  // Where the top sits: over the map ("top"), under it ("mapfirst"), or on it ("float").
+  // The top's words sit on the map; it says which part of the map they leave clear (clear()).
   const ctx = { root, el: topEl, box, D, byId, ATLAS, MORE: DEST_MORE, reduce, pick, refit: () => refit() };
   const mount = (kind) => {
     top?.destroy?.();
@@ -201,6 +201,9 @@ if (root) {
       map = new ml.Map({
         container: mapEl, style: STYLE, center: [20, 25], zoom: 0.6, interactive: false,
         attributionControl: false, fadeDuration: 0, renderWorldCopies: false, pixelRatio: Math.min(2, devicePixelRatio || 1),
+        // The map frames itself (show()); on a tall panel the whole world is shorter than the map,
+        // and its ends fade out (poles()) instead of the map zooming in to fill the height.
+        transformConstrain: (center, zoom) => ({ center, zoom }),
       });
     } catch { return noMap(); }
     let ready = false;
@@ -212,14 +215,13 @@ if (root) {
     const W = () => mapEl.clientWidth || 1, H = () => mapEl.clientHeight || 1;
     // The clear part of the map: what the top leaves uncovered (its words on the map, or a card
     // floating on it), measured as a flight starts and whenever the map is framed again.
-    let edges = { t: 16, b: 0 };
-    const measure = () => { edges = { t: 16, b: 0, ...(top?.clear?.() || {}) }; };
-    const ET = () => edges.t;
-    const EB = () => edges.b;
+    let edges = { t: 40, b: 40, l: 40, r: 40 };
+    const measure = () => { edges = { t: 40, b: 40, l: 40, r: 40, ...(top?.clear?.() || {}) }; };
+    const ET = () => edges.t, EB = () => edges.b, EL = () => edges.l, ER = () => edges.r;
     // The world: every destination in view, inside the clear part with 8px to spare.
     const worldCam = () => {
       const x0 = mx(-128), x1 = mx(178), y0 = my(64), y1 = my(-46);
-      const k = Math.max(1, Math.min((W() - 16) / (x1 - x0), (H() - ET() - EB() - 16) / (y1 - y0)));
+      const k = Math.max(1, Math.min((W() - EL() - ER() - 16) / (x1 - x0), (H() - ET() - EB() - 16) / (y1 - y0)));
       return [(x0 + x1) / 2, (y0 + y1) / 2, W() / k];
     };
     // A place: centred on its most central city, close enough that all its cities sit inside the
@@ -233,19 +235,21 @@ if (root) {
     };
     const placeCam = (id) => {
       const K = W(), M = Math.max(40, Math.min(96, Math.round(Math.min(K, H()) * 0.1)));
-      const hx = Math.max(40, K / 2 - M), hy = Math.max(40, (H() - ET() - EB()) / 2 - M), m = middle(id);
+      const hx = Math.max(40, (K - EL() - ER()) / 2 - M), hy = Math.max(40, (H() - ET() - EB()) / 2 - M), m = middle(id);
       let need = 1e-9;
       pts(id).forEach((q) => { need = Math.max(need, (Math.abs(q[0] - m[0]) * K) / hx, (Math.abs(q[1] - m[1]) * K) / hy); });
       const z = Math.min(9, Math.max(Math.log2(K / (512 * need)), 1.2));
       return [m[0], m[1], K / (512 * 2 ** z), z];
     };
-    // Show a camera, with its point in the middle of the clear part (below the faded edge).
-    const sized = () => mapEl.clientWidth > 40 && mapEl.clientHeight > ET() + EB() + 40;
+    // Show a camera, with its point in the middle of the clear part (away from the words' fade).
+    const sized = () => mapEl.clientWidth > EL() + ER() + 40 && mapEl.clientHeight > ET() + EB() + 40;
     const show = ([x, y, w]) => {
       if (!sized() || !(w > 0)) return;   // hidden (another panel, or a phone): nothing to frame
-      const K = W(), z = Math.max(Math.log2(K / (512 * w)), Math.log2(H() / 512) + 0.004), k = 512 * 2 ** z;
-      const cy = y - (ET() - EB()) / 2 / k;
-      map.jumpTo({ center: [lonOf(x), latOf(cy)], zoom: z, bearing: 0, pitch: 0 });
+      // Never so far out that the world is narrower than the map; on a tall map the world may be
+      // shorter than it, and its ends fade into the panel's white (poles()).
+      const K = W(), z = Math.max(Math.log2(K / (512 * w)), Math.log2(Math.min(K, H()) / 512) + 0.004), k = 512 * 2 ** z;
+      const cx = x - (EL() - ER()) / 2 / k, cy = y - (ET() - EB()) / 2 / k;
+      map.jumpTo({ center: [lonOf(cx), latOf(cy)], zoom: z, bearing: 0, pitch: 0 });
     };
     let cam = null;           // the camera now, [x, y, w]
 
@@ -340,7 +344,7 @@ if (root) {
       if (!d) return;
       const items = await Promise.all(d.tags.map(async (t) => ({ t, im: await loadLogo(t.logo) })));
       if (token !== tagToken || cur !== d.id) return;
-      const w = W(), h = H(), clear = { l: 12, t: ET(), r: w - 20, b: h - 14 - EB() };
+      const w = W(), h = H(), clear = { l: Math.max(16, EL()), t: ET(), r: w - Math.max(20, ER()), b: h - Math.max(16, EB()) };
       const narrow = w < 520, max = w < 420 ? 4 : w < 560 ? 6 : 9;
       const dots = DEST_MORE[d.id].cities.map((ll) => map.project(ll));
       const cands = items.filter((it) => it.im).map((it) => { const q = map.project(it.t.at); return { ...it, x: q.x, y: q.y }; })
@@ -350,7 +354,7 @@ if (root) {
         if (out.length >= max) break;
         const g = sizeOf(narrow, c.t.ar, c.im.naturalWidth / 2);
         for (const strict of [true, false]) {
-          const s = spots(c.x, c.y, g.w, g.h, 7).find((s) => s.l >= 16 && s.r <= clear.r && s.t >= clear.t && s.b <= Math.min(clear.b, h - 16)
+          const s = spots(c.x, c.y, g.w, g.h, 7).find((s) => s.l >= clear.l && s.r <= clear.r && s.t >= clear.t && s.b <= clear.b
             && !out.some((p) => s.l < p.r + 6 && s.r > p.l - 6 && s.t < p.b + 6 && s.b > p.t - 6)
             && !(strict && dots.some((o) => Math.hypot(o.x - c.x, o.y - c.y) > 1 && o.x > s.l - 5 && o.x < s.r + 5 && o.y > s.t - 5 && o.y < s.b + 5)));
           if (s) { out.push({ ...s, g, c }); break; }
@@ -470,7 +474,16 @@ if (root) {
       if (cur) placeTags(false);
       map.once("idle", () => root.classList.add("is-mapped"));
     });
-    map.on("move", () => { moveTags(); homeShow(); });
+    // Where the world ends above or below the map's middle (a tall panel shows more than the
+    // world), it fades into the panel's white over 96px, as on our website's Atlas.
+    const poles = () => {
+      const h = H(), t = Math.round(map.project([0, 85.0511]).y), b = Math.round(h - map.project([0, -85.0511]).y);
+      const m = t > -96 || b > -96 ? `linear-gradient(180deg, transparent ${t}px, #000 ${t + 96}px, #000 ${h - b - 96}px, transparent ${h - b}px)` : "";
+      if (mapEl.dataset.wm === m) return;
+      mapEl.dataset.wm = m;
+      mapEl.style.webkitMaskImage = m; mapEl.style.maskImage = m;
+    };
+    map.on("move", () => { moveTags(); homeShow(); poles(); });
     // A new size, or the map moving to the top: it takes its view again (a flight in progress
     // keeps going).
     refit = () => {

@@ -92,11 +92,10 @@ const PANELS = [
 ];
 // The computer signup's right half (Atlas final): how the numbers over the map are told.
 const ATOPS = [
-  ["mapcard", "Map card", "Our pick. The map fills the panel; a card floats on it with the flags, the sentence (its number rolling over while the map flies) and the route from India, its red dot running with the map's trail."],
-  ["headline", "Headline", "Flags, then one sentence that changes with the map: 59 students got offers in the United States, from 58 universities. The number rolls while the map flies; the logos land when it does."],
-  ["headlogos", "Logo row", "Headline and Logos together: the headline, with every logo of the place gliding past under it; the row changes as the map lands."],
-  ["logos", "Logos", "The two numbers, then two rows of logos gliding past. The numbers turn to the place, the rows speed up with the flight, and the place's logos stay in colour as the rest go grey."],
-  ["mapfirst", "Map first", "The map on top; under it the flags, the place's students, universities and cities, and the route from India filling in with the map's trail."],
+  ["headline", "Headline", "Our pick. Flags, then one sentence on the map's faded top: 59 students got offers in the United States, at 58 universities in 47 cities. The number rolls while the map flies; the words slide the way it flies."],
+  ["stats", "Numbers", "Two big red numbers over the map's faded top, as on our website. They roll to the place the map flies to; the map shows the logos."],
+  ["mapfirst", "Map first", "The map takes the panel; at its faded foot the place, its students, universities and cities, and the flags."],
+  ["split", "Split", "The flags on top, the big red number and its place at the foot; the map flies between, fading out at both ends."],
 ];
 const LOGOS = [
   ["both", "Card and map", "The logo sits in the story card, and in a pop-up with a small arrow above the city."],
@@ -244,7 +243,7 @@ const state = {
   app: pick(APPS, APP_KEY, "app", "landing", "app"),
   pop: pick(POPS, POP_KEY, "pop", "call", "pop"),
   scard: pick(SCARDS, SCARD_KEY, "scard", "row", "scard"),
-  atop: pick(ATOPS, ATOP_KEY, "top", "mapcard", "atop"),
+  atop: pick(ATOPS, ATOP_KEY, "top", "headline", "atop"),
 };
 if (flowPage) Object.assign(document.body.dataset, { layout: state.layout, buttons: state.buttons, answers: state.answers, invite: state.invite, split: state.split, panel: state.panel, atop: state.atop, progressMode: state.progress, phonebg: state.phonebg });
 const setLogos = (v) => document.body.classList.toggle("logos-map", !!panel && v === "map");
@@ -257,7 +256,7 @@ const here = () => (onDash ? (params.get("next") === "profile" ? "dash-profile" 
 // Links between the two pages carry the build (v=), so a browser never shows a page it saved
 // before the last update (GitHub Pages lets it keep one for 10 minutes).
 const hrefFor = (id) =>
-  id === "dash" ? `flow-dashboard.html?v=166${live ? "&view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile&v=166" : `flow.html?v=166#${id}`;
+  id === "dash" ? `flow-dashboard.html?v=167${live ? "&view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile&v=167" : `flow.html?v=167#${id}`;
 // (The flow keeps its answers in memory, so after filling them in it needs a reload.)
 const go = (id, filled) => {
   const inFlow = !id.startsWith("dash");

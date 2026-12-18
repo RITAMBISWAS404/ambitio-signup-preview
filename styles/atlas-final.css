@@ -1,6 +1,6 @@
 /* The Atlas, final (scripts/atlas-final.js): the computer signup's right half. The design team's
    map, with the numbers told one of several ways (styles/atlas-tops.css says where they sit and
-   how the map is framed). Map colours, tags, the India ring and the trail are the Atlas's. */
+   how the map fades behind them). Map colours, tags, the India ring and the trail are the Atlas's. */
 
 /* Which right panel shows (prototype settings: Right panel): this one unless another was picked. */
 .flow-page[data-panel="atlas"] .atlasf, .flow-page[data-panel="stories"] .atlasf { display: none; }
@@ -32,6 +32,9 @@
 }
 .atlasf__trail { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; }
 .atlasf__tags { z-index: 2; }
+/* Reduced motion: the page stops every CSS animation (tokens.css), so the logo tags, which fade up
+   with one, are simply shown. */
+@media (prefers-reduced-motion: reduce) { .atlasf .atlas__tag { opacity: 1; } }
 
 /* India: a red ring with its name on a small white tag (the Atlas's), shown with a place. */
 .atlasf__home { position: relative; width: 0; height: 0; pointer-events: none; transition: opacity 300ms ease; }
