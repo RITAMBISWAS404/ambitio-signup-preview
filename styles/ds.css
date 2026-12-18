@@ -341,6 +341,19 @@
 @media (hover: hover) { .ds-menu__row:hover:not(:disabled) { background: var(--surface-hover); } }
 .ds-menu__row.is-active { background: var(--surface-hover); }
 .ds-menu__row:disabled { opacity: 0.5; cursor: not-allowed; }
+/* On a computer, a list with more below fades out over its last 40px (once scrolled, its first 16px
+   too), so it plainly goes on. It is a mask, not white paint: rows and a hovered row fade with it. */
+.ds-menu .ds-menu__list {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-t, 0px), #000 calc(100% - var(--fade-b, 0px)), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-t, 0px), #000 calc(100% - var(--fade-b, 0px)), transparent);
+  transition: --fade-b 200ms ease, --fade-t 200ms ease;
+}
+.ds-menu .ds-menu__list.is-more-below { --fade-b: 40px; }
+.ds-menu .ds-menu__list.is-more-above { --fade-t: 16px; }
+/* A quiet line under a list where only so many can be picked: how many are picked, how many left. */
+.ds-menu__note { margin: 0; padding: 8px 8px 4px; font-size: 12px; line-height: 18px; color: var(--fg-secondary); font-variant-numeric: tabular-nums; }
+.ds-sheet__titles { display: flex; flex-direction: column; min-width: 0; }
+.ds-sheet__titles .ds-menu__note { padding: 0; }
 .ds-menu__empty { padding: 16px 8px; text-align: center; font-size: 14px; line-height: 20px; color: var(--fg-secondary); }
 @supports (corner-shape: superellipse(2)) { .ds-menu, .ds-menu__row { corner-shape: superellipse(1.8); } }
 

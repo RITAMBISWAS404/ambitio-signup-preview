@@ -4,8 +4,8 @@
 // Prototype only: no code is sent and any 6 digits work. Answers live in sessionStorage so the
 // dashboard can read them. Each screen has its own link (#otp, #name ...).
 
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=156";
-import { matchAdmits, markSrc, logoSrc, campusSrc } from "./admits.js?v=156";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=157";
+import { matchAdmits, markSrc, logoSrc, campusSrc } from "./admits.js?v=157";
 
 const KEY = "ambitio-flow";
 const MAX_COUNTRIES = 5;
@@ -293,7 +293,7 @@ function openMenu(o) {
       <div class="ds-sheet__scrim" aria-hidden="true"></div>
       <div class="ds-sheet__panel${o.multi ? " has-foot" : ""}" role="dialog" aria-modal="true" aria-label="${esc(o.title)}" tabindex="-1">
         <div class="ds-sheet__grab"><i aria-hidden="true"></i>
-          <div class="ds-sheet__head"><p class="ds-sheet__title">${esc(o.title)}</p><button class="ds-sheet__close" type="button" aria-label="Close">${I.cross}</button></div>
+          <div class="ds-sheet__head"><div class="ds-sheet__titles"><p class="ds-sheet__title">${esc(o.title)}</p>${o.note ? '<p class="ds-menu__note" aria-live="polite"></p>' : ""}</div><button class="ds-sheet__close" type="button" aria-label="Close">${I.cross}</button></div>
         </div>
         <div class="ds-sheet__body"><div class="ds-sheet__search">${searchBox()}</div><ul class="ds-menu__list" role="listbox" id="${id}" aria-label="${esc(o.title)}"${o.multi ? ' aria-multiselectable="true"' : ""}></ul></div>
         ${o.multi ? `<div class="ds-sheet__foot"><button class="ds-btn ds-btn--white ds-btn--44 ds-btn--block" type="button" data-sheet-clear><span class="ds-btn__face"><span>Clear</span></span></button><button class="ds-btn ds-btn--dark ds-btn--44 ds-btn--block" type="button" data-sheet-done><span class="ds-btn__face"><span>Done</span></span></button></div>` : ""}
@@ -306,7 +306,7 @@ function openMenu(o) {
   } else {
     root = document.createElement("div");
     root.className = "ds-menu";
-    root.innerHTML = `${own ? `<div class="ds-menu__search">${searchBox()}</div>` : ""}<ul class="ds-menu__list" role="listbox" id="${id}" aria-label="${esc(o.title)}"${o.multi ? ' aria-multiselectable="true"' : ""}></ul>`;
+    root.innerHTML = `${own ? `<div class="ds-menu__search">${searchBox()}</div>` : ""}<ul class="ds-menu__list" role="listbox" id="${id}" aria-label="${esc(o.title)}"${o.multi ? ' aria-multiselectable="true"' : ""}></ul>${o.note ? '<p class="ds-menu__note" aria-live="polite"></p>' : ""}`;
     o.host.append(root);
     // Everything under the menu in the step (answers, the count, the buttons) fades back while it is
     // open, so the menu never sits on a jumble of rows and edges (styles/flow.css, .has-menu).
@@ -317,12 +317,15 @@ function openMenu(o) {
     o.input?.setAttribute("aria-expanded", "true");
   }
   list = root.querySelector(".ds-menu__list");
-  // On a computer the menu never runs past the window: on a short screen its list gets shorter.
-  if (root.classList.contains("ds-menu")) {
-    const room = Math.floor(innerHeight - list.getBoundingClientRect().top - 24);
-    if (room < 260) list.style.maxHeight = `${Math.max(132, room)}px`;
-  }
-  const clearBtn = root.querySelector(".ds-field__clear");
+  const clearBtn = root.querySelector(".ds-field__clear"), note = root.querySelector(".ds-menu__note");
+  // On a computer, while there is more below the list fades out at its foot (more above: at its
+  // top), so it plainly goes on (styles/ds.css).
+  const edges = () => {
+    if (phone) return;
+    list.classList.toggle("is-more-below", list.scrollHeight - list.clientHeight - list.scrollTop > 1);
+    list.classList.toggle("is-more-above", list.scrollTop > 1);
+  };
+  list.addEventListener("scroll", edges, { passive: true });
   const query = () => q.value.trim().toLowerCase();
   const paint = () => {
     const chosen = o.chosen(), shown = o.items().filter((x) => matchOf(x, query()));
@@ -334,6 +337,8 @@ function openMenu(o) {
     // A list long enough to scroll keeps its rows clear of the scrollbar (styles/ds.css).
     list.classList.toggle("is-scrolling", list.scrollHeight > list.clientHeight + 1);
     if (clearBtn) clearBtn.hidden = !q.value;
+    if (note) note.textContent = o.note();
+    edges();
     if (active) q.setAttribute("aria-activedescendant", `${id}-${active}`); else q.removeAttribute("aria-activedescendant");
   };
   const pick = (x) => {
@@ -407,6 +412,20 @@ function openMenu(o) {
   const api = { close, paint, own };
   menuNow = api;
   paint();
+  // On a computer the menu ends 16px above the step's buttons (and inside the window): on a short
+  // screen its list gets shorter. Measured once the rows and the count under them are drawn.
+  const fit = () => {
+    if (phone) return;
+    const btn = o.host.closest(".flow__step")?.querySelector('.flow__actions [type="submit"]');
+    const bt = btn?.getBoundingClientRect().top;
+    const floor = Math.min(innerHeight - 24, bt > 0 ? bt - 16 : Infinity);
+    // Measured without the opening stretch (scaleY from the top), which bends the boxes' sizes.
+    const top = root.getBoundingClientRect().top + root.clientTop + list.offsetTop;
+    const under = root.offsetHeight - root.clientTop - list.offsetTop - list.offsetHeight;
+    const room = Math.floor(floor - top - under);
+    if (room < 260) { list.style.maxHeight = `${Math.max(132, room)}px`; paint(); }
+  };
+  fit();
   // On a phone the sheet keeps the height it opened at while a search narrows the list, so it
   // doesn't drop to a row or two and bare the page behind (offsetHeight ignores the slide up).
   if (phone) { const panel = root.querySelector(".ds-sheet__panel"); panel.style.minHeight = `${panel.offsetHeight}px`; }
@@ -725,6 +744,11 @@ const SCREENS = {
         pick: (x) => { toggle(x.id); return true; },
         clear: () => { state.countries = []; save(); paint(); },
         empty: (q) => `No country called “${q}” yet.`,
+        // Under the list: how many are picked and how many are left.
+        note: () => {
+          const k = state.countries.length, left = MAX_COUNTRIES - k;
+          return !k ? `Pick up to ${MAX_COUNTRIES}` : left ? `${k} picked · ${left} left` : `All ${MAX_COUNTRIES} picked`;
+        },
       });
       list.addEventListener("click", (e) => {
         const b = e.target.closest(".ds-chip");
