@@ -95,6 +95,7 @@ const ATOPS = [
   ["original", "Original", "The first Atlas after the website's, as built: 19 countries, 163 universities and the top destinations on top, the map below. The one to compare the others with."],
   ["live", "Live number", "The big number follows the map: 19 countries out at the world, then each place's students, its name in our accent type. The place's dots ripple in from where the trail lands."],
   ["cards", "Map cards", "Live number's figures beside the title, and in place of the list a row of small square maps, one per place, the one on the big map leading. The row slides along with each flight, and the top takes half the room, so the map gets more."],
+  ["flags", "Flag cards", "The map on top, the whole width. Under it, past a thin line, a slim bar: the number with the place's name, and a row of small cards with each place's round flags, the current one leading in our selected-chip style. The row slides with each flight."],
   ["ranked", "Ranked", "A thin bar in each destination row for its students, filling red for the place on the map. Out at the world, a dot for every city with an offer, rippling out from India."],
   ["routes", "Routes", "Out at the world, a line from India to each country our students got into, thicker where more of them went, drawn in while the count rolls up."],
   ["countries", "Countries", "At a place, the map names each country with its students, so Rest of Europe and Asia and Oceania read at a glance; their rows say how many countries they hold."],
@@ -246,7 +247,7 @@ const state = {
   app: pick(APPS, APP_KEY, "app", "landing", "app"),
   pop: pick(POPS, POP_KEY, "pop", "call", "pop"),
   scard: pick(SCARDS, SCARD_KEY, "scard", "row", "scard"),
-  atop: pick(ATOPS, ATOP_KEY, "top", "cards", "atop"),
+  atop: pick(ATOPS, ATOP_KEY, "top", "flags", "atop"),
 };
 if (flowPage) Object.assign(document.body.dataset, { layout: state.layout, buttons: state.buttons, answers: state.answers, invite: state.invite, split: state.split, panel: state.panel, atop: state.atop, progressMode: state.progress, phonebg: state.phonebg });
 const setLogos = (v) => document.body.classList.toggle("logos-map", !!panel && v === "map");
@@ -259,7 +260,7 @@ const here = () => (onDash ? (params.get("next") === "profile" ? "dash-profile" 
 // Links between the two pages carry the build (v=), so a browser never shows a page it saved
 // before the last update (GitHub Pages lets it keep one for 10 minutes).
 const hrefFor = (id) =>
-  id === "dash" ? `flow-dashboard.html?v=170${live ? "&view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile&v=170" : `flow.html?v=170#${id}`;
+  id === "dash" ? `flow-dashboard.html?v=171${live ? "&view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile&v=171" : `flow.html?v=171#${id}`;
 // (The flow keeps its answers in memory, so after filling them in it needs a reload.)
 const go = (id, filled) => {
   const inFlow = !id.startsWith("dash");

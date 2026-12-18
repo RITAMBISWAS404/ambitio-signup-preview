@@ -18,6 +18,10 @@
 //              maps on its right, one per step, the place on the big map leading and the next ones
 //              waiting smaller and fading; the row slides along with each flight. The top takes half
 //              the height the list did, so the big map gets the room.
+//   flags      The map on top, the whole width of the panel; under it, past a hairline, a slim bar:
+//              the title small, Live's number with the place's name, and on the right a row of small
+//              square cards, each holding the place's round flags, the current one leading in our
+//              selected-chip style. The row slides along with each flight.
 // Every figure comes from the Atlas data (atlas-data.js): nothing is made up. A count added up across
 // several countries keeps the Atlas's small star.
 //
@@ -25,10 +29,10 @@
 // flight leaves after wait ms and takes dur ms; both 0 when the map just jumps), so whatever changes
 // moves with it. clear() says which part of the map the top leaves clear; map lists what the map adds
 // for this version. A click on a row calls ctx.pick(i).
-import { CITIES } from "./atlas-data.js?v=170";
-import { cardSpecs, drawCards } from "./atlas-cards.js?v=170";
+import { CITIES } from "./atlas-data.js?v=171";
+import { cardSpecs, drawCards } from "./atlas-cards.js?v=171";
 
-export const DEFAULT_TOP = "cards";
+export const DEFAULT_TOP = "flags";
 
 const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -246,10 +250,12 @@ const atlasTop = (ctx, o = {}) => {
 };
 
 // ================================================================================================
-// Map cards: Live's number on the left, and on its right a row of small maps that slides with the
-// big one (the maps themselves: scripts/atlas-cards.js).
+// Map cards and flag cards: Live's number on the left, and on its right a row of small cards that
+// slides with the big map: little maps (scripts/atlas-cards.js), or each place's round flags in a
+// bar under the map.
 // ================================================================================================
-const cardsTop = (ctx) => {
+const cardsTop = (ctx, o = {}) => {
+  const flags = !!o.flags;
   const { el, D, byId, ATLAS, MORE, reduce, pick } = ctx;
   const steps = [{ dest: null }, ...D.map((d) => ({ dest: d.id }))];
   const N = steps.length;
@@ -259,6 +265,15 @@ const cardsTop = (ctx) => {
   const subOf = (d) => (d
     ? `students at ${d.unis} universities in ${MORE[d.id].countries > 1 ? `${MORE[d.id].countries} countries` : `${MORE[d.id].cities.length} cities`}`
     : `${ATLAS.universities} universities`);
+
+  // A flag card: the place's round flags (a stack of up to three for a group), or the globe.
+  const faceOf = (k) => {
+    const d = destOf(k);
+    if (flags) return d
+      ? `<span class="atop-fc__flags" data-n="${Math.min(3, d.flags.length)}">${d.flags.slice(0, 3).map((f) => `<img src="assets/atlas/flags/${f}.svg" alt="" width="28" height="28">`).join("")}</span>`
+      : `<span class="atop-fc__globe">${GLOBE}</span>`;
+    return `<canvas aria-hidden="true"></canvas><span class="atop-card__name">${esc(nameOf(k))}</span>`;
+  };
 
   el.classList.add("atlas__top");
   el.innerHTML = `
@@ -272,16 +287,16 @@ const cardsTop = (ctx) => {
     </div>
     <ul class="atop-deck" style="--i:2" aria-label="Destinations">${steps.map((_, k) => `
       <li class="atop-card" data-k="${k}">
-        <button type="button" aria-pressed="false" aria-label="${esc(labelOf(k))}">
-          <span class="atop-card__face"><canvas aria-hidden="true"></canvas><span class="atop-card__name">${esc(nameOf(k))}</span></span>
+        <button type="button" aria-pressed="false" aria-label="${esc(labelOf(k))}"${flags ? ` title="${esc(nameOf(k))}"` : ""}>
+          <span class="atop-card__face">${faceOf(k)}</span>
         </button>
       </li>`).join("")}
     </ul>`;
   const lead = el.querySelector(".atop-lead"), big = el.querySelector(".atop-big"), em = el.querySelector(".atop-em");
   const subEl = el.querySelector(".atop-sub"), sr = el.querySelector(".atop-sr"), deck = el.querySelector(".atop-deck");
   const cards = [...deck.querySelectorAll(".atop-card")];
-  const canvases = cards.map((c) => c.querySelector("canvas"));
-  const specs = cardSpecs(D, MORE);
+  const canvases = flags ? [] : cards.map((c) => c.querySelector("canvas"));
+  const specs = flags ? [] : cardSpecs(D, MORE);
   cards.forEach((c) => c.querySelector("button").addEventListener("click", (e) => pick(Number(c.dataset.k), e)));
   const odo = odometer(big, reduce);
 
@@ -301,15 +316,18 @@ const cardsTop = (ctx) => {
     t.textContent = "88";
     el.append(t); const digits = t.getBoundingClientRect().width; t.remove();
     const gap = parseFloat(getComputedStyle(big.parentElement).columnGap) || 12;
-    // The number and the name on one line, the line under them on its own.
-    lead.style.setProperty("--lead", `${Math.ceil(Math.max(digits + parseFloat(cs.fontSize) * 0.24 + gap + names, line) + 2)}px`);
+    // Map cards: the number and the name on one line, the line under them on its own. Flags: the
+    // name and the line stacked beside the number.
+    const num = digits + parseFloat(cs.fontSize) * 0.24 + gap;
+    lead.style.setProperty("--lead", `${Math.ceil((flags ? num + Math.max(names, line) : Math.max(num + names, line)) + 2)}px`);
   };
 
   // The row: the leading card full size, the next ones a step smaller, fading as they go; the rest
   // wait unseen past the edge. A card that leaves the front slips away to the left, then waits at
   // the back of the row.
-  const OPACITY = [1, 0.5, 0.3, 0.18, 0.1];
-  const SMALL = 0.84, GAP = 12;
+  // Flags: all of them usually fit, the ones further back a little fainter; map cards fade faster.
+  const OPACITY = flags ? [1, 0.72, 0.62, 0.54, 0.46, 0.4, 0.34] : [1, 0.5, 0.3, 0.18, 0.1];
+  const SMALL = flags ? 44 / 56 : 0.84, GAP = flags ? 8 : 12;
   let geo = null;
   const measure = () => {
     const S = cards[0].offsetWidth;
@@ -332,7 +350,7 @@ const cardsTop = (ctx) => {
   };
   const leave = (card, r, delay) => {
     card.style.transition = `transform 480ms ${EASE} ${delay}ms, opacity 260ms ease ${delay}ms`;
-    card.style.transform = `translateX(-20px) scale(${SMALL})`;
+    card.style.transform = `translateX(${flags ? -12 : -20}px) scale(${SMALL})`;
     card.style.opacity = 0;
     card.inert = true;
     card._t = setTimeout(() => {
@@ -362,7 +380,7 @@ const cardsTop = (ctx) => {
   };
 
   return {
-    steps, start: 0, layout: "stack",
+    steps, start: 0, layout: flags ? "bar" : "stack",
     map: { worldDots: false, routes: false, ripple: true, labels: false, homeWorld: false },
     show(i, how, t) {
       const d = destOf(i), from = destOf(at), b = beats(how, t, from, d);
@@ -387,21 +405,25 @@ const cardsTop = (ctx) => {
         const still = b.instant || first || reduce.matches;
         cards.forEach((card, k) => {
           const r = (k - i + N) % N, was = rel[k];
-          clearTimeout(card._t);
+          clearTimeout(card._t); clearTimeout(card._on);
           card.querySelector("button").setAttribute("aria-pressed", String(r === 0));
+          // The picked look moves as the row starts to slide, not before.
+          if (still) card.classList.toggle("is-on", r === 0);
+          else card._on = setTimeout(() => card.classList.toggle("is-on", r === 0), b.wait);
           if (still || was < 0) place(card, r);
           else if (r > was && was < geo.n) leave(card, r, b.wait);
           else place(card, r, { ms: b.roll, delay: b.wait, ease: b.ease });
           rel[k] = r;
         });
         if (reduce.matches && !b.instant && !first) deck.animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: 280, easing: "ease" });
-      } else cards.forEach((card, k) => { rel[k] = (k - i + N) % N; card.querySelector("button").setAttribute("aria-pressed", String(rel[k] === 0)); });
+      } else cards.forEach((card, k) => { rel[k] = (k - i + N) % N; card.querySelector("button").setAttribute("aria-pressed", String(rel[k] === 0)); card.classList.toggle("is-on", rel[k] === 0); });
       first = false;
     },
-    clear: () => ({ t: 40, b: 0, l: 0, r: 0 }),
+    // Flags: the map is its own space above the bar, with only its edge to keep clear of.
+    clear: () => (flags ? { t: 24, b: 24, l: 24, r: 24 } : { t: 40, b: 0, l: 0, r: 0 }),
     destroy() {
       ro.disconnect(); removeEventListener("resize", onResize); clearTimeout(draw0);
-      cards.forEach((c) => clearTimeout(c._t));
+      cards.forEach((c) => { clearTimeout(c._t); clearTimeout(c._on); });
       el.classList.remove("atlas__top");
     },
   };
@@ -415,5 +437,6 @@ const countries = (ctx) => atlasTop(ctx, { countries: true, labels: true });
 const framed = (ctx) => atlasTop(ctx, { frame: true, worldDots: true });
 
 const cards = (ctx) => cardsTop(ctx);
+const flagsTop = (ctx) => cardsTop(ctx, { flags: true });
 
-export const TOPS = { original, live, cards, ranked, routes, countries, framed };
+export const TOPS = { original, live, cards, flags: flagsTop, ranked, routes, countries, framed };

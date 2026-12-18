@@ -159,7 +159,7 @@
   box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.2);
   opacity: 0; transition: opacity 300ms ease;
 }
-.atop-card > button[aria-pressed="true"] .atop-card__face::after { opacity: 1; }
+.atop-card.is-on > button .atop-card__face::after { opacity: 1; }
 /* The little map sits in its own rounded tile inside the card (the card's corner less the gap). */
 .atop-card canvas {
   display: block; flex: 1; min-height: 0; width: calc(100% - 12px); margin: 6px 6px 0;
@@ -179,4 +179,72 @@
 @container (max-width: 519px) {
   .atlasf .atop--cards { --S: 128px; grid-template-columns: minmax(0, 1fr); row-gap: 16px; }
   .atop--cards .atop-lead { width: auto; }
+}
+
+/* ---------- Flag cards: the map on top, a slim bar under it (the sketch) ---------- */
+.atlasf[data-layout="bar"] .atlasf__map { order: 1; margin-top: 0; }
+.atlasf[data-layout="bar"] .atlasf__edge { display: none; }
+.atlasf[data-layout="bar"] .atlasf__top { order: 2; }
+.atlasf .atop--flags {
+  --S: 56px;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: 32px;
+  padding: 20px var(--atlas-pad) 24px;
+  border-top: 1px solid var(--atlas-hair);
+}
+.atop--flags .atop-lead { width: var(--lead, 300px); min-width: 0; }
+/* The title steps back to a small line over the number, which does the talking. */
+.atlasf .atop--flags .atlas__title { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; color: var(--grey-600); }
+.atlasf .atop--flags .atlas__num { margin-top: 4px; gap: 12px; }
+.atlasf .atop--flags .atlas__num > b { font-size: 48px; line-height: 48px; }
+.atlasf .atop--flags .atlas__num > span { gap: 0; padding-bottom: 6px; }
+.atlasf .atop--flags .atlas__num em { font-size: 24px; line-height: 26px; }
+.atlasf .atop--flags .atlas__num .atop-sub { font-size: 12px; line-height: 18px; letter-spacing: 0; }
+
+/* The row: from the bar's line to the panel's edge, where it fades if it runs out of room. */
+.atop--flags .atop-deck {
+  position: relative; list-style: none; padding: 0;
+  height: calc(var(--S) + 16px);
+  margin: -8px calc(-1 * var(--atlas-pad)) -8px -12px;
+  overflow: clip;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent);
+}
+.atop--flags .atop-card { top: 8px; }
+/* Each card is our chip, made square: the chip's soft fill and grey edge; the current one white with
+   the dark edge and the heavier bottom of a picked chip. Corners a quarter of its height. */
+.atop--flags .atop-card > button { border-radius: calc(14px * var(--corner-scale)); }
+.atop--flags .atop-card__face {
+  align-items: center; justify-content: center;
+  border: 1px solid var(--edge-default); border-radius: calc(14px * var(--corner-scale));
+  background: var(--gradient-chip); box-shadow: none;
+  transition: transform 150ms ease-out;
+}
+.atop--flags .atop-card__face::after { display: none; }
+.atop--flags .atop-card.is-on > button .atop-card__face {
+  background: var(--surface-panel); border-color: var(--fg-primary); border-bottom-width: 2.5px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .atop--flags .atop-card > button:hover .atop-card__face { transform: none; }
+  .atop--flags .atop-card:not(.is-on) > button:hover .atop-card__face { background: var(--surface-tile); }
+  .atop--flags .atop-card:not([inert]):has(> button:hover) { opacity: 1 !important; }
+}
+.atop--flags .atop-card > button:active .atop-card__face { transform: scale(0.97); }
+/* The flags: one round flag, or up to three overlapping for a group, as in the old list's rows. */
+.atop-fc__flags { display: flex; align-items: center; }
+.atop-fc__flags img { display: block; width: 28px; height: 28px; border-radius: 50%; background: var(--white); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08); }
+.atop-fc__flags:not([data-n="1"]) img { width: 18px; height: 18px; }
+.atop-fc__flags img + img { margin-left: -5px; box-shadow: 0 0 0 1.5px var(--white), 0 0 0 2.5px rgb(0 0 0 / 0.06); }
+.atop-fc__globe { display: block; color: var(--grey-600); }
+.atop-fc__globe svg { display: block; width: 28px; height: 28px; }
+.atop--flags .atop-card.is-on > button .atop-fc__globe { color: var(--fg-primary); }
+@media (max-height: 700px) {
+  .atlasf .atop--flags { --S: 52px; padding: 16px var(--atlas-pad) 20px; }
+  .atlasf .atop--flags .atlas__num > b { font-size: 44px; line-height: 44px; }
+  .atlasf .atop--flags .atlas__num em { font-size: 22px; line-height: 24px; }
+  .atop--flags .atop-card > button, .atop--flags .atop-card__face { border-radius: calc(14px * var(--corner-scale)); }
+}
+/* A narrow panel: the number over the row. */
+@container (max-width: 519px) {
+  .atlasf .atop--flags { grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
+  .atop--flags .atop-lead { width: auto; }
 }
