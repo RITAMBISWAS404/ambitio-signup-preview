@@ -12,7 +12,7 @@
 // a click picks one until the pointer leaves).
 //
 // States to try: ?atlas=nomap (or no internet) shows the panel when the map cannot draw.
-import { ATLAS, DEST_MORE } from "./atlas-data.js?v=154";
+import { ATLAS, DEST_MORE } from "./atlas-data.js?v=155";
 
 const root = document.querySelector("[data-atlasf]");
 const MAPLIBRE = "https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.mjs";

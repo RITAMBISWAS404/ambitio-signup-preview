@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ambitio · Phone screens, side by side</title>
   <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/tokens.css?v=154">
+  <link rel="stylesheet" href="styles/tokens.css?v=155">
   <style>
     /* Every phone option, side by side, so the team can pick. Each phone is the real page in a
        390 by 844 frame (an iPhone 15), drawn at 72%. Press a phone to open it full size. */
@@ -50,8 +50,14 @@
 
     <section aria-labelledby="h-home">
       <h2 id="h-home">Dashboard: Home on a phone</h2>
-      <p>One Home, top to foot: the app first, then on white the students like you, the shortcuts, open Ambitio on a computer and the free call.</p>
+      <p>One Home, top to foot: the app first, then on white the success stories, the shortcuts, open Ambitio on a computer and the free call.</p>
       <div class="row" data-row="home"></div>
+    </section>
+
+    <section aria-labelledby="h-cards">
+      <h2 id="h-cards">Dashboard: success stories cards</h2>
+      <p>Four simple cards for the students who got in. Prototype settings: Success stories card.</p>
+      <div class="row" data-row="cards"></div>
     </section>
 
     <section aria-labelledby="h-bg">
@@ -76,10 +82,16 @@
     const ROWS = {
       home: [
         ["", "The top", "The app’s store card: students like you drift past, tilted, behind its icon; both stores."],
-        ["stories", "Students and shortcuts", "Students like you got in moves on its own and swipes; View all goes to the success stories page."],
+        ["stories", "Success stories and shortcuts", "The students who got in move on their own and swipe; View all goes to the success stories page."],
         ["desk", "On a computer", "The address with Copy, on the same card design as the asks."],
         ["call", "The free call", "The pop-up’s picture, messages about the call arriving over a phone, then the one dark button."],
       ].map(([k, nm, d]) => ({ href: `flow-dashboard.html${k ? `?at=${k}` : ""}`, nm, d })),
+      cards: [
+        ["compact", "Compact", "A small card: the photo with the crest, the name, the university.", true],
+        ["row", "Row", "The photo beside the name and program, the crest at the end."],
+        ["logo", "Logo", "The photo, name and program, the university's logo under a hairline."],
+        ["faces", "Faces", "No card: a round photo with the crest, the name and the university."],
+      ].map(([k, nm, d, pick]) => ({ href: `flow-dashboard.html?at=stories&scard=${k}`, nm, d, pick })),
       bg: [
         ["glow", "Foot glow", "The team's pick. Warm light rising from the foot, behind the buttons.", true],
         ["sides", "Side glow", "A soft curve of light down each edge, red on the left, yellow on the right."],

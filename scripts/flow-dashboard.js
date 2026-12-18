@@ -12,8 +12,8 @@
 //   phone it is the same web page, laid out to fit (the live code's separate phone Home is not
 //   shown: the team compares the web pages).
 // Reads the answers saved by the flow; opened directly, it uses sample answers.
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=154";
-import { ADMITS, matchAdmits, logoSrc, markSrc, photoSrc, who } from "./admits.js?v=154";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=155";
+import { ADMITS, matchAdmits, logoSrc, markSrc, photoSrc, who } from "./admits.js?v=155";
 
 const KEY = "ambitio-flow";
 const SAMPLE = { name: "Aarav", degree: "Master’s", countries: ["us", "gb", "de"], field: "Computer Science", intake: "Fall 2027" };
@@ -158,19 +158,10 @@ const sectionHead = (ic, title, id, link) => `
 // lighter plane behind, a solid shape in front in the red gradient, chunky white details (1.8).
 const G = (inner) => `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">${inner}</svg>`;
 const RED = 'fill="url(#glyph-red)"';
-const WHITE = 'stroke="#fff" stroke-width="1.8" stroke-linecap="round"';
-const QUICK_GLYPH = {
-  // A university: the roof and the base solid, the columns solid on a lighter wall
-  explore: G(`<rect ${RED} opacity=".45" x="3.5" y="9.4" width="17" height="9.4" rx="1.6"/><path ${RED} d="M11.1 2.4a1.8 1.8 0 0 1 1.8 0l8.2 4.6c.6.3.9.9.9 1.6v.3H2v-.3c0-.7.3-1.3.9-1.6z"/><rect ${RED} x="5.9" y="11" width="2.2" height="6.4" rx="1.1"/><rect ${RED} x="10.9" y="11" width="2.2" height="6.4" rx="1.1"/><rect ${RED} x="15.9" y="11" width="2.2" height="6.4" rx="1.1"/><rect ${RED} x="2" y="19" width="20" height="2.8" rx="1.4"/>`),
-  // A shortlist: the list solid, a page behind it lighter, three lines on it
-  shortlist: G(`<rect ${RED} opacity=".45" x="7" y="2" width="15" height="16.5" rx="3.6"/><rect ${RED} x="2" y="5.5" width="15" height="16.5" rx="3.6"/><path ${WHITE} d="M6 11h7M6 14.6h7M6 18.2h4"/>`),
-  // Applications: a folder, its back and tab lighter, its front solid with a white label
-  applications: G(`<path ${RED} opacity=".45" d="M2 6.6C2 4.6 3.6 3 5.6 3h3.1c1 0 1.9.4 2.6 1.1l1.2 1.3c.4.4.9.6 1.4.6h4.5c2 0 3.6 1.6 3.6 3.6V11H2z"/><path ${RED} d="M2 11.4c0-1.2 1-2.2 2.2-2.2h15.6c1.2 0 2.2 1 2.2 2.2v6.8c0 2-1.6 3.6-3.6 3.6H5.6c-2 0-3.6-1.6-3.6-3.6z"/><path ${WHITE} d="M14.6 13.6h3.6"/>`),
-};
 const quick = `
   <nav class="quick ds-enter" ${at()} aria-label="Quick actions">
     ${[["Explore", "explore", finder], ["Shortlist", "shortlist", "Manage Shortlist"], ["Applications", "applications", "Manage Applications"]]
-      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><span class="btile btile--48 quick__tile" aria-hidden="true">${QUICK_GLYPH[k]}</span><span>${nm}</span></a>`).join("")}
+      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=155" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
   </nav>`;
 
 // The profile card, kept simple: a heading, one line under it, and one button at the bottom left.
@@ -392,7 +383,7 @@ const APP_LINE = "Chat and join calls with your expert.";
 // The app's icon in our own container. The store art has rounder corners of its own baked in, so
 // it is drawn a little larger and cut by a corner from our scale (a quarter of its size, rounded up
 // to even), as every tile is. Sizes: 28 to 88.
-const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=154" alt="" width="${s}" height="${s}"></span>`;
+const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=155" alt="" width="${s}" height="${s}"></span>`;
 
 // ---------- Booking the free call: a sheet of its own ----------
 // Every ask on Home opens it, so nothing is booked at the top of the page: a bottom sheet on phones
@@ -480,15 +471,28 @@ const msgArt = (kind) => `
 const similar = matched.slice(0, 8);
 const FACES = ADMITS.filter((x) => x.photo);
 const stripFaces = [...matched.filter((x) => x.photo), ...FACES.filter((x) => !matched.includes(x))];
-// A student's admit, as a profile card: the university's logo across the top, the photo laid over
-// its foot, then the name and the program. (The photos are 96px, so they stay at 56 to stay sharp.)
-const stripCard = (x) => `
-  <li class="mq__card">
-    <span class="mq__logo"><img src="${logo(x.logo)}" alt="${esc(x.uni)}"></span>
-    ${face(x, "mq__pic")}
-    <span class="mq__text"><b>${esc(byline(x))}</b><span>${esc(x.course)}, ${esc(x.short)}</span></span>
-  </li>`;
-const stripSk = `<li class="mq__card"><span class="sk mq__logo"></span><span class="sk mq__pic"></span><span class="sk__lines mq__text">${sk("88px")}${sk("128px")}</span></li>`;
+// A student's admit, in one of four simple cards (prototype settings: Success stories card):
+//   compact  a small card: the photo with the university's crest on its corner, the name, the university
+//   row      a wider card: the photo beside the name and program, the crest at the end
+//   logo     the photo beside the name and program, the university's logo under a hairline
+//   faces    no card: a round photo with the crest, the name and the university under it
+// The photos are 96px, so none is shown larger than 56.
+const STORY_CARDS = ["compact", "row", "logo", "faces"];
+let storyCard = (() => { let v = params.get("scard"); try { v = v || sessionStorage.getItem("ambitio-proto-scard"); } catch {} return STORY_CARDS.includes(v) ? v : "compact"; })();
+const crest = (x) => `<span class="sc__badge"><img src="${mark(x.logo)}" alt=""></span>`;
+const pic = (x) => `<span class="sc__who">${face(x, "sc__pic")}${crest(x)}</span>`;
+const STORY = {
+  compact: (x) => `<li class="sc sc--compact">${pic(x)}<span class="sc__text"><b>${esc(byline(x))}</b><span>${esc(x.short)}</span></span></li>`,
+  row: (x) => `<li class="sc sc--row">${face(x, "sc__pic")}<span class="sc__text"><b>${esc(byline(x))}</b><span>${esc(x.course)}, ${esc(x.short)}</span></span><span class="sc__mark"><img src="${mark(x.logo)}" alt="${esc(x.uni)}"></span></li>`,
+  logo: (x) => `<li class="sc sc--logo"><span class="sc__top">${face(x, "sc__pic")}<span class="sc__text"><b>${esc(byline(x))}</b><span>${esc(x.course)}</span></span></span><span class="sc__logo"><img src="${logo(x.logo)}" alt="${esc(x.uni)}"></span></li>`,
+  faces: (x) => `<li class="sc sc--faces">${pic(x)}<span class="sc__text"><b>${esc(byline(x))}</b><span>${esc(x.short)}</span></span></li>`,
+};
+const STORY_SK = {
+  compact: `<li class="sc sc--compact"><span class="sk sc__pic"></span><span class="sk__lines sc__text">${sk("72px")}${sk("88px")}</span></li>`,
+  row: `<li class="sc sc--row"><span class="sk sc__pic"></span><span class="sk__lines sc__text">${sk("88px")}${sk("128px")}</span></li>`,
+  logo: `<li class="sc sc--logo"><span class="sc__top"><span class="sk sc__pic"></span><span class="sk__lines sc__text">${sk("80px")}${sk("56px")}</span></span><span class="sc__logo">${sk("104px")}</span></li>`,
+  faces: `<li class="sc sc--faces"><span class="sk sc__pic"></span><span class="sk__lines sc__text">${sk("64px")}${sk("72px")}</span></li>`,
+};
 const top = () => banner();
 
 // ---------- Phones (ours): App Home, the way to the app ----------
@@ -509,7 +513,9 @@ const hasStories = (state) => state !== "empty" && state !== "error" && stripFac
 // Behind the app's icon: Ambitio students with their photos, each with the crest of the university
 // that took them, in three columns turned a little. Each column starts two further on, so no one
 // sits beside themselves.
-const heroCols = () => [0, 1, 2].map((c) => [0, 1, 2, 3, 4].map((k) => FACES[(c * 2 + k) % FACES.length]));
+// Four columns, so the middle two are both in full view with a little of the outer two at the sides.
+// Side by side, neighbouring columns never show the same student.
+const heroCols = () => [3, 0, 1, 4].map((o) => [0, 1, 2, 3, 4].map((k) => FACES[(o + k * 2) % FACES.length]));
 const appHero = (state) => `
   <section class="apphero" aria-labelledby="apphero-title">
     <div class="apphero__art" aria-hidden="true">
@@ -528,11 +534,11 @@ const appHero = (state) => `
 const storiesRow = (state) => {
   if (!hasStories(state)) return "";
   const still = state === "loading";
-  const group = (hide) => `<ul class="mq__group" role="list"${hide ? ' aria-hidden="true"' : ""}>${still ? stripSk.repeat(3) : stripFaces.map(stripCard).join("")}</ul>`;
+  const group = (hide) => `<ul class="mq__group mq__group--${storyCard}" role="list"${hide ? ' aria-hidden="true"' : ""}>${still ? STORY_SK[storyCard].repeat(3) : stripFaces.map(STORY[storyCard]).join("")}</ul>`;
   return `
   <section class="ss" aria-labelledby="ss-title"${still ? ' aria-busy="true"' : ""}>
     <div class="ss__head">
-      <h2 class="ss__title" id="ss-title">Students like you got in</h2>
+      <h2 class="ss__title" id="ss-title">Success stories</h2>
       ${storiesAll()}
     </div>
     <div class="ss__view${still ? " is-still" : ""}" data-strip><div class="ss__track">${still ? group(false) : `${group(true)}${group(false)}${group(true)}`}</div></div>
@@ -1121,6 +1127,7 @@ if (!LIVE) {
   armOffer();
   const again = () => { ss.set(OFFERED_KEY, ""); closeAll(); hideNote(true); if (appPrompt === "scroll") scrollTo(0, 0); armOffer(true); };
   window.addEventListener("proto:app", (e) => { if (PROMPTS.includes(e.detail)) { appPrompt = e.detail; again(); } });
+  window.addEventListener("proto:scard", (e) => { if (STORY_CARDS.includes(e.detail)) { storyCard = e.detail; if (appHome()) draw(); } });
   window.addEventListener("proto:pop", (e) => { if (POPS.includes(e.detail)) { popWhat = e.detail; if (appPrompt === "off") appPrompt = "landing"; again(); } });
 }
 

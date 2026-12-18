@@ -104,19 +104,46 @@
   min-height: 44px; padding: 0 8px; border: 0; background: none; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500;
   color: var(--fg-primary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
 }
-/* ---------- Students like you got in: portrait cards, as on the success stories page ----------
-   The photo large, then the name and program and the university's mark. The row moves on its own
-   and swipes by hand (scripts: wireStrip): a scroll box with no bar, soft at both ends. */
-.mq__card { display: grid; justify-items: start; flex: none; width: 200px; padding: 8px 8px 16px; white-space: nowrap; border-radius: calc(16px * var(--corner-scale)); background: var(--white); box-shadow: var(--shadow-card); }
-.mq__logo { display: grid; place-items: center; justify-self: stretch; height: 80px; padding-bottom: 20px; box-sizing: border-box; border-radius: calc(8px * var(--corner-scale)); background: var(--grey-50); }
-.mq__logo img { max-width: 140px; max-height: 28px; object-fit: contain; }
-.mq__pic { position: relative; display: block; width: 56px; height: 56px; margin: -28px 0 0 8px; border-radius: calc(14px * var(--corner-scale)); object-fit: cover; box-shadow: 0 0 0 3px var(--white); }
-.mq__text { display: grid; justify-self: stretch; min-width: 0; margin-top: 8px; padding: 0 8px; text-align: left; }
-.mq__text b { overflow: hidden; text-overflow: ellipsis; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; }
-.mq__text span { overflow: hidden; text-overflow: ellipsis; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--fg-secondary); }
-.mq__text.sk__lines { gap: 8px; padding-top: 4px; }
+/* ---------- Success stories: four simple cards (prototype settings: Success stories card) ----------
+   compact, row and logo sit on white cards with the computer's card shadow; faces has no card. The
+   photos are 96px, so none is larger than 56. */
+.sc { flex: none; box-sizing: border-box; white-space: nowrap; }
+.sc__who { position: relative; display: block; flex: none; width: 48px; height: 48px; }
+.sc__pic { display: block; flex: none; width: 48px; height: 48px; border-radius: calc(12px * var(--corner-scale)); object-fit: cover; }
+.sc__badge {
+  position: absolute; right: -6px; bottom: -6px; display: grid; place-items: center; width: 22px; height: 22px;
+  border-radius: calc(6px * var(--corner-scale)); background: var(--white); box-shadow: 0 0 0 1px var(--grey-150), 0 2px 4px rgb(33 33 33 / 0.08);
+}
+.sc__badge img { width: 16px; height: 16px; object-fit: contain; }
+.sc__text { display: grid; min-width: 0; text-align: left; }
+.sc__text b { overflow: hidden; text-overflow: ellipsis; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; }
+.sc__text span { overflow: hidden; text-overflow: ellipsis; font-size: 12px; line-height: 18px; color: var(--fg-secondary); }
+.sc__text.sk__lines { gap: 6px; padding-top: 2px; }
+.sc--compact, .sc--row, .sc--logo { border-radius: calc(16px * var(--corner-scale)); background: var(--white); box-shadow: var(--shadow-card); }
+/* Compact: the photo with its crest, then the name and the university */
+.sc--compact { display: grid; justify-items: start; gap: 14px; width: 140px; padding: 14px; }
+.sc--compact .sc__text { justify-self: stretch; }
+/* Row: the photo, the name and program, the crest at the end */
+.sc--row { display: flex; align-items: center; gap: 12px; width: 252px; padding: 12px 14px 12px 12px; }
+.sc--row .sc__pic { width: 44px; height: 44px; }
+.sc--row .sc__text { flex: 1; }
+.sc__mark { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: calc(8px * var(--corner-scale)); box-shadow: inset 0 0 0 1px var(--grey-150); }
+.sc__mark img { width: 20px; height: 20px; object-fit: contain; }
+/* Logo: the photo, the name and program, then the university's logo under a hairline */
+.sc--logo { display: grid; gap: 12px; width: 204px; padding: 14px; }
+.sc__top { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.sc--logo .sc__pic { width: 40px; height: 40px; border-radius: calc(10px * var(--corner-scale)); }
+.sc__logo { display: flex; align-items: center; height: 36px; padding-top: 12px; box-sizing: border-box; border-top: 1px solid var(--grey-100); }
+.sc__logo img { max-width: 150px; max-height: 22px; object-fit: contain; }
+/* Faces: no card, a round photo with a thin ring and the crest, the name and university under it */
+.mq__group--faces { gap: 4px !important; }
+.sc--faces { display: grid; justify-items: center; gap: 10px; width: 100px; padding: 4px 0; }
+.sc--faces .sc__who, .sc--faces .sc__pic { width: 56px; height: 56px; border-radius: 50%; }
+.sc--faces .sc__pic { box-shadow: 0 0 0 2px var(--white), 0 0 0 3px var(--grey-150); }
+.sc--faces .sc__badge { right: -6px; bottom: -4px; border-radius: 50%; }
+.sc--faces .sc__text { justify-self: stretch; justify-items: center; text-align: center; }
 .mq__group { display: flex; gap: 12px; margin: 0; padding: 0 12px 0 0; list-style: none; }
-@supports (corner-shape: superellipse(2)) { .mq__card, .mq__pic, .mq__logo, .slots__time, .slots__seg, .slots__thumb, .slots__pick, .asheet__panel, .anote,
+@supports (corner-shape: superellipse(2)) { .sc--compact, .sc--row, .sc--logo, .sc--compact .sc__pic, .sc--row .sc__pic, .sc--logo .sc__pic, .sc--compact .sc__badge, .sc__mark, .slots__time, .slots__seg, .slots__thumb, .slots__pick, .asheet__panel, .anote,
   .msg__note, .apc, .apc__photo, .apc__badge, .pop__tile, .pop__photo, .asheet__x { corner-shape: superellipse(1.8); } }
 
 /* ---------- Sheets, apart from the page: the booking, the free call and the app ----------
@@ -384,28 +411,32 @@ body.is-apphome .dash__panel { background: var(--white); }
   position: relative; isolation: isolate;
   display: flex; flex-direction: column; align-items: center; text-align: center;
   min-height: max(560px, calc(100svh - 60px - 136px));
-  margin: -16px -16px 0; padding: 0 20px 44px;
+  margin: -16px -16px 0; padding: 0 20px 32px;
   background: linear-gradient(180deg, var(--white) 0%, var(--white) 22%, var(--grey-50) 54%, var(--grey-100) 100%);
   overflow-x: clip;
 }
 .apphero__art { position: relative; isolation: isolate; flex: 1 1 auto; align-self: stretch; min-height: 280px; margin: 0 -20px; }
 .apphero__cols {
   position: absolute; inset: 0; overflow: hidden;
-  -webkit-mask-image: linear-gradient(transparent 0, #000 30%, #000 58%, transparent 92%), linear-gradient(90deg, transparent 0, #000 18%, #000 82%, transparent 100%);
+  -webkit-mask-image: linear-gradient(transparent 0, #000 30%, #000 58%, transparent 92%), linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
   -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(transparent 0, #000 30%, #000 58%, transparent 92%), linear-gradient(90deg, transparent 0, #000 18%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(transparent 0, #000 30%, #000 58%, transparent 92%), linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
   mask-composite: intersect;
   animation: ds-fade 900ms ease-out 120ms backwards;
 }
-/* The columns, turned 8 degrees and drawn a tenth larger, about the middle of the art */
-.apphero__tilt { position: absolute; left: 50%; top: -24%; display: flex; gap: 12px; margin-left: -294px; transform: rotate(-8deg) scale(1.1); }
-.apphero__col { flex: none; width: 188px; }
+/* Four columns, turned 6 degrees and drawn a little larger about the gap between the middle two, so
+   both of those are in full view with a little of the outer two at the sides */
+.apphero__tilt { position: absolute; left: 50%; top: -24%; display: flex; gap: 12px; margin-left: -346px; transform: rotate(-6deg) scale(1.04); }
+.apphero__col { flex: none; width: 164px; }
+@media (max-width: 389px) { .apphero__tilt { transform: rotate(-6deg) scale(0.96); } }
 .apphero__track { display: grid; gap: 12px; padding-bottom: 12px; animation: apb-up 40s linear infinite; }   /* the padding makes each half one step long, so the loop never jumps */
 .apphero.is-away .apphero__track, .apphero.is-away .apphero__aura { animation-play-state: paused; }
-.apphero__col--1 .apphero__track { margin-top: -44px; animation-name: apb-down; animation-duration: 46s; }
-.apphero__col--2 .apphero__track { margin-top: -20px; animation-duration: 36s; }
+.apphero__col--0 .apphero__track { margin-top: -20px; }
+.apphero__col--1 .apphero__track { margin-top: -48px; animation-name: apb-down; animation-duration: 46s; }
+.apphero__col--2 .apphero__track { margin-top: -8px; animation-duration: 36s; }
+.apphero__col--3 .apphero__track { margin-top: -60px; animation-name: apb-down; animation-duration: 50s; }
 /* A student, larger here than in the pop-up: the photo 44 with the crest on its corner */
-.apphero .apc { gap: 12px; padding: 10px 16px 10px 10px; border-radius: calc(16px * var(--corner-scale)); }
+.apphero .apc { gap: 12px; padding: 10px 12px 10px 10px; border-radius: calc(16px * var(--corner-scale)); }
 .apphero .apc__who, .apphero .apc__photo { width: 44px; height: 44px; }
 .apphero .apc__photo { border-radius: calc(12px * var(--corner-scale)); }
 .apphero .apc__badge { right: -6px; bottom: -6px; width: 22px; height: 22px; }
@@ -443,16 +474,14 @@ body.is-apphome .dash__panel { background: var(--white); }
   .apphero .store.store--white:hover { background: var(--surface-tile); }
 }
 
-/* The rest of Home: a white sheet laid over the grey, its top corners a sheet's (20), with a
-   hairline and a soft shadow above so it reads as laid over. 24 between its parts. */
+/* The rest of Home on white, with a clean straight edge where the grey ends (no corners), and the
+   faintest shadow above it for a little lift. 32 between its parts. */
 .home__sheet {
-  position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin: -20px -16px 0; padding: 24px 16px 8px;
-  border-radius: calc(20px * var(--corner-scale)) calc(20px * var(--corner-scale)) 0 0;
-  background: var(--white); box-shadow: 0 -1px 0 rgb(33 33 33 / 0.04), 0 -12px 24px -18px rgb(33 33 33 / 0.12);
+  position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; margin: 0 -16px; padding: 32px 16px 8px;
+  background: var(--white); box-shadow: 0 -12px 24px -20px rgb(33 33 33 / 0.1);
 }
-@supports (corner-shape: superellipse(2)) { .home__sheet { corner-shape: superellipse(1.8); } }
 
-/* Students like you got in: edge to edge, the title and View all over a row that moves on its own
+/* Success stories: edge to edge, the title and View all over a row that moves on its own
    (about 20px a second) and swipes either way; soft at both ends; no bar. */
 .ss { margin: 0 -16px -16px; animation: ds-fade 500ms ease-out 200ms backwards; }   /* the row's room for shadows is part of the gap */
 .ss__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px; }
@@ -470,7 +499,7 @@ body.is-apphome .dash__panel { background: var(--white); }
    One card design for both, centred, as the pop-ups are: a picture or the brand icon tile, a tag
    where it helps, a title (24/32), a line (16/24), then the action across the card. */
 .acard {
-  display: grid; justify-items: center; text-align: center; padding: 28px 20px 20px;
+  display: grid; justify-items: center; text-align: center; padding: 32px 24px 24px;
   border-radius: calc(20px * var(--corner-scale)); background: var(--white); box-shadow: var(--shadow-card);
 }
 @supports (corner-shape: superellipse(2)) { .acard { corner-shape: superellipse(1.8); } }
@@ -483,9 +512,9 @@ body.is-apphome .dash__panel { background: var(--white); }
 .desk .desk__link { margin-top: 24px; }
 
 /* The free call: the pop-up's picture across the top of the card, the phone melting into it */
-.callcard { padding-top: 0; overflow: clip; }
-.callcard .msg { width: calc(100% + 40px); margin: 0 -20px; }
-.callcard .acard__title { margin-top: 0; }
+.callcard { padding-top: 24px; overflow: clip; }
+.callcard .msg { width: calc(100% + 48px); margin: 0 -24px; }
+.callcard .acard__title { margin-top: 24px; }
 
 /* The address and Copy: one 48px control. Copy turns into Copied for a moment. */
 .desk__link {
@@ -518,7 +547,7 @@ body.is-apphome .dash__panel { background: var(--white); }
   .asheet__panel, .asheet.is-closing .asheet__panel { animation: ds-fade 200ms ease; }
   /* The students' row moves only by hand, a card at a time */
   .ss__view { scroll-snap-type: x mandatory; scroll-padding-left: 16px; }
-  .mq__card { scroll-snap-align: start; }
+  .sc { scroll-snap-align: start; }
   .anote, .anote.is-on { transform: none; transition: opacity 200ms ease; }
   .desk__copy > span { transition: opacity 160ms ease; transform: none !important; }
   .desk__link:active { transform: none; }

@@ -19,6 +19,7 @@ const PROGRESS_KEY = "ambitio-proto-progress";
 const PHONEBG_KEY = "ambitio-proto-phonebg-2";
 const APP_KEY = "ambitio-proto-app";
 const POP_KEY = "ambitio-proto-pop";
+const SCARD_KEY = "ambitio-proto-scard";
 const FLOW_KEY = "ambitio-flow";
 
 // [id, name, what it does]
@@ -43,6 +44,13 @@ const PHONEBGS = [
 const POPS = [
   ["call", "Free call", "Phones: messages over a phone, then Book a free call. Computers: a card in the middle of the screen."],
   ["app", "App", "Phones: a store card, students like you drifting behind the app’s icon, both stores. Computers: a small notice in the top right."],
+];
+// Success stories on the phone Home: how each student's card looks.
+const SCARDS = [
+  ["compact", "Compact", "A small card: the photo with the university's crest on its corner, the name, the university."],
+  ["row", "Row", "A wider card: the photo beside the name and program, the crest at the end."],
+  ["logo", "Logo", "The photo beside the name and program, the university's logo under a hairline."],
+  ["faces", "Faces", "No card: a round photo with the crest, the name and the university under it."],
 ];
 // When the pop-up shows.
 const APPS = [
@@ -101,6 +109,7 @@ const DECIDE = [
   ["panel", "Right panel", PANELS, "signup", "panel"],
   ["logos", "University logos", LOGOS, "signup", "logos"],
   ["pop", "Pop-up", POPS, "dash", "pop"],
+  ["scard", "Success stories card", SCARDS, "dash", "scard"],
   ["app", "Pop-up shows", APPS, "dash", "app"],
 ];
 const LOCKS_KEY = "ambitio-proto-locks";
@@ -152,6 +161,7 @@ const DASH_TRIES = [
   ["Ask AI, offline", "turn off the internet, then send"],
   ["Locked stage", "a stage in the journey with a badge"],
   ["Phone Home", "Mobile: the store buttons open the stores; the students move on their own and swipe either way; View all says the success stories page comes next; Copy copies the dashboard’s address and turns into Copied (blocked copying says where to go); Book a free call at the foot"],
+  ["Success stories card", "Prototype settings: Success stories card: Compact, Row, Logo or Faces; each moves and swipes the same"],
   ["Phone Home, no students", "Dashboard data: Empty or Error: the row and the drifting cards step aside; Loading shows the row’s placeholders"],
   ["Booking", "any Book button opens the sheet: pick a day and a time, Book, then Done or Change the time; on a phone, swipe it down"],
   ["No times today", "Dashboard data: Empty, then Book (or Slots on Home)"],
@@ -225,6 +235,7 @@ const state = {
   phonebg: pick(PHONEBGS, PHONEBG_KEY, "bg", "glow", "phonebg"),
   app: pick(APPS, APP_KEY, "app", "landing", "app"),
   pop: pick(POPS, POP_KEY, "pop", "call", "pop"),
+  scard: pick(SCARDS, SCARD_KEY, "scard", "compact", "scard"),
 };
 if (flowPage) Object.assign(document.body.dataset, { layout: state.layout, buttons: state.buttons, answers: state.answers, invite: state.invite, split: state.split, panel: state.panel, progressMode: state.progress, phonebg: state.phonebg });
 const setLogos = (v) => document.body.classList.toggle("logos-map", !!panel && v === "map");
@@ -473,6 +484,7 @@ function build() {
         ${panel && state.panel === "stories" ? seg("logos", "University logos", LOGOS, state.logos, "pset__sec--map") : ""}
         ${onDash && !cmp ? seg("view", "Dashboard", VIEWS, live ? "live" : "ours") : ""}
         ${onDash && (!live || cmp) ? seg("pop", "Pop-up", POPS, state.pop) : ""}
+        ${onDash && (!live || cmp) ? seg("scard", "Success stories card", SCARDS, state.scard) : ""}
         ${onDash && (!live || cmp) ? seg("app", "Pop-up shows", APPS, state.app) : ""}
         ${onDash && (!live || cmp) ? seg("data", "Dashboard data", DATA, DATA.some(([id]) => id === params.get("data")) ? params.get("data") : "ready") : ""}
         <section class="pset__sec">
@@ -631,7 +643,7 @@ function build() {
   });
 
   // Mark the chosen option and say what it does.
-  const LISTS = { device: DEVICES, zoom: ZOOMS, compare: COMPARES, layout: LAYOUTS, buttons: BUTTONS, answers: ANSWERS, invite: INVITES, map: MAPS, logos: LOGOS, view: VIEWS, data: DATA, split: SPLITS, panel: PANELS, progress: PROGRESSES, phonebg: PHONEBGS, app: APPS, pop: POPS };
+  const LISTS = { device: DEVICES, zoom: ZOOMS, compare: COMPARES, layout: LAYOUTS, buttons: BUTTONS, answers: ANSWERS, invite: INVITES, map: MAPS, logos: LOGOS, view: VIEWS, data: DATA, split: SPLITS, panel: PANELS, progress: PROGRESSES, phonebg: PHONEBGS, app: APPS, pop: POPS, scard: SCARDS };
   const choose = (key, b) => {
     root.querySelectorAll(`[data-${key}]`).forEach((x) => x.setAttribute("aria-checked", String(x === b)));
     const tip = root.querySelector(`[data-tip="${key}"]`);
@@ -674,6 +686,9 @@ function build() {
       choose("app", b); store(APP_KEY, d.app); setParam("app", d.app);
       open(false);
       emit("proto:app", d.app);
+    } else if (d.scard) {
+      choose("scard", b); store(SCARD_KEY, d.scard); setParam("scard", d.scard);
+      emit("proto:scard", d.scard);
     } else if (d.pop) {
       choose("pop", b); store(POP_KEY, d.pop); setParam("pop", d.pop);
       open(false);
