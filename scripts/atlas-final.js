@@ -9,15 +9,16 @@
 // sideways and never zooms out past the poles, so it never shows an empty edge.
 // With it, the words: our first Atlas's numbers and list, or one of the ways after it (prototype
 // settings: Atlas top, scripts/atlas-tops.js). Each version can ask the map for a little more or less
-// (top.map): a dot for every city with an offer out at the world (worldDots), dotted routes from India
-// to each country (routes), the place's dots rippling out from where the trail lands (ripple), the
+// (top.map): a start at India instead of the world (home: the map opens on India, gives it one soft
+// pulse, and every trip hops out from there), a dot for every city with an offer out at the world
+// (worldDots), the place's dots rippling out from where the trail lands (ripple), the
 // countries named at a place (labels), or no logo tags (tags: false) when the words show the
 // universities themselves. The map walks through the steps on its own (hovering holds it; a click picks one until
 // the pointer leaves), and tells the top how each flight goes, so the numbers move with the map.
 //
 // States to try: ?atlas=nomap (or no internet) shows the panel when the map cannot draw.
-import { ATLAS, DEST_MORE, CITIES, ROUTES } from "./atlas-data.js?v=177";
-import { TOPS, DEFAULT_TOP } from "./atlas-tops.js?v=177";
+import { ATLAS, DEST_MORE, CITIES, ROUTES } from "./atlas-data.js?v=178";
+import { TOPS, DEFAULT_TOP } from "./atlas-tops.js?v=178";
 
 const root = document.querySelector("[data-atlasf]");
 const MAPLIBRE = "https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.mjs";
@@ -251,6 +252,14 @@ if (root) {
       const cx = kk > k ? x0 + (W() / 2 - EL() - 8) / kk : (x0 + x1) / 2;
       return [cx, (y0 + y1) / 2, W() / k];
     };
+    // India, where every trip starts (home): India and its neighbours, in the middle of the clear part.
+    const homeCam = () => {
+      const x0 = mx(58), x1 = mx(102), y0 = my(36), y1 = my(2);
+      const k = Math.min((W() - EL() - ER() - 16) / (x1 - x0), (H() - ET() - EB() - 16) / (y1 - y0));
+      return [(x0 + x1) / 2, (y0 + y1) / 2, W() / k];
+    };
+    // The step that is not a place: India for a top that starts there, otherwise the world.
+    const baseCam = () => (feat().home ? homeCam() : worldCam());
     // A place: centred on its most central city, close enough that all its cities sit inside the
     // map with room to spare (the Atlas keeps 96px on its full-screen map; this smaller map keeps a
     // tenth of its size, 40 to 96px, so a place comes as close as it does there), and never closer
@@ -323,10 +332,17 @@ if (root) {
     // India: a red ring with its name, shown with a place (not on the world view), and only while
     // the map is wide enough to see it.
     const homeEl = document.createElement("div");
-    homeEl.innerHTML = `<div class="atlasf__home" data-vis="0"><i></i><span>${ATLAS.home.name}</span></div>`;
+    homeEl.innerHTML = `<div class="atlasf__home" data-vis="0"><em></em><em></em><i></i><span>${ATLAS.home.name}</span></div>`;
     const homeIn = homeEl.firstChild;
+    // Where every trip starts: as the map comes to India, two soft rings widen out from it, once.
+    const pulse = () => {
+      if (!feat().home || reduce.matches) return;
+      homeIn.querySelectorAll("em").forEach((r, k) => r.animate(
+        [{ transform: "scale(1)", opacity: 0.6 }, { transform: "scale(2.3)", opacity: 0.4, offset: 0.4 }, { transform: "scale(3.4)", opacity: 0 }],
+        { duration: 1800, delay: 160 + k * 420, easing: "cubic-bezier(0.25, 1, 0.5, 1)", fill: "backwards" }));
+    };
     const homeShow = () => {
-      const on = (!!cur || !!feat().homeWorld) && map.getZoom() < 5.2;
+      const on = (!!cur || !!feat().home) && map.getZoom() < 5.2;
       if (homeIn.dataset.vis !== (on ? "1" : "0")) homeIn.dataset.vis = on ? "1" : "0";
       const x = map.project(HOME).x, tag = homeIn.querySelector("span");
       homeIn.dataset.flip = x + 12 + tag.offsetWidth > W() - 12 ? "1" : "0";
@@ -475,80 +491,6 @@ if (root) {
       waveRaf = requestAnimationFrame(step);
     };
 
-    // ---------- The world: a line from India to each country (routes) ----------
-    // A dotted route to each country our students got into, bending north like the trail: faint
-    // where it leaves India, so the lines never pile up into a blot there, and fuller towards the
-    // country. They draw in one after another, nearest first, a small dot at each head; where one
-    // lands, its dot (bigger where more students went) comes up with one soft ring. Flying to a
-    // place, they fade away.
-    const routeCv = document.createElement("canvas");
-    routeCv.className = "atlasf__routes";
-    routeCv.dataset.on = "0";
-    const RT = ROUTES.map(([lon, lat, n]) => {
-      const a = [HX, HY], b = [mx(lon), my(lat)], dist = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      let nx = -(b[1] - a[1]), ny = b[0] - a[0];
-      if (ny > 0) { nx = -nx; ny = -ny; }
-      const nl = Math.hypot(nx, ny) || 1, k = Math.sqrt(n / 59);
-      return { a, b, dist, dot: 2 + 1.6 * k, c: [(a[0] + b[0]) / 2 + (nx / nl) * dist * 0.22, (a[1] + b[1]) / 2 + (ny / nl) * dist * 0.22] };
-    }).sort((p, q) => p.dist - q.dist);
-    // When: the first leaves a moment after the map shows, then one every 90ms; each takes 1s.
-    const R_LEAD = 360, R_GAP = 90, R_DRAW = 1000, R_LAND = 640;
-    let routeT0 = -1, routeRaf = 0;
-    const drawRoutes = (now = performance.now()) => {
-      const g = routeCv.getContext("2d"), w = W(), h = H(), dpr = Math.min(2, devicePixelRatio || 1);
-      if (routeCv.width !== Math.round(w * dpr) || routeCv.height !== Math.round(h * dpr)) {
-        routeCv.width = Math.round(w * dpr); routeCv.height = Math.round(h * dpr);
-        routeCv.style.width = `${w}px`; routeCv.style.height = `${h}px`;
-      }
-      g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      g.clearRect(0, 0, w, h);
-      if (!feat().routes || routeT0 < 0) return false;
-      const el = now - routeT0;
-      let more = false;
-      g.lineCap = "round";
-      RT.forEach((r, i) => {
-        const t = reduce.matches ? 1e9 : el - R_LEAD - i * R_GAP;
-        if (t < R_DRAW + R_LAND) more = true;
-        if (t <= 0) return;
-        const q = fl(clamp01(t / R_DRAW));
-        const P = [];
-        for (let k = 0; k <= 32; k++) {
-          const s = (q * k) / 32, u = 1 - s;
-          P.push(map.project([lonOf(u * u * r.a[0] + 2 * u * s * r.c[0] + s * s * r.b[0]), latOf(u * u * r.a[1] + 2 * u * s * r.c[1] + s * s * r.b[1])]));
-        }
-        // Faint at India, fuller towards the country, along the whole route (so the head shows how far it has come).
-        const A = map.project(HOME), B = map.project([lonOf(r.b[0]), latOf(r.b[1])]);
-        const grad = g.createLinearGradient(A.x, A.y, B.x, B.y);
-        grad.addColorStop(0, "rgba(177, 6, 15, 0.06)"); grad.addColorStop(0.35, "rgba(177, 6, 15, 0.3)"); grad.addColorStop(1, "rgba(177, 6, 15, 0.7)");
-        g.setLineDash([0.01, 4.5]); g.lineWidth = 1.7; g.strokeStyle = grad;
-        g.beginPath(); g.moveTo(P[0].x, P[0].y); P.forEach((p) => g.lineTo(p.x, p.y)); g.stroke();
-        g.setLineDash([]);
-        const e = P[32];
-        if (q < 1) {
-          g.fillStyle = RED; g.beginPath(); g.arc(e.x, e.y, 2.2, 0, 6.2832); g.fill();
-          return;
-        }
-        // Landed: the dot comes up to its size, with one ring that widens and fades.
-        const p = clamp01((t - R_DRAW) / R_LAND), grow = 1 - Math.pow(2, -10 * Math.min(1, p * 1.6));
-        if (p < 1) {
-          g.strokeStyle = `rgba(177, 6, 15, ${(0.32 * (1 - p)).toFixed(3)})`; g.lineWidth = 1.25;
-          g.beginPath(); g.arc(e.x, e.y, r.dot + 2 + 9 * cubicOut(p), 0, 6.2832); g.stroke();
-        }
-        g.fillStyle = RED; g.strokeStyle = "#fff"; g.lineWidth = 1.5;
-        g.beginPath(); g.arc(e.x, e.y, 2.2 + (r.dot - 2.2) * grow, 0, 6.2832); g.fill(); g.stroke();
-      });
-      return more;
-    };
-    const routesIn = (still) => {
-      cancelAnimationFrame(routeRaf);
-      if (!feat().routes) { routeT0 = -1; routeCv.dataset.on = "0"; drawRoutes(); return; }
-      routeCv.dataset.on = "1";
-      routeT0 = still ? -1e9 : performance.now();
-      const step = (t) => { if (drawRoutes(t)) routeRaf = requestAnimationFrame(step); };
-      routeRaf = requestAnimationFrame(step);
-    };
-    const routesOut = () => { cancelAnimationFrame(routeRaf); routeCv.dataset.on = "0"; };
-
     // ---------- What a place shows once the map is there ----------
     // With ripple, the dots come in from where the trail lands, nearest first, each swelling a little
     // as it arrives; otherwise they are simply there.
@@ -588,13 +530,13 @@ if (root) {
       hideTags();
       measure();
       if (!ready) { queueMicrotask(landed); return { wait: 0, dur: 0 }; }     // the map takes the place as it loads
-      const to = id ? placeCam(id) : worldCam();
+      const to = id ? placeCam(id) : baseCam();
       const toCam = to.slice(0, 3);
       // Reduced motion, a key, or a map not yet ready: no flight; the map is simply there.
       if (!cam || reduce.matches || how === "key") {
         cancelAnimationFrame(raf); flying = false; trail = null; drawTrail(0);
         cam = toCam; show(cam); showPlace(id);
-        if (!id) { wave(true); routesIn(true); } else routesOut();
+        if (!id) wave(true);
         if (reduce.matches && how !== "key") mapEl.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 280, easing: "ease-out" });
         landedOnce = !!id; prevId = id;
         if (id) setTimeout(() => token === run && placeTags(false), 120);
@@ -624,7 +566,6 @@ if (root) {
       trail = { a, b, c: [(a[0] + b[0]) / 2 + (nx / nl) * dist * 0.28, (a[1] + b[1]) / 2 + (ny / nl) * dist * 0.28], t0, dur, landedAt: null };
       landedOnce = false; flying = true;
       if (!id) { showPlace(null); cancelAnimationFrame(waveRaf); waveAt(0); }
-      routesOut();
       let landAt = 0, vel = 0;
       const tick = (t) => {
         if (token !== run) return;
@@ -642,7 +583,7 @@ if (root) {
             landedOnce = !!id;
             showPlace(id, true);
             if (id) setTimeout(() => token === run && placeTags(true), 460);
-            else { wave(); routesIn(); }
+            else { wave(); pulse(); }
             prevId = id;
           }
           // A critically damped settle (about 90 ms), from the wider end to the place.
@@ -666,11 +607,11 @@ if (root) {
       map.addSource("cities", { type: "geojson", data: none });
       map.addLayer({ id: "cities-dot", type: "circle", source: "cities", layout: { visibility: "none" }, paint: { "circle-radius": 2.5, "circle-color": RED } });
       const host = map.getCanvasContainer();
-      host.parentNode.append(routeCv, trailCv, nameHost, tagHost);
+      host.parentNode.append(trailCv, nameHost, tagHost);
       new ml.Marker({ element: homeEl, anchor: "center" }).setLngLat(HOME).addTo(map);
       ready = true;
       measure();
-      cam = cur ? placeCam(cur).slice(0, 3) : worldCam();
+      cam = cur ? placeCam(cur).slice(0, 3) : baseCam();
       prevId = cur;
       show(cam); showPlace(cur);
       if (cur) placeTags(false);
@@ -678,20 +619,20 @@ if (root) {
       map.once("idle", () => {
         root.classList.add("is-mapped");
         if (cur) return;
-        wave(); routesIn();
-        // A world with something to draw (dots, routes) holds from when they start, so a slow map
-        // still shows them whole before the first flight.
-        if (armed && (feat().routes || feat().worldDots)) schedule(holdOf(si));
+        wave(); pulse();
+        // A first view with something to see (the world's dots, India's pulse) holds from when it
+        // starts, so a slow map still shows it whole before the first flight.
+        if (armed && (feat().home || feat().worldDots)) schedule(holdOf(si));
       });
       // On a slow line the map may still be fetching tiles as the first flight leaves (and so never
       // idle): it fades up anyway after a moment, rather than staying blank.
       setTimeout(() => root.classList.add("is-mapped"), 1600);
     });
-    map.on("move", () => { moveTags(); homeShow(); if (routeCv.dataset.on === "1") drawRoutes(); });
+    map.on("move", () => { moveTags(); homeShow(); });
     // A new top: what it asks the map for shows at once where the map already is.
     fresh = () => {
       if (!ready || flying) return;
-      if (!cur) { wave(true); routesIn(); } else { waveAt(2); routesOut(); rippleAt(2); placeTags(false); }
+      if (!cur) { cam = baseCam(); show(cam); wave(true); pulse(); } else { waveAt(2); rippleAt(2); placeTags(false); }
       homeShow();
     };
     // A new size, or the map moving to the top: it takes its view again (a flight in progress
@@ -702,7 +643,7 @@ if (root) {
       map.resize();
       if (!ready) return;
       if (!flying) {
-        cam = cur ? placeCam(cur).slice(0, 3) : worldCam();
+        cam = cur ? placeCam(cur).slice(0, 3) : baseCam();
         show(cam);
         if (cur) placeTags(false);
       }

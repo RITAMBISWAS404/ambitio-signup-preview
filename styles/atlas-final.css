@@ -31,10 +31,7 @@
     rgb(255 255 255 / 0.648) 40%, rgb(255 255 255 / 0.5) 50%, rgb(255 255 255 / 0.352) 60%, rgb(255 255 255 / 0.216) 70%,
     rgb(255 255 255 / 0.104) 80%, rgb(255 255 255 / 0.028) 90%, rgb(255 255 255 / 0) 100%);
 }
-.atlasf__trail, .atlasf__routes { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; }
-/* The routes from India fade out as the map leaves the world, and are drawn in again when it is back. */
-.atlasf__routes { transition: opacity 280ms ease; }
-.atlasf__routes[data-on="0"] { opacity: 0; }
+.atlasf__trail { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; }
 
 /* The countries' names at a place: the Atlas's own map labels (soft white, 12px), with the country's
    students after the name in our red. They fade up with the logo tags. */
@@ -64,6 +61,8 @@
   border: 2.5px solid var(--brand); border-radius: 50%;
   background: rgb(255 255 255 / 0.92); box-shadow: 0 0 0 6px rgb(177 6 15 / 0.15);
 }
+/* Where every trip starts: two soft rings widen out from India as the map comes to it (atlas-final.js). */
+.atlasf__home em { position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; box-sizing: border-box; border: 1.5px solid var(--brand); border-radius: 50%; opacity: 0; }
 .atlasf__home span {
   position: absolute; left: 12px; top: -11px; padding: 2px 8px; border-radius: 6px;
   background: var(--white); box-shadow: 0 1px rgb(0 0 0 / 0.06), 0 4px 12px -6px rgb(0 0 0 / 0.2);

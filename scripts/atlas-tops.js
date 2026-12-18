@@ -1,17 +1,16 @@
 // The Atlas's top (prototype settings: Atlas top): the words over the design team's map on the
-// computer signup's right half (the map itself: scripts/atlas-final.js). Six ways to tell it:
+// computer signup's right half (the map itself: scripts/atlas-final.js). Five ways to tell it:
 //   original   Our first Atlas after the website's, as built: 19 countries, 163 universities and the
 //              top destinations on white, the map under them, fading up into the white.
 //   statement  The same order of type as a sentence: our students got offers from 163 universities
-//              in 19 countries. The map draws a dotted route from India to each country, one after
-//              another; the place it flies to comes up at its foot, with a line per place.
-//   figures    The place's students as the big number, its name in our accent type, its universities
-//              and cities beside them, and the places' round flags to pick one.
-//   pass       A boarding pass on the map: from India to the place, the dot running along with the
-//              flight; under the perforation, the place's students, universities and cities.
-//   poster     The place's students as big as the panel allows, at the map's foot.
-//   bento      The numbers on tiles: the totals on grey, the place on our red tile, the map on its own
-//              tile with the places' flags on a small white bar.
+//              in 19 countries. The map starts at India and hops from there to each place; at its
+//              foot, the hop (India to the place) and the place's figures in a row.
+//   poster     The place's students as big as the panel allows, at the map's foot, its name and
+//              figures set in a column that starts at the top of the digits and ends on their foot.
+//   deck       The first Atlas's numbers on top; at the map's foot, a stack of cards, one a place,
+//              the next ones peeking out behind; with each hop the front card goes and the next comes.
+//   journey    One big number for the place, and under it the trip as a line of stops: India, then
+//              each place's flag, a red dot running along the line with the map's flight.
 // Every figure comes from the Atlas data (atlas-data.js): nothing is made up, and nothing is added up
 // across places (a student can hold offers in more than one).
 //
@@ -19,8 +18,9 @@
 // flight leaves after wait ms and takes dur ms; both 0 when the map just jumps), so whatever changes
 // moves with it. hold(ms) says how long the place will stay (-1: picked, it stays), pause(true) that
 // the walk has stopped for now. clear() says which part of the map the top leaves clear; map lists
-// what the map adds for this version. A click on a place calls ctx.pick(i).
-import { CITIES } from "./atlas-data.js?v=177";
+// what the map adds for this version (home: it starts at India rather than the world). A click on a
+// place calls ctx.pick(i).
+import { CITIES } from "./atlas-data.js?v=178";
 
 export const DEFAULT_TOP = "statement";
 
@@ -200,31 +200,28 @@ const original = (ctx) => {
 };
 
 // ================================================================================================
-// The other tops. Each one keeps our first Atlas's order of type: a 28px title, one big red number
-// with its word in our accent type and a grey line under it, and only then the smaller figures. What
+// The other tops. Each keeps our first Atlas's order of type: a 28px title, one big red number with
+// its word in our accent type and a grey line under it, and only then the smaller figures. What
 // changes is where the place the map flies to is told, and how.
 // ================================================================================================
-const flagRow = (d, s, max = 3) => `<span class="atop-fl">${d.flags.slice(0, max).map((f) => flagImg(f, s)).join("")}</span>`;
+const nameOf = (d) => SHORT[d.id] || d.name;
+const flagRow = (flags, max = 3) => `<span class="atop-fl">${flags.slice(0, max).map((f) => flagImg(f, 40)).join("")}</span>`;
 const ring = () => `<span class="atop-ring" aria-hidden="true"></span>`;
+// The world's three biggest places' flags, for "19 countries".
+const worldFlags = (D) => D.slice(0, 3).map((x) => x.flags[0]);
+// The hop's arrow, from India to the place.
+const HOP = `<svg class="atop-hop__arrow" viewBox="0 0 24 16" width="24" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h19m0 0-4.5-4.5M21 8l-4.5 4.5"/></svg>`;
 
 const makeTop = (ctx, o) => {
   const { root, el, D, byId, ATLAS, MORE, reduce, pick } = ctx;
-  const steps = [{ dest: null, hold: o.worldHold }, ...D.map((d) => ({ dest: d.id }))];
+  // The first step: India, where every hop starts (map.home), or the world.
+  const home = !!o.map.home;
+  const steps = [{ dest: null, hold: o.firstHold }, ...D.map((d) => ({ dest: d.id }))];
   const destOf = (i) => (i > 0 && steps[i]?.dest ? byId.get(steps[i].dest) : null);
-  const nameOf = (d) => SHORT[d.id] || d.name;
   const H = {
-    D, ATLAS, nameOf,
+    D, ATLAS, nameOf, home,
     cities: (d) => MORE[d.id].cities.length,
     label: (d) => esc(`${nameOf(d)}, ${d.students} students`),
-    // The places' round flags, to pick one: a group shows its first two. A short line under the one
-    // on show fills while it holds.
-    pager: ({ line = true } = {}) => `
-      <div class="atop-pager" role="group" aria-label="Destinations">${D.map((d, k) => `
-        <button type="button" class="atop-pg" data-k="${k + 1}" aria-pressed="false" aria-label="${H.label(d)}" title="${esc(nameOf(d))}">
-          <span class="atop-pg__flags" data-n="${Math.min(2, d.flags.length)}">${d.flags.slice(0, 2).map((f) => flagImg(f, 24)).join("")}</span>
-        </button>`).join("")}${line ? `
-        <span class="atop-pager__line" aria-hidden="true"><i class="atop-prog"></i></span>` : ""}
-      </div>`,
     // The places in order: a short line each, the one on show filling red while it holds.
     seg: () => `
       <div class="atop-seg" role="group" aria-label="Destinations">${D.map((d, k) => `
@@ -236,18 +233,17 @@ const makeTop = (ctx, o) => {
         <b class="atop-odo atop-odo--red" data-odo="big"></b>
         <span><em class="atop-em atop-swapper"></em><i class="atop-sub atop-swapper"></i></span>
       </p>`,
-    // Two smaller figures beside it.
-    more: () => `
-      <div class="atop-more" aria-hidden="true">
-        <p><b class="atop-odo" data-odo="m1"></b><i class="atop-swapper"></i></p>
-        <p><b class="atop-odo" data-odo="m2"></b><i class="atop-swapper"></i></p>
+    // A row of figures, each on reels with its word under it.
+    stats: (n) => `
+      <div class="atop-stats" aria-hidden="true">${Array.from({ length: n }, (_, k) => `
+        <p><b class="atop-odo" data-odo="s${k + 1}"></b><i class="atop-swapper"></i></p>`).join("")}
       </div>`,
   };
 
   el.classList.add("atlas__top");
   const view = o.build(H);
   el.innerHTML = `${view.top}<span class="atop-sr"></span>`;
-  // Parts that sit on the map rather than over it (a card, a foot): in the panel, after the map.
+  // Parts that sit on the map rather than over it (a foot): in the panel, after the map.
   const extras = (view.extras || []).map(({ cls, html }) => {
     const x = document.createElement("div");
     x.className = cls;
@@ -262,41 +258,25 @@ const makeTop = (ctx, o) => {
   const buttons = $$("button[data-k]");
   buttons.forEach((b) => b.addEventListener("click", (e) => pick(Number(b.dataset.k), e)));
   const odo = Object.fromEntries($$("[data-odo]").map((h) => [h.dataset.odo, odometer(h, reduce)]));
-  const segs = !!$(".atop-seg");
-
-  // ---- The pager's line: under the place's flag, sliding with the map ----
-  const line = $(".atop-pager__line");
-  let lineAt = 0;
-  const putLine = (i, { ms = 0, delay = 0, ease = EASE } = {}) => {
-    if (!line) return;
-    const btn = buttons[i - 1];
-    if (!btn) { line.style.transition = `opacity 200ms ease ${delay}ms`; line.dataset.on = "0"; lineAt = 0; return; }
-    const x = btn.offsetLeft + btn.offsetWidth / 2 - line.offsetWidth / 2;
-    const glide = ms > 0 && lineAt > 0 && !reduce.matches;
-    line.style.transition = glide ? `transform ${ms}ms ${ease} ${delay}ms, opacity 200ms ease ${delay}ms` : `opacity 320ms ease ${delay}ms`;
-    line.style.transform = `translateX(${x}px)`;
-    line.dataset.on = "1";
-    lineAt = i;
-  };
+  const segOf = (i) => buttons.find((x) => Number(x.dataset.k) === i && x.classList.contains("atop-seg__b"));
 
   let at = -1, first = true, markT = 0, wide = 0;
   const ro = new ResizeObserver(() => {
     if (el.clientWidth === wide) return;
     wide = el.clientWidth;
-    if (lineAt > 0) putLine(lineAt);
+    o.resize?.({ $, at });
   });
   ro.observe(el);
 
   // ---- The hold: the place's line fills while it stays, and stops while the walk is paused ----
   let fill = null;
-  const fillEl = () => (segs ? (at > 0 ? buttons[at - 1].querySelector(".atop-seg__on") : null) : $(".atop-prog"));
   const fillOff = () => {
     fill?.cancel(); fill = null;
-    $$(".atop-seg__on, .atop-prog").forEach((x) => { x.style.transform = ""; });
+    $$(".atop-seg__on").forEach((x) => { x.style.transform = ""; });
   };
   const hold = (ms) => {
     fillOff();
-    const f = fillEl();
+    const f = segOf(at)?.querySelector(".atop-seg__on");
     if (!f) return;
     if (ms < 0 || reduce.matches) { f.style.transform = "scaleX(1)"; return; }
     fill = f.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: ms, easing: "linear", fill: "forwards" });
@@ -310,7 +290,7 @@ const makeTop = (ctx, o) => {
       fillOff();
       sr.textContent = d
         ? `${d.students} students got offers in ${PLACE[d.id]}, at ${d.unis} universities`
-        : `${ATLAS.universities} universities in ${ATLAS.countries} countries`;
+        : `${home ? "From India: " : ""}${ATLAS.universities} universities in ${ATLAS.countries} countries`;
       buttons.forEach((x) => x.setAttribute("aria-pressed", String(Number(x.dataset.k) === i)));
       // The picked look moves as the map takes off, not before.
       const instant = b.instant || first;
@@ -335,8 +315,7 @@ const makeTop = (ctx, o) => {
       };
       // Totals that never change count up once, as the top comes in.
       if (first) $$("[data-to]").forEach((n, k) => countUp(n, Number(n.dataset.to), 260 + k * 80, reduce));
-      o.render({ d, b, instant, first, words, roll, $, H });
-      putLine(i, { ms: instant ? 0 : b.roll, delay: instant ? 0 : b.wait, ease: b.ease });
+      o.render({ d, i, b, instant, first, words, roll, $, H, reduce });
       first = false;
     },
     hold,
@@ -351,174 +330,173 @@ const makeTop = (ctx, o) => {
   };
 };
 
-// Two smaller figures for a place, or for the world.
-const moreOf = (d, H, world) => (d ? [[d.unis, "universities"], [H.cities(d), "cities"]] : world);
-const putMore = (r, list) => {
-  const labels = [...(r.$(".atop-more")?.querySelectorAll("p > i") || [])];
-  list.forEach(([n, w], k) => { r.roll(`m${k + 1}`, n); r.words(labels[k], w, 60 + k * 30); });
+// A row of figures for a place, or for the start; a null leaves its column out.
+const putStats = (r, list) => {
+  const cols = [...(r.$(".atop-stats")?.children || [])];
+  cols.forEach((p, k) => {
+    const v = list[k];
+    const off = () => { p.dataset.off = v ? "0" : "1"; };
+    if (r.instant) off(); else setTimeout(off, r.b.take);
+    if (!v) return;
+    r.roll(`s${k + 1}`, v[0]);
+    r.words(p.querySelector(":scope > i"), v[1], 40 + k * 30);
+  });
 };
 
-// ---- Statement: the sentence as our first Atlas's numbers; the place at the map's foot ----
-// "Our students got offers from / 163 universities / in 19 countries", then the map, a route from
-// India to every country; at its foot, on the white the map fades into, the place it flies to.
+// ---- Statement: the sentence as our first Atlas's numbers; the hop at the map's foot ----
+// "Our students got offers from / 163 universities / in 19 countries", then the map, which starts at
+// India and hops to each place. At its foot: India to the place, and the place's figures in a row.
 const statement = (ctx) => makeTop(ctx, {
-  worldHold: 5200, layout: "window",
-  map: { routes: true, homeWorld: true, ripple: true },
-  build: ({ ATLAS, seg }) => ({
+  firstHold: 2600, layout: "window",
+  map: { home: true, ripple: true },
+  build: ({ ATLAS, seg, stats }) => ({
     top: `
       <h2 class="atlas__title" id="atlasf-title" style="--i:0">Our students got offers from</h2>
       <p class="atlas__num" aria-hidden="true" style="--i:1">
         <b class="atop-big" data-to="${ATLAS.universities}">${ATLAS.universities}</b>
         <span><em>universities</em><i>in ${ATLAS.countries} countries</i></span>
       </p>`,
-    extras: [{ cls: "atop-foot", html: `
-      <div class="atop-place" aria-hidden="true">
-        <span class="atop-place__who atop-swapper"></span>
-        <span class="atop-place__n"><b class="atop-odo" data-odo="n"></b><i class="atop-swapper"></i></span>
+    extras: [{ cls: "atop-foot atop-st", html: `
+      <div class="atop-hop" aria-hidden="true">
+        <span class="atop-hop__from">${ring()}<b>India</b></span>
+        <span class="atop-hop__to atop-swapper"></span>
       </div>
+      ${stats(3)}
       ${seg()}` }],
   }),
   render: (r) => {
     const { d, H } = r;
-    r.words(".atop-place__who", `<span class="atop-who">${d ? flagRow(d, 40) : ring(40)}<span class="atop-who__t"><b>${d
-      ? esc(H.nameOf(d)) : "From India"}</b><i>${d ? `${d.unis} universities, ${H.cities(d)} cities` : `to ${H.ATLAS.countries} countries`}</i></span></span>`);
-    r.roll("n", d ? d.students : CITIES.length);
-    r.words(".atop-place__n > i", d ? "students" : "cities", 40);
+    r.words(".atop-hop__to", `<span class="atop-hop__go">${HOP}${flagRow(d ? d.flags : worldFlags(H.D), d ? 2 : 3)}<b>${d ? esc(H.nameOf(d)) : `${H.ATLAS.countries} countries`}</b></span>`);
+    putStats(r, d
+      ? [[d.students, "students"], [d.unis, "universities"], [H.cities(d), "cities"]]
+      : [[H.ATLAS.universities, "universities"], [CITIES.length, "cities"], null]);
   },
   clear: ({ el, extras }) => ({ t: el.offsetHeight, b: Math.max(96, extras[0].offsetHeight - 48), l: 16, r: 16 }),
 });
 
-// ---- Figures: one big number for the place, two smaller beside it, round flags to pick ----
-const figures = (ctx) => makeTop(ctx, {
-  layout: "stack",
-  map: { worldDots: true, ripple: true },
-  build: ({ num, more, pager }) => ({
-    top: `
-      <h2 class="atlas__title" id="atlasf-title" style="--i:0">Where our students got offers</h2>
-      <div class="atop-fx" style="--i:1">${num()}${more()}</div>
-      <div class="atop-nav" style="--i:2">${pager()}</div>`,
-  }),
-  render: (r) => {
-    const { d, H } = r;
-    r.roll("big", d ? d.students : H.ATLAS.countries);
-    r.words(".atop-fx .atop-em", d ? esc(H.nameOf(d)) : "countries");
-    r.words(".atop-fx .atop-sub", d ? "students got offers" : "around the world", 40);
-    putMore(r, moreOf(d, H, [[H.ATLAS.universities, "universities"], [CITIES.length, "cities"]]));
-  },
-  clear: () => ({ t: 40, b: 0, l: 0, r: 0 }),
-});
-
-// ---- Pass: a boarding pass on the map, from India to the place ----
-// The card floats over the map's foot. Its top half is the trip (from India, to the place, a dotted
-// line the dot runs along with the flight); a perforation with two notches; under it the figures.
-const pass = (ctx) => {
-  let travelT = 0;
-  return makeTop(ctx, {
-    worldHold: 5200, layout: "stack",
-    map: { routes: true, homeWorld: true, ripple: true },
-    build: ({ num, more, pager }) => ({
-      top: `
-        <h2 class="atlas__title" id="atlasf-title" style="--i:0">Where our students got offers</h2>
-        <div class="atop-nav" style="--i:1">${pager()}</div>`,
-      extras: [{ cls: "atop-pass", html: `
-        <div class="atop-pass__card" aria-hidden="true">
-          <div class="atop-pass__trip">
-            <div class="atop-pass__end">
-              <i class="atop-pass__k">From</i>
-              <span class="atop-pass__who">${ring(32)}<b>India</b></span>
-            </div>
-            <div class="atop-pass__line"><span class="atop-pass__done"></span><span class="atop-pass__run"><i></i></span></div>
-            <div class="atop-pass__end atop-pass__end--to">
-              <i class="atop-pass__k">To</i>
-              <span class="atop-pass__to atop-swapper"></span>
-            </div>
-          </div>
-          <div class="atop-pass__stub">${num()}${more()}</div>
-        </div>` }],
-    }),
-    render: (r) => {
-      const { d, H, b, instant } = r;
-      r.words(".atop-pass__to", `<span class="atop-pass__who"><b>${d ? esc(H.nameOf(d)) : `${H.ATLAS.countries} countries`}</b>${flagRow(d || { flags: H.D.slice(0, 3).map((x) => x.flags[0]) }, 32)}</span>`);
-      r.roll("big", d ? d.students : H.ATLAS.universities);
-      r.words(".atop-pass__stub .atop-em", d ? "students" : "universities");
-      r.words(".atop-pass__stub .atop-sub", d ? "got offers" : "made offers", 40);
-      putMore(r, moreOf(d, H, [[CITIES.length, "cities"], [H.D.length, "top destinations"]]));
-      // The dot leaves India with the map and lands with it; the line behind it fills red.
-      const run = r.$(".atop-pass__run"), done = r.$(".atop-pass__done"), parts = [run, done];
-      clearTimeout(travelT);
-      const rest = () => {
-        parts.forEach((p) => p.getAnimations().forEach((a) => a.cancel()));
-        run.style.transform = "translateX(100%)"; done.style.transform = "scaleX(1)";
-      };
-      if (instant || ctx.reduce.matches) { rest(); return; }
-      parts.forEach((p) => p.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: "ease", fill: "forwards" }));
-      travelT = setTimeout(() => {
-        rest();
-        const go = { duration: Math.max(900, b.dur), easing: b.ease, fill: "backwards" };
-        run.animate([{ transform: "translateX(0%)" }, { transform: "translateX(100%)" }], go);
-        done.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], go);
-      }, Math.max(200, b.wait));
-    },
-    clear: ({ extras }) => ({ t: 40, b: extras[0].offsetHeight + 40, l: 16, r: 16 }),
-    destroy: () => clearTimeout(travelT),
-  });
-};
-
 // ---- Poster: the place's number as big as the panel allows, at the map's foot ----
+// Its name and figures sit in a column beside it that starts level with the top of the digits and
+// ends on their foot, so the number and the words read as one block.
 const poster = (ctx) => makeTop(ctx, {
   layout: "window",
   map: { worldDots: true, ripple: true },
   build: ({ seg }) => ({
     top: `<h2 class="atlas__title" id="atlasf-title" style="--i:0">Where our students got offers</h2>`,
     extras: [{ cls: "atop-foot atop-poster", html: `
-      <div class="atop-poster__hero" aria-hidden="true">
-        <b class="atop-odo atop-odo--red" data-odo="big"></b>
-        <span class="atop-poster__cap"><em class="atop-swapper"></em><i class="atop-swapper"></i><i class="atop-swapper"></i></span>
+      <div class="atop-poster__lock" aria-hidden="true">
+        <b class="atop-odo atop-odo--red atop-poster__n" data-odo="big"></b>
+        <div class="atop-poster__side">
+          <span class="atop-poster__place atop-swapper"></span>
+          <span class="atop-poster__lines"><i class="atop-swapper"></i><i class="atop-swapper"></i></span>
+        </div>
       </div>
       ${seg()}` }],
   }),
   render: (r) => {
     const { d, H } = r;
     r.roll("big", d ? d.students : H.ATLAS.universities);
-    const caps = r.$(".atop-poster__cap").children;
-    r.words(caps[0], d ? esc(H.nameOf(d)) : "Worldwide");
-    r.words(caps[1], d ? "students got offers" : "universities made offers", 40);
-    r.words(caps[2], d ? `at ${d.unis} universities, in ${H.cities(d)} cities` : `in ${H.ATLAS.countries} countries, ${CITIES.length} cities`, 70);
+    r.words(".atop-poster__place", `<span class="atop-poster__name">${d ? flagRow(d.flags, 2) : ""}<em>${d ? esc(H.nameOf(d)) : "Worldwide"}</em></span>`);
+    const lines = r.$(".atop-poster__lines").children;
+    r.words(lines[0], d ? "students got offers" : "universities made offers", 40);
+    r.words(lines[1], d ? `at ${d.unis} universities, in ${H.cities(d)} cities` : `in ${H.ATLAS.countries} countries, ${CITIES.length} cities`, 70);
   },
   clear: ({ el, extras }) => ({ t: el.offsetHeight, b: Math.max(120, extras[0].offsetHeight - 40), l: 16, r: 16 }),
 });
 
-// ---- Bento: the numbers on tiles, the place on our red one, the map on its own tile ----
-const bento = (ctx) => makeTop(ctx, {
-  layout: "bento",
-  map: { worldDots: true, ripple: true },
-  build: ({ ATLAS, pager }) => ({
-    top: `
-      <div class="atop-bento">
-        <section class="atop-tile atop-tile--head" style="--i:0">
-          <h2 class="atlas__title" id="atlasf-title">Where our students got offers</h2>
-          <p class="atlas__num" aria-hidden="true">
-            <b class="atop-big" data-to="${ATLAS.countries}">${ATLAS.countries}</b>
-            <span><em>countries</em><i><span class="atop-unis" data-to="${ATLAS.universities}">${ATLAS.universities}</span> universities</i></span>
-          </p>
-        </section>
-        <section class="atop-tile atop-tile--place" aria-hidden="true" style="--i:1">
-          <div class="atop-tile__row"><b class="atop-odo" data-odo="big"></b><span class="atop-tile__fl atop-swapper"></span></div>
-          <i class="atop-tile__k atop-swapper"></i>
-          <em class="atop-tile__name atop-swapper"></em>
-          <span class="atop-tile__bar"><i class="atop-prog"></i></span>
-        </section>
-      </div>`,
-    extras: [{ cls: "atop-pill", html: pager({ line: false }) }],
-  }),
-  render: (r) => {
-    const { d, H } = r;
-    r.roll("big", d ? d.students : CITIES.length);
-    r.words(".atop-tile__fl", d ? flagRow(d, 32) : ring(32));
-    r.words(".atop-tile__k", d ? "students got offers in" : "cities with offers", 30);
-    r.words(".atop-tile__name", d ? esc(H.nameOf(d)) : "Worldwide", 60);
-  },
-  clear: ({ extras }) => ({ t: 20, b: extras[0].offsetHeight + 32, l: 20, r: 20 }),
-});
+// ---- Deck: the first Atlas's numbers on top, a stack of place cards at the map's foot ----
+// The card in front is the place on show; the next two peek out behind it. With each hop the front
+// card drops away and the one behind comes forward.
+const deck = (ctx) => {
+  let swapT = 0, outT = 0;
+  const n = ctx.D.length + 1;
+  return makeTop(ctx, {
+    firstHold: 2600, layout: "stack",
+    map: { home: true, ripple: true },
+    build: ({ D, ATLAS, seg, nameOf: nm, cities }) => ({
+      top: `
+        <h2 class="atlas__title" id="atlasf-title" style="--i:0">Where our students got offers</h2>
+        <p class="atlas__num" aria-hidden="true" style="--i:1">
+          <b class="atop-big" data-to="${ATLAS.countries}">${ATLAS.countries}</b>
+          <span><em>countries</em><i><span class="atop-unis" data-to="${ATLAS.universities}">${ATLAS.universities}</span> universities</i></span>
+        </p>`,
+      extras: [{ cls: "atop-foot atop-deck", html: `
+        <div class="atop-cards" aria-hidden="true">
+          <div class="atop-card" data-p="0"><div class="atop-card__in">
+            ${ring()}
+            <span class="atop-card__t"><b>From India</b><i>to ${ATLAS.countries} countries</i></span>
+            <span class="atop-card__n"><b>${CITIES.length}</b><i>cities</i></span>
+          </div></div>${D.map((d) => `
+          <div class="atop-card" data-p="1"><div class="atop-card__in">
+            ${flagRow(d.flags, 2)}
+            <span class="atop-card__t"><b>${esc(nm(d))}</b><i>${d.unis} universities, ${cities(d)} cities</i></span>
+            <span class="atop-card__n"><b>${d.students}</b><i>students</i></span>
+          </div></div>`).join("")}
+        </div>
+        ${seg()}` }],
+    }),
+    render: (r) => {
+      const { i, b, instant, reduce } = r;
+      const cards = [...r.$(".atop-cards").children];
+      const place = () => {
+        cards.forEach((c, k) => {
+          const p = (k - i + n) % n;
+          const was = c.dataset.p;
+          // The card that was in front drops away, then waits at the back of the stack, unseen.
+          if (!instant && was === "0" && p !== 0) {
+            c.dataset.p = "out";
+            clearTimeout(outT);
+            outT = setTimeout(() => { c.style.transition = "none"; c.dataset.p = String(Math.min(p, 3)); c.getBoundingClientRect(); c.style.transition = ""; }, reduce.matches ? 200 : 380);
+            return;
+          }
+          if (instant) c.style.transition = "none";
+          c.dataset.p = String(Math.min(p, 3));
+          if (instant) { c.getBoundingClientRect(); c.style.transition = ""; }
+        });
+      };
+      clearTimeout(swapT);
+      if (instant) place(); else swapT = setTimeout(place, b.take);
+    },
+    clear: ({ el, extras }) => ({ t: 40, b: Math.max(120, extras[0].offsetHeight - 40), l: 16, r: 16 }),
+    destroy: () => { clearTimeout(swapT); clearTimeout(outT); },
+  });
+};
 
-export const TOPS = { original, statement, figures, pass, poster, bento };
+// ---- Journey: one big number for the place, and under it the trip as a line of stops ----
+// India first, then each place's flag; the red line fills to the place on show, and a dot runs
+// along it with the map's flight, tucking under the flag where it lands.
+const journey = (ctx) => {
+  const put = ({ $, at }, { ms = 0, delay = 0, ease = EASE } = {}) => {
+    const line = $(".atop-stops__line"), dot = $(".atop-stops__dot"), done = $(".atop-stops__done");
+    if (!line) return;
+    const f = Math.max(0, at) / ctx.D.length, x = f * line.offsetWidth;
+    const tr = ms && !ctx.reduce.matches ? `transform ${ms}ms ${ease} ${delay}ms` : "none";
+    dot.style.transition = tr; done.style.transition = tr;
+    dot.style.transform = `translateX(${x.toFixed(1)}px)`;
+    done.style.transform = `scaleX(${f.toFixed(4)})`;
+  };
+  return makeTop(ctx, {
+    firstHold: 2600, layout: "window",
+    map: { home: true, ripple: true },
+    build: ({ D, num, label, nameOf: nm }) => ({
+      top: `<h2 class="atlas__title" id="atlasf-title" style="--i:0">Where our students got offers</h2>`,
+      extras: [{ cls: "atop-foot atop-jour", html: `
+        ${num()}
+        <div class="atop-stops" role="group" aria-label="Destinations">
+          <span class="atop-stops__line" aria-hidden="true"><i class="atop-stops__done"></i><i class="atop-stops__dot"></i></span>
+          <button type="button" class="atop-stop atop-stop--home" data-k="0" aria-pressed="false" aria-label="India, where it starts" title="India">${ring()}</button>${D.map((d, k) => `
+          <button type="button" class="atop-stop" data-k="${k + 1}" aria-pressed="false" aria-label="${label(d)}" title="${esc(nm(d))}">${flagRow(d.flags, 2)}</button>`).join("")}
+        </div>` }],
+    }),
+    render: (r) => {
+      const { d, H, b, instant } = r;
+      r.roll("big", d ? d.students : H.ATLAS.countries);
+      r.words(".atop-jour .atop-em", d ? esc(H.nameOf(d)) : "countries");
+      r.words(".atop-jour .atop-sub", d ? `students got offers, at ${d.unis} universities` : `${H.ATLAS.universities} universities, from India`, 40);
+      put({ $: r.$, at: r.i }, instant ? {} : { ms: Math.max(900, b.dur), delay: b.wait, ease: b.ease });
+    },
+    resize: (s) => put(s),
+    clear: ({ el, extras }) => ({ t: el.offsetHeight, b: Math.max(120, extras[0].offsetHeight - 40), l: 16, r: 16 }),
+  });
+};
+
+export const TOPS = { original, statement, poster, deck, journey };

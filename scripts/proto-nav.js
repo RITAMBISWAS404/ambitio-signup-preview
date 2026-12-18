@@ -93,11 +93,10 @@ const PANELS = [
 // The computer signup's right half (Atlas final): how the numbers over the map are told.
 const ATOPS = [
   ["original", "Original", "The first Atlas after the website's, as built: 19 countries, 163 universities and the top destinations on top, the map below. The one to compare the others with."],
-  ["statement", "Statement", "The first Atlas's order of type as a sentence: our students got offers from 163 universities in 19 countries. The map draws a dotted route from India to each country, one after another; at its foot, the place it flies to and a line for each place."],
-  ["figures", "Figures", "The place's students as the big red number, its name in our accent type, its universities and cities beside them, and round flags to pick a place."],
-  ["pass", "Pass", "A boarding pass floating on the map: from India to the place, a dot running along the trip with the flight, and under the perforation the place's students, universities and cities."],
-  ["poster", "Poster", "The place's students as big as the panel allows, at the map's foot, with its name in our accent type and a line for each place."],
-  ["bento", "Bento", "The numbers on tiles: the totals on grey, the place on our red tile, and the map on its own tile with the places' flags on a small white bar."],
+  ["statement", "Statement", "The first Atlas's order of type as a sentence: our students got offers from 163 universities in 19 countries. The map starts at India and hops to each place; at its foot, India to the place and the place's figures in a row."],
+  ["poster", "Poster", "The place's students as big as the panel allows, at the map's foot, its name and figures in a column that starts level with the digits and ends on their foot."],
+  ["deck", "Deck", "The first Atlas's numbers on top; at the map's foot, a stack of place cards, the next two peeking out behind. With each hop the front card drops away and the next comes forward."],
+  ["journey", "Journey", "One big number for the place, and the trip under it as a line of stops: India, then each place's flag, with a red dot running along the line as the map flies."],
 ];
 const LOGOS = [
   ["both", "Card and map", "The logo sits in the story card, and in a pop-up with a small arrow above the city."],
@@ -258,7 +257,7 @@ const here = () => (onDash ? (params.get("next") === "profile" ? "dash-profile" 
 // Links between the two pages carry the build (v=), so a browser never shows a page it saved
 // before the last update (GitHub Pages lets it keep one for 10 minutes).
 const hrefFor = (id) =>
-  id === "dash" ? `flow-dashboard.html?v=177${live ? "&view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile&v=177" : `flow.html?v=177#${id}`;
+  id === "dash" ? `flow-dashboard.html?v=178${live ? "&view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile&v=178" : `flow.html?v=178#${id}`;
 // (The flow keeps its answers in memory, so after filling them in it needs a reload.)
 const go = (id, filled) => {
   const inFlow = !id.startsWith("dash");
