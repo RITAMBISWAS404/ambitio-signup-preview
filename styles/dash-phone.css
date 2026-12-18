@@ -1,15 +1,13 @@
-/* The phone Home (flow-dashboard.html under 600px, scripts/flow-dashboard.js), in this order:
-     the ask    one short look and the screen's one dark button, for the free call (prototype
-                settings: Phone top): hero (our pick), audit, messages or radar
-     the proof  "Students like you got in", a slow strip of similar students' admits (Students strip)
-     the profile card, its button white
-   then the page as it is. Every Book button opens a sheet (styled here): a bottom sheet on phones,
-   a card in the middle on computers. A pop-up offers the free call or the app once a visit.
-   No greeting above any of them. Every app icon sits in .appicon; every other icon on a tile of its own sits on the
-   brand icon tile (.btile, styles/ds.css), as on the computer.
-   Cards stay white. Warm light sits only in the middle of a look, never under the header, fades
-   out on every side, and drifts slowly; red leads it, amber is only a hint. Phones have no tab
-   bar, as in the live dashboard. */
+/* The phone Home (flow-dashboard.html under 600px, scripts/flow-dashboard.js): App Home, the way
+   to the app. The app's store card fills most of the first screen, on white turning the faintest
+   grey; the rest of Home sits on white, a sheet laid over that grey: students like you got in, the
+   three shortcuts, open Ambitio on a computer, the free call. Every Book button opens a sheet
+   (styled here): a bottom sheet on phones, a card in the middle on computers. A pop-up offers the
+   free call once a visit. Every app icon sits in .appicon; every other icon on a tile of its own
+   sits on the brand icon tile (.btile, styles/ds.css), as on the computer. Cards are white with
+   the computer's card shadow. Gradients only where they mean something: the light behind the
+   app's icon, the ask glow behind the computer card's icon, and the free call's picture. Phones
+   have no tab bar, as in the live dashboard. */
 
 /* A critically damped spring (no bounce, response 0.45s), sampled for linear(); older browsers
    get the nearest curve. */
@@ -20,7 +18,7 @@
   .dash, .asheet { --spring: linear(0, 0.032 3%, 0.108 6.1%, 0.205 9.1%, 0.307 12.1%, 0.407 15.2%, 0.542 19.7%, 0.654 24.2%, 0.768 30.3%, 0.848 36.4%, 0.902 42.4%, 0.944 50%, 0.969 57.6%, 0.985 66.7%, 0.993 75.8%, 0.997 87.9%, 1); }
 }
 
-/* ---------- The app's icon, in our own container (every look uses it) ----------
+/* ---------- The app's icon, in our own container ----------
    The store art has rounder corners of its own baked in, so it is drawn a little larger and cut by
    a corner from our scale (--r: a quarter of its size, rounded up to even). The red underneath only
    shows if the art ever fails to load. */
@@ -46,199 +44,20 @@
 @media (hover: hover) { .store:hover { background: var(--surface-tile); } }
 .store:active { transform: scale(0.97); }
 
-/* ---------- The ask's block (.lead): room above and below, and its backdrop ----------
-   It runs edge to edge under the header. Fade: white at the top (under the header, nothing
-   coloured) into the faintest grey, the dashboard's own ground; the strip below starts on white
-   with a clean edge, as if the rest of Home were a card laid over it. White: all white. */
-.lead { position: relative; isolation: isolate; margin: -16px -16px 0; padding: 32px 16px; }
-.lead--fade { background: linear-gradient(180deg, var(--white) 4%, var(--grey-50) 34%, var(--grey-100) 74%); }
-.lead--white { padding-bottom: 16px; }
-
-/* ---------- What the four looks share ----------
-   A title (28/36, one accent at most), one line under it, the free call, with room to breathe
-   and still the proof under the ask on the first screen. Pictures sit on a soft wash that drifts
-   slowly, a faint red in the middle with a hint of amber, gone before the top and the sides. */
-.look { position: relative; margin: 0; text-align: center; }
-.look__title { margin: 0; font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; animation: ds-fade 400ms ease-out 120ms backwards, ds-rise 500ms var(--ease-out) 120ms backwards; }
-.look__accent { color: var(--red-500); white-space: nowrap; }
-.look__sub { max-width: 320px; margin: 8px auto 0; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: balance; animation: ds-fade 400ms ease-out 180ms backwards; }
-.look__cta { margin-top: 24px; animation: ds-fade 400ms ease-out 240ms backwards; }
-.look__art { position: relative; isolation: isolate; display: block; margin: 0 -16px; overflow-x: clip; }
-.look__art::before, .msg::before {
+/* ---------- The free call's picture (its card on Home and its pop-up) ----------
+   Soft light drifts behind the phone, a faint red in the middle with a hint of amber, gone before
+   the top and the sides. On narrow phones the picture steps down a little. */
+.msg::before {
   content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none;
   background: radial-gradient(38% 36% at 50% 56%, rgb(177 6 15 / 0.07), rgb(177 6 15 / 0)), radial-gradient(22% 24% at 60% 50%, rgb(237 156 0 / 0.035), rgb(237 156 0 / 0));
   animation: ds-fade 900ms ease-out backwards, look-drift 9s ease-in-out 1s infinite alternate;
 }
 @keyframes look-drift { to { transform: translate(4%, -3%) scale(1.06); } }
-@media (max-width: 389px) { .look__art > *, .msg > *, .hero2__stage > * { zoom: 0.92; } }
-@media (max-width: 349px) { .look__art > *, .msg > *, .hero2__stage > * { zoom: 0.84; } }
-
-
-/* ---------- Hero (our pick): a free profile audit ----------
-   What the student brings flows in from the left along two faint curves and into the app, which
-   takes each in with a small pulse; the answers come out on the right on a stack of cards that
-   turns like a picker, the one in the middle lifted. Warm light turns slowly round the app. One clock for all of it: a beat every 4.5s (18s for
-   the four), so each answer lands as an input goes in. The light stays round the app and is gone
-   well before the screen's edges. Only opacity and transforms move. */
-.hero2 { position: relative; isolation: isolate; margin: 0 -16px; padding: 0 16px; text-align: center; }
-/* The highlighted words, drawn as a selection on a phone: a tint (red into amber), a bar at each
-   end, a dot on each bar */
-.hero2__mark { position: relative; isolation: isolate; display: inline-block; padding: 0 6px; color: var(--red-500); }
-.hero2__sel {
-  position: absolute; inset: 2px 0; z-index: -1; background: linear-gradient(90deg, rgb(177 6 15 / 0.08), rgb(177 6 15 / 0.05) 70%, rgb(237 156 0 / 0.05));
-  transform-origin: left center; animation: hero2-select 640ms var(--ease-out) 360ms backwards;
-}
-.hero2__h { position: absolute; top: 0; bottom: 0; width: 2px; border-radius: 1px; background: var(--red-500); animation: hero2-pop 320ms var(--ease-out) 920ms backwards; }
-.hero2__h::after { content: ""; position: absolute; left: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--red-500); }
-.hero2__h--a { left: -1px; }
-.hero2__h--a::after { top: -6px; }
-.hero2__h--b { right: -1px; }
-.hero2__h--b::after { bottom: -6px; }
-
-.hero2__stage { position: relative; height: 176px; margin: 16px -16px 0; overflow-x: clip; }
-.hero2__lines {
-  position: absolute; left: 50%; top: 50%; width: 400px; height: 168px; margin: -84px 0 0 -200px; overflow: visible; pointer-events: none;
-  -webkit-mask-image: linear-gradient(90deg, transparent 4%, #000 40%); mask-image: linear-gradient(90deg, transparent 4%, #000 40%);
-  animation: ds-fade 900ms ease-out 200ms backwards;
-}
-/* A thin bright line through the app, with a soft light under it; gone well before the edges */
-.hero2__line {
-  position: absolute; left: 50%; top: 50%; width: 224px; height: 2px; margin: -1px 0 0 -112px; border-radius: 1px; pointer-events: none;
-  background: linear-gradient(90deg, rgb(177 6 15 / 0), rgb(177 6 15 / 0.2) 30%, var(--white) 50%, rgb(177 6 15 / 0.14) 72%, rgb(237 156 0 / 0));
-  animation: hero2-line 900ms var(--ease-out) 320ms backwards, hero2-shimmer 4s ease-in-out 1.4s infinite alternate;
-}
-/* Warm light turning slowly round the app, red into amber, behind its white halo */
-.hero2__aurora {
-  position: absolute; z-index: 0; left: 50%; top: 50%; width: 184px; height: 184px; margin: -92px 0 0 -92px; border-radius: 50%; pointer-events: none;
-  background: conic-gradient(rgb(177 6 15 / 0.36), rgb(237 156 0 / 0.08) 22%, rgb(177 6 15 / 0) 40%, rgb(177 6 15 / 0.24) 64%, rgb(177 6 15 / 0) 82%, rgb(177 6 15 / 0.36));
-  filter: blur(24px); opacity: 0.5;
-  animation: ds-fade 1200ms ease-out 300ms backwards, hero2-turn 14s linear infinite;
-}
-.hero2__halo {
-  position: absolute; z-index: 1; left: 50%; top: 50%; width: 144px; height: 144px; margin: -72px 0 0 -72px; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(closest-side, rgb(255 255 255 / 0.9) 46%, rgb(177 6 15 / 0.05) 68%, rgb(177 6 15 / 0));
-  animation: ds-fade 600ms ease-out 200ms backwards, hero2-flare 4.5s linear 1.6s infinite;
-}
-.hero2__icon {
-  position: absolute; z-index: 2; left: 50%; top: 50%; margin: -36px 0 0 -36px;
-  box-shadow: 0 0 0 1px rgb(33 33 33 / 0.06), 0 0 0 5px rgb(255 255 255 / 0.92), 0 16px 32px -14px rgb(177 6 15 / 0.45), 0 0 40px rgb(177 6 15 / 0.14);
-  animation: hero2-pop 700ms var(--ease-out) 220ms backwards, hero2-gulp 4.5s linear 1.6s infinite;
-}
-/* A glint across the app now and then, as light catching glass */
-.hero2__icon::after {
-  content: ""; position: absolute; inset: -20%; pointer-events: none;
-  background: linear-gradient(105deg, rgb(255 255 255 / 0) 38%, rgb(255 255 255 / 0.42) 50%, rgb(255 255 255 / 0) 62%);
-  transform: translateX(-100%); animation: ask-glint 7s cubic-bezier(0.65, 0, 0.35, 1) 2.2s infinite;
-}
-/* What goes in: small white chips, the icon in grey, drifting in from the left (high, low and the
-   middle), then pulled into the app (faster at the end, smaller, gone), each on its beat (every
-   4.5s, the first at 1.6s), the same moment the app pulses and its own card comes up on the right. Their right edge starts at the app's middle, so
-   "translate(50%)" lands each one's middle on it, whatever its length. */
-.hero2__in {
-  position: absolute; z-index: 1; right: 50%; top: 50%; display: flex; align-items: center; gap: 6px; height: 30px; margin-top: -15px; padding: 0 10px 0 8px; white-space: nowrap;
-  border-radius: calc(8px * var(--corner-scale)); font-size: 12px; line-height: 18px; font-weight: 500; color: var(--fg-primary);
-  background: var(--white); box-shadow: 0 0 0 1px rgb(33 33 33 / 0.06), 0 8px 16px -10px rgb(33 33 33 / 0.25);
-  opacity: 0; animation: hero2-feed 18s linear var(--d) infinite;
-}
-.hero2__in svg { flex: none; width: 14px; height: 14px; color: var(--grey-500); }
-/* What comes out: a stack of task cards that turns like a picker, one card per input (the same
-   name). Each card runs the same 18s loop (four beats of 4.5s), started on its input's beat:
-     0 to 0.96s   it snaps up from below into the middle and is lifted; its turning ring warms
-                  from grey to red on the way
-     0.5 to 1.6s  the red arc sweeps round the ring
-     1.6 to 2.4s  a red disc springs out to fill it, a tick is drawn across, the word becomes the result
-     up to 4.5s   it holds, done, still, so the result can be read
-     4.5 to 5.4s  the next input goes in: this card snaps up and steps back, done
-     9 to 9.7s    it fades away above; hidden, it resets and goes to the foot
-     13.6 to 14.5s it shows below, waiting: a short grey arc turning on a grey ring
-   The timing and curves are with the keyframes below. Only transforms and opacity move. */
-.hero2__out { position: absolute; z-index: 3; left: calc(50% + 56px); top: 50%; width: 128px; height: 56px; margin-top: -28px; animation: ds-fade 500ms ease-out 900ms backwards, hero2-out 800ms var(--spring) 900ms backwards; }
-.hero2__oc {
-  position: absolute; inset: 0; display: flex; align-items: center; gap: 10px; padding: 0 12px 0 10px; text-align: left;
-  border-radius: calc(12px * var(--corner-scale)); background: var(--white);
-  box-shadow: 0 0 0 1px rgb(33 33 33 / 0.06), 0 1px 2px rgb(33 33 33 / 0.04);
-  opacity: 0; animation: hero2-wheel 18s linear var(--d) infinite;
-}
-.hero2__oc::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 16px 32px -14px rgb(177 6 15 / 0.34); opacity: 0; animation: hero2-lift 18s linear var(--d) infinite; }
-.hero2__txt { display: grid; min-width: 0; }
-.hero2__txt small { font-size: 12px; line-height: 16px; color: var(--fg-secondary); white-space: nowrap; }
-.hero2__txt b { font-size: 12px; line-height: 18px; font-weight: 500; white-space: nowrap; }
-.hero2__val { display: grid; }
-.hero2__val > b { grid-area: 1 / 1; }
-.hero2__txt .hero2__wait { font-weight: 400; color: var(--grey-400); animation: hero2-wait 18s linear var(--d) infinite; }
-.hero2__done { opacity: 0; animation: hero2-done 18s linear var(--d) infinite; }
-/* The ring: a grey track; on it an arc in two halves (each a half ring turned into view, so the arc
-   can grow with transforms only), grey, with a red copy over it that fades in. The whole arc turns
-   slowly all the time, like a spinner; once full it looks still. Then a red disc grows out of the
-   middle to fill it, and a red cover slides off the tick, so it looks drawn. */
-.hero2__ring { position: relative; flex: none; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 4px var(--grey-100); }
-.hero2__prog { position: absolute; inset: 0; }
-.hero2__spin { position: absolute; inset: 0; animation: hero2-turn 1.6s linear infinite; }
-.hero2__arc { position: absolute; inset: 0; }
-.hero2__arc--r { clip-path: inset(0 0 0 50%); }
-.hero2__arc--l { clip-path: inset(0 50% 0 0); }
-.hero2__arc b { position: absolute; inset: 0; }
-.hero2__arc b::before, .hero2__arc b::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 4px var(--grey-400); }
-.hero2__arc b::after { box-shadow: inset 0 0 0 4px var(--red-500); opacity: 0; animation: hero2-warm 18s linear var(--d) infinite; }
-.hero2__arc--r b { clip-path: inset(0 50% 0 0); transform: rotate(90deg); animation: hero2-arc-r 18s linear var(--d) infinite; }
-.hero2__arc--l b { clip-path: inset(0 0 0 50%); animation: hero2-arc-l 18s linear var(--d) infinite; }
-.hero2__tick { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: var(--red-500); color: var(--white); opacity: 0; transform: scale(0.5); animation: hero2-disc 18s linear var(--d) infinite; }
-.hero2__tick svg { width: 16px; height: 16px; }
-.hero2__tick::after { content: ""; position: absolute; inset: 0; background: var(--red-500); transform: translateX(34%); animation: hero2-draw 18s linear var(--d) infinite; }
-@supports (corner-shape: superellipse(2)) { .hero2__in, .hero2__oc { corner-shape: superellipse(1.8); } }
-.hero2 .look__cta { margin-top: 16px; }
-
-@keyframes hero2-select { from { transform: scaleX(0); } }
+@media (max-width: 389px) { .msg > * { zoom: 0.92; } }
+@media (max-width: 349px) { .msg > * { zoom: 0.84; } }
+/* The app's icon arrives with a small pop; warm light turns slowly behind it */
 @keyframes hero2-pop { from { opacity: 0; transform: scale(0.9); } }
-@keyframes hero2-line { from { opacity: 0; transform: scaleX(0); } }
-@keyframes hero2-shimmer { to { opacity: 0.6; transform: scaleX(0.9); } }
 @keyframes hero2-turn { to { transform: rotate(1turn); } }
-@keyframes hero2-gulp { 0% { scale: 1; animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); } 2.667% { scale: 0.94; animation-timing-function: linear(0, 0.054, 0.188, 0.366, 0.555, 0.734, 0.888, 1.007, 1.091, 1.141, 1.161, 1.16, 1.142, 1.115, 1.085, 1.054, 1.027, 1.006, 0.99, 0.98, 0.975, 0.973, 0.975, 0.979, 0.984, 0.989, 0.994, 0.998, 1.001, 1.003, 1.004, 1.004, 1); } 20.444%, 100% { scale: 1; } }
-@keyframes hero2-flare { 0% { scale: 1; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); } 6.667% { scale: 1.12; animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); } 48.889%, 100% { scale: 1; } }
-@keyframes hero2-out { from { transform: translateX(-32px) scale(0.9); } }
-/* The motion has one character throughout: quick off the mark, then a long, soft landing (expo
-   out), then stillness. Calm comes from the holds between the moves, not from slow moves. One
-   exception, by design: an input going into the app is still, then whooshes in (expo in), so it
-   hits the app at speed and the app gives under it. Springs (CSS linear() curves, worked out from
-   a damped spring) for the two things that land: the app after the press and the red disc.
-
-   An input's loop (18s): it slides in at the left and settles, drifts a little, waits, then
-   whooshes into the app at 5.6s: that moment is its beat */
-@keyframes hero2-feed {
-  0% { opacity: 0; transform: translate(-100px, var(--y)) scale(0.96); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
-  5% { opacity: 1; transform: translate(-66px, var(--y)) scale(1); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
-  27.222% { opacity: 1; transform: translate(-54px, calc(var(--y) * 0.6)) scale(0.98); animation-timing-function: cubic-bezier(0.7, 0, 0.84, 0); }
-  31.111%, 100% { opacity: 0; transform: translate(50%, 0) scale(0.3); }
-}
-/* A card's place in the stack (18s; a beat is 4.5s). Each move takes 0.9s on the expo out curve,
-   so it is mostly there in a third of a second and spends the rest landing. The card coming up
-   starts 60ms after the one going up, and the next one shows at the foot 120ms after, so the
-   stack moves as one but not all at once. From the top to the foot while hidden. */
-@keyframes hero2-wheel {
-  0%, 0.333% { z-index: 2; opacity: 0.56; transform: translateY(46px) scale(0.84); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
-  5.333%, 25% { z-index: 3; opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
-  30%, 50% { z-index: 1; opacity: 0.5; transform: translateY(-46px) scale(0.84); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
-  53.889% { z-index: 1; opacity: 0; transform: translateY(-76px) scale(0.72); animation-timing-function: step-end; }
-  55.556%, 75.667% { z-index: 1; opacity: 0; transform: translateY(76px) scale(0.72); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
-  80.667%, 100% { z-index: 2; opacity: 0.56; transform: translateY(46px) scale(0.84); }
-}
-@keyframes hero2-lift { 0%, 0.333% { opacity: 0; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); } 5.333%, 25% { opacity: 1; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); } 30%, 100% { opacity: 0; } }
-/* The ring, on the same loop. It warms to red as the card comes up (0.1 to 0.7s). The arc sweeps
-   from a quarter to full (0.5 to 1.6s): quick to start, slowing into full, one curve over both
-   halves. The red disc then springs out from the middle (1.6 to 2.2s), the tick is drawn across
-   it in a stroke (1.74 to 2.1s), and the word gives way to the result (1.6 to 2.4s). */
-@keyframes hero2-warm { 0%, 0.556% { opacity: 0; animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); } 3.889%, 55.444% { opacity: 1; } 55.556%, 100% { opacity: 0; } }
-@keyframes hero2-arc-r { 0%, 2.778% { transform: rotate(90deg); animation-timing-function: linear(0, 0.001, 0.004, 0.008, 0.015, 0.025, 0.037, 0.052, 0.071, 0.093, 0.121, 0.153, 0.192, 0.239, 0.294, 0.361, 0.442, 0.541, 0.664, 0.815, 1); } 4.9%, 55.444% { transform: rotate(180deg); } 55.556%, 100% { transform: rotate(90deg); } }
-@keyframes hero2-arc-l { 0%, 4.9% { transform: rotate(0deg); animation-timing-function: linear(0, 0.203, 0.386, 0.521, 0.621, 0.697, 0.757, 0.805, 0.844, 0.877, 0.903, 0.926, 0.944, 0.959, 0.971, 0.981, 0.988, 0.993, 0.997, 0.999, 1); } 8.889%, 55.444% { transform: rotate(180deg); } 55.556%, 100% { transform: rotate(0deg); } }
-@keyframes hero2-disc {
-  0%, 8.889% { opacity: 0; transform: scale(0.5); animation-timing-function: linear(0, 0.025, 0.091, 0.183, 0.291, 0.406, 0.52, 0.628, 0.727, 0.814, 0.887, 0.948, 0.995, 1.031, 1.056, 1.072, 1.081, 1.084, 1.081, 1.076, 1.068, 1.059, 1.05, 1.04, 1.031, 1.023, 1.016, 1.009, 1.004, 1, 0.997, 0.995, 1); }
-  9.556% { opacity: 1; }
-  12.222%, 55.444% { opacity: 1; transform: none; }
-  55.556%, 100% { opacity: 0; transform: scale(0.5); }
-}
-@keyframes hero2-draw { 0%, 9.667% { transform: translateX(34%); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); } 11.667%, 55.444% { transform: translateX(68%); } 55.556%, 100% { transform: translateX(34%); } }
-@keyframes hero2-wait { 0%, 8.889% { opacity: 1; animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); } 10.222%, 55.444% { opacity: 0; } 55.556%, 100% { opacity: 1; } }
-@keyframes hero2-done { 0%, 9.444% { opacity: 0; transform: translateY(4px); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); } 13.333%, 55.444% { opacity: 1; transform: none; } 55.556%, 100% { opacity: 0; transform: translateY(4px); } }
 
 /* ---------- The booking sheet's day and times ----------
    The day's thumb and the time's ring glide to the pick (the iOS sheet's curve); nothing else
@@ -285,105 +104,20 @@
   min-height: 44px; padding: 0 8px; border: 0; background: none; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500;
   color: var(--fg-primary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
 }
-/* ---------- Audit: what the free audit covers, its scores frosted until the call ----------
-   The bars fill once (a spring, one after another), the frost settles over them (feathered on
-   every side, so the blur never shows an edge), the lock pops in; then light keeps moving along the bars under the frost, and a glint crosses it now and
-   then. No numbers anywhere: the bars are only a picture. */
-.audb { margin: 0; text-align: center; }
-.audb__card {
-  position: relative; margin-top: 24px; padding: 20px; text-align: left;
-  border-radius: calc(16px * var(--corner-scale)); background: var(--glow-foot), var(--white); box-shadow: var(--shadow-card);
-  animation: ds-fade 400ms ease-out 140ms backwards, ask-rise 700ms var(--spring) 140ms backwards;
-}
-@keyframes ask-rise { from { transform: translateY(16px); } }
-.audb__head { display: flex; align-items: center; gap: 12px; }
-.audb__head b { flex: 1; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; }
-.audb__free { padding: 2px 10px; border-radius: 999px; font-size: 12px; line-height: 18px; font-weight: 500; color: var(--red-500); background: var(--red-50); }
-.audb__rows { position: relative; display: grid; gap: 14px; margin-top: 20px; }
-.audb__row { display: grid; grid-template-columns: 120px minmax(0, 1fr); align-items: center; gap: 24px; font-size: 14px; line-height: 20px; color: var(--fg-secondary); }
-.audb__bar { display: block; height: 8px; border-radius: 4px; background: var(--grey-100); overflow: hidden; }
-.audb__bar b {
-  position: relative; display: block; height: 100%; overflow: hidden; border-radius: 4px; background: linear-gradient(90deg, var(--red-500), rgb(177 6 15 / 0.4));
-  transform: scaleX(var(--f)); transform-origin: left; animation: audb-fill 1000ms var(--spring) calc(480ms + var(--i) * 90ms) backwards;
-}
-.audb__bar b::after {
-  content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(255 255 255 / 0), rgb(255 255 255 / 0.6), rgb(255 255 255 / 0));
-  transform: translateX(-100%); animation: audb-flow 3.6s ease-in-out calc(1.8s + var(--i) * 240ms) infinite;
-}
-@keyframes audb-fill { from { transform: scaleX(0); } }
-@keyframes audb-flow { 55%, 100% { transform: translateX(100%); } }
-.audb__frost {
-  position: absolute; top: -14px; bottom: -14px; right: -14px; left: 116px; display: grid; place-items: center; overflow: hidden;
-  background: rgb(255 255 255 / 0.36); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 14px), transparent), linear-gradient(transparent, #000 14px, #000 calc(100% - 14px), transparent);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 14px), transparent), linear-gradient(transparent, #000 14px, #000 calc(100% - 14px), transparent);
-  mask-composite: intersect;
-  animation: ds-fade 1000ms ease 1400ms backwards;
-}
-.audb__frost::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(105deg, rgb(255 255 255 / 0) 35%, rgb(255 255 255 / 0.7) 50%, rgb(255 255 255 / 0) 65%);
-  transform: translateX(-100%); animation: ask-glint 6s cubic-bezier(0.65, 0, 0.35, 1) 2.6s infinite;
-}
-.audb__lock {
-  position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
-  font-size: 12px; line-height: 18px; font-weight: 500; color: var(--fg-primary); background: var(--white); box-shadow: var(--shadow-card);
-  animation: hero2-pop 520ms var(--spring) 1800ms backwards;
-}
-.audb__lock svg { width: 14px; height: 14px; color: var(--red-500); }
-@media (prefers-reduced-transparency: reduce) { .audb__frost { background: rgb(255 255 255 / 0.9); -webkit-backdrop-filter: none; backdrop-filter: none; } }
-@keyframes ask-glint { 0% { transform: translateX(-100%); } 18%, 100% { transform: translateX(100%); } }
-
-/* ---------- Students like you got in: the proof under the ask ----------
-   Edge to edge, a slow, even strip (linear, as constant motion should be), soft at both edges. It
-   stops while held or hovered and rests while off screen. The second set only closes the loop, so
-   screen readers skip it. Three card looks (prototype settings: Students strip). */
-.mq-slot { min-width: 0; }
-.mq-slot:empty { display: none; }
-.mq { margin: 0 -16px; animation: ds-fade 500ms ease-out 300ms backwards; }
-.mq__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px; }
-.mq__title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; }
-.mq__view {
-  margin-top: 8px; padding: 4px 0 16px 16px; overflow-x: clip; contain: inline-size; -webkit-tap-highlight-color: transparent;   /* the strip never widens the page */
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent);
-}
-.mq__track { display: flex; width: max-content; animation: mq-run var(--dur, 40s) linear infinite; }
-.mq__view.is-still .mq__track { animation: none; }
-.mq__view.is-held .mq__track, .mq__view.is-away .mq__track { animation-play-state: paused; }
-@media (hover: hover) { .mq__view:hover .mq__track { animation-play-state: paused; } }
-@keyframes mq-run { to { transform: translateX(-50%); } }
+/* ---------- Students like you got in: portrait cards, as on the success stories page ----------
+   The photo large, then the name and program and the university's mark. The row moves on its own
+   and swipes by hand (scripts: wireStrip): a scroll box with no bar, soft at both ends. */
+.mq__card { display: grid; justify-items: start; flex: none; width: 200px; padding: 8px 8px 16px; white-space: nowrap; border-radius: calc(16px * var(--corner-scale)); background: var(--white); box-shadow: var(--shadow-card); }
+.mq__logo { display: grid; place-items: center; justify-self: stretch; height: 80px; padding-bottom: 20px; box-sizing: border-box; border-radius: calc(8px * var(--corner-scale)); background: var(--grey-50); }
+.mq__logo img { max-width: 140px; max-height: 28px; object-fit: contain; }
+.mq__pic { position: relative; display: block; width: 56px; height: 56px; margin: -28px 0 0 8px; border-radius: calc(14px * var(--corner-scale)); object-fit: cover; box-shadow: 0 0 0 3px var(--white); }
+.mq__text { display: grid; justify-self: stretch; min-width: 0; margin-top: 8px; padding: 0 8px; text-align: left; }
+.mq__text b { overflow: hidden; text-overflow: ellipsis; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; }
+.mq__text span { overflow: hidden; text-overflow: ellipsis; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--fg-secondary); }
+.mq__text.sk__lines { gap: 8px; padding-top: 4px; }
 .mq__group { display: flex; gap: 12px; margin: 0; padding: 0 12px 0 0; list-style: none; }
-.mq__card { white-space: nowrap; border-radius: calc(16px * var(--corner-scale)); background: var(--white); box-shadow: var(--shadow-card); }
-.mq__text { display: grid; text-align: left; }
-.mq__text b { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; }
-.mq__text span { font-size: 12px; line-height: 18px; color: var(--fg-secondary); }
-/* Roomy: the photo with the university's mark on its corner; the name, the degree, the university */
-.mq__card--roomy { display: flex; align-items: center; gap: 16px; padding: 16px 20px 16px 16px; }
-.mq__who { position: relative; flex: none; width: 52px; height: 52px; }
-.mq__photo { display: block; width: 52px; height: 52px; border-radius: calc(14px * var(--corner-scale)); object-fit: cover; }
-.mq__badge {
-  position: absolute; right: -6px; bottom: -6px; display: grid; place-items: center; width: 24px; height: 24px;
-  border-radius: calc(6px * var(--corner-scale)); background: var(--white); box-shadow: 0 0 0 1px rgb(33 33 33 / 0.06), 0 2px 4px rgb(33 33 33 / 0.08);
-}
-.mq__badge img { width: 16px; height: 16px; object-fit: contain; }
-.mq__card--roomy .sk--photo { width: 52px; height: 52px; border-radius: calc(14px * var(--corner-scale)); }
-/* Photo: a portrait card, the photo large, then the name and the university's mark */
-.mq__card--photo { display: grid; gap: 10px; width: 156px; padding: 6px 6px 12px; }
-.mq__pic { display: block; width: 144px; height: 152px; border-radius: calc(10px * var(--corner-scale)); object-fit: cover; }
-.mq__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 6px; }
-.mq__foot .mq__text { min-width: 0; }
-.mq__mark { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: calc(8px * var(--corner-scale)); box-shadow: inset 0 0 0 1px var(--grey-100); }
-.mq__mark img { width: 18px; height: 18px; object-fit: contain; }
-/* University: the full logo first, on a pale tile; the student small under it */
-.mq__card--uni { display: grid; gap: 12px; width: 216px; padding: 8px 8px 14px; }
-.mq__logo { display: grid; place-items: center; height: 72px; border-radius: calc(10px * var(--corner-scale)); background: linear-gradient(180deg, var(--grey-50), var(--white)); box-shadow: inset 0 0 0 1px var(--grey-100); }
-.mq__logo img { max-width: 168px; max-height: 36px; object-fit: contain; }
-.mq__by { display: flex; align-items: center; gap: 10px; padding: 0 6px; }
-.mq__face { flex: none; width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
-@supports (corner-shape: superellipse(2)) { .mq__card, .mq__photo, .mq__badge, .mq__pic, .mq__mark, .mq__logo, .audb__card, .slots__time, .slots__seg, .slots__thumb, .slots__pick, .asheet__panel, .anote,
-  .msg__note, .rad__card, .apc, .apc__photo, .apc__badge, .pop__tile, .pop__photo, .asheet__x { corner-shape: superellipse(1.8); } }
+@supports (corner-shape: superellipse(2)) { .mq__card, .mq__pic, .mq__logo, .slots__time, .slots__seg, .slots__thumb, .slots__pick, .asheet__panel, .anote,
+  .msg__note, .apc, .apc__photo, .apc__badge, .pop__tile, .pop__photo, .asheet__x { corner-shape: superellipse(1.8); } }
 
 /* ---------- Sheets, apart from the page: the booking, the free call and the app ----------
    Phones: over the lower part of the screen, rising on the iOS sheet's curve. It follows a finger
@@ -469,51 +203,6 @@
 .msg__text span { font-size: 14px; line-height: 20px; color: var(--fg-secondary); white-space: nowrap; }
 .msg__note small { align-self: flex-start; flex: none; font-size: 12px; line-height: 18px; color: var(--fg-faint); }
 @media (prefers-reduced-transparency: reduce) { .msg__note { background: var(--white); -webkit-backdrop-filter: none; backdrop-filter: none; } }
-.look--msg .look__title { margin-top: 20px; }
-
-/* ---------- Radar: your profile's shape, the free call on the same card ----------
-   One plain card: you (the header's own avatar) and your profile's shape, which grows from the
-   middle as it opens and shifts a little now and then, as if read again, under a slow red sweep.
-   The free call is the card's last row, under a hairline, so the ask belongs to the picture; its
-   arrow nudges now and then. No numbers or labels: only a picture. */
-.rad { height: 260px; }
-.rad__card {
-  position: absolute; left: 50%; top: 16px; width: 304px; margin-left: -152px; padding: 20px; text-align: left;
-  border-radius: calc(16px * var(--corner-scale)); background: var(--white);
-  box-shadow: 0 0 0 1px rgb(33 33 33 / 0.05), 0 1px 2px rgb(33 33 33 / 0.04), 0 28px 48px -28px rgb(177 6 15 / 0.24);
-  animation: ds-fade 500ms ease-out 80ms backwards, ask-rise 900ms var(--spring) 80ms backwards;
-}
-.rad__top { display: grid; grid-template-columns: minmax(0, 1fr) 112px; gap: 16px; align-items: center; }
-.rad__who { display: grid; justify-items: start; gap: 8px; }
-.rad__av { display: grid; place-items: center; width: 32px; height: 32px; margin-bottom: 4px; border-radius: 50%; font-style: normal; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--red-500); background: var(--red-50); }
-.rad__who b { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; }
-.rad__lines { display: grid; gap: 8px; width: 100%; margin-top: 4px; }
-.rad__lines i { display: block; height: 6px; border-radius: 3px; background: var(--grey-100); }
-.rad__lines i:nth-child(2) { width: 76%; }
-.rad__lines i:nth-child(3) { width: 52%; }
-.rad__chart { position: relative; display: block; width: 112px; height: 112px; }
-/* The sweep turns inside the outer ring's hexagon, cut by a still frame */
-.rad__clip { position: absolute; inset: 9px; clip-path: polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%); }
-.rad__sweep {
-  position: absolute; inset: -20%; pointer-events: none;
-  background: conic-gradient(rgb(177 6 15 / 0) 0 72%, rgb(177 6 15 / 0.12));
-  animation: ds-fade 600ms ease-out 900ms backwards, hero2-turn 4s linear infinite;
-}
-.rad__svg { position: relative; display: block; width: 112px; height: 112px; overflow: visible; }
-.rad__shape { transform-box: view-box; transform-origin: 0 0; }
-.rad__shape--a { animation: rad-grow 1100ms var(--spring) 500ms backwards, rad-a 8s ease-in-out 3s infinite; }
-.rad__shape--b { opacity: 0; animation: rad-b 8s ease-in-out 3s infinite; }
-@keyframes rad-grow { from { opacity: 0; transform: scale(0.2); } }
-@keyframes rad-a { 0%, 38% { opacity: 1; transform: none; } 50%, 88% { opacity: 0; transform: scale(0.96); } 100% { opacity: 1; transform: none; } }
-@keyframes rad-b { 0%, 38% { opacity: 0; transform: scale(0.96); } 50%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(0.96); } }
-.rad__call { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--grey-100); animation: ds-fade 500ms ease-out 600ms backwards; }
-.rad__call > span:nth-child(2) { display: grid; flex: 1; min-width: 0; }
-.rad__call b { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; }
-.rad__call small { font-size: 12px; line-height: 18px; color: var(--fg-secondary); white-space: nowrap; }
-.rad__go { display: grid; place-items: center; flex: none; color: var(--grey-400); animation: rad-nudge 4s var(--ease-out) 2.4s infinite; }
-.rad__go svg { width: 20px; height: 20px; }
-@keyframes rad-nudge { 0%, 76%, 100% { transform: none; } 84% { transform: translateX(3px); } }
-.look--rad .look__title { margin-top: 20px; }
 
 /* ---------- Sheets: the booking, the free call and the app ----------
    Phones: over the lower part of the screen (above). Computers: a card in the middle of the
@@ -653,6 +342,7 @@
 .pop__tilt { position: absolute; left: 50%; top: 44%; display: grid; gap: 12px; width: 760px; margin-left: -380px; transform: translateY(-50%) rotate(-8deg); }
 .pop__row { display: block; }
 .pop__run { display: flex; gap: 12px; width: max-content; animation: mq-run 48s linear infinite; }
+@keyframes mq-run { to { transform: translateX(-50%); } }
 .pop__row--b .pop__run { animation-direction: reverse; animation-duration: 56s; translate: -80px 0; }
 .pop__tile {
   display: flex; align-items: center; gap: 10px; height: 64px; padding: 8px 14px 8px 8px; white-space: nowrap; text-align: left;
@@ -680,39 +370,48 @@
    faint as it is there. */
 body.is-phone .banner { background-position: 32% bottom; background-size: 640px 100%; scroll-margin-top: 96px; }
 
-/* ---------- Phones, App (Phone top: App, our pick): Home as the way to the app ----------
-   The app's store card first, over most of the first screen (the students below peek in): white
-   at the top, under the header, turning the faintest grey at its foot, where the rest of Home
-   sits. Students like you drift up and down in three columns behind the app's icon (the middle
-   one the other way), soft on every side. Then the words and both stores, the phone's own first
-   and dark (the one dark button on that screen). Below: the students to swipe, the shortcuts, a
-   link for a computer and the free call. Cards stay white on the grey. */
-body.is-apphome .dash__panel { background: var(--grey-100); }
+/* ---------- App Home: the way to the app ----------
+   The app's store card over most of the first screen: white at the top, under the header,
+   turning the faintest grey at its foot. Students like you drift up and down in three columns
+   behind the app's icon (the middle one the other way), the whole set turned a little and drawn a
+   little larger, soft on every side. Then the tag, the words and both stores, the phone's own
+   first and dark (the screen's one dark button). Below, the rest of Home on white, a sheet laid
+   over the grey with its top corners rounded. */
+body.is-apphome .dash__panel { background: var(--white); }
 .home--app { align-items: stretch; }
-.home--app .home__main { width: 100%; gap: 24px; }
-.home--app .ss { margin-bottom: -12px; }   /* the row's room for shadows is part of the gap */
+.home--app .home__main { width: 100%; gap: 0; }
 .apphero {
   position: relative; isolation: isolate;
   display: flex; flex-direction: column; align-items: center; text-align: center;
   min-height: max(560px, calc(100svh - 60px - 136px));
-  margin: -16px -16px 0; padding: 0 20px 24px;
+  margin: -16px -16px 0; padding: 0 20px 44px;
   background: linear-gradient(180deg, var(--white) 0%, var(--white) 22%, var(--grey-50) 54%, var(--grey-100) 100%);
   overflow-x: clip;
 }
-.apphero__art { position: relative; isolation: isolate; flex: 1 1 auto; align-self: stretch; min-height: 264px; margin: 0 -20px; }
+.apphero__art { position: relative; isolation: isolate; flex: 1 1 auto; align-self: stretch; min-height: 280px; margin: 0 -20px; }
 .apphero__cols {
-  position: absolute; inset: 0; display: flex; justify-content: center; gap: 10px; overflow: hidden;
-  -webkit-mask-image: linear-gradient(transparent 2%, #000 36%, #000 56%, transparent 90%), linear-gradient(90deg, transparent 0, #000 22%, #000 78%, transparent 100%);
+  position: absolute; inset: 0; overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent 0, #000 30%, #000 58%, transparent 92%), linear-gradient(90deg, transparent 0, #000 18%, #000 82%, transparent 100%);
   -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(transparent 2%, #000 36%, #000 56%, transparent 90%), linear-gradient(90deg, transparent 0, #000 22%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(transparent 0, #000 30%, #000 58%, transparent 92%), linear-gradient(90deg, transparent 0, #000 18%, #000 82%, transparent 100%);
   mask-composite: intersect;
   animation: ds-fade 900ms ease-out 120ms backwards;
 }
-.apphero__col { flex: none; width: 152px; }
-.apphero__track { display: grid; gap: 10px; padding-bottom: 10px; animation: apb-up 36s linear infinite; }   /* the padding makes each half one step long, so the loop never jumps */
+/* The columns, turned 8 degrees and drawn a tenth larger, about the middle of the art */
+.apphero__tilt { position: absolute; left: 50%; top: -24%; display: flex; gap: 12px; margin-left: -294px; transform: rotate(-8deg) scale(1.1); }
+.apphero__col { flex: none; width: 188px; }
+.apphero__track { display: grid; gap: 12px; padding-bottom: 12px; animation: apb-up 40s linear infinite; }   /* the padding makes each half one step long, so the loop never jumps */
 .apphero.is-away .apphero__track, .apphero.is-away .apphero__aura { animation-play-state: paused; }
-.apphero__col--1 .apphero__track { margin-top: -40px; animation-name: apb-down; animation-duration: 42s; }
-.apphero__col--2 .apphero__track { margin-top: -18px; animation-duration: 32s; }
+.apphero__col--1 .apphero__track { margin-top: -44px; animation-name: apb-down; animation-duration: 46s; }
+.apphero__col--2 .apphero__track { margin-top: -20px; animation-duration: 36s; }
+/* A student, larger here than in the pop-up: the photo 44 with the crest on its corner */
+.apphero .apc { gap: 12px; padding: 10px 16px 10px 10px; border-radius: calc(16px * var(--corner-scale)); }
+.apphero .apc__who, .apphero .apc__photo { width: 44px; height: 44px; }
+.apphero .apc__photo { border-radius: calc(12px * var(--corner-scale)); }
+.apphero .apc__badge { right: -6px; bottom: -6px; width: 22px; height: 22px; }
+.apphero .apc__badge img { width: 16px; height: 16px; }
+.apphero .apc__text b { font-size: 14px; line-height: 20px; letter-spacing: -0.01em; }
+.apphero .apc__text span { font-size: 12px; line-height: 18px; }
 .apphero__halo { position: absolute; left: 50%; bottom: -72px; width: 320px; height: 240px; margin-left: -160px; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, var(--white) 34%, rgb(255 255 255 / 0.7) 58%, rgb(255 255 255 / 0)); }
 .apphero__aura {
   position: absolute; left: 50%; bottom: -16px; width: 184px; height: 184px; margin-left: -92px; border-radius: 50%; pointer-events: none;
@@ -725,14 +424,18 @@ body.is-apphome .dash__panel { background: var(--grey-100); }
   box-shadow: 0 0 0 1px rgb(33 33 33 / 0.06), 0 0 0 6px rgb(255 255 255 / 0.92), 0 18px 36px -14px rgb(177 6 15 / 0.45);
   animation: hero2-pop 700ms var(--spring) 200ms backwards;
 }
+/* The words sit over the light behind the icon, never under it */
+.apphero__pill, .apphero__title, .apphero__sub, .apphero__stores { position: relative; z-index: 1; }
 .apphero__pill { margin-top: 24px; }
 .apphero__title { margin: 12px 0 0; font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
-.apphero__sub { max-width: 320px; margin: 8px 0 0; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: balance; }
+.apphero__sub { margin: 8px 0 0; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: balance; }
 .apphero__stores { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin-top: 24px; }
 .apphero__pill, .apphero__title, .apphero__sub, .apphero__stores { animation: ds-fade 360ms ease-out backwards, ds-rise 640ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
 .apphero__title { animation-delay: 60ms; }
 .apphero__sub { animation-delay: 110ms; }
 .apphero__stores { animation-delay: 160ms; }
+/* Each store as the stores draw their badges: the mark at the left, a small line over the store's
+   name, the two as one group in the middle of the button */
 .apphero .store { height: 52px; gap: 10px; padding: 0 12px; color: var(--white); background: var(--fg-primary); box-shadow: none; }
 .apphero .store.store--white { color: var(--fg-primary); background: var(--white); box-shadow: inset 0 0 0 1px var(--edge-default); }
 @media (hover: hover) {
@@ -740,64 +443,54 @@ body.is-apphome .dash__panel { background: var(--grey-100); }
   .apphero .store.store--white:hover { background: var(--surface-tile); }
 }
 
-/* Students like you got in: a row that moves on its own, slowly, one way (about 20px a second),
-   edge to edge with soft ends; its cards are the strip's (Students strip). A touch holds it; off
-   screen it rests; with reduced motion it stands and can be swiped. */
-.ss { margin: 0 -16px; animation: ds-fade 500ms ease-out 200ms backwards; }
+/* The rest of Home: a white sheet laid over the grey, its top corners a sheet's (20), with a
+   hairline and a soft shadow above so it reads as laid over. 24 between its parts. */
+.home__sheet {
+  position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin: -20px -16px 0; padding: 24px 16px 8px;
+  border-radius: calc(20px * var(--corner-scale)) calc(20px * var(--corner-scale)) 0 0;
+  background: var(--white); box-shadow: 0 -1px 0 rgb(33 33 33 / 0.04), 0 -12px 24px -18px rgb(33 33 33 / 0.12);
+}
+@supports (corner-shape: superellipse(2)) { .home__sheet { corner-shape: superellipse(1.8); } }
+
+/* Students like you got in: edge to edge, the title and View all over a row that moves on its own
+   (about 20px a second) and swipes either way; soft at both ends; no bar. */
+.ss { margin: 0 -16px -16px; animation: ds-fade 500ms ease-out 200ms backwards; }   /* the row's room for shadows is part of the gap */
 .ss__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px; }
 .ss__title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; }
-.ss__mq { padding-bottom: 12px; }
-.ss__mq .mq__card--roomy { max-width: calc(100vw - 64px); }
-
-/* Glows on Home are kept for two places only: the app's banner at the top and the free call at
-   the foot (the two asks). The shortcuts and the computer card stay plain white. */
-
-/* Open on a computer (App Home), four ways (prototype settings: Computer card). Every way is a
-   plain white card, no glow, and ends in the address: to copy, or (Email me) to send.
-     laptop   a small laptop showing the computer dashboard on a pale grey ground, then the words
-     screens  this Home on a small phone and the computer dashboard on a laptop, a dot hopping over
-     list     the brand icon tile and the words in a row, then three things easier on a computer
-     email    the same row, the email from signup, and a white button that sends the link */
-.desk { position: relative; padding: 0; background: var(--white); box-shadow: var(--shadow-card); }
-@supports (corner-shape: superellipse(2)) { .desk, .callcard { corner-shape: superellipse(1.8); } }
-.desk__art {
-  display: flex; justify-content: center; align-items: flex-end; height: 160px; padding-bottom: 16px; box-sizing: border-box; overflow: hidden;
-  border-radius: calc(16px * var(--corner-scale)) calc(16px * var(--corner-scale)) 0 0;
-  background: var(--grey-50); box-shadow: inset 0 -1px 0 var(--edge-soft);
+.ss__view {
+  margin-top: 8px; padding: 4px 0 16px 16px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-tap-highlight-color: transparent;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent);
 }
-.desk__laptop { display: grid; justify-items: center; filter: drop-shadow(0 12px 14px rgb(33 33 33 / 0.1)); }
-.desk__screen { width: 196px; height: 118px; padding: 4px; box-sizing: border-box; border-radius: 10px 10px 2px 2px; background: var(--ink); }
-.desk__ui { display: grid; grid-template-columns: 34px minmax(0, 1fr); height: 100%; overflow: hidden; border-radius: 6px 6px 0 0; background: var(--white); }
-.desk__base { position: relative; width: 236px; height: 8px; border-radius: 2px 2px 8px 8px; background: var(--grey-300); }
-.desk__base::before { content: ""; position: absolute; left: 50%; top: 0; width: 36px; height: 2px; margin-left: -18px; border-radius: 0 0 2px 2px; background: var(--grey-400); }
-.desk__ui i, .desk__ui b { display: block; }
-.desk__nav { display: grid; align-content: start; gap: 6px; padding: 8px 6px; background: var(--grey-50); box-shadow: inset -1px 0 0 var(--grey-150); }
-.desk__nav i { height: 4px; border-radius: 2px; background: var(--grey-200); }
-.desk__nav i:nth-child(n+3) { width: 70%; }
-.desk__nav .desk__logo { width: 16px; height: 4px; margin-bottom: 4px; background: var(--brand); }
-.desk__nav .is-on { height: 8px; border-radius: 2px; background: var(--grey-200); }
-.desk__main { display: grid; grid-template-columns: 1.5fr 1fr; grid-template-rows: auto 1fr 1fr; gap: 6px; padding: 6px; }
-.desk__top { grid-column: 1 / -1; width: 32%; height: 4px; border-radius: 2px; background: var(--grey-200); }
-.desk__banner { display: grid; align-content: start; gap: 4px; padding: 6px; border-radius: 4px; background: var(--red-50); }
-.desk__banner i { height: 3px; border-radius: 2px; background: rgb(177 6 15 / 0.5); width: 80%; }
-.desk__banner i + i { width: 56%; background: rgb(33 33 33 / 0.12); }
-.desk__banner b { width: 22px; height: 6px; margin-top: 2px; border-radius: 2px; background: var(--ink); }
-.desk__jr { grid-row: 2 / 4; grid-column: 2; display: grid; align-content: start; gap: 8px; padding: 6px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--grey-150); }
-.desk__jr i { position: relative; height: 3px; margin-left: 8px; border-radius: 2px; background: var(--grey-200); }
-.desk__jr i::before { content: ""; position: absolute; left: -8px; top: -1px; width: 5px; height: 5px; border-radius: 50%; background: var(--grey-200); }
-.desk__jr i.is-on::before { background: var(--brand); }
-.desk__ask { display: grid; place-items: center; align-content: center; gap: 4px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--grey-150); }
-.desk__ask b { width: 8px; height: 8px; border-radius: 2px; background: var(--red-50); box-shadow: inset 0 0 0 2px rgb(177 6 15 / 0.35); }
-.desk__ask i { width: 56%; height: 3px; border-radius: 2px; background: var(--grey-200); }
+.ss__view::-webkit-scrollbar { display: none; }
+.ss__view.is-still { overflow-x: hidden; }
+.ss__track { display: flex; width: max-content; }
 
-.desk__body { padding: 16px 20px 20px; }
-.desk__title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; }
-.desk__line { margin: 4px 0 0; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--fg-secondary); }
+/* ---------- The asks on Home: open on a computer, the free call ----------
+   One card design for both, centred, as the pop-ups are: a picture or the brand icon tile, a tag
+   where it helps, a title (24/32), a line (16/24), then the action across the card. */
+.acard {
+  display: grid; justify-items: center; text-align: center; padding: 28px 20px 20px;
+  border-radius: calc(20px * var(--corner-scale)); background: var(--white); box-shadow: var(--shadow-card);
+}
+@supports (corner-shape: superellipse(2)) { .acard { corner-shape: superellipse(1.8); } }
+/* The ask glow (as Ask AI's on the computer), from the top behind the 64px icon tile */
+.acard--glow { background: var(--glow-ask), var(--white); }
+.acard__pill { margin-top: 16px; }
+.acard__title { margin: 12px 0 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+.acard__sub { max-width: 300px; margin: 8px 0 0; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: balance; }
+.acard__cta { margin-top: 24px; }
+.desk .desk__link { margin-top: 24px; }
+
+/* The free call: the pop-up's picture across the top of the card, the phone melting into it */
+.callcard { padding-top: 0; overflow: clip; }
+.callcard .msg { width: calc(100% + 40px); margin: 0 -20px; }
+.callcard .acard__title { margin-top: 0; }
 
 /* The address and Copy: one 48px control. Copy turns into Copied for a moment. */
 .desk__link {
   all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 100%; height: 48px; margin-top: 16px; padding: 0 6px 0 14px;
-  border-radius: calc(12px * var(--corner-scale)); box-shadow: inset 0 0 0 1px var(--edge-default); background: var(--white);
+  border-radius: calc(12px * var(--corner-scale)); box-shadow: inset 0 0 0 1px var(--edge-default); background: var(--white); text-align: left;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: background-color 160ms ease, transform 160ms var(--ease-out);
 }
@@ -814,130 +507,21 @@ body.is-apphome .dash__panel { background: var(--grey-100); }
 .desk__link.is-copied .is-idle { opacity: 0; transform: translateY(-4px); }
 .desk__link.is-copied .is-done { opacity: 1; transform: none; }
 
-/* The laptop rises a little as the card scrolls into view (where the browser can tie it to the scroll). */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .desk__laptop { animation: desk-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
-  }
-}
-@keyframes desk-rise { from { opacity: 0; transform: translateY(16px); } }
-@media (prefers-reduced-motion: reduce) { .desk__copy > span { transition: opacity 160ms ease; transform: none !important; } .desk__link:active { transform: none; } }
-
-/* Two screens: the phone at the left, the laptop at the right (four fifths size), a dashed arc
-   between them that a dot hops along three times as the card arrives. */
-.desk__art--two { gap: 8px; align-items: flex-end; }
-.desk__art--two .desk__laptop { zoom: 0.8; }
-.desk__phone { flex: none; width: 60px; height: 112px; margin-bottom: 4px; padding: 3px; box-sizing: border-box; border-radius: 14px; background: var(--ink); filter: drop-shadow(0 10px 12px rgb(33 33 33 / 0.1)); }
-.desk__pscreen { display: grid; align-content: start; gap: 5px; height: 100%; padding: 10px 6px 6px; box-sizing: border-box; border-radius: 11px; background: var(--white); }
-.desk__pscreen i, .desk__pscreen b { display: block; }
-.desk__ptop { width: 40%; height: 3px; border-radius: 2px; background: var(--grey-200); }
-.desk__pbanner { height: 26px; border-radius: 4px; background: var(--red-50); }
-.desk__pquick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
-.desk__pquick i { height: 12px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--grey-150); }
-.desk__pline { height: 3px; border-radius: 2px; background: var(--grey-200); }
-.desk__pline + .desk__pline { width: 60%; }
-.desk__hop { position: relative; flex: none; width: 48px; height: 24px; margin-bottom: 52px; }
-.desk__hop svg { display: block; width: 48px; height: 24px; }
-.desk__hop path { stroke: var(--grey-300); stroke-width: 1.5; stroke-dasharray: 2 4; stroke-linecap: round; }
-.desk__dot { position: absolute; left: 0; top: 0; width: 8px; height: 8px; margin: -1px 0 0 -2px; opacity: 0; }
-.desk__dot b { display: block; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 3px rgb(177 6 15 / 0.12); }
-@media (prefers-reduced-motion: no-preference) {
-  .desk__dot { animation: desk-hop-x 1400ms linear 600ms 3; }
-  .desk__dot b { animation: desk-hop-y 1400ms 600ms 3; }
-}
-@keyframes desk-hop-x { 0% { opacity: 0; transform: translateX(0); } 12% { opacity: 1; } 88% { opacity: 1; } 100% { opacity: 0; transform: translateX(46px); } }
-@keyframes desk-hop-y {
-  0% { transform: translateY(20px); animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.6); }
-  50% { transform: translateY(5px); animation-timing-function: cubic-bezier(0.33, 0.4, 0.67, 1); }
-  100% { transform: translateY(20px); }
-}
-
-/* What's better and Email me: the brand icon tile and the words in a row, then the list or the
-   email, then the address or the button. */
-.desk--list .desk__body, .desk--email .desk__body { padding: 20px; }
-.desk__head { display: flex; align-items: center; gap: 16px; }
-.desk__head .desk__line { margin-top: 2px; }
-.desk__list { display: grid; gap: 12px; margin: 20px 0 0; padding: 16px 0 0; list-style: none; box-shadow: inset 0 1px 0 var(--edge-soft); }
-.desk__list li { display: flex; align-items: center; gap: 12px; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--fg-primary); }
-.desk__list svg { flex: none; width: 20px; height: 20px; }
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .desk__list li { animation: desk-row linear both; animation-timeline: view(); animation-range: entry calc(20% + var(--i) * 12%) entry calc(60% + var(--i) * 12%); }
-  }
-}
-@keyframes desk-row { from { opacity: 0; transform: translateX(-8px); } }
-
-/* Email me: the address it goes to, then the button; once sent, the button gives way to a line. */
-.desk__to { display: flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 20px; padding: 0 14px; border-radius: calc(12px * var(--corner-scale)); background: var(--grey-50); box-shadow: inset 0 0 0 1px var(--edge-soft); font-size: 14px; line-height: 20px; letter-spacing: -0.01em; }
-.desk__to span { color: var(--fg-faint); }
-.desk__to b { min-width: 0; overflow-wrap: anywhere; font-weight: 500; color: var(--fg-primary); }
-.desk__send { display: grid; margin-top: 12px; }
-.desk__send > * { grid-area: 1 / 1; }
-.desk__mail .ds-btn__face { display: grid; place-items: center; }
-.desk__mail .ds-btn__face > span { grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: opacity 160ms ease, visibility 0s; }
-.desk__mail-busy { opacity: 0; visibility: hidden; }
-.desk__send.is-busy .desk__mail-idle { opacity: 0; visibility: hidden; }
-.desk__send.is-busy .desk__mail-busy { opacity: 1; visibility: visible; }
-.desk__send.is-busy .desk__mail { pointer-events: none; }
-.desk__spin { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--grey-200); border-top: 2px solid var(--fg-primary); box-sizing: border-box; animation: desk-spin 700ms linear infinite; }
-@keyframes desk-spin { to { transform: rotate(1turn); } }
-.desk__sent { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin: 0; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--fg-primary); opacity: 0; visibility: hidden; transform: translateY(4px); pointer-events: none; transition: opacity 200ms ease, transform 300ms var(--ease-out), visibility 0s 300ms; }
-.desk__sent svg { flex: none; width: 20px; height: 20px; }
-.desk__send.is-sent .desk__mail { opacity: 0; visibility: hidden; transform: translateY(-4px); pointer-events: none; transition: opacity 160ms ease, transform 200ms var(--ease-out), visibility 0s 200ms; }
-.desk__send.is-sent .desk__sent { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
-.desk__alt {
-  all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; margin-top: 4px;
-  font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--fg-secondary); cursor: pointer; -webkit-tap-highlight-color: transparent;
-  text-decoration: underline; text-decoration-color: var(--grey-300); text-underline-offset: 4px;
-}
-.desk__alt:focus-visible { outline: 1.5px solid rgb(33 33 33 / 0.45); outline-offset: -2px; border-radius: calc(12px * var(--corner-scale)); }
-@media (hover: hover) and (pointer: fine) { .desk__alt:hover { color: var(--fg-primary); } }
 @media (prefers-reduced-motion: reduce) {
-  .desk__sent, .desk__send.is-sent .desk__mail { transform: none; }
-  .desk__spin { animation-duration: 1400ms; }
-}
-
-/* The free call, at the foot of Home: for whoever closed the pop-up */
-.callcard {
-  display: grid; justify-items: center; text-align: center; padding: 28px 20px 20px;
-  /* The ask glow (as Ask AI's on the computer), from the top behind the 64px icon tile. */
-  background: var(--glow-ask), var(--white); box-shadow: var(--shadow-card);
-}
-.callcard .pop__pill { margin-top: 16px; }
-.callcard__title { margin: 12px 0 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
-.callcard__sub { max-width: 300px; margin: 8px 0 0; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: balance; }
-.callcard__cta { margin-top: 24px; }
-
-@media (prefers-reduced-motion: reduce) {
-  /* Nothing drifts, floats, turns or loops: the looks arrive with a fade and show one still frame */
-  .look__title, .look__sub, .look__cta, .look__art::before, .msg::before, .hero2__sel, .hero2__h, .hero2__lines, .hero2__line, .hero2__aurora, .hero2__halo,
-  .hero2__icon, .hero2__out, .audb__card, .audb__frost, .audb__lock, .msg__phone, .rad__card, .rad__call, .rad__shape--a, .bk__tick, .pop__icon, .mq { animation: ds-fade 200ms ease backwards; }
-  .hero2__icon::after, .audb__frost::after, .audb__bar b::after, .rad__sweep { animation: none; opacity: 0; }
-  .msg__wall, .slots__now, .rad__shape--b, .rad__go, .pop__run, .apb__track, .apb__aura { animation: none; }
+  /* Nothing drifts, floats, turns or loops: things arrive with a fade and show one still frame */
+  .msg::before, .msg__phone, .bk__tick, .pop__icon { animation: ds-fade 200ms ease backwards; }
+  .msg__wall, .slots__now, .pop__run, .apb__track, .apb__aura { animation: none; }
   .apphero__track, .apphero__aura { animation: none; }
-  .apphero__icon, .apphero__pill, .apphero__title, .apphero__sub, .apphero__stores { animation: ds-fade 200ms ease backwards; }
-  .hero2__in { animation: none; opacity: 1; transform: translate(-48px, var(--y)); }
-  .hero2__in--more { display: none; }
-  .hero2__oc, .hero2__oc::after, .hero2__oc .hero2__wait, .hero2__oc .hero2__done, .hero2__spin, .hero2__arc b, .hero2__arc b::after, .hero2__tick, .hero2__tick::after { animation: none; }
-  /* One still frame: the task in the middle and the one above done, the one below waiting */
-  .hero2__oc:is(:nth-child(1), :nth-child(4)) .hero2__wait { opacity: 0; }
-  .hero2__oc:is(:nth-child(1), :nth-child(4)) :is(.hero2__tick, .hero2__done) { opacity: 1; transform: none; }
-  .hero2__oc:is(:nth-child(1), :nth-child(4)) .hero2__tick::after { transform: translateX(68%); }
-  .hero2__oc:nth-child(1) { z-index: 3; opacity: 1; }
-  .hero2__oc:nth-child(1)::after { opacity: 1; }
-  .hero2__oc:nth-child(2) { opacity: 0.56; transform: translateY(46px) scale(0.84); }
-  .hero2__oc:nth-child(4) { opacity: 0.5; transform: translateY(-46px) scale(0.84); }
-  .audb__bar b { animation: none; }
+  .apphero__icon, .apphero__pill, .apphero__title, .apphero__sub, .apphero__stores, .ss { animation: ds-fade 200ms ease backwards; }
   .msg__note { transition: opacity 200ms ease; }
   .slots__thumb, .slots__pick, .slots__time { transition: none; }
   .asheet__panel, .asheet.is-closing .asheet__panel { animation: ds-fade 200ms ease; }
-  /* The strip stands still and scrolls by hand, a card at a time */
-  .mq__track { animation: none; }
-  .mq__view { overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 16px; scrollbar-width: none; }
-  .mq__view::-webkit-scrollbar { display: none; }
-  .mq__group[aria-hidden] { display: none; }
+  /* The students' row moves only by hand, a card at a time */
+  .ss__view { scroll-snap-type: x mandatory; scroll-padding-left: 16px; }
   .mq__card { scroll-snap-align: start; }
   .anote, .anote.is-on { transform: none; transition: opacity 200ms ease; }
+  .desk__copy > span { transition: opacity 160ms ease; transform: none !important; }
+  .desk__link:active { transform: none; }
 }
 
 

@@ -12,8 +12,8 @@
 //   phone it is the same web page, laid out to fit (the live code's separate phone Home is not
 //   shown: the team compares the web pages).
 // Reads the answers saved by the flow; opened directly, it uses sample answers.
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=152";
-import { ADMITS, matchAdmits, logoSrc, markSrc, photoSrc, who } from "./admits.js?v=152";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=153";
+import { ADMITS, matchAdmits, logoSrc, markSrc, photoSrc, who } from "./admits.js?v=153";
 
 const KEY = "ambitio-flow";
 const SAMPLE = { name: "Aarav", degree: "Master’s", countries: ["us", "gb", "de"], field: "Computer Science", intake: "Fall 2027" };
@@ -154,10 +154,23 @@ const sectionHead = (ic, title, id, link) => `
 
 // Phones: the app's quick actions, where the desktop has its sidebar. No greeting: the screen's
 // height goes to the ask at the top.
+// Tile glyphs drawn for this page, in the live dashboard's filled style, as one set: a 24 grid, a
+// lighter plane behind, a solid shape in front in the red gradient, chunky white details (1.8).
+const G = (inner) => `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">${inner}</svg>`;
+const RED = 'fill="url(#glyph-red)"';
+const WHITE = 'stroke="#fff" stroke-width="1.8" stroke-linecap="round"';
+const QUICK_GLYPH = {
+  // A university: the roof and the base solid, the columns solid on a lighter wall
+  explore: G(`<rect ${RED} opacity=".45" x="3.5" y="9.4" width="17" height="9.4" rx="1.6"/><path ${RED} d="M11.1 2.4a1.8 1.8 0 0 1 1.8 0l8.2 4.6c.6.3.9.9.9 1.6v.3H2v-.3c0-.7.3-1.3.9-1.6z"/><rect ${RED} x="5.9" y="11" width="2.2" height="6.4" rx="1.1"/><rect ${RED} x="10.9" y="11" width="2.2" height="6.4" rx="1.1"/><rect ${RED} x="15.9" y="11" width="2.2" height="6.4" rx="1.1"/><rect ${RED} x="2" y="19" width="20" height="2.8" rx="1.4"/>`),
+  // A shortlist: the list solid, a page behind it lighter, three lines on it
+  shortlist: G(`<rect ${RED} opacity=".45" x="7" y="2" width="15" height="16.5" rx="3.6"/><rect ${RED} x="2" y="5.5" width="15" height="16.5" rx="3.6"/><path ${WHITE} d="M6 11h7M6 14.6h7M6 18.2h4"/>`),
+  // Applications: a folder, its back and tab lighter, its front solid with a white label
+  applications: G(`<path ${RED} opacity=".45" d="M2 6.6C2 4.6 3.6 3 5.6 3h3.1c1 0 1.9.4 2.6 1.1l1.2 1.3c.4.4.9.6 1.4.6h4.5c2 0 3.6 1.6 3.6 3.6V11H2z"/><path ${RED} d="M2 11.4c0-1.2 1-2.2 2.2-2.2h15.6c1.2 0 2.2 1 2.2 2.2v6.8c0 2-1.6 3.6-3.6 3.6H5.6c-2 0-3.6-1.6-3.6-3.6z"/><path ${WHITE} d="M14.6 13.6h3.6"/>`),
+};
 const quick = `
   <nav class="quick ds-enter" ${at()} aria-label="Quick actions">
     ${[["Explore", "explore", finder], ["Shortlist", "shortlist", "Manage Shortlist"], ["Applications", "applications", "Manage Applications"]]
-      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><span class="btile btile--48 quick__tile" aria-hidden="true"><img src="assets/dash/quick-${k}-glyph.svg?v=152" alt="" width="48" height="48"></span><span>${nm}</span></a>`).join("")}
+      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><span class="btile btile--48 quick__tile" aria-hidden="true">${QUICK_GLYPH[k]}</span><span>${nm}</span></a>`).join("")}
   </nav>`;
 
 // The profile card, kept simple: a heading, one line under it, and one button at the bottom left.
@@ -354,26 +367,10 @@ const ours = () => (appHome() ? phoneHome() : `
   ${nextStep}`);
 
 
-// ---------- Phones (ours): the top of Home ----------
-// On a phone people mostly decide whether to talk to us, so Home goes in this order (see "Home
-// hierarchy and conversion plan" in the team's research folder):
-//   1. the ask: one banner and the screen's one dark button, for the free call (Phone top)
-//   2. proof: similar students' admits on a slow strip
-//   3. the profile card, its button white
-//   then the page as it is. The app is never part of the page; a pop-up offers the free call or
-//   the app once a visit (Pop-up).
-// Four looks for the ask; every button in them opens the booking sheet. Each is kept short, so the
-// proof under it shows on the first screen:
-//   hero      our pick: a free profile audit; what you bring flows into the app, answers come out
-//   audit     a preview of the audit, its scores frosted until the call
-//   messages  messages about the call arriving over a pale phone, as on Apple's alert screens
-//   radar     your profile's shape under a slow sweep, the free call on its corner
-// No greeting on any of them: the height goes to the ask.
-// The warm light sits only in the middle of each look and fades out towards the top: the header
-// above stays on white. Red leads; amber is only a hint. Gradients move, slowly.
+// ---------- Phones (ours) ----------
+// On a phone, Home is the way to the app (App Home, below): most of the dashboard is built for a
+// computer. The other tops tried earlier (hero, audit, messages, radar) are gone.
 const PHONE = matchMedia("(max-width: 600px)");
-const TOPS = ["app", "hero", "audit", "messages", "radar"];
-let topLook = (() => { let v = params.get("top"); try { v = v || sessionStorage.getItem("ambitio-proto-top-2"); } catch {} return TOPS.includes(v) ? v : "app"; })();
 
 // The stores, as the live code links them (GetAppBanner.js). The phone's own store comes first; a
 // computer shows both. The marks are drawn here, simplified.
@@ -389,57 +386,13 @@ const storeOrder = os === "android" ? ["android", "ios"] : ["ios", "android"];
 const storeLink = (k) => { const s = STORES[k]; return `<a class="store" href="${s.href}" target="_blank" rel="noopener" aria-label="${s.small} ${s.name}">${s.mark}<b>${s.name}</b></a>`; };
 const myStores = os ? [os] : storeOrder;   // a phone shows its own store; a computer both
 const appHref = STORES[os || "ios"].href;
-// The live app banner's words (GetAppBanner.js)
-const APP_LINE = "Chat with your expert and join calls on the go.";
+// The live app banner's words (GetAppBanner.js), made short enough for one line on a phone
+const APP_LINE = "Chat and join calls with your expert.";
 
 // The app's icon in our own container. The store art has rounder corners of its own baked in, so
 // it is drawn a little larger and cut by a corner from our scale (a quarter of its size, rounded up
 // to even), as every tile is. Sizes: 28 to 88.
-const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=152" alt="" width="${s}" height="${s}"></span>`;
-
-// Hero (our pick): a free profile audit. One beat runs it all: every 4.5s one thing the student brings
-// goes into the app and becomes the task in the middle of the stack on the right.
-//   Left: each input drifts in (from high, low, the middle) and is pulled into the app at its beat.
-//   App: it takes the input in with a small pulse, on that same beat.
-//   Right: the stack turns on that beat. The input's own card (the same name) glides up from below,
-//          where it waited with a grey ring turning; on the way its ring turns red, then fills,
-//          fills in, a tick is drawn and its word becomes the result. A beat later it rises, done.
-// So what goes in on the left is always what is being worked on on the right. Calm, but never slow: every
-// move is quick off the mark with a long soft landing, then holds still. Sample content.
-const BEAT = 4.5, FIRST = 1.6, DRIFT = 5.6;   // seconds: one input per beat, the first 1.6s after landing; each input drifts 5.6s
-const FEED = [["docText", "Transcript"], ["note", "Test scores"], ["task", "Experience"], ["book", "Shortlist"]];
-const FEED_Y = [-58, 54, -2, 28];   // high, low, the middle, a little low
-// Each input's card: [what it is, while it waits and loads, once done]
-const OUT = [["Transcript", "Reading", "Reviewed"], ["Test scores", "Checking", "Checked"], ["Experience", "Mapping", "Mapped"], ["Shortlist", "Updating", "Updated"]];
-// Every part runs a loop of four beats (12s) from its own start, already under way on landing.
-// An input's loop starts DRIFT before its beat; its card's loop starts on the beat. Written as the
-// time since the loop last began, so nothing waits to start.
-const LOOP = BEAT * FEED.length;
-const since = (t) => `${-(((t % LOOP) + LOOP) % LOOP).toFixed(2)}s`;
-const inDelay = (i) => since(-(FIRST + i * BEAT - DRIFT));
-const outDelay = (i) => since(-(FIRST + i * BEAT));
-const heroLines = `
-  <svg class="hero2__lines" viewBox="-200 -84 400 168" aria-hidden="true">
-    <defs>
-      <linearGradient id="h2-cin" x1="-200" x2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#B1060F" stop-opacity="0"/><stop offset=".7" stop-color="#B1060F" stop-opacity=".2"/><stop offset="1" stop-color="#B1060F" stop-opacity=".36"/></linearGradient>
-    </defs>
-    <g fill="none" stroke="url(#h2-cin)" stroke-width="1.5" stroke-linecap="round"><path d="M-200 -72Q-90 0 0 0"/><path d="M-200 72Q-90 0 0 0"/></g>
-  </svg>
-  <span class="hero2__line"></span>`;
-const hero = () => `
-  <section class="hero2" aria-labelledby="hero2-title">
-    <h2 class="look__title" id="hero2-title">Free <span class="hero2__mark"><span class="hero2__sel" aria-hidden="true"><i class="hero2__h hero2__h--a"></i><i class="hero2__h hero2__h--b"></i></span>profile audit</span></h2>
-    <p class="look__sub">An expert reads your profile and tells you what to do next.</p>
-    <div class="hero2__stage" aria-hidden="true">
-      ${heroLines}
-      <span class="hero2__aurora"></span>
-      <span class="hero2__halo"></span>
-      ${appIcon(72, "hero2__icon")}
-      ${FEED.map(([ic, t], i) => `<span class="hero2__in${i > 1 ? " hero2__in--more" : ""}" style="--d:${inDelay(i)};--y:${FEED_Y[i]}px">${I[ic]}<span>${t}</span></span>`).join("")}
-      <span class="hero2__out">${OUT.map(([s, w, b], i) => `<span class="hero2__oc" style="--d:${outDelay(i)}"><span class="hero2__ring"><span class="hero2__prog"><span class="hero2__spin"><i class="hero2__arc hero2__arc--r"><b></b></i><i class="hero2__arc hero2__arc--l"><b></b></i></span></span><span class="hero2__tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 12.5l3.2 3.2L17 9"/></svg></span></span><span class="hero2__txt"><small>${s}</small><span class="hero2__val"><b class="hero2__wait">${w}</b><b class="hero2__done">${b}</b></span></span></span>`).join("")}</span>
-    </div>
-    ${bookBtn("Book a free call", "ds-btn--48 ds-btn--block look__cta")}
-  </section>`;
+const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=153" alt="" width="${s}" height="${s}"></span>`;
 
 // ---------- Booking the free call: a sheet of its own ----------
 // Every ask on Home opens it, so nothing is booked at the top of the page: a bottom sheet on phones
@@ -499,38 +452,13 @@ const bookBtn = (label, cls = "") => `<button class="ds-btn ds-btn--dark ${cls}"
 // do.
 // Every icon on a tile of its own sits on the brand icon tile (styles/ds.css, .btile).
 const itile = (icon, s = 40) => `<span class="btile btile--${s}" aria-hidden="true">${icon}</span>`;
-// Tile glyphs drawn for this page, in the live dashboard's filled style: a few chunky shapes in the
-// red gradient, a lighter plane behind where there are two, white details.
-const G = (inner) => `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">${inner}</svg>`;
-const RED = 'fill="url(#glyph-red)"';
 const HEADSET = G(`<path ${RED} opacity=".55" d="M3 17V12a9 9 0 0 1 18 0v5h-2.4v-5a6.6 6.6 0 0 0-13.2 0v5z"/><rect ${RED} x="2" y="12" width="7.2" height="9.6" rx="3.2"/><rect ${RED} x="14.8" y="12" width="7.2" height="9.6" rx="3.2"/>`);
 const SCREEN = G(`<path ${RED} opacity=".45" d="M10 16h4v4h3a1 1 0 0 1 0 2H7a1 1 0 0 1 0-2h3z"/><rect ${RED} x="2" y="2.5" width="20" height="14.5" rx="3.6"/><rect fill="#fff" x="9" y="12.6" width="6" height="1.6" rx=".8"/>`);
-const MAIL = G(`<rect ${RED} x="2" y="4" width="20" height="16" rx="4.5"/><path d="M6.5 9.2l4.1 3.1c.8.6 2 .6 2.8 0l4.1-3.1" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`);
 
-// Audit: what the free audit covers, its scores frosted until the call. The bars fill once, the
-// frost settles over them, and warm light keeps moving under the frost. No numbers: the bars are
-// a picture.
-const AUDIT_ROWS = isPhD ? ["Academics", "Research", "Publications", "Funding fit"]
-  : a.degree === "MBA" ? ["Academics", "GMAT", "Work experience", "Leadership"]
-  : ["Academics", "Test scores", "Work experience", "Extracurriculars"];
-const AUDIT_FILL = [0.78, 0.52, 0.66, 0.4];
-const audit = () => `
-  <section class="audb" aria-labelledby="audb-title">
-    <h2 class="look__title" id="audb-title">See where <span class="look__accent">you stand</span></h2>
-    <p class="visually-hidden">A free profile audit: academics and the rest scored by an expert, shown on your call.</p>
-    <div class="audb__card" aria-hidden="true">
-      <div class="audb__head">${itile(I.taskOn, 32)}<b>Profile audit</b><span class="audb__free">Free</span></div>
-      <div class="audb__rows">
-        ${AUDIT_ROWS.map((r, i) => `<div class="audb__row" style="--i:${i}"><span>${r}</span><i class="audb__bar"><b style="--f:${AUDIT_FILL[i]}"></b></i></div>`).join("")}
-        <span class="audb__frost"><span class="audb__lock">${I.lock}<span>Unlocks on your call</span></span></span>
-      </div>
-    </div>
-    ${bookBtn("Get my free audit", "ds-btn--48 ds-btn--block look__cta")}
-  </section>`;
-
-// Messages (Apple's alert screens): a pale phone (its island pale too), its top only, a little
-// narrower than the messages low on it; the messages about the call arrive one at a time, the
-// newest on top, the oldest fading out below, all from the app. Made-up names; sample content.
+// Messages (Apple's alert screens), for the free call (its card on Home and its pop-up): a pale
+// phone (its island pale too), its top only, a little narrower than the messages low on it; the
+// messages about the call arrive one at a time, the newest on top, the oldest fading out below,
+// all from the app. Made-up names; sample content.
 const MSGS = {
   call: [
     ["Call booked", "Thursday, 6:00 pm", "now"],
@@ -544,129 +472,48 @@ const msgArt = (kind) => `
     <span class="msg__phone"><span class="msg__screen"><span class="msg__wall"></span><span class="msg__island"></span><span class="msg__date">Thursday 17 December</span><span class="msg__clock">9:41</span></span></span>
     <span class="msg__stack">${MSGS[kind].map(([t, line, when]) => `<span class="msg__note" data-pos="3">${appIcon(40, "msg__av")}<span class="msg__text"><b>${t}</b><span>${line}</span></span><small>${when}</small></span>`).join("")}</span>
   </div>`;
-const messages = () => `
-  <section class="look look--msg" aria-labelledby="msg-title">
-    ${msgArt("call")}
-    <h2 class="look__title" id="msg-title">Start with a <span class="look__accent">free call</span></h2>
-    <p class="look__sub">An expert plans your next steps with you.</p>
-    ${bookBtn("Book a free call", "ds-btn--48 ds-btn--block look__cta")}
-  </section>`;
-
-// Radar: your profile's shape, drawn as it's read, under a slow sweep; the free call is the card's
-// last row. No numbers or labels: only a picture.
-const hexPt = (k, r) => { const t = (Math.PI / 3) * k - Math.PI / 2; return [+(Math.cos(t) * r).toFixed(1), +(Math.sin(t) * r).toFixed(1)]; };
-const hex = (r) => [0, 1, 2, 3, 4, 5].map((k) => hexPt(k, r).join(",")).join(" ");
-const RADAR = [0.84, 0.58, 0.76, 0.46, 0.7, 0.54];
-const RADAR_B = [0.7, 0.74, 0.6, 0.62, 0.82, 0.48];   // the same profile, read again: the shape shifts a little
-const shape = (fs, cls) => `<g class="rad__shape ${cls}"><polygon points="${fs.map((f, k) => hexPt(k, 52 * f).join(",")).join(" ")}" fill="url(#rad-fill)" stroke="#B1060F" stroke-width="1.5" stroke-linejoin="round"/>${fs.map((f, k) => { const [x, y] = hexPt(k, 52 * f); return `<circle cx="${x}" cy="${y}" r="2.5" fill="#B1060F"/>`; }).join("")}</g>`;
-const radarSvg = `
-  <svg class="rad__svg" viewBox="-60 -60 120 120" aria-hidden="true">
-    <defs><linearGradient id="rad-fill" x1="0" y1="-1" x2="0" y2="1"><stop stop-color="#B1060F" stop-opacity=".2"/><stop offset="1" stop-color="#ED9C00" stop-opacity=".08"/></linearGradient></defs>
-    <g fill="none" stroke="#EEEEEE">${[52, 35, 18].map((r) => `<polygon points="${hex(r)}"/>`).join("")}${[0, 1, 2].map((k) => { const [x1, y1] = hexPt(k, 52), [x2, y2] = hexPt(k + 3, 52); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }).join("")}</g>
-    ${shape(RADAR, "rad__shape--a")}${shape(RADAR_B, "rad__shape--b")}
-  </svg>`;
-const radar = () => `
-  <section class="look look--rad" aria-labelledby="rad-title">
-    <div class="look__art rad" aria-hidden="true">
-      <span class="rad__card">
-        <span class="rad__top">
-          <span class="rad__who"><i class="rad__av">${esc(first[0].toUpperCase())}</i><b>${esc(first)}</b><span class="rad__lines"><i></i><i></i><i></i></span></span>
-          <span class="rad__chart"><span class="rad__clip"><span class="rad__sweep"></span></span>${radarSvg}</span>
-        </span>
-        <span class="rad__call">${itile(HEADSET, 32)}<span><b>Free expert call</b><small>Pick a time</small></span><span class="rad__go">${I.chevRight}</span></span>
-      </span>
-    </div>
-    <h2 class="look__title" id="rad-title">Your profile, <span class="look__accent">mapped</span></h2>
-    <p class="look__sub">An expert explains it on a free call.</p>
-    ${bookBtn("Book a free call", "ds-btn--48 ds-btn--block look__cta")}
-  </section>`;
-
-const APP = { hero, audit, messages, radar };
-
-// Proof, right under the ask: similar students' admits on a slow strip (the website's testimonial
-// cards, marked "confirm before use"), those with your countries and degree first. Hover, or touch
-// and hold, to stop it; it also rests while off screen. With reduced motion it stands still and
-// scrolls by hand. Dashboard data: loading shows still placeholders; with no stories, or when they
-// fail to load, it steps aside (a strip of proof with nothing in it helps no one).
+// Students like you got in (App Home): Ambitio students with their photos, those with your degree
+// and countries first, as portrait cards (the photo large, the name and program, the university's
+// mark), like the success stories page View all leads to. It moves on its own, slowly, and can be
+// swiped by hand (scripts: wireStrip). Dashboard data: loading shows still placeholders; with no
+// stories, or when they fail to load, it steps aside.
 const similar = matched.slice(0, 8);
-// Three looks for its cards (prototype settings: Students strip):
-//   roomy  the photo, the university's mark on it, the name and the program, with room around them
-//   photo  a portrait card: the photo large, then the name and the university's mark
-//   uni    the university first, its full logo, then the student small under it
-const STRIPS = ["roomy", "photo", "uni"];
-let stripLook = (() => { let v = params.get("strip"); try { v = v || sessionStorage.getItem("ambitio-proto-strip"); } catch {} return STRIPS.includes(v) ? v : "roomy"; })();
-const MQ_CARD = {
-  roomy: (x) => `
-  <li class="mq__card mq__card--roomy">
-    <span class="mq__who">${face(x, "mq__photo")}${x.photo ? `<span class="mq__badge"><img src="${mark(x.logo)}" alt=""></span>` : ""}</span>
-    <span class="mq__text"><b>${esc(byline(x))}</b><span>${esc(x.course)}</span><span>${esc(who(x) ? x.uni : PLACE[x.country])}</span></span>
-  </li>`,
-  photo: (x) => `
-  <li class="mq__card mq__card--photo">
-    ${face(x, "mq__pic")}
-    <span class="mq__foot"><span class="mq__text"><b>${esc(byline(x))}</b><span>${esc(x.course)}</span></span>${x.photo ? `<span class="mq__mark"><img src="${mark(x.logo)}" alt=""></span>` : ""}</span>
-  </li>`,
-  uni: (x) => `
-  <li class="mq__card mq__card--uni">
+const FACES = ADMITS.filter((x) => x.photo);
+const stripFaces = [...matched.filter((x) => x.photo), ...FACES.filter((x) => !matched.includes(x))];
+// A student's admit, as a profile card: the university's logo across the top, the photo laid over
+// its foot, then the name and the program. (The photos are 96px, so they stay at 56 to stay sharp.)
+const stripCard = (x) => `
+  <li class="mq__card">
     <span class="mq__logo"><img src="${logo(x.logo)}" alt="${esc(x.uni)}"></span>
-    <span class="mq__by">${x.photo ? `<img class="mq__face" src="${photoSrc(x)}" alt="">` : ""}<span class="mq__text"><b>${esc(who(x) || x.course)}</b><span>${esc(who(x) ? x.course : PLACE[x.country])}</span></span></span>
-  </li>`,
-};
-const MQ_SK = {
-  roomy: `<li class="mq__card mq__card--roomy"><span class="sk sk--photo"></span><span class="sk__lines">${sk("88px")}${sk("120px")}${sk("148px")}</span></li>`,
-  photo: `<li class="mq__card mq__card--photo"><span class="sk mq__pic"></span><span class="sk__lines">${sk("88px")}${sk("64px")}</span></li>`,
-  uni: `<li class="mq__card mq__card--uni"><span class="sk mq__logo"></span><span class="sk__lines">${sk("88px")}${sk("64px")}</span></li>`,
-};
-const marquee = (state) => {
-  if (state === "empty" || state === "error") return "";
-  const still = state === "loading";
-  const group = (hide) => `<ul class="mq__group" role="list"${hide ? ' aria-hidden="true"' : ""}>${still ? MQ_SK[stripLook].repeat(3) : similar.map(MQ_CARD[stripLook]).join("")}</ul>`;
-  return `
-  <section class="mq" aria-labelledby="mq-title"${still ? ' aria-busy="true"' : ""}>
-    <div class="mq__head">
-      <h2 class="mq__title" id="mq-title">Students like you got in</h2>
-      <a class="sec__all" href="#" ${soon("Admit Finder")}>View all${I.chevRight}</a>
-    </div>
-    <div class="mq__view mq__view--${stripLook}${still ? " is-still" : ""}" data-mq><div class="mq__track">${group(false)}${still ? "" : group(true)}</div></div>
-  </section>`;
-};
+    ${face(x, "mq__pic")}
+    <span class="mq__text"><b>${esc(byline(x))}</b><span>${esc(x.course)}, ${esc(x.short)}</span></span>
+  </li>`;
+const stripSk = `<li class="mq__card"><span class="sk mq__logo"></span><span class="sk mq__pic"></span><span class="sk__lines mq__text">${sk("88px")}${sk("128px")}</span></li>`;
+const top = () => banner();
 
-// The top of Home: on phones the ask, the proof, then the profile card with a white button;
-// elsewhere the profile card alone, its button dark.
-// Behind the ask (prototype settings: Banner backdrop):
-//   fade   white at the top into the faintest grey (the dashboard's own ground), then the strip
-//          starts on white with a clean edge, as if the rest of Home were a card laid over it
-//   white  all white
-const BACKDROPS = ["fade", "white"];
-let backdrop = (() => { let v = params.get("backdrop"); try { v = v || sessionStorage.getItem("ambitio-proto-backdrop"); } catch {} return BACKDROPS.includes(v) ? v : "fade"; })();
-const top = () => (!PHONE.matches ? banner() : `<div class="lead lead--${backdrop}" data-lead>${APP[topLook]()}</div><div class="mq-slot" data-mq-slot>${marquee(data)}</div>${banner(false)}`);
-
-// ---------- Phones (ours), App: Home as the way to the app (Phone top: App, our pick) ----------
-// Most of the dashboard is built for a computer, so on a phone Home sends people on: into the app,
-// or to a bigger screen, and keeps the free call close. In this order:
-//   1. the app, as its store card, over most of the first screen: students like you drift up and
-//      down behind its icon, on white that turns the faintest grey towards its foot
-//   2. students like you got in, a row to swipe, and View all (the success stories page: the team
-//      will send its link; until then it says it comes next)
-//   3. the three shortcuts, as in the app
-//   4. a link to open Ambitio on a computer
-//   5. the free call, at the foot, for whoever closed the pop-up
-// The pop-up (Pop-up: Free call) still comes once a visit. Dashboard data: loading shows the row's
+// ---------- Phones (ours): App Home, the way to the app ----------
+// In this order:
+//   1. the app, as its store card, over most of the first screen: students like you drift past,
+//      tilted, behind its icon, on white that turns the faintest grey towards its foot
+//   2. the rest of Home on white, a sheet laid over that grey with its top corners rounded:
+//      students like you got in (a row that moves and swipes; View all opens the success stories
+//      page), the three shortcuts, open Ambitio on a computer, and the free call at the foot
+// The pop-up still offers the free call once a visit. Dashboard data: loading shows the row's
 // placeholders; empty or error leaves out the students (the row, and the cards behind the icon).
-const appHome = () => !LIVE && PHONE.matches && topLook === "app";
+const appHome = () => !LIVE && PHONE.matches;
 // The success stories page: the team will send its address. Put it here and View all opens it;
 // until then View all says the page comes next.
 const STORIES_URL = "";
 const storiesAll = () => (STORIES_URL ? `<a class="sec__all" href="${STORIES_URL}">View all${I.chevRight}</a>` : `<a class="sec__all" href="#" data-toast="The success stories page comes next in this prototype.">View all${I.chevRight}</a>`);
-const hasStories = (state) => state !== "empty" && state !== "error" && similar.length > 0;
+const hasStories = (state) => state !== "empty" && state !== "error" && stripFaces.length > 0;
 // Behind the app's icon: Ambitio students with their photos, each with the crest of the university
-// that took them. Each column starts two further on, so no one sits beside themselves.
-const FACES = ADMITS.filter((x) => x.photo);
+// that took them, in three columns turned a little. Each column starts two further on, so no one
+// sits beside themselves.
 const heroCols = () => [0, 1, 2].map((c) => [0, 1, 2, 3, 4].map((k) => FACES[(c * 2 + k) % FACES.length]));
 const appHero = (state) => `
   <section class="apphero" aria-labelledby="apphero-title">
     <div class="apphero__art" aria-hidden="true">
-      ${hasStories(state) ? `<span class="apphero__cols">${heroCols().map((col, c) => `<span class="apphero__col apphero__col--${c}"><span class="apphero__track">${[...col, ...col].map(appCard).join("")}</span></span>`).join("")}</span>` : ""}
+      ${hasStories(state) ? `<span class="apphero__cols"><span class="apphero__tilt">${heroCols().map((col, c) => `<span class="apphero__col apphero__col--${c}"><span class="apphero__track">${[...col, ...col].map(appCard).join("")}</span></span>`).join("")}</span></span>` : ""}
       <span class="apphero__halo"></span>
       <span class="apphero__aura"></span>
       ${appIcon(88, "apphero__icon")}
@@ -676,110 +523,61 @@ const appHero = (state) => `
     <p class="apphero__sub">${APP_LINE}</p>
     <div class="apphero__stores">${storeOrder.map((k, i) => storeCta(k, i === 0)).join("")}</div>
   </section>`;
-// The row moves on its own, slowly, one way (the strip's marquee: it stops while held, and rests
-// off screen); while loading it stands still with its placeholders.
+// Three sets of the cards: the middle one is in view; the row moves through it and back by one set
+// at a time, so there is always a card on either side to swipe to.
 const storiesRow = (state) => {
   if (!hasStories(state)) return "";
   const still = state === "loading";
-  const group = (hide) => `<ul class="mq__group" role="list"${hide ? ' aria-hidden="true"' : ""}>${still ? MQ_SK[stripLook].repeat(3) : similar.map(MQ_CARD[stripLook]).join("")}</ul>`;
+  const group = (hide) => `<ul class="mq__group" role="list"${hide ? ' aria-hidden="true"' : ""}>${still ? stripSk.repeat(3) : stripFaces.map(stripCard).join("")}</ul>`;
   return `
   <section class="ss" aria-labelledby="ss-title"${still ? ' aria-busy="true"' : ""}>
     <div class="ss__head">
       <h2 class="ss__title" id="ss-title">Students like you got in</h2>
       ${storiesAll()}
     </div>
-    <div class="mq__view mq__view--${stripLook} ss__mq${still ? " is-still" : ""}" data-mq data-mq-speed="20"><div class="mq__track">${group(false)}${still ? "" : group(true)}</div></div>
+    <div class="ss__view${still ? " is-still" : ""}" data-strip><div class="ss__track">${still ? group(false) : `${group(true)}${group(false)}${group(true)}`}</div></div>
   </section>`;
 };
 const DESK_URL = "https://dashboard.ambitio.club";
 const LINK = svg('<path d="M13.06 10.94a5.74 5.74 0 0 1 0 8.13c-2.25 2.24-5.89 2.25-8.13 0-2.24-2.25-2.25-5.89 0-8.13"/><path d="M10.59 13.41c-2.34-2.34-2.34-6.14 0-8.49 2.34-2.34 6.14-2.34 8.49 0 2.34 2.34 2.34 6.14 0 8.49"/>');
 const COPY = svg('<path d="M16 12.9v4.2c0 3.5-1.4 4.9-4.9 4.9H6.9C3.4 22 2 20.6 2 17.1v-4.2C2 9.4 3.4 8 6.9 8h4.2c3.5 0 4.9 1.4 4.9 4.9z"/><path d="M22 6.9v4.2c0 3.5-1.4 4.9-4.9 4.9H16v-3.1C16 9.4 14.6 8 11.1 8H8V6.9C8 3.4 9.4 2 12.9 2h4.2C20.6 2 22 3.4 22 6.9z"/>');
 const TICK = svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
-// Open on a computer (phones, App Home): four ways to ask, picked in the prototype settings
-// (Computer card). Each ends in the dashboard's address, to copy or to send.
-const DESKS = ["laptop", "screens", "list", "email"];
-let deskLook = (() => { let v = params.get("desk"); try { v = v || sessionStorage.getItem("ambitio-proto-desk"); } catch {} return DESKS.includes(v) ? v : "laptop"; })();
-const deskEmail = esc(a.email || `${first.toLowerCase()}@example.com`);
-// The address with Copy beside it: one 48px control. Copy turns into Copied for a moment.
+// Open on a computer (App Home), as the free call card used to be: the brand icon tile on the ask
+// glow, a tag, the words, then the dashboard's address with Copy beside it (one 48px control;
+// Copy turns into Copied for a moment, said aloud too).
 const linkRow = `
       <button class="desk__link" type="button" data-copy-link aria-label="Copy the link, dashboard.ambitio.club">
         <span class="desk__url">${LINK}<span>dashboard.ambitio.club</span></span>
         <span class="desk__copy"><span class="is-idle">${COPY}Copy</span><span class="is-done">${TICK}Copied</span></span>
       </button>`;
-// A small copy of the computer dashboard: its sidebar, the profile banner, Ask AI and the journey.
-const miniUi = `<div class="desk__ui">
-          <span class="desk__nav"><i class="desk__logo"></i><i class="is-on"></i><i></i><i></i><i></i></span>
-          <span class="desk__main">
-            <i class="desk__top"></i>
-            <span class="desk__banner"><i></i><i></i><b></b></span>
-            <span class="desk__jr"><i class="is-on"></i><i></i><i></i><i></i></span>
-            <span class="desk__ask"><b></b><i></i></span>
-          </span>
-        </div>`;
-const laptop = `<div class="desk__laptop"><div class="desk__screen">${miniUi}</div><div class="desk__base"></div></div>`;
-// The same Home on a phone: the app's banner, the shortcuts, a few lines.
-const miniPhone = `<div class="desk__phone"><div class="desk__pscreen"><i class="desk__ptop"></i><b class="desk__pbanner"></b><span class="desk__pquick"><i></i><i></i><i></i></span><i class="desk__pline"></i><i class="desk__pline"></i></div></div>`;
-const DESK_LOOK = {
-  laptop: () => `
-    <div class="desk__art" aria-hidden="true">${laptop}</div>
-    <div class="desk__body">
-      <h2 class="desk__title" id="desk-title">Open Ambitio on a computer</h2>
-      <p class="desk__line">Your shortlist, applications and timeline have more room on a bigger screen.</p>
-      ${linkRow}
-    </div>`,
-  screens: () => `
-    <div class="desk__art desk__art--two" aria-hidden="true">
-      ${miniPhone}
-      <span class="desk__hop"><svg viewBox="0 0 48 24" fill="none"><path d="M2 22C10 3 38 3 46 22"/></svg><i class="desk__dot"><b></b></i></span>
-      ${laptop}
-    </div>
-    <div class="desk__body">
-      <h2 class="desk__title" id="desk-title">Same Ambitio, bigger screen</h2>
-      <p class="desk__line">What you do here is on your computer too, with room to see it all at once.</p>
-      ${linkRow}
-    </div>`,
-  list: () => `
-    <div class="desk__body">
-      <div class="desk__head">${itile(SCREEN, 48)}<div><h2 class="desk__title" id="desk-title">Easier on a computer</h2><p class="desk__line">Open Ambitio there when you sit down to plan.</p></div></div>
-      <ul class="desk__list">
-        <li style="--i:0">${I.tickCircleOn}<span>Your shortlist, with room to compare</span></li>
-        <li style="--i:1">${I.tickCircleOn}<span>Every application in one view</span></li>
-        <li style="--i:2">${I.tickCircleOn}<span>Your whole timeline at a glance</span></li>
-      </ul>
-      ${linkRow}
-    </div>`,
-  email: () => `
-    <div class="desk__body">
-      <div class="desk__head">${itile(MAIL, 48)}<div><h2 class="desk__title" id="desk-title">Send yourself the link</h2><p class="desk__line">It waits in your inbox for when you are at your computer.</p></div></div>
-      <div class="desk__to"><span>To</span><b>${deskEmail}</b></div>
-      <div class="desk__send" data-desk-send>
-        <button class="ds-btn ds-btn--white ds-btn--44 ds-btn--block desk__mail" type="button" data-desk-email><span class="ds-btn__face"><span class="desk__mail-idle">Email me the link</span><span class="desk__mail-busy"><i class="desk__spin" aria-hidden="true"></i>Sending</span></span></button>
-        <p class="desk__sent">${I.tickCircleOn}<span>Sent to ${deskEmail}</span></p>
-      </div>
-      <button class="desk__alt" type="button" data-copy-link>Or copy the link</button>
-    </div>`,
-};
 const deskCard = () => `
-  <section class="desk desk--${deskLook} r16" aria-labelledby="desk-title">
-    ${DESK_LOOK[deskLook]()}
+  <section class="acard acard--glow desk" aria-labelledby="desk-title">
+    <span class="btile" aria-hidden="true">${SCREEN}</span>
+    <span class="pop__pill acard__pill">On a computer</span>
+    <h2 class="acard__title" id="desk-title">Open Ambitio on a computer</h2>
+    <p class="acard__sub">Your shortlist, applications and timeline have more room on a bigger screen.</p>
+    ${linkRow}
     <span class="visually-hidden" role="status" data-copy-say></span>
   </section>`;
-const callCard = `
-  <section class="callcard r20" aria-labelledby="callcard-title">
-    <span class="btile" aria-hidden="true">${HEADSET}</span>
-    <span class="pop__pill">Free expert call</span>
-    <h2 class="callcard__title" id="callcard-title">Start with a free call</h2>
-    <p class="callcard__sub">An expert goes through your profile with you and plans your next steps.</p>
-    ${bookBtn("Book a free call", "ds-btn--48 ds-btn--block callcard__cta")}
+// The free call, at the foot of Home, for whoever closed the pop-up: the pop-up's own picture (the
+// messages about the call arriving over a pale phone), the words, and the screen's one dark button.
+const callCard = () => `
+  <section class="acard callcard" aria-labelledby="callcard-title">
+    ${msgArt("call")}
+    <h2 class="acard__title" id="callcard-title">Start with a free call</h2>
+    <p class="acard__sub">An expert goes through your profile with you and plans your next steps.</p>
+    ${bookBtn("Book a free call", "ds-btn--48 ds-btn--block acard__cta")}
   </section>`;
 const phoneHome = () => `
   <div class="home home--app">
     <div class="home__main">
       ${appHero(data)}
-      ${storiesRow(data)}
-      ${quick}
-      ${deskCard()}
-      ${callCard}
+      <div class="home__sheet">
+        ${storiesRow(data)}
+        ${quick}
+        ${deskCard()}
+        ${callCard()}
+      </div>
     </div>
   </div>
   <a class="help-fab" href="#" aria-label="Help and support" ${soon("Support chat")}>${I.headphone}</a>
@@ -914,31 +712,9 @@ if (!LIVE) {
   window.addEventListener("proto:data", (e) => {
     data = DATA.includes(e.detail) ? e.detail : "ready";
     dataKeys.forEach((k) => setSection(k, data));
-    const strip = document.querySelector("[data-mq-slot]");
-    if (strip) { strip.innerHTML = marquee(data); wireMarquee(); }
     if (appHome()) draw();
     slotState = data; bookDraw("times");
   });
-  // Banner backdrop, from the prototype panel: only the ask's backdrop changes.
-  window.addEventListener("proto:backdrop", (e) => {
-    if (!BACKDROPS.includes(e.detail)) return;
-    backdrop = e.detail;
-    const lead = document.querySelector("[data-lead]");
-    if (lead) lead.className = `lead lead--${backdrop}`;
-  });
-  // Students strip, from the prototype panel: draw the strip again in the look picked.
-  window.addEventListener("proto:strip", (e) => {
-    if (!STRIPS.includes(e.detail)) return;
-    stripLook = e.detail;
-    const strip = document.querySelector("[data-mq-slot]");
-    if (strip) { strip.innerHTML = marquee(data); wireMarquee(); }
-    if (appHome()) draw();
-  });
-  // Computer card, from the prototype panel: draw Home again with the card picked.
-  window.addEventListener("proto:desk", (e) => { if (DESKS.includes(e.detail)) { deskLook = e.detail; if (appHome()) { draw(); toDesk(); } } });
-  // Phone top, from the prototype panel: draw the phone home again in the look picked.
-  window.addEventListener("proto:top", (e) => { if (TOPS.includes(e.detail)) { topLook = e.detail; if (PHONE.matches) { draw(); scrollTo(0, 0); } } });
-
   // Try again: the section loads, then shows its content (or stays put while offline).
   document.addEventListener("click", async (e) => {
     const retry = e.target.closest("[data-retry]");
@@ -1068,17 +844,52 @@ function bookDraw(part) {
   else body.innerHTML = bookBody();
 }
 
-// The strip of similar students: an even, slow pace (about 28px a second, whatever its length);
-// it stops while held or hovered, and rests while off screen.
-function wireMarquee() {
-  const v = document.querySelector("[data-mq]");
+// Students like you got in: the row moves on its own, slowly (about 20px a second), and a finger can
+// swipe it either way at any moment (it is a scroll box, so swipes keep their own momentum). It
+// rests while touched, for a moment after a swipe, while off screen and in a hidden tab; with
+// reduced motion it only moves by hand. It always shows the middle of three sets of the same
+// cards and steps back by one set when it passes either end, which looks the same.
+function wireStrip() {
+  const v = document.querySelector("[data-strip]");
   if (!v || v.classList.contains("is-still")) return;
-  const w = v.querySelector(".mq__group").offsetWidth;
-  v.style.setProperty("--dur", `${Math.max(20, Math.round(w / (Number(v.dataset.mqSpeed) || 28)))}s`);   // px a second
-  const hold = (on) => () => v.classList.toggle("is-held", on);
-  v.addEventListener("pointerdown", hold(true));
-  ["pointerup", "pointercancel", "pointerleave"].forEach((t) => v.addEventListener(t, hold(false)));
-  new IntersectionObserver(([en]) => v.classList.toggle("is-away", !en.isIntersecting)).observe(v);
+  const set = v.querySelector(".mq__group");
+  const step = () => set.offsetWidth;
+  let pos = step(), held = false, away = false, idleUntil = 0, last = 0, mine = pos;
+  v.scrollLeft = pos;
+  const wrap = () => {
+    const w = step();
+    if (v.scrollLeft < w * 0.5) v.scrollLeft += w;
+    else if (v.scrollLeft > w * 1.5) v.scrollLeft -= w;
+    pos = mine = v.scrollLeft;
+  };
+  const rest = (ms) => { idleUntil = performance.now() + ms; };
+  v.addEventListener("pointerdown", () => { held = true; });
+  ["pointerup", "pointercancel"].forEach((t) => v.addEventListener(t, () => { held = false; rest(1600); }));
+  v.addEventListener("touchstart", () => { held = true; }, { passive: true });
+  v.addEventListener("touchend", () => { held = false; rest(1600); }, { passive: true });
+  // A scroll that is not ours is a swipe: wait for it to settle, then carry on from there.
+  let settle = 0;
+  v.addEventListener("scroll", () => {
+    if (Math.abs(v.scrollLeft - mine) < 2) return;
+    rest(1600);
+    clearTimeout(settle);
+    settle = setTimeout(() => { if (!held) wrap(); }, 140);
+  }, { passive: true });
+  new IntersectionObserver(([en]) => { away = !en.isIntersecting; }).observe(v);
+  const tick = (t) => {
+    if (!v.isConnected) return;
+    const dt = last ? Math.min(64, t - last) : 0;
+    last = t;
+    if (!held && !away && !document.hidden && !still() && t > idleUntil) {
+      if (Math.abs(v.scrollLeft - mine) >= 2) pos = v.scrollLeft;   // a swipe moved it: start from there
+      pos += dt * 0.02;
+      v.scrollLeft = pos;
+      mine = v.scrollLeft;
+      if (pos > step() * 1.5) wrap();
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
 }
 
 // The messages over the phone: one arrives every few seconds on top (0), pushing the last one down
@@ -1319,20 +1130,27 @@ function draw() {
   document.body.classList.toggle("is-phone", !LIVE && PHONE.matches);
   document.body.classList.toggle("is-apphome", appHome());
   panelEl.innerHTML = header + `<div class="dash__body">${LIVE ? live : ours()}</div>`;
-  if (!LIVE) { wireOurs(); wireMarquee(); wireAllMsgs(panelEl); }
+  if (!LIVE) { wireOurs(); wireStrip(); wireAllMsgs(panelEl); }
   // The cards behind the app's icon rest while the top is off screen.
   const hero = panelEl.querySelector(".apphero");
   if (hero) new IntersectionObserver(([en]) => hero.classList.toggle("is-away", !en.isIntersecting)).observe(hero);
 }
 PHONE.addEventListener("change", () => { if (!LIVE) { closeAll(); hideNote(true); draw(); } });
 draw();
-// ?at=desk opens Home at the computer card (the phones page shows each card this way). This page
-// scrolls itself only, so a frame showing it leaves the page around it where it is.
-function toDesk() {
-  const el = document.querySelector(".desk");
-  if (el) scrollTo(0, Math.max(0, el.getBoundingClientRect().top + scrollY - (innerHeight - el.offsetHeight) / 2));
+// ?at= opens App Home at a part of it: stories, desk (the computer card) or call. The phones page
+// shows Home this way. This page scrolls itself only, so a frame showing it leaves the page around
+// it where it is.
+const AT = { stories: ".ss", desk: ".desk", call: ".callcard" };
+function toPart(k) {
+  const el = AT[k] && document.querySelector(AT[k]);
+  if (el) scrollTo(0, Math.max(0, el.getBoundingClientRect().top + scrollY - Math.max(72, (innerHeight - el.offsetHeight) / 2)));
 }
-if (params.get("at") === "desk") requestAnimationFrame(toDesk);
+// Once the page has its fonts and pictures, so the part is where it will stay
+if (params.get("at")) {
+  history.scrollRestoration = "manual";
+  const go = () => document.fonts.ready.then(() => requestAnimationFrame(() => toPart(params.get("at"))));
+  document.readyState === "complete" ? go() : addEventListener("load", go, { once: true });
+}
 
 // ---------- Jumps, and links that lead outside the prototype ----------
 const toProfile = (smooth) => {
@@ -1357,21 +1175,6 @@ document.addEventListener("click", async (e) => {
     btn._t = setTimeout(() => { btn.classList.remove("is-copied"); if (say) say.textContent = ""; }, 2400);
   } catch { toast("Couldn’t copy. On your computer, go to dashboard.ambitio.club"); }
 });
-// Email me the link (Computer card: Email me). Prototype only: it waits a moment, then says sent.
-// Offline, it says so and stays ready to try again.
-document.addEventListener("click", async (e) => {
-  const btn = e.target.closest("[data-desk-email]");
-  if (!btn) return;
-  const box = btn.closest("[data-desk-send]"), say = btn.closest(".desk").querySelector("[data-copy-say]");
-  if (!navigator.onLine) { toast(OFFLINE); return; }
-  if (box.classList.contains("is-busy") || box.classList.contains("is-sent")) return;
-  box.classList.add("is-busy"); btn.setAttribute("aria-disabled", "true");
-  if (say) say.textContent = "Sending the link.";
-  await new Promise((r) => setTimeout(r, 900));
-  box.classList.remove("is-busy"); box.classList.add("is-sent");
-  if (say) say.textContent = `Link sent to ${btn.closest(".desk").querySelector(".desk__to b").textContent}.`;
-});
-
 document.addEventListener("click", (e) => {
   const jump = e.target.closest("[data-jump]");
   if (jump) { e.preventDefault(); toProfile(true); return; }

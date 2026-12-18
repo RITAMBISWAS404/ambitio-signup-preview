@@ -4,8 +4,8 @@
 // Prototype only: no code is sent and any 6 digits work. Answers live in sessionStorage so the
 // dashboard can read them. Each screen has its own link (#otp, #name ...).
 
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=152";
-import { matchAdmits, markSrc, logoSrc, campusSrc } from "./admits.js?v=152";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=153";
+import { matchAdmits, markSrc, logoSrc, campusSrc } from "./admits.js?v=153";
 
 const KEY = "ambitio-flow";
 const MAX_COUNTRIES = 5;

@@ -17,12 +17,8 @@ const INVITE_KEY = "ambitio-proto-invite";
 const SPLIT_KEY = "ambitio-proto-split-2";
 const PROGRESS_KEY = "ambitio-proto-progress";
 const PHONEBG_KEY = "ambitio-proto-phonebg-2";
-const TOP_KEY = "ambitio-proto-top-2";
 const APP_KEY = "ambitio-proto-app";
 const POP_KEY = "ambitio-proto-pop";
-const STRIP_KEY = "ambitio-proto-strip";
-const BACKDROP_KEY = "ambitio-proto-backdrop";
-const DESK_KEY = "ambitio-proto-desk";
 const FLOW_KEY = "ambitio-flow";
 
 // [id, name, what it does]
@@ -42,33 +38,6 @@ const BUTTONS = [
 const PHONEBGS = [
   ["glow", "Foot glow", "The team's pick. A warm glow at the foot, behind the buttons. It breathes, and swells and shifts on every step."],
   ["sides", "Side glow", "A soft curve of light down each edge, red on the left, yellow on the right. It breathes, and swells on every step."],
-];
-// The ask at the top of the phone dashboard: the free call, then similar students on a strip, then
-// the profile card (phones only; open Phone screens to see them side by side).
-const TOPS = [
-  ["app", "App", "Our pick. Home as the way to the app: its store card over most of the first screen, students like you drifting behind it, then the students to swipe, the shortcuts, a link for a computer and the free call at the foot."],
-  ["hero", "Hero", "The free call first. What you bring flows into the app; the audit’s answers come out, one after another."],
-  ["audit", "Audit", "A preview of the audit: its scores fill in, then frost over until the call."],
-  ["messages", "Messages", "Messages about the call arrive over a pale phone, as on Apple’s alert screens."],
-  ["radar", "Radar", "Your profile’s shape under a slow sweep, the free call on its corner."],
-];
-// Behind the ask on phones.
-const BACKDROPS = [
-  ["fade", "Fade", "White at the top into the faintest grey; the strip below starts on white, as a card would."],
-  ["white", "White", "All white."],
-];
-// The cards on the strip of similar students under the ask (phones).
-const STRIPS = [
-  ["roomy", "Roomy", "The photo with the university’s mark, the name, the degree and the university, with room around them."],
-  ["photo", "Photo", "Portrait cards: the photo large, then the name and the university’s mark."],
-  ["uni", "University", "The university first, its full logo, then the student small under it."],
-];
-// The card on App Home (phones) that asks to open Ambitio on a computer.
-const DESKS = [
-  ["laptop", "Laptop", "A small laptop showing the computer dashboard, then the address with Copy."],
-  ["screens", "Two screens", "This Home on a small phone and the computer dashboard on a laptop, a dot hopping between them; then the address with Copy."],
-  ["list", "What’s better", "Three things that are easier on a computer, each with a tick; then the address with Copy."],
-  ["email", "Email me", "Sends the link to the email given at signup, to open later; copying stays as the second way."],
 ];
 // A pop-up once a visit, apart from the page: the free call (the page's goal) or the app.
 const POPS = [
@@ -131,10 +100,6 @@ const DECIDE = [
   ["split", "Split", SPLITS, "signup", "split"],
   ["panel", "Right panel", PANELS, "signup", "panel"],
   ["logos", "University logos", LOGOS, "signup", "logos"],
-  ["top", "Phone top", TOPS, "dash", "top"],
-  ["backdrop", "Banner backdrop", BACKDROPS, "dash", "backdrop"],
-  ["strip", "Students strip", STRIPS, "dash", "strip"],
-  ["desk", "Computer card", DESKS, "dash", "desk"],
   ["pop", "Pop-up", POPS, "dash", "pop"],
   ["app", "Pop-up shows", APPS, "dash", "app"],
 ];
@@ -147,10 +112,8 @@ if (locks.phonebg === "sides" || locks.answers === "list") {
   if (locks.answers === "list") delete locks.answers;
   try { localStorage.setItem(LOCKS_KEY, JSON.stringify(locks)); } catch {}
 }
-// 18 Dec: the phone Home now leads with the app (Phone top: App). A lock on an older top goes.
 // 18 Dec: the right panel is now Atlas final. A lock on an older panel goes.
 if (locks.panel && locks.panel !== "final") { delete locks.panel; try { localStorage.setItem(LOCKS_KEY, JSON.stringify(locks)); } catch {} }
-if (locks.top && locks.top !== "app") { delete locks.top; try { localStorage.setItem(LOCKS_KEY, JSON.stringify(locks)); } catch {} }
 // Forget a lock on an option that no longer exists.
 Object.keys(locks).forEach((k) => { const d = DECIDE.find(([key]) => key === k); if (!d || !d[2].some(([id]) => id === locks[k])) delete locks[k]; });
 const saveLocks = () => { try { localStorage.setItem(LOCKS_KEY, JSON.stringify(locks)); } catch {} };
@@ -188,16 +151,12 @@ const DASH_TRIES = [
   ["Ask AI, sending", "pick a question, then send"],
   ["Ask AI, offline", "turn off the internet, then send"],
   ["Locked stage", "a stage in the journey with a badge"],
-  ["Phone top", "Mobile, then Phone top: App (the new Home), or Hero, Audit, Messages or Radar"],
-  ["App Home", "Mobile: the store buttons open the stores; swipe the students; View all says the success stories page comes next; Copy link copies the dashboard’s address (blocked copying says where to go); Book a free call at the foot"],
-  ["App Home, no students", "Dashboard data: Empty or Error: the row and the drifting cards step aside; Loading shows the row’s placeholders"],
-  ["Banner backdrop", "Fade (white into the faintest grey) or White"],
-  ["Students strip", "Roomy, Photo or University cards"],
-  ["Computer card", "Mobile, App top: Laptop, Two screens, What’s better or Email me; Copy turns into Copied; Email me shows Sending, then Sent (offline, it says so)"],
+  ["Phone Home", "Mobile: the store buttons open the stores; the students move on their own and swipe either way; View all says the success stories page comes next; Copy copies the dashboard’s address and turns into Copied (blocked copying says where to go); Book a free call at the foot"],
+  ["Phone Home, no students", "Dashboard data: Empty or Error: the row and the drifting cards step aside; Loading shows the row’s placeholders"],
   ["Booking", "any Book button opens the sheet: pick a day and a time, Book, then Done or Change the time; on a phone, swipe it down"],
   ["No times today", "Dashboard data: Empty, then Book (or Slots on Home)"],
   ["Times fail", "Dashboard data: Error, then Book, then Try again"],
-  ["Students strip", "hover, or touch and hold, to stop it; Loading shows it still; Empty or Error hides it"],
+  ["Students row", "touch it to stop it, swipe it, let go and it carries on; reduce motion: it moves only by hand; Loading shows it still"],
   ["Pop-up", "Free call or App; pick one (or On landing, After a scroll) to see it again"],
   ["Still hero", "turn on reduce motion: everything arrives with a fade and stays still"],
   ["Live and ours", "Side by side, by the Prototype button, then PC or Mobile"],
@@ -264,12 +223,8 @@ const state = {
   panel: pick(PANELS, PANEL_KEY, "panel", "final", "panel"),
   progress: pick(PROGRESSES, PROGRESS_KEY, "progress", "questions", "progress"),
   phonebg: pick(PHONEBGS, PHONEBG_KEY, "bg", "glow", "phonebg"),
-  top: pick(TOPS, TOP_KEY, "top", "app", "top"),
   app: pick(APPS, APP_KEY, "app", "landing", "app"),
   pop: pick(POPS, POP_KEY, "pop", "call", "pop"),
-  strip: pick(STRIPS, STRIP_KEY, "strip", "roomy", "strip"),
-  desk: pick(DESKS, DESK_KEY, "desk", "laptop", "desk"),
-  backdrop: pick(BACKDROPS, BACKDROP_KEY, "backdrop", "fade", "backdrop"),
 };
 if (flowPage) Object.assign(document.body.dataset, { layout: state.layout, buttons: state.buttons, answers: state.answers, invite: state.invite, split: state.split, panel: state.panel, progressMode: state.progress, phonebg: state.phonebg });
 const setLogos = (v) => document.body.classList.toggle("logos-map", !!panel && v === "map");
@@ -517,10 +472,6 @@ function build() {
         ${flowPage ? seg("invite", "“Got in” screen", INVITES, state.invite) : ""}
         ${panel && state.panel === "stories" ? seg("logos", "University logos", LOGOS, state.logos, "pset__sec--map") : ""}
         ${onDash && !cmp ? seg("view", "Dashboard", VIEWS, live ? "live" : "ours") : ""}
-        ${onDash && (!live || cmp) ? seg("top", "Phone top", TOPS, state.top) : ""}
-        ${onDash && (!live || cmp) ? seg("backdrop", "Banner backdrop", BACKDROPS, state.backdrop) : ""}
-        ${onDash && (!live || cmp) ? seg("strip", "Students strip", STRIPS, state.strip) : ""}
-        ${onDash && (!live || cmp) ? seg("desk", "Computer card", DESKS, state.desk) : ""}
         ${onDash && (!live || cmp) ? seg("pop", "Pop-up", POPS, state.pop) : ""}
         ${onDash && (!live || cmp) ? seg("app", "Pop-up shows", APPS, state.app) : ""}
         ${onDash && (!live || cmp) ? seg("data", "Dashboard data", DATA, DATA.some(([id]) => id === params.get("data")) ? params.get("data") : "ready") : ""}
@@ -680,7 +631,7 @@ function build() {
   });
 
   // Mark the chosen option and say what it does.
-  const LISTS = { device: DEVICES, zoom: ZOOMS, compare: COMPARES, layout: LAYOUTS, buttons: BUTTONS, answers: ANSWERS, invite: INVITES, map: MAPS, logos: LOGOS, view: VIEWS, data: DATA, split: SPLITS, panel: PANELS, progress: PROGRESSES, phonebg: PHONEBGS, top: TOPS, app: APPS, pop: POPS, strip: STRIPS, desk: DESKS, backdrop: BACKDROPS };
+  const LISTS = { device: DEVICES, zoom: ZOOMS, compare: COMPARES, layout: LAYOUTS, buttons: BUTTONS, answers: ANSWERS, invite: INVITES, map: MAPS, logos: LOGOS, view: VIEWS, data: DATA, split: SPLITS, panel: PANELS, progress: PROGRESSES, phonebg: PHONEBGS, app: APPS, pop: POPS };
   const choose = (key, b) => {
     root.querySelectorAll(`[data-${key}]`).forEach((x) => x.setAttribute("aria-checked", String(x === b)));
     const tip = root.querySelector(`[data-tip="${key}"]`);
@@ -719,22 +670,10 @@ function build() {
       choose("buttons", b); store(BUTTONS_KEY, d.buttons); document.body.dataset.buttons = d.buttons; setParam("buttons", d.buttons);
     } else if (d.phonebg) {
       choose("phonebg", b); store(PHONEBG_KEY, d.phonebg); document.body.dataset.phonebg = d.phonebg; setParam("bg", d.phonebg);
-    } else if (d.top) {
-      choose("top", b); store(TOP_KEY, d.top); setParam("top", d.top);
-      emit("proto:top", d.top);
     } else if (d.app) {
       choose("app", b); store(APP_KEY, d.app); setParam("app", d.app);
       open(false);
       emit("proto:app", d.app);
-    } else if (d.backdrop) {
-      choose("backdrop", b); store(BACKDROP_KEY, d.backdrop); setParam("backdrop", d.backdrop);
-      emit("proto:backdrop", d.backdrop);
-    } else if (d.strip) {
-      choose("strip", b); store(STRIP_KEY, d.strip); setParam("strip", d.strip);
-      emit("proto:strip", d.strip);
-    } else if (d.desk) {
-      choose("desk", b); store(DESK_KEY, d.desk); setParam("desk", d.desk);
-      emit("proto:desk", d.desk);
     } else if (d.pop) {
       choose("pop", b); store(POP_KEY, d.pop); setParam("pop", d.pop);
       open(false);

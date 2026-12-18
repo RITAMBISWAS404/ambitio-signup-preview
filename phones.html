@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ambitio · Phone screens, side by side</title>
   <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/tokens.css?v=152">
+  <link rel="stylesheet" href="styles/tokens.css?v=153">
   <style>
     /* Every phone option, side by side, so the team can pick. Each phone is the real page in a
        390 by 844 frame (an iPhone 15), drawn at 72%. Press a phone to open it full size. */
@@ -48,28 +48,10 @@
       <a href="index.html">All signup variants</a>
     </header>
 
-    <section aria-labelledby="h-top">
-      <h2 id="h-top">Dashboard: the top of Home</h2>
-      <p>The ask at the top, kept short, then similar students on a strip, then the profile card. Prototype settings: Phone top.</p>
-      <div class="row" data-row="top"></div>
-    </section>
-
-    <section aria-labelledby="h-backdrop">
-      <h2 id="h-backdrop">Dashboard: behind the ask</h2>
-      <p>White into the faintest grey, then the strip on white; or all white. Prototype settings: Banner backdrop.</p>
-      <div class="row" data-row="backdrop"></div>
-    </section>
-
-    <section aria-labelledby="h-strip">
-      <h2 id="h-strip">Dashboard: students like you got in</h2>
-      <p>The strip under the ask, in three card looks. Prototype settings: Students strip.</p>
-      <div class="row" data-row="strip"></div>
-    </section>
-
-    <section aria-labelledby="h-desk">
-      <h2 id="h-desk">Dashboard: open Ambitio on a computer</h2>
-      <p>The card on App Home that asks to carry on at a computer, four ways. Prototype settings: Computer card.</p>
-      <div class="row" data-row="desk"></div>
+    <section aria-labelledby="h-home">
+      <h2 id="h-home">Dashboard: Home on a phone</h2>
+      <p>One Home, top to foot: the app first, then on white the students like you, the shortcuts, open Ambitio on a computer and the free call.</p>
+      <div class="row" data-row="home"></div>
     </section>
 
     <section aria-labelledby="h-bg">
@@ -92,27 +74,12 @@
       if (!sessionStorage.getItem("ambitio-flow")) sessionStorage.setItem("ambitio-flow", JSON.stringify({ dial: "in", phone: "9876543210", name: "Aarav Mehta", email: "aarav.mehta@example.com", degree: "Master’s", countries: ["us", "gb", "de"], field: "Computer Science", intake: "Fall 2027" }));
     } catch {}
     const ROWS = {
-      top: [
-        ["hero", "Hero", "What you bring flows into the app; the audit’s answers come out, one after another.", true],
-        ["audit", "Audit", "A preview of the audit: its scores fill in, then frost over until the call."],
-        ["messages", "Messages", "Messages about the call arrive over a pale phone, as on Apple’s alert screens."],
-        ["radar", "Radar", "Your profile’s shape under a slow sweep, the free call on its corner."],
-      ].map(([k, nm, d, pick]) => ({ href: `flow-dashboard.html?top=${k}`, nm, d, pick })),
-      backdrop: [
-        ["fade", "Fade", "White at the top into the faintest grey; the strip starts on white, as a card would.", true],
-        ["white", "White", "All white."],
-      ].map(([k, nm, d, pick]) => ({ href: `flow-dashboard.html?backdrop=${k}`, nm, d, pick })),
-      strip: [
-        ["roomy", "Roomy", "The photo with the university’s mark, the name, the degree and the university.", true],
-        ["photo", "Photo", "Portrait cards: the photo large, then the name and the university’s mark."],
-        ["uni", "University", "The university first, its full logo, then the student small under it."],
-      ].map(([k, nm, d, pick]) => ({ href: `flow-dashboard.html?strip=${k}`, nm, d, pick })),
-      desk: [
-        ["laptop", "Laptop", "A small laptop showing the computer dashboard, then the address with Copy."],
-        ["screens", "Two screens", "This Home on a phone, the computer dashboard on a laptop, a dot hopping between them."],
-        ["list", "What’s better", "Three things that are easier on a computer, then the address with Copy."],
-        ["email", "Email me", "Sends the link to the email given at signup; copying stays as the second way."],
-      ].map(([k, nm, d, pick]) => ({ href: `flow-dashboard.html?top=app&desk=${k}&at=desk`, nm, d, pick })),
+      home: [
+        ["", "The top", "The app’s store card: students like you drift past, tilted, behind its icon; both stores."],
+        ["stories", "Students and shortcuts", "Students like you got in moves on its own and swipes; View all goes to the success stories page."],
+        ["desk", "On a computer", "The address with Copy, on the same card design as the asks."],
+        ["call", "The free call", "The pop-up’s picture, messages about the call arriving over a phone, then the one dark button."],
+      ].map(([k, nm, d]) => ({ href: `flow-dashboard.html${k ? `?at=${k}` : ""}`, nm, d })),
       bg: [
         ["glow", "Foot glow", "The team's pick. Warm light rising from the foot, behind the buttons.", true],
         ["sides", "Side glow", "A soft curve of light down each edge, red on the left, yellow on the right."],
