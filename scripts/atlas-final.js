@@ -7,16 +7,17 @@
 // the last place) that fades in behind its head; on landing the cities with an offer turn into red
 // dots, India gets its ring, and the universities' logos come in on small tags. The map repeats
 // sideways and never zooms out past the poles, so it never shows an empty edge.
-// Above it, our first Atlas's numbers and list, told one of six ways (prototype settings: Atlas top,
-// scripts/atlas-tops.js). Each version can ask the map for a little more (top.map): a dot for every
-// city with an offer out at the world (worldDots), lines from India to each country (routes), the
-// place's dots rippling out from where the trail lands (ripple), or the countries named at a place
-// (labels). The map walks through the steps on its own (hovering holds it; a click picks one until
+// With it, the words: our first Atlas's numbers and list, or one of the ways after it (prototype
+// settings: Atlas top, scripts/atlas-tops.js). Each version can ask the map for a little more or less
+// (top.map): a dot for every city with an offer out at the world (worldDots), lines from India to
+// each country (routes), the place's dots rippling out from where the trail lands (ripple), the
+// countries named at a place (labels), or no logo tags (tags: false) when the words show the
+// universities themselves. The map walks through the steps on its own (hovering holds it; a click picks one until
 // the pointer leaves), and tells the top how each flight goes, so the numbers move with the map.
 //
 // States to try: ?atlas=nomap (or no internet) shows the panel when the map cannot draw.
-import { ATLAS, DEST_MORE, CITIES, ROUTES } from "./atlas-data.js?v=175";
-import { TOPS, DEFAULT_TOP } from "./atlas-tops.js?v=175";
+import { ATLAS, DEST_MORE, CITIES, ROUTES } from "./atlas-data.js?v=176";
+import { TOPS, DEFAULT_TOP } from "./atlas-tops.js?v=176";
 
 const root = document.querySelector("[data-atlasf]");
 const MAPLIBRE = "https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.mjs";
@@ -33,6 +34,9 @@ const poly = (pts) => ({ type: "Polygon", coordinates: [[...pts, pts[0]]] });
 // Where state lines show: the lower 48 of the US, and Australia.
 const US48 = poly([[-125.2,48.5],[-123.2,49.06],[-95.2,49.06],[-94.9,49.45],[-94.5,48.75],[-89.6,48.1],[-87,47.6],[-84.6,46.6],[-83.5,45.6],[-82.4,43.2],[-83,42.1],[-79,42.8],[-79,43.4],[-76.5,43.7],[-75,45.02],[-71.5,45.06],[-70.8,45.4],[-70.1,46.7],[-69.2,47.46],[-68.3,47.4],[-67.8,47.08],[-67.78,45.7],[-67.4,45.1],[-66.8,44.7],[-65,43],[-69,40],[-73,38],[-75,34],[-78,31],[-79,27],[-79,24],[-83,24],[-86,27.5],[-90,28],[-94,28],[-97,25.5],[-99.1,26.3],[-100.1,27.5],[-101.1,29.4],[-102.4,29.75],[-103.1,28.95],[-104.5,29.6],[-106.5,31.7],[-108.2,31.74],[-108.2,31.3],[-111.07,31.3],[-114.8,32.45],[-117.12,32.5],[-118.5,32],[-121,33.3],[-123,36],[-124.8,40],[-125.2,43]]);
 const AUS = poly([[112.5,-44.8],[154.8,-44.8],[154.8,-10.4],[112.5,-10.4]]);
+// The date line: the tiles split the sea there, so a coastline runs down it by New Zealand. A line
+// in the sea's own grey covers it, from the Southern Ocean up to the Aleutians.
+const DATELINE = { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [[180, -60], [180, 50]] } };
 // Everything south of 60°S (Antarctica, where no one studies), painted in the sea's grey, so the world
 // view ends in sea instead of a white block.
 const SOUTH = { type: "Feature", properties: {}, geometry: poly([[-180, -60], [180, -60], [180, -85.06], [-180, -85.06]]) };
@@ -51,7 +55,7 @@ const byZoom = (a, b, s = 1) => ["interpolate", ["linear"], ["zoom"], 3.2, a * s
 const STYLE = {
   version: 8,
   name: "Ambitio atlas (ambitio)",
-  sources: { omt: { type: "vector", url: TILES, attribution: "© OpenMapTiles © OpenStreetMap contributors" }, south: { type: "geojson", data: SOUTH } },
+  sources: { omt: { type: "vector", url: TILES, attribution: "© OpenMapTiles © OpenStreetMap contributors" }, south: { type: "geojson", data: SOUTH }, dateline: { type: "geojson", data: DATELINE } },
   layers: [
     { id: "background", type: "background", paint: { "background-color": C.land } },
     { id: "landcover", type: "fill", source: "omt", "source-layer": "landcover", filter: ["in", ["get", "class"], ["literal", ["wood", "grass"]]], paint: { "fill-color": C.cover, "fill-opacity": 1 } },
@@ -60,6 +64,7 @@ const STYLE = {
     { id: "water", type: "fill", source: "omt", "source-layer": "water", paint: { "fill-color": C.water } },
     { id: "coast", type: "line", source: "omt", "source-layer": "water", paint: { "line-color": C.coast, "line-width": ["interpolate", ["linear"], ["zoom"], 1, 0.5, 6, 0.8, 10, 1] } },
     { id: "south", type: "fill", source: "south", paint: { "fill-color": C.water } },
+    { id: "dateline", type: "line", source: "dateline", paint: { "line-color": C.water, "line-width": 3 } },
     { id: "river", type: "line", source: "omt", "source-layer": "waterway", minzoom: 4.5, filter: ["==", ["get", "class"], "river"], paint: { "line-color": C.river, "line-width": ["interpolate", ["linear"], ["zoom"], 4.5, 0.4, 9, 1.2] } },
     { id: "state-border", type: "line", source: "omt", "source-layer": "boundary", minzoom: 3.5, filter: ["all", ["==", ["get", "admin_level"], 4], ["!=", ["get", "maritime"], 1], ["any", ["within", US48], ["within", AUS]]], paint: { "line-color": C.state, "line-width": 0.6, "line-dasharray": [3, 2] } },
     { id: "country-border", type: "line", source: "omt", "source-layer": "boundary", filter: ["all", ["==", ["get", "admin_level"], 2], ["==", ["get", "maritime"], 0]], paint: { "line-color": C.border, "line-opacity": C.borderOpacity, "line-width": ["interpolate", ["linear"], ["zoom"], 3, C.borderWidth, 8, C.borderWidth * 1.6] } },
@@ -405,6 +410,8 @@ if (root) {
     const placeTags = async (animate) => {
       const token = ++tagToken, d = byId.get(cur);
       if (!d) return;
+      // A top that shows the universities itself (tags: false) keeps the map to its red dots.
+      if (feat().tags === false) { tagHost.textContent = ""; nameHost.textContent = ""; placed = []; named = []; return; }
       const items = await Promise.all(d.tags.map(async (t) => ({ t, im: await loadLogo(t.logo) })));
       if (token !== tagToken || cur !== d.id) return;
       const w = W(), h = H(), clear = { l: Math.max(16, EL()), t: ET(), r: w - Math.max(20, ER()), b: h - Math.max(16, EB()) };

@@ -1,39 +1,26 @@
-// The Atlas's top (prototype settings: Atlas top): the numbers over the design team's map on the
-// computer signup's right half (the map itself: scripts/atlas-final.js). All six are our first
-// Atlas after the website's: the numbers and the top destinations on white, the map under them,
-// fading up into the white. The first is that one as it was built, to compare against; each of the
-// other five changes one or two things in it, and no more:
-//   original   As first built: 19 countries, 163 universities and the top destinations; the map
-//              below flies from place to place, its cities in red, the universities on small tags.
-//   live       The big number follows the map: each place's students, its name in our accent type.
-//   ranked     A thin bar in each row for its students, filling red for the place on the map. Out
-//              at the world, a dot for every city with an offer, rippling out from India.
-//   routes     Out at the world, a line from India to each country our students got into, thicker
-//              where more of them went, drawn in while the count rolls up.
-//   countries  At a place the map names each country, with its students, so Rest of Europe and Asia
-//              and Oceania read at a glance; their rows say how many countries they hold.
-//   framed     The map in a rounded box under the list, a small caption in its corner naming the
-//              place and its cities.
-//   cards      Live's number, with the title, on the left; instead of the list, a row of small square
-//              maps on its right, one per step, the place on the big map leading and the next ones
-//              waiting smaller and fading; the row slides along with each flight. The top takes half
-//              the height the list did, so the big map gets the room.
-//   flags      The map on top, the whole width of the panel; under it, past a hairline, a slim bar:
-//              the title small, Live's number with the place's name, and on the right a row of small
-//              square cards, each holding the place's round flags, the current one leading in our
-//              selected-chip style. The row slides along with each flight.
-//   tray, spot, tiles   Three more takes on Flag cards (see barTop below).
-// Every figure comes from the Atlas data (atlas-data.js): nothing is made up. A count added up across
-// several countries keeps the Atlas's small star (not in the card versions, where it read as noise).
+// The Atlas's top (prototype settings: Atlas top): the words over the design team's map on the
+// computer signup's right half (the map itself: scripts/atlas-final.js). Four ways to tell it:
+//   original   Our first Atlas after the website's, as built: 19 countries, 163 universities and the
+//              top destinations on white, the map under them, fading up into the white.
+//   statement  One plain sentence on top: our students got offers from 163 universities in 19
+//              countries. The map in the middle draws a route from India to each country, and the
+//              place it flies to comes up at its foot, on the white the map fades into, with a line
+//              per place that fills while the place holds.
+//   figures    Three numbers on top that roll with the map (students, universities, cities), the
+//              place named in our accent type, and the places' round flags to pick one.
+//   logos      The map on top, fading into white; under it, offers from 163 universities in 19
+//              countries, and the logos of some of the place's universities.
+// Every figure comes from the Atlas data (atlas-data.js): nothing is made up, and nothing is added up
+// across places (a student can hold offers in more than one).
 //
 // The map tells the top how each flight goes: show(i, how, { wait, dur }) as a step starts (the
 // flight leaves after wait ms and takes dur ms; both 0 when the map just jumps), so whatever changes
-// moves with it. clear() says which part of the map the top leaves clear; map lists what the map adds
-// for this version. A click on a row calls ctx.pick(i).
-import { CITIES } from "./atlas-data.js?v=175";
-import { cardSpecs, drawCards } from "./atlas-cards.js?v=175";
+// moves with it. hold(ms) says how long the place will stay (-1: picked, it stays), pause(true) that
+// the walk has stopped for now. clear() says which part of the map the top leaves clear; map lists
+// what the map adds for this version. A click on a place calls ctx.pick(i).
+import { CITIES } from "./atlas-data.js?v=176";
 
-export const DEFAULT_TOP = "flags";
+export const DEFAULT_TOP = "statement";
 
 const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -48,8 +35,6 @@ const expoOut = (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
 const SHORT = { USA: "United States", UK: "United Kingdom", Americas: "Canada" };
 const PLACE = { USA: "the United States", UK: "the United Kingdom", Germany: "Germany", "Rest of Europe": "the rest of Europe", "Asia and Oceania": "Asia and Oceania", Americas: "Canada" };
 const flagImg = (f, s) => `<img src="assets/atlas/flags/${f}.svg" alt="" width="${s}" height="${s}">`;
-const flagStack = (fl, s = 24, max = 3) => `<span class="atop-flags" style="--s:${s}px">${fl.slice(0, max).map((f) => flagImg(f, s)).join("")}</span>`;
-const GLOBE = `<svg class="atop-globe" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3c2.3 2.4 3.5 5.4 3.5 9s-1.2 6.6-3.5 9c-2.3-2.4-3.5-5.4-3.5-9S9.7 5.4 12 3z"/></svg>`;
 const ARROW = `<svg class="atlas__arrow" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10m0 0L8.5 3.5M13 8l-4.5 4.5"/></svg>`;
 
 // When things happen in a step, from the map's flight: the words change as it takes off, the number
@@ -138,33 +123,30 @@ const countUp = (el, to, delay, reduce) => {
 };
 
 // ================================================================================================
-// The one top all six share: our first Atlas's numbers and list, with what each version changes.
+// Original: our first Atlas's numbers and list.
 // ================================================================================================
-const atlasTop = (ctx, o = {}) => {
-  const { el, box, D, byId, ATLAS, MORE, reduce, pick } = ctx;
-  const steps = [{ dest: null, hold: o.worldHold }, ...D.map((d) => ({ dest: d.id }))];
-  const destOf = (i) => (i > 0 && steps[i]?.dest ? byId.get(steps[i].dest) : null);
-  const maxS = Math.max(...D.map((d) => d.students));
-  const sub = (d) => (o.countries && MORE[d.id].countries > 1 ? `${MORE[d.id].countries} countries, ${d.unis} universities` : `${d.unis} universities`);
+const original = (ctx) => {
+  const { el, D, ATLAS, reduce, pick } = ctx;
+  const steps = [{ dest: null }, ...D.map((d) => ({ dest: d.id }))];
+  const destOf = (i) => (i > 0 && steps[i]?.dest ? ctx.byId.get(steps[i].dest) : null);
 
   el.classList.add("atlas__top");
   el.innerHTML = `
     <h2 class="atlas__title" id="atlasf-title" style="--i:0">Where our students got offers</h2>
-    <p class="atlas__num${o.live ? " atop-live" : ""}" style="--i:1">
-      <b class="atop-big${o.live ? " atop-odo atop-odo--red" : ""}" aria-hidden="true"></b>
+    <p class="atlas__num" style="--i:1">
+      <b class="atop-big" aria-hidden="true"></b>
       <span aria-hidden="true"><em class="atop-em atop-swapper"></em><i class="atop-sub atop-swapper"></i></span>
       <span class="atop-sr"></span>
     </p>
     <hr class="atlas__rule" style="--i:2">
     <h3 class="atlas__label" style="--i:3">Top destinations</h3>
-    <ul class="atlas__list atlasf__list${o.ranked ? " atop-ranked" : ""}">${D.map((d, k) => `
+    <ul class="atlas__list atlasf__list">${D.map((d, k) => `
       <li style="--i:${k + 4}">
         <button type="button" class="atlas__row" data-k="${k + 1}" aria-pressed="false">
           <span class="atlas__flags">${d.flags.map((f) => flagImg(f, 28)).join("")}</span>
-          <span class="atlas__name">${esc(d.name)}<i>${sub(d)}</i></span>
+          <span class="atlas__name">${esc(d.name)}<i>${d.unis} universities</i></span>
           <span class="atlas__count"><b${d.sum ? ` data-sum title="Added up across its countries"` : ""}>${d.students}</b><i>students</i></span>
           ${ARROW}
-          ${o.ranked ? `<span class="atop-bar" style="--v:${(d.students / maxS).toFixed(3)};--j:${k}" aria-hidden="true"><i></i></span>` : ""}
         </button>
       </li>`).join("")}
       <li class="atlasf__hl" aria-hidden="true"></li>
@@ -173,12 +155,11 @@ const atlasTop = (ctx, o = {}) => {
   const list = el.querySelector(".atlas__list");
   const rows = [...list.querySelectorAll(".atlas__row")];
   rows.forEach((r) => r.addEventListener("click", (e) => pick(Number(r.dataset.k), e)));
-  const odo = o.live ? odometer(big, reduce) : null;
 
   // The picked row's grey: one shape that glides from row to row with the map (a key moves it at
   // once); on the world view it fades away where it is.
   const hl = list.querySelector(".atlasf__hl");
-  let hlOn = false, at = -1;
+  let hlOn = false, at = -1, first = true;
   const moveHl = (i, instant) => {
     const li = i > 0 ? rows[i - 1]?.parentElement : null;
     if (!li) { hl.dataset.on = "0"; hlOn = false; return; }
@@ -191,511 +172,271 @@ const atlasTop = (ctx, o = {}) => {
   const ro = new ResizeObserver(() => { if (at > 0) moveHl(at, true); });
   ro.observe(list);
 
-  // The world's figures: 19 countries, 163 universities, counted up once as the top comes in.
-  const worldWords = (counted) => {
-    swap(em, "countries", { instant: true, reduce });
-    const n = swap(subEl, `<span class="atop-unis">${ATLAS.universities}</span> universities`, { instant: true, reduce });
-    if (counted) countUp(n.querySelector(".atop-unis"), ATLAS.universities, 320, reduce);
-  };
-  let first = true;
-
-  // The caption in the map's corner (framed): the place, and how many cities its offers came from.
-  let cap = null;
-  if (o.frame) {
-    cap = document.createElement("div");
-    cap.className = "atop-cap atop-swapper";
-    cap.setAttribute("aria-hidden", "true");
-    box.append(cap);
-  }
-  const capHtml = (d) => d
-    ? `${flagStack(d.flags, 20, 3)}<b>${esc(SHORT[d.id] || d.name)}</b><i>${MORE[d.id].countries > 1 ? `${MORE[d.id].countries} countries, ` : ""}${MORE[d.id].cities.length} cities</i>`
-    : `${GLOBE}<b>Every destination</b><i>${ATLAS.countries} countries, ${CITIES.length} cities</i>`;
-
   return {
-    steps, start: 0, layout: o.frame ? "framed" : "stack",
-    map: { worldDots: !!o.worldDots, routes: !!o.routes, ripple: !!o.ripple, labels: !!o.labels, homeWorld: !!o.routes },
+    steps, start: 0, layout: "stack",
+    map: {},
     show(i, how, t) {
-      const d = destOf(i), from = destOf(at), b = beats(how, t, from, d);
+      const d = destOf(i), b = beats(how, t, null, d);
       at = i;
       rows.forEach((r) => r.setAttribute("aria-pressed", String(Number(r.dataset.k) === i)));
       moveHl(i, b.instant);
-      sr.textContent = d
-        ? `${d.students} students got offers in ${PLACE[d.id]}, at ${d.unis} universities`
-        : `${ATLAS.countries} countries, ${ATLAS.universities} universities`;
-
-      // The big number: as first built, the world's countries, counted up as the top comes in.
-      if (!o.live) {
-        if (first) { countUp(big, ATLAS.countries, 260, reduce); worldWords(true); }
-      } else {
-        // Live: it rolls to the place the map flies to, its name in our accent type beside it.
-        const n = d ? d.students : ATLAS.countries;
-        if (first) { odo.set(0, { instant: true }); odo.set(n, { delay: 260, dur: 1400, star: !!d?.sum }); }
-        else odo.set(n, { instant: b.instant, delay: b.wait, dur: b.roll, ease: b.ease, star: !!d?.sum });
-        if (first && !d) worldWords(true);
-        else {
-          const dir = b.dir;
-          swap(em, d ? esc(SHORT[d.id] || d.name) : "countries", { at: b.take, instant: b.instant, reduce, dir });
-          swap(subEl, d
-            ? `students at ${d.unis} universities in ${MORE[d.id].countries > 1 ? `${MORE[d.id].countries} countries` : `${MORE[d.id].cities.length} cities`}`
-            : `${ATLAS.universities} universities`, { at: b.take + 40, instant: b.instant, reduce, dir });
-        }
+      sr.textContent = `${ATLAS.countries} countries, ${ATLAS.universities} universities`;
+      // The world's figures: 19 countries, 163 universities, counted up once as the top comes in.
+      if (first) {
+        countUp(big, ATLAS.countries, 260, reduce);
+        swap(em, "countries", { instant: true, reduce });
+        const n = swap(subEl, `<span class="atop-unis">${ATLAS.universities}</span> universities`, { instant: true, reduce });
+        countUp(n.querySelector(".atop-unis"), ATLAS.universities, 320, reduce);
       }
-      if (cap) swap(cap, `<span class="atop-cap__in">${capHtml(d)}</span>`, { at: first ? 0 : b.land, instant: b.instant || first, reduce });
       first = false;
     },
-    // The part of the map the top leaves clear: under the white the map fades up into (or, framed,
-    // inside the box, above its caption).
-    clear: () => (o.frame ? { t: 16, b: 64, l: 12, r: 12 } : { t: 40, b: 0, l: 0, r: 0 }),
-    destroy() { ro.disconnect(); cap?.remove(); el.classList.remove("atlas__top"); },
+    // The part of the map the top leaves clear: under the white the map fades up into.
+    clear: () => ({ t: 40, b: 0, l: 0, r: 0 }),
+    destroy() { ro.disconnect(); el.classList.remove("atlas__top"); },
   };
 };
 
 // ================================================================================================
-// Map cards and flag cards: Live's number on the left, and on its right a row of small cards that
-// slides with the big map: little maps (scripts/atlas-cards.js), or each place's round flags in a
-// bar under the map.
+// Statement, Figures and Logos: built to be believed at a glance. The totals come first, in plain
+// words; then each place the map flies to, with its own figures from the data. No cards: the words
+// sit on white, and the map fades into it.
 // ================================================================================================
-const cardsTop = (ctx, o = {}) => {
-  const flags = !!o.flags;
-  const { el, D, byId, ATLAS, MORE, reduce, pick } = ctx;
-  const steps = [{ dest: null }, ...D.map((d) => ({ dest: d.id }))];
-  // The row's cards, by step: every step for map cards; for flags, only the places (the world shows
-  // first, with nothing picked, and the row waits with the first place at its front).
-  const deckSteps = flags ? D.map((_, k) => k + 1) : steps.map((_, k) => k);
-  const N = deckSteps.length;
-  const destOf = (i) => (i > 0 && steps[i]?.dest ? byId.get(steps[i].dest) : null);
-  const nameOf = (i) => { const d = destOf(i); return d ? SHORT[d.id] || d.name : "All destinations"; };
-  const labelOf = (i) => { const d = destOf(i); return d ? `${nameOf(i)}, ${d.students} students` : `All destinations, ${ATLAS.countries} countries`; };
-  const subOf = (d) => (d
-    ? `students at ${d.unis} universities in ${MORE[d.id].countries > 1 ? `${MORE[d.id].countries} countries` : `${MORE[d.id].cities.length} cities`}`
-    : `${ATLAS.universities} universities`);
-
-  // A flag card: the place's round flags (a stack of up to three for a group), or the globe.
-  const faceOf = (k) => {
-    const d = destOf(k);
-    if (flags) return d
-      ? `<span class="atop-fc__flags" data-n="${Math.min(3, d.flags.length)}">${d.flags.slice(0, 3).map((f) => `<img src="assets/atlas/flags/${f}.svg" alt="" width="28" height="28">`).join("")}</span>`
-      : `<span class="atop-fc__globe">${GLOBE}</span>`;
-    return `<canvas aria-hidden="true"></canvas><span class="atop-card__name">${esc(nameOf(k))}</span>`;
-  };
-
-  el.classList.add("atlas__top");
-  el.innerHTML = `
-    <div class="atop-lead" style="--i:0">
-      <h2 class="atlas__title" id="atlasf-title">Where our students got offers</h2>
-      <p class="atlas__num atop-live">
-        <b class="atop-big atop-odo atop-odo--red" aria-hidden="true"></b>
-        <span aria-hidden="true"><em class="atop-em atop-swapper"></em><i class="atop-sub atop-swapper"></i></span>
-        <span class="atop-sr"></span>
-      </p>
-    </div>
-    <ul class="atop-deck" style="--i:2" aria-label="Destinations">${deckSteps.map((k) => `
-      <li class="atop-card" data-k="${k}">
-        <button type="button" aria-pressed="false" aria-label="${esc(labelOf(k))}"${flags ? ` title="${esc(nameOf(k))}"` : ""}>
-          <span class="atop-card__face">${faceOf(k)}</span>
-        </button>
-      </li>`).join("")}
-    </ul>`;
-  const lead = el.querySelector(".atop-lead"), big = el.querySelector(".atop-big"), em = el.querySelector(".atop-em");
-  const subEl = el.querySelector(".atop-sub"), sr = el.querySelector(".atop-sr"), deck = el.querySelector(".atop-deck");
-  const cards = [...deck.querySelectorAll(".atop-card")];
-  const canvases = flags ? [] : cards.map((c) => c.querySelector("canvas"));
-  const specs = flags ? [] : cardSpecs(D, MORE);
-  cards.forEach((c) => c.querySelector("button").addEventListener("click", (e) => pick(Number(c.dataset.k), e)));
-  const odo = odometer(big, reduce);
-
-  // The left column keeps one width through every step (the widest name and line it will show), so
-  // the cards never shift as the words change.
-  const sizeLead = () => {
-    const probe = (host, html) => {
-      const s = document.createElement("span");
-      s.className = "atop-swap"; s.style.cssText = "position:absolute;visibility:hidden"; s.innerHTML = html;
-      host.append(s); const w = s.getBoundingClientRect().width; s.remove(); return w;
-    };
-    const names = Math.max(...["countries", ...D.map((d) => SHORT[d.id] || d.name)].map((n) => probe(em, esc(n))));
-    const line = Math.max(...[null, ...D].map((d) => probe(subEl, subOf(d))));
-    const cs = getComputedStyle(big), t = document.createElement("span");
-    t.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap";
-    ["fontFamily", "fontSize", "fontWeight", "letterSpacing", "fontVariantNumeric"].forEach((k) => { t.style[k] = cs[k]; });
-    t.textContent = "88";
-    el.append(t); const digits = t.getBoundingClientRect().width; t.remove();
-    const gap = parseFloat(getComputedStyle(big.parentElement).columnGap) || 12;
-    // Map cards: the number and the name on one line, the line under them on its own. Flags: the
-    // name and the line stacked beside the number.
-    const num = digits + parseFloat(cs.fontSize) * 0.24 + gap;
-    lead.style.setProperty("--lead", `${Math.ceil((flags ? num + Math.max(names, line) : Math.max(num + names, line)) + 2)}px`);
-  };
-
-  // The row: the leading card full size, the next ones a step smaller, fading as they go; the rest
-  // wait unseen past the edge. A card that leaves the front slips away to the left, then waits at
-  // the back of the row.
-  // Flags: all of them usually fit, the ones further back a little fainter; map cards fade faster.
-  const OPACITY = flags ? [1, 0.72, 0.62, 0.54, 0.46, 0.4, 0.34] : [1, 0.5, 0.3, 0.18, 0.1];
-  const SMALL = flags ? 44 / 56 : 0.84, GAP = flags ? 8 : 12;
-  let geo = null;
-  const measure = () => {
-    const S = cards[0].offsetWidth;
-    if (!S) return false;
-    const xs = [0];
-    for (let k = 1; k <= N; k++) xs.push(k === 1 ? S + GAP : xs[k - 1] + S * SMALL + GAP);
-    const room = deck.clientWidth - (flags ? 16 : 12);
-    let n = 1;
-    while (n < N && xs[n] < room - 24) n++;
-    geo = { xs, n };
-    return true;
-  };
-  const rel = new Array(N).fill(-1);
-  let calm = false;   // flags at the world: none picked, the whole row a step back
-  const place = (card, r, { ms = 0, delay = 0, ease = EASE } = {}) => {
-    const shown = r < geo.n;
-    card.style.transition = ms ? `transform ${ms}ms ${ease} ${delay}ms, opacity ${Math.min(ms, 700)}ms ease ${delay}ms` : "none";
-    card.style.transform = `translateX(${geo.xs[Math.min(r, geo.n)]}px) scale(${r ? SMALL : 1})`;
-    card.style.opacity = shown ? OPACITY[Math.min(r + (calm ? 1 : 0), OPACITY.length - 1)] : 0;
-    card.inert = !shown;
-  };
-  const leave = (card, r, delay) => {
-    card.style.transition = `transform 480ms ${EASE} ${delay}ms, opacity 260ms ease ${delay}ms`;
-    card.style.transform = `translateX(${flags ? -12 : -20}px) scale(${SMALL})`;
-    card.style.opacity = 0;
-    card.inert = true;
-    card._t = setTimeout(() => {
-      place(card, geo.n);
-      if (r < geo.n) requestAnimationFrame(() => requestAnimationFrame(() => place(card, r, { ms: 600 })));
-    }, delay + 500);
-  };
-  const layout = () => {
-    if (!measure()) return;
-    cards.forEach((c, k) => { if (rel[k] >= 0) { clearTimeout(c._t); place(c, rel[k]); } });
-    drawCards(canvases, specs);
-  };
-  const ro = new ResizeObserver(layout);
-  ro.observe(deck);
-  const onResize = () => { sizeLead(); layout(); };
-  addEventListener("resize", onResize);
-  sizeLead();
-  document.fonts?.ready.then(() => { if (el.isConnected) sizeLead(); });
-  // The maps are drawn just after the top comes in, so the outlines' decoding never holds it up.
-  const draw0 = setTimeout(() => { if (el.isConnected) drawCards(canvases, specs); }, 0);
-
-  let first = true, at = -1;
-  const worldWords = () => {
-    swap(em, "countries", { instant: true, reduce });
-    const n = swap(subEl, `<span class="atop-unis">${ATLAS.universities}</span> universities`, { instant: true, reduce });
-    countUp(n.querySelector(".atop-unis"), ATLAS.universities, 320, reduce);
-  };
-
-  return {
-    steps, start: 0, layout: flags ? "bar" : "stack",
-    map: { worldDots: false, routes: false, ripple: true, labels: false, homeWorld: false },
-    show(i, how, t) {
-      const d = destOf(i), from = destOf(at), b = beats(how, t, from, d);
-      at = i;
-      sr.textContent = d
-        ? `${d.students} students got offers in ${PLACE[d.id]}, at ${d.unis} universities`
-        : `${ATLAS.countries} countries, ${ATLAS.universities} universities`;
-
-      // The number rolls to the place the map flies to, its name in our accent type beside it.
-      const n = d ? d.students : ATLAS.countries;
-      // No star on a total here: the figure reads the same for a group as for a country.
-      if (first) { odo.set(0, { instant: true }); odo.set(n, { delay: 260, dur: 1400 }); }
-      else odo.set(n, { instant: b.instant, delay: b.wait, dur: b.roll, ease: b.ease });
-      if (first && !d) worldWords();
-      else {
-        swap(em, d ? esc(SHORT[d.id] || d.name) : "countries", { at: b.take, instant: b.instant, reduce, dir: b.dir });
-        swap(subEl, subOf(d), { at: b.take + 40, instant: b.instant, reduce, dir: b.dir });
-      }
-
-      // The row slides with the flight: the card for the new place to the front.
-      if (!geo) measure();
-      if (geo) {
-        const still = b.instant || first || reduce.matches;
-        const front = flags ? Math.max(0, i - 1) : i, picked = !flags || i > 0;
-        calm = !picked;
-        cards.forEach((card, k) => {
-          const r = (k - front + N) % N, was = rel[k], on = picked && r === 0;
-          clearTimeout(card._t); clearTimeout(card._on);
-          card.querySelector("button").setAttribute("aria-pressed", String(on));
-          // The picked look moves as the row starts to slide, not before.
-          if (still) card.classList.toggle("is-on", on);
-          else card._on = setTimeout(() => card.classList.toggle("is-on", on), b.wait);
-          if (still || was < 0) place(card, r);
-          else if (r > was && was < geo.n) leave(card, r, b.wait);
-          else place(card, r, { ms: b.roll, delay: b.wait, ease: b.ease });
-          rel[k] = r;
-        });
-        if (reduce.matches && !b.instant && !first) deck.animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: 280, easing: "ease" });
-      } else {
-        const front = flags ? Math.max(0, i - 1) : i, picked = !flags || i > 0;
-        calm = !picked;
-        cards.forEach((card, k) => { rel[k] = (k - front + N) % N; const on = picked && rel[k] === 0; card.querySelector("button").setAttribute("aria-pressed", String(on)); card.classList.toggle("is-on", on); });
-      }
-      first = false;
-    },
-    // Flags: the map is its own space above the bar; its foot fades into the bar, so places keep
-    // above that.
-    clear: () => (flags ? { t: 24, b: 56, l: 24, r: 24 } : { t: 40, b: 0, l: 0, r: 0 }),
-    destroy() {
-      ro.disconnect(); removeEventListener("resize", onResize); clearTimeout(draw0);
-      cards.forEach((c) => { clearTimeout(c._t); clearTimeout(c._on); });
-      el.classList.remove("atlas__top");
-    },
-  };
+// Logos: a few of each place's universities whose marks read well small (all from the place's own
+// list), and one from each place out at the world.
+const LOGO_PICK = {
+  world: ["yale", "cambridge", "tum", "eth-zurich", "nus", "toronto"],
+  USA: ["upenn", "berkeley", "ucla", "michigan", "duke", "yale"],
+  UK: ["cambridge", "icl", "edinburgh", "glasgow", "birmingham", "leeds"],
+  Germany: ["tum", "charite", "tu-dresden", "frankfurt-school"],
+  "Rest of Europe": ["eth-zurich", "tu-delft", "tue", "maastricht", "essec"],
+  "Asia and Oceania": ["nus", "monash", "nyu", "anu", "sydney"],
+  Americas: ["toronto", "queens", "windsor"],
 };
+// A logo's size in the row: wide marks lower, square crests taller, so they look the same size.
+const logoBox = (ar) => {
+  let h = ar >= 4.5 ? 20 : ar >= 3 ? 24 : ar >= 2 ? 28 : 32, w = h * ar;
+  if (w > 112) { w = 112; h = w / ar; }
+  return [Math.round(w), Math.round(h)];
+};
+const LOGO_GAP = 28;
 
-// ================================================================================================
-// Three more takes on Flag cards: the same map on top fading into the same grey bar, with the same
-// words, each laying the bar out its own way.
-//   tray   The number on the left, as in Flag cards. On the right the places sit still, in order, in
-//          one soft tray; a white thumb glides from flag to flag with the map, and a thin line under
-//          the flag fills while the place holds, so it's clear the walk goes on by itself.
-//   spot   The place on show gets the spotlight: one white card holds its flags, its number and its
-//          name. The places still to come wait beside it, the next one first, and each lifts into the
-//          card in turn.
-//   tiles  The number over a row of equal tiles, one per place, each with its flags and its own
-//          count, so the places compare at a glance; the place on show turns white.
-// ================================================================================================
-const barTop = (ctx, o) => {
+const trustTop = (ctx, o) => {
   const kind = o.kind;
-  const { el, D, byId, ATLAS, MORE, reduce, pick } = ctx;
-  const steps = [{ dest: null }, ...D.map((d) => ({ dest: d.id }))];
-  const N = D.length;
+  const { root, el, D, byId, ATLAS, MORE, reduce, pick } = ctx;
+  const steps = [{ dest: null, hold: o.worldHold }, ...D.map((d) => ({ dest: d.id }))];
   const destOf = (i) => (i > 0 && steps[i]?.dest ? byId.get(steps[i].dest) : null);
   const nameOf = (d) => SHORT[d.id] || d.name;
-  const subOf = (d) => (d
-    ? `students at ${d.unis} universities in ${MORE[d.id].countries > 1 ? `${MORE[d.id].countries} countries` : `${MORE[d.id].cities.length} cities`}`
-    : `${ATLAS.universities} universities`);
-  const flagsOf = (fl) => `<span class="atop-fc__flags" data-n="${Math.min(3, fl.length)}">${fl.slice(0, 3).map((f) => `<img src="assets/atlas/flags/${f}.svg" alt="" width="28" height="28">`).join("")}</span>`;
-  // Out at the world, the spotlight holds the first three places' flags together.
-  const WORLD_FLAGS = D.slice(0, 3).map((d) => d.flags[0]);
-  const btn = (d, k, inner, cls) => `<button type="button" class="${cls}" data-k="${k}" aria-pressed="false" aria-label="${esc(`${nameOf(d)}, ${d.students} students`)}" title="${esc(nameOf(d))}">${inner}</button>`;
-  const title = `<h2 class="atlas__title" id="atlasf-title">Where our students got offers</h2>`;
-  const num = `<p class="atlas__num atop-live">
-        <b class="atop-big atop-odo atop-odo--red" aria-hidden="true"></b>
-        <span aria-hidden="true"><em class="atop-em atop-swapper"></em><i class="atop-sub atop-swapper"></i></span>
-        <span class="atop-sr"></span>
-      </p>`;
+  const cities = (d) => MORE[d.id].cities.length;
+  const TAG = new Map(D.flatMap((d) => d.tags.map((t) => [t.logo, t])));
+  const label = (d) => esc(`${nameOf(d)}, ${d.students} students`);
+  // The places' round flags, to pick one (Figures, Logos): a group shows its first two.
+  const pager = `
+      <div class="atop-pager" role="group" aria-label="Destinations">${D.map((d, k) => `
+        <button type="button" class="atop-pg" data-k="${k + 1}" aria-pressed="false" aria-label="${label(d)}" title="${esc(nameOf(d))}">
+          <span class="atop-pg__flags" data-n="${Math.min(2, d.flags.length)}">${d.flags.slice(0, 2).map((f) => flagImg(f, 24)).join("")}</span>
+        </button>`).join("")}
+        <span class="atop-pager__line" aria-hidden="true"><i class="atop-prog"></i></span>
+      </div>`;
+  // A total in a sentence: red, counted up once as the top comes in.
+  const total = (n) => `<b class="atop-n" data-to="${n}">${n}</b>`;
 
   el.classList.add("atlas__top");
-  if (kind === "tray") el.innerHTML = `
-    <div class="atop-lead" style="--i:0">${title}${num}</div>
-    <div class="atop-tray" role="group" aria-label="Destinations" style="--i:1">
-      <span class="atop-thumb" aria-hidden="true"><i class="atop-prog"></i></span>
-      ${D.map((d, k) => btn(d, k + 1, flagsOf(d.flags), "atop-slot")).join("")}
-    </div>`;
-  else if (kind === "tiles") el.innerHTML = `
-    <div class="atop-lead" style="--i:0">${title}${num}</div>
-    <div class="atop-tiles" role="group" aria-label="Destinations" style="--i:1">
-      ${D.map((d, k) => btn(d, k + 1, `<span class="atop-tile__in">${flagsOf(d.flags)}<b>${d.students}</b></span>`, "atop-tile")).join("")}
-    </div>`;
-  else el.innerHTML = `
-    ${title}
-    <span class="atop-next" aria-hidden="true">Up next</span>
-    <div class="atop-spot" style="--i:0">
-      <span class="atop-spot__flag atop-swapper" aria-hidden="true"></span>
-      ${num}
-    </div>
-    <ul class="atop-queue" aria-label="Destinations" style="--i:1">${D.map((d, k) => `
-      <li class="atop-q" data-k="${k + 1}">${btn(d, k + 1, flagsOf(d.flags), "atop-q__b")}</li>`).join("")}
-    </ul>`;
-
-  const big = el.querySelector(".atop-big"), em = el.querySelector(".atop-em"), subEl = el.querySelector(".atop-sub");
-  const sr = el.querySelector(".atop-sr"), prog = el.querySelector(".atop-prog");
-  const odo = odometer(big, reduce);
-  const buttons = [...el.querySelectorAll("button[data-k]")];
+  let foot = null;
+  if (kind === "statement") {
+    el.innerHTML = `
+      <h2 class="atop-state" id="atlasf-title" style="--i:0">Our students got offers from ${total(ATLAS.universities)} universities in ${total(ATLAS.countries)} countries</h2>
+      <span class="atop-sr"></span>`;
+    // The place, at the map's foot: on the white the map fades into, not on a card. It sits in the
+    // panel, over the map's last part (the map itself is hidden from screen readers).
+    foot = document.createElement("div");
+    foot.className = "atop-foot";
+    foot.innerHTML = `
+      <div class="atop-place" aria-hidden="true">
+        <span class="atop-place__who atop-swapper"></span>
+        <span class="atop-place__n"><b class="atop-odo"></b><i class="atop-swapper"></i></span>
+      </div>
+      <div class="atop-seg" role="group" aria-label="Destinations">${D.map((d, k) => `
+        <button type="button" class="atop-seg__b" data-k="${k + 1}" aria-pressed="false" aria-label="${label(d)}" title="${esc(nameOf(d))}"><i class="atop-seg__done"></i><i class="atop-seg__on"></i></button>`).join("")}
+      </div>`;
+    root.append(foot);
+  } else if (kind === "figures") {
+    el.innerHTML = `
+      <h2 class="atlas__title" id="atlasf-title" style="--i:0">Where our students got offers</h2>
+      <div class="atop-fig__bar" style="--i:1">
+        <p class="atop-fig__place" aria-hidden="true"><em class="atop-swapper"></em></p>
+        ${pager}
+      </div>
+      <div class="atop-figs" aria-hidden="true" style="--i:2">
+        <div class="atop-fig"><b class="atop-odo"></b><i class="atop-swapper"></i></div>
+        <div class="atop-fig"><b class="atop-odo"></b><i class="atop-swapper"></i></div>
+        <div class="atop-fig"><b class="atop-odo"></b><i class="atop-swapper"></i></div>
+      </div>
+      <span class="atop-sr"></span>`;
+  } else {
+    el.innerHTML = `
+      <h2 class="atop-logos__line" id="atlasf-title" style="--i:0">Offers from ${total(ATLAS.universities)} universities in ${total(ATLAS.countries)} countries</h2>
+      <div class="atop-logos__head" style="--i:1">
+        <p class="atop-logos__place" aria-hidden="true"><b class="atop-swapper"></b><i class="atop-swapper"></i></p>
+        ${pager}
+      </div>
+      <div class="atop-logos__row" role="list" aria-label="Some of the universities" style="--i:2"></div>
+      <span class="atop-sr"></span>`;
+  }
+  const scope = foot || el;
+  const sr = el.querySelector(".atop-sr");
+  const buttons = [...scope.querySelectorAll("button[data-k]")];
   buttons.forEach((b) => b.addEventListener("click", (e) => pick(Number(b.dataset.k), e)));
+  const odos = [...scope.querySelectorAll(".atop-odo")].map((h) => odometer(h, reduce));
 
-  // The words keep one width through every step (the widest name and line they will show), so
-  // nothing beside them shifts as they change.
-  const sizeWords = () => {
-    const probe = (host, html) => {
-      const s = document.createElement("span");
-      s.className = "atop-swap"; s.style.cssText = "position:absolute;visibility:hidden"; s.innerHTML = html;
-      host.append(s); const w = s.getBoundingClientRect().width; s.remove(); return w;
-    };
-    const names = Math.max(...["countries", ...D.map(nameOf)].map((n) => probe(em, esc(n))));
-    const line = Math.max(...[null, ...D].map((d) => probe(subEl, subOf(d))));
-    const cs = getComputedStyle(big), t = document.createElement("span");
-    t.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap";
-    ["fontFamily", "fontSize", "fontWeight", "letterSpacing", "fontVariantNumeric"].forEach((k) => { t.style[k] = cs[k]; });
-    t.textContent = "88";
-    el.append(t); const digits = t.getBoundingClientRect().width; t.remove();
-    const gap = parseFloat(getComputedStyle(big.parentElement).columnGap) || 12;
-    el.style.setProperty("--words", `${Math.ceil(digits + parseFloat(cs.fontSize) * 0.24 + gap + Math.max(names, line) + 2)}px`);
+  // ---- The pager's line: under the place's flag, sliding with the map; it fills while the place holds ----
+  const line = el.querySelector(".atop-pager__line");
+  let lineAt = 0;
+  const putLine = (i, { ms = 0, delay = 0, ease = EASE } = {}) => {
+    const btn = buttons[i - 1];
+    if (!line) return;
+    if (!btn) { line.style.transition = `opacity 200ms ease ${delay}ms`; line.dataset.on = "0"; lineAt = 0; return; }
+    const x = btn.offsetLeft + btn.offsetWidth / 2 - line.offsetWidth / 2;
+    const glide = ms > 0 && lineAt > 0 && !reduce.matches;
+    line.style.transition = glide ? `transform ${ms}ms ${ease} ${delay}ms, opacity 200ms ease ${delay}ms` : `opacity 320ms ease ${delay}ms`;
+    line.style.transform = `translateX(${x}px)`;
+    line.dataset.on = "1";
+    lineAt = i;
   };
 
-  // ---- Tray: a white thumb glides between still flags ----
-  const slots = kind === "tray" ? buttons : [];
-  const thumb = el.querySelector(".atop-thumb");
-  let thumbAt = 0;
-  const putThumb = (k, { ms = 0, delay = 0, ease = EASE, on = true } = {}) => {
-    const s = slots[k - 1];
-    if (!s) return;
-    thumb.style.width = `${s.offsetWidth}px`;
-    if (reduce.matches && ms >= 0) {
-      // Reduced motion: no glide, it just fades in at the new flag.
-      thumb.style.transition = "none";
-      thumb.style.transform = `translateX(${s.offsetLeft - slots[0].offsetLeft}px)`;
-      thumb.dataset.on = on ? "1" : "0";
-      if (on) thumb.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, delay, easing: "ease", fill: "backwards" });
-      return;
+  // ---- Logos: the place's universities, as many as fit, coming in one after another ----
+  const row = el.querySelector(".atop-logos__row");
+  let logoKey = null;
+  const logosFor = (d) => {
+    const room = row.clientWidth;
+    const out = [];
+    let used = 0;
+    for (const slug of LOGO_PICK[d ? d.id : "world"]) {
+      const t = TAG.get(slug);
+      if (!t) continue;
+      const [w, h] = logoBox(t.ar);
+      if (used + (out.length ? LOGO_GAP : 0) + w > room) break;
+      used += (out.length ? LOGO_GAP : 0) + w;
+      out.push(`<img role="listitem" src="assets/atlas/logos/${slug}.png" alt="${esc(t.uni)}" width="${w}" height="${h}">`);
     }
-    thumb.style.transition = ms < 0 ? "none" : ms
-      ? `transform ${ms}ms ${ease} ${delay}ms, opacity 240ms ease ${delay}ms`
-      : `opacity ${on ? 320 : 200}ms ease ${delay}ms, transform ${on ? 320 : 200}ms ${EASE} ${delay}ms`;
-    thumb.style.transform = `translateX(${s.offsetLeft - slots[0].offsetLeft}px) scale(${on ? 1 : 0.92})`;
-    thumb.dataset.on = on ? "1" : "0";
+    return out.join("");
+  };
+  const putLogos = (d, { at = 0, instant = false, dir = 0 } = {}) => {
+    logoKey = d ? d.id : "world";
+    const old = [...row.children];
+    const nu = document.createElement("span");
+    nu.className = "atop-logos__set";
+    nu.innerHTML = logosFor(d);
+    row.append(nu);
+    if (instant || !old.length) { old.forEach((x) => x.remove()); return; }
+    const still = reduce.matches;
+    old.forEach((x) => {
+      x.setAttribute("aria-hidden", "true");
+      x.animate([{ opacity: 0, transform: still ? "none" : dir ? `translateX(${-dir * 12}px)` : "translateY(-6px)" }], { duration: 200, delay: at, easing: "ease", fill: "forwards" })
+        .onfinish = () => x.remove();
+    });
+    [...nu.children].forEach((im, j) => im.animate(
+      [{ opacity: 0, transform: still ? "none" : dir ? `translateX(${dir * 16}px)` : "translateY(8px)" }, { opacity: 1, transform: "none" }],
+      { duration: still ? 240 : 560, delay: at + 120 + (still ? 0 : j * 45), easing: still ? "ease" : EASE, fill: "backwards" }));
   };
 
-  // ---- Spotlight: the places still to come, in a row beside the card ----
-  const qs = kind === "spot" ? [...el.querySelectorAll(".atop-q")] : [];
-  const queue = el.querySelector(".atop-queue");
-  const Q_OPACITY = [1, 0.8, 0.66, 0.54, 0.44, 0.36];
-  let qgeo = null;
-  const qrel = new Array(N).fill(-2);     // -1: in the card; 0 on: its place in the row
-  const qMeasure = () => {
-    const S = qs[0]?.offsetWidth;
-    if (!S) return false;
-    const GAP = 8, room = queue.clientWidth;
-    let n = 0;
-    while (n < N && n * (S + GAP) + S <= room - 8) n++;
-    qgeo = { S, GAP, n: Math.max(1, n) };
-    return true;
-  };
-  const qPlace = (q, r, { ms = 0, delay = 0, ease = EASE } = {}) => {
-    const shown = r >= 0 && r < qgeo.n;
-    q.style.transition = ms ? `transform ${ms}ms ${ease} ${delay}ms, opacity ${Math.min(ms, 600)}ms ease ${delay}ms` : "none";
-    q.style.transform = `translateX(${Math.max(0, Math.min(r, qgeo.n)) * (qgeo.S + qgeo.GAP)}px)`;
-    q.style.opacity = shown ? Q_OPACITY[Math.min(r, Q_OPACITY.length - 1)] : 0;
-    q.inert = !shown;
-  };
-  // The next place lifts into the card: it slips left towards it as it fades, while the card's
-  // flags come in from the right.
-  const qLift = (q, delay) => {
-    q.style.transition = `transform 360ms ${EASE} ${delay}ms, opacity 220ms ease ${delay}ms`;
-    q.style.transform = "translateX(-20px) scale(0.92)";
-    q.style.opacity = 0;
-    q.inert = true;
-  };
-  // A place back in the row after its turn waits unseen at its spot, then fades in there.
-  const qReturn = (q, r, delay) => {
-    qPlace(q, r);
-    q.style.opacity = 0;
-    q.getBoundingClientRect();
-    q._t = setTimeout(() => qPlace(q, r, { ms: 420 }), delay);
-  };
-  const relOf = (k, cur) => (cur > 0 ? (k === cur ? -1 : (k - cur - 1 + N) % N) : k - 1);
-
-  const layout = () => {
-    if (kind === "tray" && thumbAt > 0) putThumb(thumbAt, { ms: -1 });
-    if (kind === "spot" && qMeasure()) qs.forEach((q, k) => { if (qrel[k] >= 0) { clearTimeout(q._t); qPlace(q, qrel[k]); } });
-  };
-  const ro = new ResizeObserver(layout);
+  // The rows that depend on the panel's width are laid out again when it changes.
+  let at = -1, first = true, markT = 0, wide = 0;
+  const ro = new ResizeObserver(() => {
+    if (el.clientWidth === wide) return;
+    wide = el.clientWidth;
+    if (lineAt > 0) putLine(lineAt);
+    if (row && logoKey) { const d = logoKey === "world" ? null : byId.get(logoKey); row.textContent = ""; putLogos(d, { instant: true }); }
+  });
   ro.observe(el);
-  const onResize = () => sizeWords();
-  addEventListener("resize", onResize);
-  sizeWords();
-  document.fonts?.ready.then(() => { if (el.isConnected) { sizeWords(); layout(); } });
 
-  // ---- The hold line (tray): fills while a place holds, stops while paused ----
-  let line = null, onT = 0;
-  const lineOff = () => { line?.cancel(); line = null; if (prog) prog.dataset.on = "0"; };
+  // ---- The hold: the place's line fills while it stays, and stops while the walk is paused ----
+  let fill = null;
+  const fillEl = () => (at > 0 ? (foot ? buttons[at - 1].querySelector(".atop-seg__on") : line?.querySelector(".atop-prog")) : null);
+  const fillOff = () => {
+    fill?.cancel(); fill = null;
+    scope.querySelectorAll(".atop-seg__on, .atop-prog").forEach((x) => { x.style.transform = ""; });
+  };
   const hold = (ms) => {
-    lineOff();
-    if (!prog || ms <= 0 || at <= 0 || reduce.matches) return;
-    prog.dataset.on = "1";
-    line = prog.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: ms, easing: "linear", fill: "forwards" });
+    fillOff();
+    const f = fillEl();
+    if (!f) return;
+    // Picked (it stays), or no motion: the line is simply full.
+    if (ms < 0 || reduce.matches) { f.style.transform = "scaleX(1)"; return; }
+    fill = f.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: ms, easing: "linear", fill: "forwards" });
   };
 
-  let first = true, at = -1;
   return {
-    steps, start: 0, layout: "bar",
-    map: { worldDots: false, routes: false, ripple: true, labels: false, homeWorld: false },
+    steps, start: 0,
+    layout: kind === "statement" ? "window" : kind === "logos" ? "under" : "stack",
+    map: kind === "statement" ? { routes: true, homeWorld: true, ripple: true }
+      : kind === "figures" ? { worldDots: true, ripple: true } : { worldDots: true, ripple: true, tags: false },
     show(i, how, t) {
       const d = destOf(i), from = destOf(at), b = beats(how, t, from, d);
       at = i;
-      lineOff();
+      fillOff();
       sr.textContent = d
         ? `${d.students} students got offers in ${PLACE[d.id]}, at ${d.unis} universities`
-        : `${ATLAS.countries} countries, ${ATLAS.universities} universities`;
-      const n = d ? d.students : ATLAS.countries;
-      if (first) { odo.set(0, { instant: true }); odo.set(n, { delay: 260, dur: 1400 }); }
-      else odo.set(n, { instant: b.instant, delay: b.wait, dur: b.roll, ease: b.ease });
-      if (first && !d) {
-        swap(em, "countries", { instant: true, reduce });
-        const u = swap(subEl, `<span class="atop-unis">${ATLAS.universities}</span> universities`, { instant: true, reduce });
-        countUp(u.querySelector(".atop-unis"), ATLAS.universities, 320, reduce);
-      } else {
-        swap(em, d ? esc(nameOf(d)) : "countries", { at: b.take, instant: b.instant, reduce, dir: b.dir });
-        swap(subEl, subOf(d), { at: b.take + 40, instant: b.instant, reduce, dir: b.dir });
-      }
-      const still = b.instant || first || reduce.matches;
+        : `${ATLAS.universities} universities in ${ATLAS.countries} countries`;
       buttons.forEach((x) => x.setAttribute("aria-pressed", String(Number(x.dataset.k) === i)));
       // The picked look moves as the map takes off, not before.
-      const mark = () => buttons.forEach((x) => x.classList.toggle("is-on", Number(x.dataset.k) === i));
-      clearTimeout(onT);
-      if (still) mark(); else onT = setTimeout(mark, b.wait);
+      const instant = b.instant || first;
+      const mark = () => buttons.forEach((x) => {
+        const k = Number(x.dataset.k);
+        x.classList.toggle("is-on", k === i);
+        x.classList.toggle("is-done", k < i);
+      });
+      clearTimeout(markT);
+      if (instant) mark(); else markT = setTimeout(mark, b.wait);
+      const words = (host, html, extra = 0) => swap(host, html, { at: b.take + extra, instant, reduce, dir: b.dir });
+      const roll = (k, n) => {
+        if (first) { odos[k].set(0, { instant: true }); odos[k].set(n, { delay: 260 + k * 60, dur: 1400 }); }
+        else odos[k].set(n, { instant: b.instant, delay: b.wait, dur: b.roll, ease: b.ease });
+      };
+      if (first) el.querySelectorAll(".atop-n").forEach((n, k) => countUp(n, Number(n.dataset.to), 300 + k * 80, reduce));
 
-      if (kind === "tray") {
-        if (i <= 0) { if (thumbAt > 0) putThumb(thumbAt, { on: false, delay: still ? 0 : b.wait }); thumbAt = 0; }
-        else if (thumbAt > 0 && !still) { putThumb(i, { ms: b.roll, delay: b.wait, ease: b.ease }); thumbAt = i; }
-        else {
-          // From the world (or at once): it settles in at the new flag where it is.
-          putThumb(i, { ms: -1, on: false }); thumb.getBoundingClientRect();
-          putThumb(i, { delay: still ? 0 : b.wait }); thumbAt = i;
-        }
-        if (reduce.matches && !b.instant && !first) el.querySelector(".atop-tray").animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 280, easing: "ease" });
-      }
-
-      if (kind === "spot") {
-        swap(el.querySelector(".atop-spot__flag"), flagsOf(d ? d.flags : WORLD_FLAGS), { at: b.take, instant: still, reduce, dir: b.dir });
-        if (!qgeo) qMeasure();
-        // The walk's own step: the front place lifts into the card, the rest move up one. Any other
-        // change (a click further along) is a reshuffle: the row fades, settles in its new order
-        // and comes back front first, rather than places crossing over each other.
-        const step = qrel[i - 1] === 0;
-        if (qgeo) qs.forEach((q, k) => {
-          const r = relOf(k + 1, i), before = qrel[k];
-          clearTimeout(q._t);
-          if (still || before === -2) { qPlace(q, r < 0 ? qgeo.n : r); if (r < 0) q.style.opacity = 0; }
-          else if (r === -1) qLift(q, b.wait);
-          else if (before === -1) qReturn(q, r, b.wait + 360);
-          else if (step || i <= 0) { if (r !== before) qPlace(q, r, { ms: b.roll, delay: b.wait, ease: b.ease }); }
-          else {
-            q.style.transition = `opacity 160ms ease ${b.wait}ms`;
-            q.style.opacity = 0;
-            q.inert = true;
-            q._t = setTimeout(() => qReturn(q, r, 40 * Math.min(r, 4)), b.wait + 180);
-          }
-          qrel[k] = r;
+      if (kind === "statement") {
+        // The place, its flags and what it holds move as one, so nothing beside them shifts.
+        const q = (s) => foot.querySelector(s);
+        words(q(".atop-place__who"), `<span class="atop-who">${d
+          ? `<span class="atop-who__fl">${d.flags.slice(0, 3).map((f) => flagImg(f, 32)).join("")}</span>`
+          : `<span class="atop-ring" aria-hidden="true"></span>`}<span class="atop-who__t"><b>${d ? esc(nameOf(d)) : "From India"}</b><i>${d
+          ? `${d.unis} universities, ${cities(d)} cities` : `to ${ATLAS.countries} countries`}</i></span></span>`);
+        roll(0, d ? d.students : CITIES.length);
+        const unit = d ? "students" : "cities";
+        if (first || q(".atop-place__n > i").textContent !== unit) words(q(".atop-place__n > i"), unit, 40);
+      } else if (kind === "figures") {
+        words(el.querySelector(".atop-fig__place em"), d ? esc(nameOf(d)) : "Worldwide");
+        const labels = el.querySelectorAll(".atop-fig > i");
+        const figs = d ? [[d.students, "students"], [d.unis, "universities"], [cities(d), "cities"]]
+          : [[ATLAS.countries, "countries"], [ATLAS.universities, "universities"], [CITIES.length, "cities"]];
+        figs.forEach(([n, w], k) => {
+          roll(k, n);
+          if (first || labels[k].textContent !== w) words(labels[k], w, 40 + k * 30);
         });
-        if (reduce.matches && !b.instant && !first) queue.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 280, easing: "ease" });
+        putLine(i, { ms: instant ? 0 : b.roll, delay: instant ? 0 : b.wait, ease: b.ease });
+      } else {
+        words(el.querySelector(".atop-logos__place > b"), d ? esc(nameOf(d)) : "Worldwide");
+        words(el.querySelector(".atop-logos__place > i"), d ? `${d.students} students, ${d.unis} universities` : `Some of our ${ATLAS.universities} universities`, 40);
+        putLogos(d, { at: b.take + 80, instant, dir: b.dir });
+        putLine(i, { ms: instant ? 0 : b.roll, delay: instant ? 0 : b.wait, ease: b.ease });
       }
       first = false;
     },
     hold,
-    pause(p) { if (!line) return; if (p) line.pause(); else line.play(); },
-    clear: () => ({ t: 24, b: 56, l: 24, r: 24 }),
+    pause(p) { if (!fill) return; if (p) fill.pause(); else fill.play(); },
+    // The part of the map the words leave clear.
+    clear: () => (kind === "statement" ? { t: 48, b: Math.max(96, (foot?.offsetHeight || 0) - 40), l: 16, r: 16 }
+      : kind === "logos" ? { t: 40, b: 64, l: 16, r: 16 } : { t: 40, b: 0, l: 0, r: 0 }),
     destroy() {
-      ro.disconnect(); removeEventListener("resize", onResize); clearTimeout(onT); lineOff();
-      qs.forEach((q) => clearTimeout(q._t));
+      ro.disconnect(); fillOff(); clearTimeout(markT);
+      foot?.remove();
       el.classList.remove("atlas__top");
-      el.style.removeProperty("--words");
     },
   };
 };
 
-const original = (ctx) => atlasTop(ctx);
-const live = (ctx) => atlasTop(ctx, { live: true, ripple: true });
-const ranked = (ctx) => atlasTop(ctx, { ranked: true, worldDots: true });
-const routes = (ctx) => atlasTop(ctx, { routes: true, worldHold: 4400 });
-const countries = (ctx) => atlasTop(ctx, { countries: true, labels: true });
-const framed = (ctx) => atlasTop(ctx, { frame: true, worldDots: true });
+const statement = (ctx) => trustTop(ctx, { kind: "statement", worldHold: 4400 });
+const figures = (ctx) => trustTop(ctx, { kind: "figures" });
+const logos = (ctx) => trustTop(ctx, { kind: "logos" });
 
-const cards = (ctx) => cardsTop(ctx);
-const flagsTop = (ctx) => cardsTop(ctx, { flags: true });
-
-const tray = (ctx) => barTop(ctx, { kind: "tray" });
-const spot = (ctx) => barTop(ctx, { kind: "spot" });
-const tiles = (ctx) => barTop(ctx, { kind: "tiles" });
-
-export const TOPS = { original, live, cards, flags: flagsTop, tray, spot, tiles, ranked, routes, countries, framed };
+export const TOPS = { original, statement, figures, logos };

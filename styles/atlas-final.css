@@ -1,7 +1,7 @@
-/* The Atlas, final (scripts/atlas-final.js): the computer signup's right half. On top, our first
-   Atlas's numbers and top destinations on white (told one of six ways: styles/atlas-tops.css); under
-   them the design team's map, fading up into the white along its top edge. Map colours, tags, the
-   India ring and the trail are the Atlas's. */
+/* The Atlas, final (scripts/atlas-final.js): the computer signup's right half. The words (our first
+   Atlas's numbers and top destinations, or one of the ways after it: styles/atlas-tops.css) sit on
+   white, and the design team's map fades into it. Map colours, tags, the India ring and the trail are
+   the Atlas's. */
 
 /* Which right panel shows (prototype settings: Right panel): this one unless another was picked. */
 .flow-page[data-panel="atlas"] .atlasf, .flow-page[data-panel="stories"] .atlasf { display: none; }
