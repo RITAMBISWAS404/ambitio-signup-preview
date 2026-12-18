@@ -1,5 +1,5 @@
 /* The Atlas's top (scripts/atlas-tops.js): the words over the design team's map (atlas-final.css),
-   told one of six ways (prototype settings: Atlas top). Every one keeps the first Atlas's order of
+   told one of thirteen ways (prototype settings: Atlas top). Every one keeps the first Atlas's order of
    type (atlas-panel.css): a 28px title, one big red number with its word in our accent type, a grey
    line, then the smaller figures. Corners and motion follow the design system: corners from the
    scale, expo out, only opacity and position move, fades for reduced motion, hover for a mouse only. */
@@ -73,7 +73,7 @@
 }
 
 /* ================================================================================================
-   The other tops (Statement, Carousel, Masthead, Caption, Strip)
+   The other tops (Statement, Masthead, Caption, and the nine below)
    ================================================================================================ */
 /* Small grey lines read at 4.5:1 on white in Grey 600 (the first Atlas's own keeps its Grey 500). */
 .atlasf:not([data-top="original"]) .atlas__num > span > i { color: var(--grey-600); }
@@ -156,40 +156,6 @@
 .atop-stats b { display: inline-flex; font-size: 32px; line-height: 36px; font-weight: 500; letter-spacing: -0.03em; color: var(--ink); }
 .atop-stats p > i { font-style: normal; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--grey-600); }
 
-/* ---------- Carousel: place cards in a row, floating on the map ----------
-   One row each: the place's badge and name, then its three figures, a hairline between them. The
-   row runs the panel's full width and fades out at its edges; the place on show in the middle, its
-   neighbours a step smaller with their words faded. */
-.atop-car { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; padding-bottom: 12px; pointer-events: none; animation: atlas-in 720ms var(--ease-x) 360ms both; }
-.atop-qcs {
-  --cw: min(560px, 82%);
-  display: grid; padding: 16px 0 8px; pointer-events: auto;
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%);
-}
-.atop-qc {
-  all: unset; box-sizing: border-box; grid-area: 1 / 1; justify-self: center; width: var(--cw);
-  display: flex; align-items: center; gap: 20px; padding: 14px 22px 14px 20px;
-  border-radius: calc(16px * var(--corner-scale)); background: var(--white); box-shadow: var(--shadow-card-hover);
-  transform: translateX(calc(var(--r, 0) * (100% + 12px))) scale(0.94);
-  cursor: pointer; -webkit-tap-highlight-color: transparent;
-}
-@supports (corner-shape: superellipse(2)) { .atop-qc { corner-shape: superellipse(1.8); } }
-.atop-qc.is-mid { transform: none; cursor: default; }
-.atop-qc.is-off { opacity: 0; pointer-events: none; }
-.atop-qc > * { transition: opacity 420ms ease; }
-.atop-qc:not(.is-mid) > * { opacity: 0.45; }
-@media (hover: hover) and (pointer: fine) { .atop-qc:not(.is-mid):hover > * { opacity: 0.7; } }
-.atop-qc__id { flex: 1; min-width: 0; display: flex; align-items: center; gap: 16px; }
-.atop-qc__id .atop-bd { --s: 36px; margin-left: 4px; }
-.atop-qc__id b { font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
-.atop-qc__figs { flex: none; display: flex; }
-.atop-qc__f { display: flex; flex-direction: column; padding: 0 16px; border-left: 1px solid var(--grey-200); }
-.atop-qc__f:first-child { padding-left: 0; border-left: 0; }
-.atop-qc__f:last-child { padding-right: 0; }
-.atop-qc__f b { font-size: 20px; line-height: 24px; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--ink); }
-.atop-qc__f i { font-style: normal; font-size: 12px; line-height: 16px; color: var(--grey-600); white-space: nowrap; }
-
 /* ---------- Masthead: everything on top, a hairline between the world and the place ---------- */
 .atop-mh { display: flex; align-items: flex-end; gap: 24px; margin-top: 12px; }
 .atlasf .atop-mh .atlas__num { margin: 0; flex: none; }
@@ -209,39 +175,18 @@
 .atop-cap__a b { font-weight: 500; }
 .atop-cap__b { margin: 2px 0 0; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--grey-600); }
 
-/* ---------- Strip: one row at the foot, the place on the left, its figures on the right ---------- */
-.atop-sp { display: flex; align-items: center; gap: 24px; padding-top: 64px; padding-bottom: 18px; }
-.atop-sp__id { flex: 1; min-width: 0; }
-.atop-sp__p { display: flex; align-items: center; gap: 16px; }
-.atop-sp__p .atop-bd { --s: 40px; margin-left: 5px; }
-.atop-sp__t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.atop-sp__t b { font-size: 18px; line-height: 24px; font-weight: 500; letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; }
-.atop-sp__t i { font-style: normal; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--grey-600); white-space: nowrap; }
-.atop-sp .atop-stats { flex: none; display: flex; margin: 0; }
-.atop-sp .atop-stats p { padding: 0 20px; }
-.atop-sp .atop-stats p:first-child { padding-left: 0; }
-.atop-sp .atop-stats p:last-child { padding-right: 0; }
-.atop-sp .atop-stats b { font-size: 24px; line-height: 28px; }
-.atop-sp .atop-stats p > i { font-size: 12px; line-height: 16px; letter-spacing: 0; }
-
 /* ---------- Shorter screens: the same parts, a step smaller, so the map keeps its room ---------- */
 @media (max-height: 820px) {
   .atop-foot { padding-bottom: 8px; }
   .atop-stats { margin-top: 12px; }
   .atop-stats b { font-size: 28px; line-height: 32px; }
-  .atop-qc { padding-block: 12px; }
   .atop-cap { padding-bottom: 14px; }
-  .atop-sp { padding-bottom: 14px; }
 }
 @media (max-height: 700px) {
   .atop-hop__from, .atop-hop__go { --s: 24px; }
   .atop-hop b { font-size: 16px; line-height: 22px; }
   .atop-stats b { font-size: 24px; line-height: 28px; }
-  .atop-qc__id .atop-bd { --s: 32px; }
   .atop-cap__a { font-size: 18px; line-height: 24px; }
-  .atop-sp__p .atop-bd { --s: 36px; }
-  .atop-sp__t b { font-size: 16px; line-height: 22px; }
-  .atop-sp .atop-stats b { font-size: 20px; line-height: 24px; }
 }
 /* A narrower panel: things closer together, the least needed left out. */
 @container (max-width: 559px) {
@@ -249,19 +194,231 @@
   .atop-hop { gap: 12px; }
   .atop-hop__go { gap: 12px; }
   .atop-hop__arrow { width: 16px; }
-  .atop-qcs { --cw: 86%; }
-  .atop-qc { flex-direction: column; align-items: stretch; gap: 12px; padding: 14px 18px 14px 16px; }
-  .atop-qc__figs { padding-top: 12px; border-top: 1px solid var(--grey-150); }
-  .atop-qc__f { flex: 1; }
   .atop-mh { flex-direction: column; align-items: flex-start; gap: 14px; }
   .atop-mh__now { align-self: auto; padding: 0; border: 0; }
   .atop-cap { gap: 16px; }
   .atop-cap__a { font-size: 16px; line-height: 22px; }
   .atop-cap .atop-swap { white-space: normal; text-wrap: balance; }
-  .atop-sp { gap: 16px; }
-  .atop-sp__t i { display: none; }
-  .atop-sp .atop-stats p { padding: 0 14px; }
-  .atop-sp .atop-stats p:first-child { padding-left: 0; }
-  .atop-sp .atop-stats p:nth-child(3) { display: none; }
-  .atop-sp .atop-stats p:nth-child(2) { padding-right: 0; }
+}
+
+/* ================================================================================================
+   The nine in three families (atlas-tops.js): a pile (Deck, Rolodex, Fan), a row (Spotlight, Belt,
+   Wheel) and a chart (Bars, Bento, Donut). Cards move round a loop with no end; only their
+   transform and opacity change.
+   ================================================================================================ */
+/* A flag as a rounded square, a quarter of its height round like our controls; a group's two flags
+   half and half. Its size comes from where it sits (--q). */
+.atop-sq { position: relative; display: block; flex: none; width: var(--q, 40px); height: var(--q, 40px); border-radius: calc(var(--q, 40px) / 4); overflow: hidden; background: var(--white); }
+.atop-sq img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.atop-sq[data-n="2"] img:nth-child(1) { clip-path: inset(0 50% 0 0); }
+.atop-sq[data-n="2"] img:nth-child(2) { clip-path: inset(0 0 0 50%); }
+.atop-sq > i { position: absolute; left: calc(50% - 0.75px); top: 0; bottom: 0; width: 1.5px; background: var(--white); }
+.atop-sq::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08); pointer-events: none; }
+/* A small ring in a card's corner, filling while its place holds. */
+.atop-tmr { position: relative; display: block; flex: none; width: 20px; height: 20px; }
+.atop-tmr .atop-tm { inset: 0; }
+
+/* Cards: white, 16 round, lifted. */
+.atop-rc, .atop-ft, .atop-spc { box-sizing: border-box; border-radius: calc(16px * var(--corner-scale)); background: var(--white); box-shadow: var(--shadow-card-hover); }
+@supports (corner-shape: superellipse(2)) {
+  .atop-sq, .atop-sq::after, .atop-rc, .atop-ft, .atop-spc, .atop-blc, .atop-blc::before, .atop-bnt, .atop-wh::before, .atop-bar__c { corner-shape: superellipse(1.8); }
+}
+:where(button.atop-ft, button.atop-spc, button.atop-blc, button.atop-whr, button.atop-bar) {
+  all: unset; box-sizing: border-box; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+:where(.atop-ft, .atop-spc, .atop-blc, .atop-whr, .atop-bar):focus-visible { outline: 1.5px solid rgb(33 33 33 / 0.45); outline-offset: 2px; }
+/* A part floating at the foot, the map running on under it. */
+.atop-xb { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; padding: 0 var(--atlas-pad) 16px; pointer-events: none; animation: atlas-in 720ms var(--ease-x) 360ms both; }
+
+/* ---------- Deck and Rolodex: a pile, the next two cards' edges showing behind the one on show ---------- */
+.atop-pile { padding-top: 32px; }
+.atop-deck { display: grid; }
+.atop-rc { grid-area: 1 / 1; display: flex; align-items: center; gap: 16px; padding: 14px 20px 14px 14px; transform-origin: 50% 0; pointer-events: auto; }
+.atop-pile--flip .atop-rc { transform-origin: 50% 100%; }
+.atop-rc > * { transition: opacity 320ms ease; }
+.atop-rc:not(.is-mid) > * { opacity: 0; }
+.atop-rc .atop-sq { --q: 44px; }
+.atop-rc__t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.atop-rc__t i, .atop-rc__f i, .atop-rc__n i, .atop-rc__w i { font-style: normal; font-size: 12px; line-height: 16px; color: var(--grey-600); white-space: nowrap; }
+.atop-rc__t b { font-size: 18px; line-height: 24px; font-weight: 500; letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; }
+.atop-rc__f { display: flex; gap: 20px; }
+.atop-rc__f > span, .atop-rc__n, .atop-rc__w { display: flex; flex-direction: column; align-items: flex-end; }
+.atop-rc__f b { font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); }
+.atop-rc__n { padding-left: 20px; border-left: 1px solid var(--grey-200); }
+.atop-rc__n b { font-size: 32px; line-height: 36px; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--ink); }
+/* Rolodex: the students first, then the sentence. */
+.atop-rc--s { gap: 14px; }
+.atop-rc__big { font-size: 40px; line-height: 44px; font-weight: 500; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.atop-rc--s .atop-rc__t b { font-size: 16px; line-height: 22px; letter-spacing: -0.01em; }
+
+/* ---------- Fan: three tiles fanned from their foot ---------- */
+.atop-fanw { padding-top: 12px; }
+.atop-fan { display: grid; justify-items: center; }
+.atop-ft { grid-area: 1 / 1; width: min(264px, 48%); display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; transform-origin: 50% 100%; pointer-events: auto; }
+.atop-ft > * { transition: opacity 320ms ease; }
+.atop-ft:not(.is-mid) > * { opacity: 0.4; }
+@media (hover: hover) and (pointer: fine) { .atop-ft:not(.is-mid):hover > * { opacity: 0.7; } }
+.atop-ft__h, .atop-spc__h { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.atop-ft__h .atop-sq, .atop-spc__h .atop-sq { --q: 28px; }
+.atop-ft__h b, .atop-spc__h b { flex: 1; min-width: 0; font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
+.atop-ft__n, .atop-spc__n { display: flex; align-items: baseline; gap: 6px; }
+.atop-ft__n { margin-top: 6px; }
+.atop-ft__n b { font-size: 40px; line-height: 44px; font-weight: 500; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.atop-ft__n i, .atop-spc__n i { font-style: normal; font-size: 14px; line-height: 20px; color: var(--grey-600); }
+.atop-ft__s { margin-top: -4px; font-size: 12px; line-height: 16px; color: var(--grey-600); white-space: nowrap; }
+
+/* ---------- Spotlight: a row across the panel, the card on show large in the middle ---------- */
+.atop-spw { padding-inline: 0; }
+.atop-sps {
+  display: grid; justify-items: center; padding-top: 8px;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%); -webkit-mask-repeat: repeat-y;
+  mask-image: linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%); mask-repeat: repeat-y;
+}
+.atop-spc { grid-area: 1 / 1; width: min(336px, 56%); display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 14px 16px; padding: 16px 18px 16px 16px; transform-origin: 50% 100%; pointer-events: auto; }
+.atop-spc > * { transition: opacity 320ms ease; }
+.atop-spc:not(.is-mid) > * { opacity: 0.5; }
+.atop-spc:not(.is-mid) .atop-tmr { opacity: 0; }
+.atop-spc { position: relative; }
+.atop-spc .atop-spc__e {
+  position: absolute; inset: 16px 18px 16px 16px; display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between;
+  opacity: 0; pointer-events: none;
+}
+.atop-spc[data-n="1"] > :not(.atop-spc__e) { opacity: 0; }
+.atop-spc[data-n="1"] .atop-spc__e { opacity: 0.5; }
+.atop-spc__eh { display: flex; align-items: center; gap: 10px; }
+.atop-spc__eh .atop-sq { --q: 28px; }
+.atop-spc__eh b { font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
+.atop-spc__en { display: flex; align-items: baseline; gap: 6px; }
+.atop-spc__en b { font-size: 36px; line-height: 40px; font-weight: 500; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.atop-spc__en i { font-style: normal; font-size: 14px; line-height: 20px; color: var(--grey-600); }
+@media (hover: hover) and (pointer: fine) { .atop-spc:not(.is-mid):hover > * { opacity: 0.7; } }
+.atop-spc__h { grid-column: 1 / -1; }
+.atop-spc__n b { font-size: 36px; line-height: 40px; font-weight: 500; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.atop-spc__w { display: flex; flex-direction: column; align-items: flex-end; padding-bottom: 2px; }
+.atop-spc__w i { font-style: normal; font-size: 12px; line-height: 16px; color: var(--grey-600); white-space: nowrap; }
+
+/* ---------- Belt: small cards in a row from the left, the one on show lifted, a line over them ---------- */
+.atop-blw { padding-bottom: 16px; }
+.atop-bl__cap { margin: 0 0 12px; font-size: 18px; line-height: 24px; letter-spacing: -0.02em; color: var(--ink); }
+.atop-bl__cap b { font-weight: 500; }
+.atop-bl__cap > .atop-swap { white-space: normal; text-wrap: balance; }
+.atop-bls {
+  display: grid; margin-right: calc(var(--atlas-pad) * -1); padding: 4px 0 8px; pointer-events: auto;
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 78%, transparent 100%); -webkit-mask-repeat: repeat-y;
+  mask-image: linear-gradient(to right, #000 0, #000 78%, transparent 100%); mask-repeat: repeat-y;
+}
+.atop-blc {
+  position: relative; grid-area: 1 / 1; justify-self: start; width: 216px; box-sizing: border-box;
+  display: flex; align-items: center; gap: 12px; padding: 12px;
+  border-radius: calc(16px * var(--corner-scale)); background: var(--surface-tile); box-shadow: inset 0 0 0 1px var(--grey-150);
+}
+.atop-blc::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--white); box-shadow: var(--shadow-card-hover); opacity: 0; transition: opacity 320ms ease; }
+.atop-blc.is-mid::before { opacity: 1; }
+.atop-blc > * { position: relative; }
+.atop-blc .atop-sq { --q: 36px; }
+.atop-blc__t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.atop-blc__t b { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
+.atop-blc__t i { font-style: normal; font-size: 12px; line-height: 16px; color: var(--grey-600); white-space: nowrap; }
+
+/* ---------- Wheel: the places on a drum, the one on show in a white band; its figures beside ---------- */
+.atop-whw { display: flex; align-items: center; gap: 28px; padding-bottom: 8px; }
+.atop-wh {
+  position: relative; flex: none; width: min(300px, 54%); height: 184px; display: grid; align-items: center; perspective: 640px; pointer-events: auto;
+  -webkit-mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent); mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent);
+}
+.atop-wh::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 48px; margin-top: -24px; border-radius: calc(12px * var(--corner-scale)); background: var(--white); box-shadow: var(--shadow-card-hover); }
+.atop-whr { grid-area: 1 / 1; position: relative; height: 40px; display: flex; align-items: center; gap: 12px; padding: 0 14px; backface-visibility: hidden; }
+.atop-whr .atop-sq { --q: 24px; }
+.atop-whr b { font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
+.atop-whd { flex: 1; min-width: 0; }
+.atop-whd p { margin: 0; }
+.atop-whd__n { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
+.atop-whd__n b, .atop-pl2__n b { display: inline-flex; font-size: 44px; line-height: 48px; font-weight: 500; letter-spacing: -0.04em; color: var(--ink); }
+.atop-whd__n > i, .atop-whd__w, .atop-pl2__n > i, .atop-pl2__w { font-style: normal; font-size: 14px; line-height: 20px; color: var(--grey-600); }
+.atop-whd__w { margin-top: 4px !important; }
+
+/* ---------- The charts' words: the place's flag and name, its students on reels, where ---------- */
+.atop-pl2 { flex: 1; min-width: 0; }
+.atop-pl2 p { margin: 0; }
+.atop-pl2__p { display: flex; align-items: center; gap: 10px; }
+.atop-pl2__p .atop-sq { --q: 28px; }
+.atop-pl2__p b { font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
+.atop-pl2__n { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; margin-top: 8px !important; }
+.atop-pl2__n b { font-size: 40px; line-height: 44px; }
+
+/* ---------- Bars: every place's students as a bar, the one on show filling red while it holds ---------- */
+.atop-brw { display: flex; align-items: flex-end; gap: 20px; padding-bottom: 14px; }
+.atop-bars { flex: none; display: flex; align-items: flex-end; pointer-events: auto; }
+.atop-bar { width: 44px; display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 4px; }
+.atop-bar__c {
+  position: relative; display: block; width: 20px; height: calc(88px * var(--h)); border-radius: calc(6px * var(--corner-scale)); overflow: hidden;
+  transform-origin: 50% 100%; animation: atop-bar-in 900ms var(--ease-x) both; animation-delay: calc(420ms + var(--i) * 60ms);
+}
+.atop-bar__c i { position: absolute; inset: 0; }
+.atop-bar__g { background: var(--grey-200); }
+.atop-bar__r { background: var(--brand); transform-origin: 50% 100%; opacity: 0; transition: opacity 400ms ease; }
+.atop-bar.is-stop .atop-bar__r { opacity: 1; transform: scaleY(0); }
+.atop-bar .atop-sq { --q: 20px; }
+@media (hover: hover) and (pointer: fine) { .atop-bar:not(.is-stop):hover .atop-bar__g { background: var(--grey-300); } }
+@keyframes atop-bar-in { from { transform: scaleY(0); } }
+
+/* ---------- Bento: the place in a wide white tile, each figure in a grey one ---------- */
+.atop-bnw { padding-bottom: 16px; }
+.atop-bn { display: grid; grid-template-columns: 1.6fr repeat(3, minmax(0, 1fr)); gap: 8px; }
+.atop-bnt {
+  min-width: 0; height: 104px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; padding: 14px 16px;
+  border-radius: calc(16px * var(--corner-scale)); background: var(--surface-tile); box-shadow: inset 0 0 0 1px var(--grey-150);
+}
+.atop-bnt > b { display: inline-flex; align-self: flex-start; font-size: 32px; line-height: 36px; font-weight: 500; letter-spacing: -0.03em; color: var(--ink); }
+.atop-bnt > i, .atop-bnt__t i { font-style: normal; font-size: 12px; line-height: 16px; color: var(--grey-600); }
+.atop-bnt--a { background: var(--white); box-shadow: var(--shadow-card-hover); }
+.atop-bnt--a .atop-sq { --q: 32px; }
+.atop-bnt__fl { align-self: flex-start; }
+.atop-bnt__t { display: flex; flex-direction: column; min-width: 0; }
+.atop-bnt__nm { font-size: 18px; line-height: 24px; font-weight: 500; letter-spacing: -0.02em; color: var(--ink); }
+
+/* ---------- Donut: the places' shares as a ring, the place on show red, turned to the top ---------- */
+.atop-dnw { display: flex; align-items: center; gap: 24px; padding-bottom: 14px; }
+.atop-dn { position: relative; flex: none; width: 128px; height: 128px; display: grid; place-items: center; }
+.atop-dn__ring { position: absolute; inset: 0; overflow: visible; }
+.atop-dn__ring circle { fill: none; stroke-width: 12; }
+.atop-dn__g { stroke: var(--grey-200); }
+.atop-dn__r { stroke: var(--brand); opacity: 0; transition: opacity 400ms ease; }
+.atop-dn .is-stop .atop-dn__r { opacity: 1; }
+.atop-dn__fl .atop-sq { --q: 48px; }
+
+/* Smaller and narrower: the same parts, a step smaller, the least needed left out. */
+@media (max-height: 760px) {
+  .atop-rc__big, .atop-ft__n b { font-size: 32px; line-height: 36px; }
+  .atop-whd__n b, .atop-pl2__n b { font-size: 32px; line-height: 36px; }
+  .atop-wh { height: 152px; }
+  .atop-bnt { height: 88px; }
+  .atop-bnt > b { font-size: 28px; line-height: 32px; }
+  .atop-bar__c { height: calc(72px * var(--h)); }
+  .atop-dn { width: 104px; height: 104px; }
+  .atop-dn__fl .atop-sq { --q: 40px; }
+}
+@container (max-width: 559px) {
+  .atop-rc__f, .atop-rc__w { display: none; }
+  .atop-rc .atop-sq { --q: 40px; }
+  .atop-ft { width: 56%; }
+  .atop-spc { width: 66%; }
+  .atop-spc:not(.is-mid) > *, .atop-spc[data-n="1"] .atop-spc__e { opacity: 0; }
+  .atop-bl__cap { font-size: 16px; line-height: 22px; }
+  .atop-blc { width: 196px; }
+  .atop-whw { gap: 20px; }
+  .atop-bar { width: 28px; }
+  .atop-bar__c { width: 14px; }
+  .atop-bar .atop-sq { --q: 18px; }
+  .atop-pl2__w > .atop-swap { white-space: normal; }
+  .atop-brw { gap: 12px; }
+  .atop-bn { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .atop-bnt--a { grid-column: 1 / -1; height: auto; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; padding: 12px 14px; }
+  .atop-bnt { height: 80px; }
+  .atop-dn { width: 104px; height: 104px; }
+  .atop-dn__fl .atop-sq { --q: 40px; }
+  .atop-dnw { gap: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atop-bar__c { animation-name: atlas-fade; }
 }

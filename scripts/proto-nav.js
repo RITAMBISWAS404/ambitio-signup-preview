@@ -94,10 +94,17 @@ const PANELS = [
 const ATOPS = [
   ["original", "Original", "The first Atlas after the website's, as built: 19 countries, 163 universities and the top destinations on top, the map below. The one to compare the others with."],
   ["statement", "Statement", "The first Atlas's numbers as a sentence: our students got offers from 163 universities in 19 countries. At the map's foot, India to the place, a ring filling round its badge, and the place's figures."],
-  ["carousel", "Carousel", "The first Atlas's head; place cards in a row floating at the map's foot, each with the place's three figures, gliding with the flight. The map runs the full height."],
   ["masthead", "Masthead", "Everything on top: the first Atlas's numbers on the left, the place on show on the right. Nothing at the foot, so the map gets the most room."],
   ["caption", "Caption", "The first Atlas's head; one line at the foot, like a film's subtitle: 59 students got offers in the United States, and under it where."],
-  ["strip", "Strip", "The first Atlas's head; one row at the foot: the place on the left, its three figures on the right."],
+  ["deck", "Deck", "A pile of cards at the map's foot, the next two showing behind. Each flight swipes the card on show away to the left and it goes to the back."],
+  ["rolodex", "Rolodex", "The same pile, each card a sentence led by the students: 59 students got offers in the United States. Each card flips down to show the next."],
+  ["fan", "Fan", "Three tiles fanned out at the foot, the place on show in front. The one on the left goes round behind and comes back on the right."],
+  ["spotlight", "Spotlight", "A row of cards across the panel, the place on show large in the middle, the rest either side, going round without end."],
+  ["belt", "Belt", "Small cards in a row from the left, the place on show first and lifted, a line over them. The row moves along one card each flight."],
+  ["wheel", "Wheel", "The places on a turning drum at the foot, the one on show in a white band, its figures beside it."],
+  ["bars", "Bars", "Every place's students as a bar, the one on show filling red while it holds; its name and figures beside."],
+  ["bento", "Bento", "The place as tiles: its name in a wide white one, its students, universities and cities each in their own."],
+  ["donut", "Donut", "The places' shares of our students as a ring that turns the place on show to the top, its figures beside."],
 ];
 const LOGOS = [
   ["both", "Card and map", "The logo sits in the story card, and in a pop-up with a small arrow above the city."],
@@ -258,7 +265,7 @@ const here = () => (onDash ? (params.get("next") === "profile" ? "dash-profile" 
 // Links between the two pages carry the build (v=), so a browser never shows a page it saved
 // before the last update (GitHub Pages lets it keep one for 10 minutes).
 const hrefFor = (id) =>
-  id === "dash" ? `flow-dashboard.html?v=181${live ? "&view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile&v=181" : `flow.html?v=181#${id}`;
+  id === "dash" ? `flow-dashboard.html?v=182${live ? "&view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile&v=182" : `flow.html?v=182#${id}`;
 // (The flow keeps its answers in memory, so after filling them in it needs a reload.)
 const go = (id, filled) => {
   const inFlow = !id.startsWith("dash");
