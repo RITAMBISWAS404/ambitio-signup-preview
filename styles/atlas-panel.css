@@ -5,7 +5,7 @@
 /* Ws Paradose: the accent word in show headings (design system), here "countries" as in the Atlas. */
 @font-face {
   font-family: "Ws Paradose";
-  src: url("../assets/fonts/WsParadose-Regular.ttf?v=153") format("truetype");
+  src: url("../assets/fonts/WsParadose-Regular.ttf?v=154") format("truetype");
   font-weight: 400; font-style: normal; font-display: swap;
 }
 
@@ -159,7 +159,7 @@
 .atlas__tag {
   position: absolute; left: 0; top: 0; box-sizing: border-box;
   display: flex; align-items: center; justify-content: center;
-  background: var(--white); border-radius: calc(10px * var(--corner-scale));
+  background: var(--white); border-radius: 10px;   /* the Atlas's own 10, not scaled */
   filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.1)) drop-shadow(0 0 1px rgb(0 0 0 / 0.1));
   opacity: 0;
   animation: atlas-tag 320ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms) forwards;

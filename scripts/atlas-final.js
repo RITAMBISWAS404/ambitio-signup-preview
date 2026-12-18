@@ -12,7 +12,7 @@
 // a click picks one until the pointer leaves).
 //
 // States to try: ?atlas=nomap (or no internet) shows the panel when the map cannot draw.
-import { ATLAS, DEST_MORE } from "./atlas-data.js?v=153";
+import { ATLAS, DEST_MORE } from "./atlas-data.js?v=154";
 
 const root = document.querySelector("[data-atlasf]");
 const MAPLIBRE = "https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.mjs";
@@ -196,7 +196,7 @@ if (root) {
     try {
       map = new ml.Map({
         container: mapEl, style: STYLE, center: [20, 25], zoom: 0.6, interactive: false,
-        attributionControl: { compact: false }, fadeDuration: 0, renderWorldCopies: false, pixelRatio: Math.min(2, devicePixelRatio || 1),
+        attributionControl: false, fadeDuration: 0, renderWorldCopies: false, pixelRatio: Math.min(2, devicePixelRatio || 1),
       });
     } catch { return noMap(); }
     let ready = false;
@@ -422,9 +422,10 @@ if (root) {
         else {
           if (!landAt) {
             landAt = t;
-            // The speed of the zoom as it arrives, in log width per ms, carried into the landing.
+            // The zoom's speed as it arrives, carried into the landing, worked out as the Atlas does
+            // (so the settle starts from rest, as there).
             const e = 0.002;
-            vel = (Math.log(at(1)[2]) - Math.log(at(fl(1 - e))[2])) / (e * dur);
+            vel = (Math.log(at(1)[2]) - Math.log(at(fl(1 - e))[2])) / dur;
             trail.landedAt = t;
             landedOnce = !!id;
             showPlace(id);
@@ -438,8 +439,9 @@ if (root) {
         }
         cam = v; show(v);
         const more = drawTrail(t);
+        // As in the Atlas, the settle simply stops after 450ms where it is: no last snap to the place.
         if (!landAt || t - landAt < 450 || more) raf = requestAnimationFrame(tick);
-        else { cam = toCam; show(cam); flying = false; landed(); }
+        else { flying = false; landed(); }
       };
       frame(tick);
       return t0 - now;

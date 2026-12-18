@@ -70,9 +70,6 @@
 }
 .atlasf__trail { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; }
 .atlasf__tags { z-index: 2; }
-.atlasf .maplibregl-ctrl-bottom-right { z-index: 4; right: 12px; bottom: 8px; }
-.atlasf .maplibregl-ctrl-attrib { margin: 0; padding: 0; background: none; font-size: 10px; line-height: 14px; color: #8a8a8a; }
-.atlasf .maplibregl-ctrl-attrib a { color: #8a8a8a; }
 
 /* India: a red ring with its name on a small white tag (the Atlas's), shown with a place. */
 .atlasf__home { position: relative; width: 0; height: 0; pointer-events: none; transition: opacity 300ms ease; }
