@@ -327,8 +327,8 @@
 @keyframes slots-pop { from { opacity: 0; transform: scale(0.8); } }
 
 /* The free call, as a pop-up. Phones: the messages over a phone (above), the words, the free call,
-   Not now. Computers: the same picture on a soft panel on the left, a tag, the words, Maybe later
-   and the free call on the right, and under them a live dot when there are times to book. */
+   Not now. Computers: the same, in two columns: the words, the free call and Not now centred on
+   the left, the picture on a soft panel on the right. */
 .pop { position: relative; display: grid; justify-items: center; text-align: center; }
 .pop--phone .msg { width: calc(100% + 48px); margin: 20px -24px 0; }
 .pop__title { margin: 16px 0 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
@@ -342,35 +342,33 @@
 }
 .pop__ctas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; margin-top: 24px; }
 .pop__ctas .ds-btn__face { padding: 0 16px; }
-.pop__soon { display: flex; align-items: center; gap: 12px; margin: 20px 0 0; font-size: 14px; line-height: 20px; color: var(--fg-secondary); }
 @media (min-width: 601px) {
   .asheet--call .asheet__panel { max-width: 800px; padding: 0; }
-  .pop--desk { display: grid; grid-template-columns: 360px minmax(0, 1fr); justify-items: stretch; text-align: left; }
+  .pop--desk { display: grid; grid-template-columns: minmax(0, 1fr) 360px; justify-items: stretch; }
   .pop__side {
-    display: grid; align-content: center; min-height: 440px; padding: 32px 0; overflow: hidden;
-    background: radial-gradient(90% 60% at 50% 100%, rgb(177 6 15 / 0.05), rgb(177 6 15 / 0)), var(--grey-50);
+    order: 2; display: grid; align-content: center; min-height: 440px; padding: 32px 0; overflow: hidden;
+    background: radial-gradient(80% 56% at 50% 72%, rgb(177 6 15 / 0.06), rgb(177 6 15 / 0)), radial-gradient(48% 36% at 70% 60%, rgb(237 156 0 / 0.04), rgb(237 156 0 / 0)), var(--grey-50);
   }
   .pop--desk .msg { width: 100%; margin: 0; }
-  .pop__main { display: grid; justify-items: start; align-content: center; padding: 56px 48px 48px; }
-  .pop--desk .pop__pill { margin-top: 0; }
-  .pop--desk .pop__title { margin-top: 16px; font-size: 32px; line-height: 40px; }
-  .pop--desk .pop__sub { max-width: 340px; margin-top: 12px; }
-  .pop--desk .pop__ctas { margin-top: 32px; }
+  .pop__main { display: grid; justify-items: center; align-content: center; padding: 48px; }
+  .pop--desk .pop__title { margin-top: 0; font-size: 32px; line-height: 40px; }
+  .pop--desk .pop__sub { margin-top: 12px; }
+  .pop--desk .pop__cta { max-width: 320px; margin-top: 32px; }
 }
-/* A narrow window: one column, the picture on top, the words centred under it */
+@media (hover: hover) { .asheet__later:hover { color: var(--fg-primary); } }
+/* A narrow window: one column, as on a phone, the picture on top */
 @media (min-width: 601px) and (max-width: 879px) {
   .asheet--call .asheet__panel { max-width: 440px; }
-  .pop--desk { grid-template-columns: minmax(0, 1fr); text-align: center; }
-  .pop__side { min-height: 0; padding: 24px 0 8px; }
-  .pop__main { justify-items: center; padding: 24px 32px 32px; }
+  .pop--desk { grid-template-columns: minmax(0, 1fr); }
+  .pop__side { order: 0; min-height: 0; padding: 24px 0 0; }
+  .pop__main { padding: 16px 32px 24px; }
   .pop--desk .pop__title { font-size: 24px; line-height: 32px; }
-  .pop--desk .pop__ctas { margin-top: 24px; }
-  .pop--desk .pop__soon { justify-content: center; }
+  .pop--desk .pop__cta { max-width: none; margin-top: 24px; }
 }
 /* Narrow and short as well: the words and buttons alone, so nothing has to scroll */
 @media (min-width: 601px) and (max-width: 879px) and (max-height: 719px) {
   .pop__side { display: none; }
-  .pop__main { padding-top: 56px; }
+  .pop__main { padding-top: 48px; }
 }
 
 /* Slots on Home: today's free times; each opens the booking sheet with it picked */

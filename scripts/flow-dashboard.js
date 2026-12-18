@@ -12,8 +12,8 @@
 //   phone it is the same web page, laid out to fit (the live code's separate phone Home is not
 //   shown: the team compares the web pages).
 // Reads the answers saved by the flow; opened directly, it uses sample answers.
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=163";
-import { ADMITS, matchAdmits, logoSrc, markSrc, photoSrc, who } from "./admits.js?v=163";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=164";
+import { ADMITS, matchAdmits, logoSrc, markSrc, photoSrc, who } from "./admits.js?v=164";
 
 const KEY = "ambitio-flow";
 const SAMPLE = { name: "Aarav", degree: "Master’s", countries: ["us", "gb", "de"], field: "Computer Science", intake: "Fall 2027" };
@@ -100,7 +100,7 @@ const navItem = ([name, ic, icOn, on, locked]) => `
 
 document.querySelector("[data-side]").innerHTML = `
   <div class="side__logo">
-    <a href="flow.html?v=163" aria-label="Ambitio, back to signup"><img src="assets/ambitio-wordmark-dot.svg" alt="Ambitio"></a>
+    <a href="flow.html?v=164" aria-label="Ambitio, back to signup"><img src="assets/ambitio-wordmark-dot.svg" alt="Ambitio"></a>
   </div>
   <button class="side__search" type="button" ${soon("Search")}>${I.search}<span>Search</span><span class="side__keys"><kbd>⌘ K</kbd></span></button>
   <div class="side__menu">
@@ -131,7 +131,7 @@ document.querySelectorAll(".side__head").forEach((b) => b.addEventListener("clic
 // ---------- The header ----------
 const header = `
   <header class="head">
-    <a class="head__mark" href="flow.html?v=163" aria-label="Ambitio"><img src="assets/ambitio-wordmark-dot.svg" alt=""></a>
+    <a class="head__mark" href="flow.html?v=164" aria-label="Ambitio"><img src="assets/ambitio-wordmark-dot.svg" alt=""></a>
     <h1 class="head__title">${I.home}<span>Home</span></h1>
     <div class="head__tools">
       ${LIVE ? `<button class="head__pill" type="button" ${soon("The questionnaire")}><span class="head__pill-icon">${I.note}</span><span>Fill out the questionnaire</span></button>` : ""}
@@ -161,7 +161,7 @@ const RED = 'fill="url(#glyph-red)"';
 const quick = `
   <nav class="quick ds-enter" ${at()} aria-label="Quick actions">
     ${[["Explore", "explore", finder], ["Shortlist", "shortlist", "Manage Shortlist"], ["Applications", "applications", "Manage Applications"]]
-      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=163" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
+      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=164" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
   </nav>`;
 
 // The profile card, kept simple: a heading, one line under it, and one button at the bottom left.
@@ -382,7 +382,7 @@ const APP_LINE = "Chat and join calls with your expert.";
 // The app's icon in our own container. The store art has rounder corners of its own baked in, so
 // it is drawn a little larger and cut by a corner from our scale (a quarter of its size, rounded up
 // to even), as every tile is. Sizes: 28 to 88.
-const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=163" alt="" width="${s}" height="${s}"></span>`;
+const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=164" alt="" width="${s}" height="${s}"></span>`;
 
 // ---------- Booking the free call: a sheet of its own ----------
 // Every ask on Home opens it, so nothing is booked at the top of the page: a bottom sheet on phones
@@ -1001,10 +1001,8 @@ async function openBook() {
 // The free call, offered once a visit (prototype settings: Pop-up): the messages about the call
 // arriving over a phone, as Apple's alert screens do, the words, the free call. Phones: a sheet,
 // the picture on top, Not now under the button. Computers: a card in the middle of the screen over
-// the dimmed page, the picture on its own soft panel on the left, the words and two buttons on the
-// right (stacked, the picture on top, in a narrow window). Under the buttons, when there are times
-// to book, a live dot says so (Dashboard data: Empty, tomorrow; Loading or Error, nothing).
-const popSoon = () => (slotState === "ready" ? "today" : slotState === "empty" ? "tomorrow" : "");
+// the dimmed page in two columns: the same words, button and Not now, centred, on the left; the
+// same picture on its own soft panel on the right (stacked as on a phone in a narrow window).
 const popWords = `
       <h2 class="pop__title" id="pop-title">Start with a free call</h2>
       <p class="pop__sub">An expert goes through your profile with you and plans your next steps.</p>`;
@@ -1018,13 +1016,9 @@ const callBody = () => (PHONE.matches
   : `<div class="pop pop--desk">
       <div class="pop__side">${msgArt("call")}</div>
       <div class="pop__main">
-        <span class="pop__pill">Free expert call</span>
         ${popWords}
-        <div class="pop__ctas">
-          <button class="ds-btn ds-btn--white ds-btn--48" type="button" data-asheet-close data-autofocus><span class="ds-btn__face">Maybe later</span></button>
-          ${bookBtn("Book a free call", "ds-btn--48")}
-        </div>
-        ${popSoon() ? `<p class="pop__soon"><i class="slots__now" aria-hidden="true"></i>Times open ${popSoon()}</p>` : ""}
+        ${bookBtn("Book a free call", "ds-btn--48 ds-btn--block pop__cta")}
+        <button class="asheet__later" type="button" data-asheet-close data-autofocus>Not now</button>
       </div>
     </div>`);
 // The app, on phones, as a store card: students like you drifting past in three columns (the
