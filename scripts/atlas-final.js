@@ -6,13 +6,14 @@
 // Atlas's path (a long arc that lifts out and settles in), with a red trail from India (or from
 // the last place) that fades in behind its head; on landing the cities with an offer turn into red
 // dots, India gets its ring, and the universities' logos come in on small tags.
-// On top (or under it, with the map first), the numbers told one of several ways (prototype
-// settings: Atlas top, scripts/atlas-tops.js). The map walks through the top's steps on its own
-// (hovering holds it; a click picks one until the pointer leaves).
+// With it, the numbers told one of several ways (prototype settings: Atlas top,
+// scripts/atlas-tops.js): over the map in its own frame, under it, or on a card floating on it. The
+// map walks through the top's steps on its own (hovering holds it; a click picks one until the
+// pointer leaves), and tells the top how each flight goes, so the words move with the map.
 //
 // States to try: ?atlas=nomap (or no internet) shows the panel when the map cannot draw.
-import { ATLAS, DEST_MORE } from "./atlas-data.js?v=165";
-import { TOPS, DEFAULT_TOP } from "./atlas-tops.js?v=165";
+import { ATLAS, DEST_MORE } from "./atlas-data.js?v=166";
+import { TOPS, DEFAULT_TOP } from "./atlas-tops.js?v=166";
 
 const root = document.querySelector("[data-atlasf]");
 const MAPLIBRE = "https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.mjs";
@@ -129,11 +130,14 @@ if (root) {
     if (i === si) return;
     si = i;
     clearTimeout(timer); timer = 0; armed = false;
-    top.show(i, how);
     const id = i >= 0 ? steps[i].dest : null;
-    if (id === cur) { landed(); return; }   // the same place (two students there): no flight
+    const flies = id !== cur && !!fly;
     cur = id;
-    if (fly) fly(id, how); else landed();
+    // The map says when its flight leaves and how long it takes ({ wait, dur }), so the top's words
+    // can leave, roll over and land with it.
+    const t = flies ? fly(id, how) : { wait: 0, dur: 0 };
+    top.show(i, how, t);
+    if (!flies) landed();
   }
   function landed() {
     top.landed?.(si);
@@ -158,23 +162,23 @@ if (root) {
 
   // Which top: the settings' pick, and again whenever it changes. The map stays where it is and
   // goes on from the new top's first step.
-  const ctx = { root, el: topEl, box, D, byId, ATLAS, MORE: DEST_MORE, reduce, pick };
+  // Where the top sits: over the map ("top"), under it ("mapfirst"), or on it ("float").
+  const ctx = { root, el: topEl, box, D, byId, ATLAS, MORE: DEST_MORE, reduce, pick, refit: () => refit() };
   const mount = (kind) => {
     top?.destroy?.();
     const k = TOPS[kind] ? kind : DEFAULT_TOP;
-    topEl.className = k === "list" ? "atlas__top atlasf__top" : `atlasf__top atop atop--${k}`;
+    topEl.className = `atlasf__top atop atop--${k}`;
     topEl.textContent = "";
     root.dataset.top = k;
     top = TOPS[k](ctx);
     steps = top.steps;
-    const flipped = root.classList.contains("is-mapfirst") !== !!top.mapFirst;
-    root.classList.toggle("is-mapfirst", !!top.mapFirst);
-    if (flipped) refit();
+    root.dataset.layout = top.layout || "top";
+    requestAnimationFrame(() => refit());
   };
   mount(document.body.dataset.atop);
   si = top.start ?? 0;
   cur = si >= 0 ? steps[si].dest : null;
-  top.show(si, "init");
+  top.show(si, "init", { wait: 0, dur: 0 });
   schedule(holdOf(si) + 600);
   addEventListener("proto:atop", (e) => {
     clearTimeout(timer); timer = 0; armed = false; paused.pick = false;
@@ -206,10 +210,12 @@ if (root) {
     // The layers the Atlas adds over the map: the cities of the place picked, as red dots.
     const none = { type: "FeatureCollection", features: [] };
     const W = () => mapEl.clientWidth || 1, H = () => mapEl.clientHeight || 1;
-    // The clear part of the map: under the faded top edge (the top's words sit above the map), or,
-    // with the map first, under the card on its top left and above its faded foot.
-    const ET = () => (root.classList.contains("is-mapfirst") ? 116 : 40);
-    const EB = () => (root.classList.contains("is-mapfirst") ? 40 : root.dataset.top === "logos" ? 60 : 0);
+    // The clear part of the map: what the top leaves uncovered (its words on the map, or a card
+    // floating on it), measured as a flight starts and whenever the map is framed again.
+    let edges = { t: 16, b: 0 };
+    const measure = () => { edges = { t: 16, b: 0, ...(top?.clear?.() || {}) }; };
+    const ET = () => edges.t;
+    const EB = () => edges.b;
     // The world: every destination in view, inside the clear part with 8px to spare.
     const worldCam = () => {
       const x0 = mx(-128), x1 = mx(178), y0 = my(64), y1 = my(-46);
@@ -379,7 +385,8 @@ if (root) {
     fly = (id, how) => {
       const token = ++run;
       hideTags();
-      if (!ready) { landed(); return 0; }     // the map takes the place as it loads
+      measure();
+      if (!ready) { queueMicrotask(landed); return { wait: 0, dur: 0 }; }     // the map takes the place as it loads
       const to = id ? placeCam(id) : worldCam();
       const toCam = to.slice(0, 3);
       // Reduced motion, a key, or a map not yet ready: no flight; the map is simply there.
@@ -389,8 +396,8 @@ if (root) {
         if (reduce.matches && how !== "key") mapEl.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 280, easing: "ease-out" });
         landedOnce = !!id; prevId = id;
         if (id) setTimeout(() => token === run && placeTags(false), 120);
-        landed();
-        return 0;
+        queueMicrotask(landed);
+        return { wait: 0, dur: 0 };
       }
       const from = cam, now = performance.now();
       // The flight ends a little wider than the place (by more for a closer place), then settles in.
@@ -431,7 +438,7 @@ if (root) {
             trail.landedAt = t;
             landedOnce = !!id;
             showPlace(id);
-            if (id) setTimeout(() => token === run && placeTags(true), 300);
+            if (id) setTimeout(() => token === run && placeTags(true), 460);   // once the settle has stopped, so the tags sit where they stay
             prevId = id;
           }
           // A critically damped settle (about 90 ms), from the wider end to the place.
@@ -446,7 +453,7 @@ if (root) {
         else { flying = false; landed(); }
       };
       frame(tick);
-      return t0 - now;
+      return { wait: t0 - now, dur };
     };
 
     map.on("load", () => {
@@ -456,6 +463,7 @@ if (root) {
       host.parentNode.append(trailCv, tagHost);
       new ml.Marker({ element: homeEl, anchor: "center" }).setLngLat(HOME).addTo(map);
       ready = true;
+      measure();
       cam = cur ? placeCam(cur).slice(0, 3) : worldCam();
       prevId = cur;
       show(cam); showPlace(cur);
@@ -466,6 +474,7 @@ if (root) {
     // A new size, or the map moving to the top: it takes its view again (a flight in progress
     // keeps going).
     refit = () => {
+      measure();
       if (!sized()) return;
       map.resize();
       if (!ready) return;

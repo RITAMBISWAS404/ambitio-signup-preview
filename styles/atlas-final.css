@@ -1,6 +1,6 @@
-/* The Atlas, final (scripts/atlas-final.js): the computer signup's right half. On top, our first
-   Atlas's numbers and top destinations on white; under them the design team's map, fading up into
-   the white along its top edge. Map colours, tags, the India ring and the trail are the Atlas's. */
+/* The Atlas, final (scripts/atlas-final.js): the computer signup's right half. The design team's
+   map, with the numbers told one of several ways (styles/atlas-tops.css says where they sit and
+   how the map is framed). Map colours, tags, the India ring and the trail are the Atlas's. */
 
 /* Which right panel shows (prototype settings: Right panel): this one unless another was picked. */
 .flow-page[data-panel="atlas"] .atlasf, .flow-page[data-panel="stories"] .atlasf { display: none; }
@@ -15,44 +15,6 @@
   background: var(--white);
   color: var(--ink);
   font-family: var(--font);
-}
-
-/* ---------- On top: our first Atlas's numbers and list (styles/atlas-panel.css) ----------
-   Its type, rows and white ground as they were; only a step tighter on shorter screens, and the
-   picked row's grey is one shape that glides between rows instead of jumping. */
-.atlasf .atlas__list { position: relative; }
-.atlasf .atlas__list li:not(.atlasf__hl) { z-index: 1; }
-.atlasf .atlas__row[aria-pressed="true"], .atlasf .atlas__row[aria-pressed="true"]:hover { background: transparent; }
-.atlasf .atlas__list li.atlasf__hl {
-  position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none;
-  border-radius: calc(14px * var(--corner-scale)); background: var(--grey-200);
-  opacity: 0; animation: none !important;
-  transition: transform 560ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease;
-}
-.atlasf .atlas__list li.atlasf__hl[data-on="1"] { opacity: 1; }
-.atlasf .atlas__list li.atlasf__hl::before { display: none; }
-@supports (corner-shape: superellipse(2)) { .atlasf__hl { corner-shape: superellipse(1.8); } }
-@media (prefers-reduced-motion: reduce) { .atlasf .atlas__list li.atlasf__hl { transition: opacity 200ms ease; } }
-
-/* Shorter screens: the same parts, a step smaller, so the map keeps its room */
-@media (max-height: 820px) {
-  .atlasf .atlas__top { padding-top: 24px; }
-  .atlasf .atlas__title { font-size: 24px; line-height: 30px; }
-  .atlasf .atlas__num { margin-top: 8px; }
-  .atlasf .atlas__num > b { font-size: 52px; line-height: 52px; }
-  .atlasf .atlas__num > span { padding-bottom: 4px; }
-  .atlasf .atlas__num em { font-size: 26px; line-height: 28px; }
-  .atlasf .atlas__rule { margin: 14px 0 10px; }
-  .atlasf .atlas__row { min-height: 48px; padding-block: 4px; }
-  .atlasf .atlas__list li.atlasf__hl { border-radius: calc(12px * var(--corner-scale)); }
-}
-@media (max-height: 700px) {
-  .atlasf .atlas__top { padding-top: 20px; }
-  .atlasf .atlas__title { font-size: 22px; line-height: 28px; }
-  .atlasf .atlas__num > b { font-size: 44px; line-height: 44px; }
-  .atlasf .atlas__num em { font-size: 24px; line-height: 26px; }
-  .atlasf .atlas__rule { margin: 12px 0 8px; }
-  .atlasf .atlas__row { min-height: 44px; padding-block: 2px; }
 }
 
 /* ---------- The map: the rest of the panel ---------- */
