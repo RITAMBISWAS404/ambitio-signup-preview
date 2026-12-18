@@ -168,7 +168,6 @@ const DASH_TRIES = [
   ["Students row", "touch it to stop it, swipe it, let go and it carries on; reduce motion: it moves only by hand; Loading shows it still"],
   ["Pop-up", "Free call or App; pick one (or On landing, After a scroll) to see it again"],
   ["Still hero", "turn on reduce motion: everything arrives with a fade and stays still"],
-  ["Live and ours", "Side by side, by the Prototype button, then PC or Mobile"],
   ["Decisions", "Lock beside a choice, then the Decisions tab: Copy summary, Clear all (tap twice)"],
 ];
 const DATA = [
@@ -244,8 +243,10 @@ setLogos(state.logos);
 const onDash = /flow-dashboard\.html$/.test(location.pathname);
 const live = onDash && params.get("view") === "live";
 const here = () => (onDash ? (params.get("next") === "profile" ? "dash-profile" : "dash") : location.hash.slice(1) || "phone");
+// Links between the two pages carry the build (v=), so a browser never shows a page it saved
+// before the last update (GitHub Pages lets it keep one for 10 minutes).
 const hrefFor = (id) =>
-  id === "dash" ? `flow-dashboard.html${live ? "?view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile" : `flow.html#${id}`;
+  id === "dash" ? `flow-dashboard.html?v=162${live ? "&view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile&v=162" : `flow.html?v=162#${id}`;
 // (The flow keeps its answers in memory, so after filling them in it needs a reload.)
 const go = (id, filled) => {
   const inFlow = !id.startsWith("dash");
@@ -261,11 +262,9 @@ const fill = () => {
 };
 
 // ---------- PC or Mobile, one page or two, without the browser's tools ----------
-// The switch beside the Prototype button (and View as in the panel) picks the screen's shape. PC:
-// the page at this window's own size. Mobile: the same page again in an iPhone 16 frame (the same
-// address, so the same step and settings), with the page itself set aside. On the dashboard, Side
-// by side puts the live dashboard (rebuilt from its code) on the left and ours on the right, in the
-// shape picked: two browser windows at a laptop's width for PC, two phones for Mobile. The panel
+// View as, in the settings panel, picks the screen's shape. PC: the page at this window's own size.
+// Mobile: the same page again in an iPhone 16 frame (the same address, so the same step and
+// settings), with the page itself set aside. The panel
 // stays outside the frames and its choices reach the pages inside. Phone size: Real size draws a
 // phone at its true size in points, as Figma does at 100% (scroll to reach the foot on a short
 // window); Fit window draws it smaller so the whole phone shows.
@@ -286,7 +285,9 @@ const COMPARES = [
 ];
 const device = isTop ? pick(DEVICES, DEVICE_KEY, "device", "computer") : "computer";
 let zoom = isTop ? pick(ZOOMS, ZOOM_KEY, "zoom", "real") : "real";
-const compare = isTop && onDash ? pick(COMPARES, COMPARE_KEY, "compare", "off") : "off";
+// Side by side (live and ours) was taken out: always one page. Its old saved choice is cleared.
+const compare = "off";
+store(COMPARE_KEY, "off");
 const cmp = compare === "on";
 const PHONE = { name: "iPhone 16", w: 393, h: 852, top: 54, r: 55 };
 const PC_W = 1280;   // a laptop's width, drawn to fit half the window
@@ -462,7 +463,6 @@ function build() {
       <div class="pset__body" id="pset-set" role="tabpanel" aria-labelledby="pset-tab-set" data-pane="set"${tab === "set" ? "" : " hidden"}>
         ${seg("device", "View as", DEVICES, device)}
         ${device !== "computer" ? seg("zoom", "Phone size", ZOOMS, zoom) : ""}
-        ${onDash ? seg("compare", "Live and ours", COMPARES, compare) : ""}
         <section class="pset__sec">
           <h3 class="pset__label">Screen</h3>
           <div class="pset__now">

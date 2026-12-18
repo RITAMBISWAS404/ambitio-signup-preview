@@ -94,6 +94,9 @@
 .flow__legal { max-width: 400px; margin: 0; font-size: 12px; line-height: 18px; color: var(--fg-faint); text-wrap: pretty; }
 .flow__legal-link { color: var(--fg-secondary); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--grey-300); }
 .flow__legal-link:hover { color: var(--fg-primary); }
+/* A 44px tall tap area round each small link, without moving the words. */
+.flow__legal-link { position: relative; }
+.flow__legal-link::after { content: ""; position: absolute; inset: -14px -6px; }
 
 /* ---------- Progress: one bar, staying put; each step fills the next segment ----------
    As in Figma (PhD Web + App, the signup's step bar): 320 wide at most, segments 4 tall and 12
