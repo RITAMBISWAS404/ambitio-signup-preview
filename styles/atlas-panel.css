@@ -2,6 +2,13 @@
    Atlas section, stacked: the numbers and the top destinations on top, the map under them.
    Sizes and colours follow the Atlas; corners and type follow the design system. */
 
+/* Ws Paradose: the accent word in show headings (design system), here "countries" as in the Atlas. */
+@font-face {
+  font-family: "Ws Paradose";
+  src: url("../assets/fonts/WsParadose-Regular.ttf?v=148") format("truetype");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+
 /* Which right panel shows (prototype settings: Right panel). The Atlas unless the stories map
    was picked. */
 .flow-page:not([data-panel="stories"]) .mapstories { display: none; }
@@ -35,10 +42,12 @@
   -webkit-text-fill-color: transparent; color: transparent;
 }
 .atlas__num > span { display: flex; flex-direction: column; gap: 2px; padding-bottom: 6px; }
-/* The accent word. The Atlas sets it in Ws Paradose; Host Grotesk until the font is cleared. */
+/* The accent word, in Ws Paradose as in the Atlas. A little room on its right keeps the last
+   letter's tail inside the gradient's box. */
 .atlas__num em {
-  font-style: normal; font-size: 24px; line-height: 28px; font-weight: 500; letter-spacing: -0.02em;
-  width: fit-content;
+  font-family: "Ws Paradose", var(--font);
+  font-style: normal; font-size: 28px; line-height: 30px; font-weight: 400; letter-spacing: 0;
+  width: fit-content; padding-right: 0.08em;
   background: linear-gradient(96deg, #b10612, #8a0007, #8a0007, #b10612);
   -webkit-background-clip: text; background-clip: text;
   -webkit-text-fill-color: transparent; color: transparent;
