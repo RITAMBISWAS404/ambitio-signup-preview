@@ -4,8 +4,8 @@
 // Prototype only: no code is sent and any 6 digits work. Answers live in sessionStorage so the
 // dashboard can read them. Each screen has its own link (#otp, #name ...).
 
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=150";
-import { matchAdmits, markSrc, logoSrc, campusSrc } from "./admits.js?v=150";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=151";
+import { matchAdmits, markSrc, logoSrc, campusSrc } from "./admits.js?v=151";
 
 const KEY = "ambitio-flow";
 const MAX_COUNTRIES = 5;
@@ -85,6 +85,9 @@ const INTAKES = ["Spring 2027", "Fall 2027", "Spring 2028", "Later", "Not sure y
 // "See where students like you got in": real Ambitio admits for the degree picked, the picked
 // countries first (scripts/admits.js). The line under each school: the student and their program.
 const gotIn = (x) => (x.name ? `${x.name}, ${x.course}` : x.course);
+// The rows in a stack or list: the same short pattern on every card (the student and the degree),
+// so each stays one line and the cards stay one height. The full program shows where there is room.
+const gotInShort = (x) => (x.name ? `${x.name}, ${x.degree}` : x.degree);
 
 const ORDER = ["phone", "otp", "name", "email", "degree", "countries", "field", "intake", "invite"];
 // The progress bar. Signing in (the number and its code) is not part of the onboarding, so by
@@ -819,7 +822,7 @@ const SCREENS = {
           ${ranked.slice(0, 5).map((x, i) => `
             <li class="stack__card ds-card">
               <span class="match__logo"><img src="${markSrc(x.logo)}" alt=""></span>
-              <span class="match__text"><b>${esc(x.uni)}</b><span>${esc(gotIn(x))}</span></span>
+              <span class="match__text"><b>${esc(x.uni)}</b><span>${esc(gotInShort(x))}</span></span>
               <span class="match__chance"><span>Your chances</span>${locked}</span>
             </li>`).join("")}
         </ol>
@@ -832,7 +835,7 @@ const SCREENS = {
           ${ranked.slice(0, 3).map((x, i) => `
             <li class="match${i ? " ds-dashed-t" : ""}" style="animation-delay:${120 + i * 60}ms">
               <span class="match__logo"><img src="${markSrc(x.logo)}" alt=""></span>
-              <span class="match__text"><b>${esc(x.uni)}</b><span>${esc(gotIn(x))}</span></span>
+              <span class="match__text"><b>${esc(x.uni)}</b><span>${esc(gotInShort(x))}</span></span>
               <span class="match__chance"><span>Your chances</span>${locked}</span>
             </li>`).join("")}
         </ul>

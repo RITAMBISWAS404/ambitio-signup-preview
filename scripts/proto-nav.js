@@ -101,7 +101,7 @@ const MAPS = [
 ];
 // The computer signup's right half.
 const PANELS = [
-  ["final", "Atlas final", "Our pick. The Atlas map as the design team built it (real map tiles: light roads and state lines show as it comes closer), a tighter top, and numbers that change with each place."],
+  ["final", "Atlas final", "Our pick. Our first Atlas’s numbers and top destinations, over the Atlas map as the design team built it (real map tiles: light roads and state lines show as it comes closer)."],
   ["atlas", "Atlas", "Our first Atlas: the countries and universities, the top destinations, and a drawn map under them."],
   ["stories", "Student stories", "The earlier map: one student at a time, the map flying between their cities."],
 ];
@@ -167,7 +167,7 @@ const TRIES = [
   ["Name error", "digits or symbols"],
   ["Offline", "turn off the internet, then press Next"],
   ["Menu open", "on a computer, open a country or field menu: the rest fades back"],
-  ["Atlas", "on a computer: it walks through the destinations and the numbers change with each; hover holds it, a click picks one; add ?atlas=nomap to the address (or go offline) to see it when the map cannot draw"],
+  ["Atlas", "on a computer: it walks through the destinations and the grey glides to each one in the list; hover holds it, a click picks one; add ?atlas=nomap to the address (or go offline) to see it when the map cannot draw"],
   ["Decisions", "Lock beside a choice, then the Decisions tab: Copy summary, Clear all (tap twice)"],
 ];
 // The same for the dashboard.

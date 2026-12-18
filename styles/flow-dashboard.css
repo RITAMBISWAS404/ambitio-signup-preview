@@ -202,9 +202,11 @@
 @supports (corner-shape: superellipse(2)) { .prog__logo { corner-shape: superellipse(1.8); } }
 
 /* Locked: a short grey bar and a lock, as on the signup's "got in" screen */
-.locked { display: inline-flex; align-items: center; gap: 6px; color: var(--fg-faint); }
+.locked { position: relative; display: inline-flex; align-items: center; gap: 6px; color: var(--fg-faint); }   /* relative: holds its hidden label, which would otherwise stretch the page */
 .locked i { display: block; width: 44px; height: 8px; border-radius: 999px; background: var(--grey-200); }
 .locked svg { width: 14px; height: 14px; flex: none; }
+/* Phones: a shorter bar, so the words beside it keep one line. */
+@media (max-width: 600px) { .locked i { width: 28px; } }
 
 /* Supervisors: a table, as in the live dashboard */
 .sup { overflow-x: auto; border: 1px solid var(--grey-200); border-radius: calc(12px * var(--corner-scale)); }
@@ -358,7 +360,7 @@ button.jr__row:active { transform: scale(0.99); }
 .nx::backdrop { background: rgb(33 33 33 / 0.4); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: ds-fade 240ms ease-out; }
 .nx__card {
   position: relative; padding: 56px; border-radius: calc(20px * var(--corner-scale));
-  background: url("../assets/dash/next-step-mountain.webp?v=150") right center / cover no-repeat, var(--white);
+  background: url("../assets/dash/next-step-mountain.webp?v=151") right center / cover no-repeat, var(--white);
   box-shadow: 0 0 0 1px rgb(33 33 33 / 0.04), 0 24px 68px rgb(47 48 55 / 0.16);
   animation: nx-in 320ms var(--ease-out);
 }

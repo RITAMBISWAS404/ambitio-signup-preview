@@ -756,24 +756,82 @@ body.is-apphome .dash__panel { background: var(--grey-100); }
 .ss__mq { padding-bottom: 12px; }
 .ss__mq .mq__card--roomy { max-width: calc(100vw - 64px); }
 
-/* The cards under the stories carry the computer dashboard's warm glow (its guidance and upgrade
-   cards): red with a touch of amber in the top left corner, fading to white. The small shortcut
-   cards get a smaller, fainter one. */
-.home--app .quick__item { background: radial-gradient(64px 64px at 12px 10px, rgb(237 156 0 / 0.08), rgb(237 156 0 / 0) 70%), radial-gradient(110px 96px at 20px 0, rgb(177 6 15 / 0.09), rgb(177 6 15 / 0) 72%), var(--white); }
+/* Glows on Home are kept for two places only: the app's banner at the top and the free call at
+   the foot (the two asks). The shortcuts and the computer card stay plain white. */
 
-/* Open on a computer: a quiet card, its button white */
-.desk { display: flex; align-items: flex-start; gap: 12px; padding: 16px; background: var(--glow-warm), var(--white); box-shadow: var(--shadow-card); }
+/* Open on a computer: a small laptop showing the computer dashboard on a pale grey ground, then
+   the words, then the address with Copy beside it. Greys, with the brand's red in two small
+   places on the screen; no glow. */
+.desk { position: relative; padding: 0; background: var(--white); box-shadow: var(--shadow-card); }
 @supports (corner-shape: superellipse(2)) { .desk, .callcard { corner-shape: superellipse(1.8); } }
-.desk__text { min-width: 0; }
-.desk__title { margin: 8px 0 0; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; }
+.desk__art {
+  display: flex; justify-content: center; align-items: flex-end; height: 160px; padding-bottom: 16px; box-sizing: border-box; overflow: hidden;
+  border-radius: calc(16px * var(--corner-scale)) calc(16px * var(--corner-scale)) 0 0;
+  background: var(--grey-50); box-shadow: inset 0 -1px 0 var(--edge-soft);
+}
+.desk__laptop { display: grid; justify-items: center; filter: drop-shadow(0 12px 14px rgb(33 33 33 / 0.1)); }
+.desk__screen { width: 196px; height: 118px; padding: 4px; box-sizing: border-box; border-radius: 10px 10px 2px 2px; background: var(--ink); }
+.desk__ui { display: grid; grid-template-columns: 34px minmax(0, 1fr); height: 100%; overflow: hidden; border-radius: 6px 6px 0 0; background: var(--white); }
+.desk__base { position: relative; width: 236px; height: 8px; border-radius: 2px 2px 8px 8px; background: var(--grey-300); }
+.desk__base::before { content: ""; position: absolute; left: 50%; top: 0; width: 36px; height: 2px; margin-left: -18px; border-radius: 0 0 2px 2px; background: var(--grey-400); }
+.desk__ui i, .desk__ui b { display: block; }
+.desk__nav { display: grid; align-content: start; gap: 6px; padding: 8px 6px; background: var(--grey-50); box-shadow: inset -1px 0 0 var(--grey-150); }
+.desk__nav i { height: 4px; border-radius: 2px; background: var(--grey-200); }
+.desk__nav i:nth-child(n+3) { width: 70%; }
+.desk__nav .desk__logo { width: 16px; height: 4px; margin-bottom: 4px; background: var(--brand); }
+.desk__nav .is-on { height: 8px; border-radius: 2px; background: var(--grey-200); }
+.desk__main { display: grid; grid-template-columns: 1.5fr 1fr; grid-template-rows: auto 1fr 1fr; gap: 6px; padding: 6px; }
+.desk__top { grid-column: 1 / -1; width: 32%; height: 4px; border-radius: 2px; background: var(--grey-200); }
+.desk__banner { display: grid; align-content: start; gap: 4px; padding: 6px; border-radius: 4px; background: var(--red-50); }
+.desk__banner i { height: 3px; border-radius: 2px; background: rgb(177 6 15 / 0.5); width: 80%; }
+.desk__banner i + i { width: 56%; background: rgb(33 33 33 / 0.12); }
+.desk__banner b { width: 22px; height: 6px; margin-top: 2px; border-radius: 2px; background: var(--ink); }
+.desk__jr { grid-row: 2 / 4; grid-column: 2; display: grid; align-content: start; gap: 8px; padding: 6px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--grey-150); }
+.desk__jr i { position: relative; height: 3px; margin-left: 8px; border-radius: 2px; background: var(--grey-200); }
+.desk__jr i::before { content: ""; position: absolute; left: -8px; top: -1px; width: 5px; height: 5px; border-radius: 50%; background: var(--grey-200); }
+.desk__jr i.is-on::before { background: var(--brand); }
+.desk__ask { display: grid; place-items: center; align-content: center; gap: 4px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--grey-150); }
+.desk__ask b { width: 8px; height: 8px; border-radius: 2px; background: var(--red-50); box-shadow: inset 0 0 0 2px rgb(177 6 15 / 0.35); }
+.desk__ask i { width: 56%; height: 3px; border-radius: 2px; background: var(--grey-200); }
+
+.desk__body { padding: 16px 20px 20px; }
+.desk__title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; }
 .desk__line { margin: 4px 0 0; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--fg-secondary); }
-.desk__cta { margin-top: 16px; }
-.desk__cta .ds-btn__face { padding: 0 24px; }
+
+/* The address and Copy: one 48px control. Copy turns into Copied for a moment. */
+.desk__link {
+  all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 100%; height: 48px; margin-top: 16px; padding: 0 6px 0 14px;
+  border-radius: calc(12px * var(--corner-scale)); box-shadow: inset 0 0 0 1px var(--edge-default); background: var(--white);
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background-color 160ms ease, transform 160ms var(--ease-out);
+}
+@supports (corner-shape: superellipse(2)) { .desk__link, .desk__copy { corner-shape: superellipse(1.8); } }
+.desk__link:active { transform: scale(0.98); }
+.desk__link:focus-visible { outline: 1.5px solid rgb(33 33 33 / 0.45); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .desk__link:hover { background: var(--grey-50); } }
+.desk__url { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--fg-primary); }
+.desk__url svg { flex: none; width: 18px; height: 18px; color: var(--fg-faint); }
+.desk__copy { flex: none; display: grid; height: 36px; padding: 0 12px; border-radius: calc(6px * var(--corner-scale)); background: var(--grey-100); font-size: 14px; line-height: 20px; font-weight: 500; color: var(--fg-primary); }
+.desk__copy > span { grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: opacity 160ms ease, transform 200ms var(--ease-out); }
+.desk__copy svg { width: 16px; height: 16px; }
+.desk__copy .is-done { opacity: 0; transform: translateY(4px); }
+.desk__link.is-copied .is-idle { opacity: 0; transform: translateY(-4px); }
+.desk__link.is-copied .is-done { opacity: 1; transform: none; }
+
+/* The laptop rises a little as the card scrolls into view (where the browser can tie it to the scroll). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .desk__laptop { animation: desk-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+  }
+}
+@keyframes desk-rise { from { opacity: 0; transform: translateY(16px); } }
+@media (prefers-reduced-motion: reduce) { .desk__copy > span { transition: opacity 160ms ease; transform: none !important; } .desk__link:active { transform: none; } }
 
 /* The free call, at the foot of Home: for whoever closed the pop-up */
 .callcard {
   display: grid; justify-items: center; text-align: center; padding: 28px 20px 20px;
-  background: var(--glow-warm), var(--glow-foot), var(--white); box-shadow: var(--shadow-card);
+  /* One soft glow, from the top behind the icon: the free call is the ask this card is for. */
+  background: radial-gradient(64% 120px at 50% 0, rgb(177 6 15 / 0.07), rgb(177 6 15 / 0) 100%), var(--white); box-shadow: var(--shadow-card);
 }
 .callcard .pop__pill { margin-top: 16px; }
 .callcard__title { margin: 12px 0 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
@@ -810,4 +868,10 @@ body.is-apphome .dash__panel { background: var(--grey-100); }
   .mq__group[aria-hidden] { display: none; }
   .mq__card { scroll-snap-align: start; }
   .anote, .anote.is-on { transform: none; transition: opacity 200ms ease; }
+}
+
+/* Phones, the other Home tops: Ask AI and the guidance card lose their glow; the profile banner
+   (the ask on those tops) keeps its own. */
+@media (max-width: 600px) {
+  .dash .ask, .dash .help { background: var(--white); }
 }

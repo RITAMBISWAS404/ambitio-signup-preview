@@ -12,8 +12,8 @@
 //   phone it is the same web page, laid out to fit (the live code's separate phone Home is not
 //   shown: the team compares the web pages).
 // Reads the answers saved by the flow; opened directly, it uses sample answers.
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=150";
-import { ADMITS, matchAdmits, logoSrc, markSrc, photoSrc, who } from "./admits.js?v=150";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=151";
+import { ADMITS, matchAdmits, logoSrc, markSrc, photoSrc, who } from "./admits.js?v=151";
 
 const KEY = "ambitio-flow";
 const SAMPLE = { name: "Aarav", degree: "Master’s", countries: ["us", "gb", "de"], field: "Computer Science", intake: "Fall 2027" };
@@ -155,7 +155,7 @@ const sectionHead = (ic, title, id, link) => `
 const quick = `
   <nav class="quick ds-enter" ${at()} aria-label="Quick actions">
     ${[["Explore", "explore", finder], ["Shortlist", "shortlist", "Manage Shortlist"], ["Applications", "applications", "Manage Applications"]]
-      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=150" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
+      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=151" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
   </nav>`;
 
 // The profile card, kept simple: a heading, one line under it, and one button at the bottom left.
@@ -393,7 +393,7 @@ const APP_LINE = "Chat with your expert and join calls on the go.";
 // The app's icon in our own container. The store art has rounder corners of its own baked in, so
 // it is drawn a little larger and cut by a corner from our scale (a quarter of its size, rounded up
 // to even), as every tile is. Sizes: 28 to 88.
-const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=150" alt="" width="${s}" height="${s}"></span>`;
+const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=151" alt="" width="${s}" height="${s}"></span>`;
 
 // Hero (our pick): a free profile audit. One beat runs it all: every 4.5s one thing the student brings
 // goes into the app and becomes the task in the middle of the stack on the right.
@@ -683,14 +683,37 @@ const storiesRow = (state) => {
 };
 const MONITOR = svg('<path d="M6.44 2h11.11C21.11 2 22 2.89 22 6.43v6.33c0 3.55-.89 4.43-4.44 4.43H6.44C2.89 17.2 2 16.32 2 12.77V6.43C2 2.89 2.89 2 6.44 2zM12 17.2V22M2 13h20M7.5 22h9"/>');
 const DESK_URL = "https://dashboard.ambitio.club";
+const LINK = svg('<path d="M13.06 10.94a5.74 5.74 0 0 1 0 8.13c-2.25 2.24-5.89 2.25-8.13 0-2.24-2.25-2.25-5.89 0-8.13"/><path d="M10.59 13.41c-2.34-2.34-2.34-6.14 0-8.49 2.34-2.34 6.14-2.34 8.49 0 2.34 2.34 2.34 6.14 0 8.49"/>');
+const COPY = svg('<path d="M16 12.9v4.2c0 3.5-1.4 4.9-4.9 4.9H6.9C3.4 22 2 20.6 2 17.1v-4.2C2 9.4 3.4 8 6.9 8h4.2c3.5 0 4.9 1.4 4.9 4.9z"/><path d="M22 6.9v4.2c0 3.5-1.4 4.9-4.9 4.9H16v-3.1C16 9.4 14.6 8 11.1 8H8V6.9C8 3.4 9.4 2 12.9 2h4.2C20.6 2 22 3.4 22 6.9z"/>');
+const TICK = svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
+// Open on a computer: a small laptop showing the computer dashboard (its sidebar, the profile
+// banner, Ask AI and the journey), then the words, then the address with Copy beside it. Copying
+// turns Copy into Copied for a moment, said aloud too.
 const deskCard = `
   <section class="desk r16" aria-labelledby="desk-title">
-    ${itile(MONITOR)}
-    <div class="desk__text">
+    <div class="desk__art" aria-hidden="true">
+      <div class="desk__laptop">
+        <div class="desk__screen"><div class="desk__ui">
+          <span class="desk__nav"><i class="desk__logo"></i><i class="is-on"></i><i></i><i></i><i></i></span>
+          <span class="desk__main">
+            <i class="desk__top"></i>
+            <span class="desk__banner"><i></i><i></i><b></b></span>
+            <span class="desk__jr"><i class="is-on"></i><i></i><i></i><i></i></span>
+            <span class="desk__ask"><b></b><i></i></span>
+          </span>
+        </div></div>
+        <div class="desk__base"></div>
+      </div>
+    </div>
+    <div class="desk__body">
       <h2 class="desk__title" id="desk-title">Open Ambitio on a computer</h2>
       <p class="desk__line">Your shortlist, applications and timeline have more room on a bigger screen.</p>
-      <button class="ds-btn ds-btn--white ds-btn--44 desk__cta" type="button" data-copy-link><span class="ds-btn__face">Copy link</span></button>
+      <button class="desk__link" type="button" data-copy-link aria-label="Copy the link, dashboard.ambitio.club">
+        <span class="desk__url">${LINK}<span>dashboard.ambitio.club</span></span>
+        <span class="desk__copy"><span class="is-idle">${COPY}Copy</span><span class="is-done">${TICK}Copied</span></span>
+      </button>
     </div>
+    <span class="visually-hidden" role="status" data-copy-say></span>
   </section>`;
 const callCard = `
   <section class="callcard r20" aria-labelledby="callcard-title">
@@ -1265,8 +1288,16 @@ if (focus) toProfile(false);
 // Copy link (phones, App): the dashboard's address, to open on a computer.
 document.addEventListener("click", async (e) => {
   if (!e.target.closest("[data-copy-link]")) return;
-  try { await navigator.clipboard.writeText(DESK_URL); toast("Link copied. Open it on your computer."); }
-  catch { toast("Couldn’t copy. On your computer, go to dashboard.ambitio.club"); }
+  const btn = e.target.closest("[data-copy-link]");
+  try {
+    await navigator.clipboard.writeText(DESK_URL);
+    if (!btn.classList.contains("desk__link")) { toast("Link copied. Open it on your computer."); return; }
+    btn.classList.add("is-copied");
+    const say = btn.closest(".desk").querySelector("[data-copy-say]");
+    if (say) say.textContent = "Link copied. Open it on your computer.";
+    clearTimeout(btn._t);
+    btn._t = setTimeout(() => { btn.classList.remove("is-copied"); if (say) say.textContent = ""; }, 2400);
+  } catch { toast("Couldn’t copy. On your computer, go to dashboard.ambitio.club"); }
 });
 
 document.addEventListener("click", (e) => {
