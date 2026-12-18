@@ -4,8 +4,8 @@
 // Prototype only: no code is sent and any 6 digits work. Answers live in sessionStorage so the
 // dashboard can read them. Each screen has its own link (#otp, #name ...).
 
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=158";
-import { matchAdmits, markSrc, logoSrc, campusSrc } from "./admits.js?v=158";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=159";
+import { matchAdmits, markSrc, logoSrc, campusSrc } from "./admits.js?v=159";
 
 const KEY = "ambitio-flow";
 const MAX_COUNTRIES = 5;
@@ -725,8 +725,9 @@ const SCREENS = {
         const k = state.countries.length;
         count.textContent = k ? (full ? `${k} of ${MAX_COUNTRIES} picked. Remove one to change.` : `${k} of ${MAX_COUNTRIES} picked`) : "";
         fitRows(form, list, featured(), (most) => {
-          let room = most - state.countries.length;   // the picked ones, then the most popular others
-          const shown = COUNTRIES.filter(([c]) => state.countries.includes(c) || room-- > 0);
+          // The picked ones first (top left, in the order picked), then the most popular others.
+          const picked = state.countries.map((c) => COUNTRIES.find(([x]) => x === c)).filter(Boolean);
+          const shown = [...picked, ...COUNTRIES.filter(([c]) => !state.countries.includes(c))].slice(0, Math.max(most, picked.length));
           list.innerHTML = shown.map(([c, n]) => chip(c, n, { on: state.countries.includes(c), multi: true, lead: flag(c) })).join("");
           fitTwo(list);
         });
@@ -783,8 +784,7 @@ const SCREENS = {
       const list = form.querySelector("[data-chips]");
       const paint = () => {
         fitRows(form, list, FEATURED_FIELDS, (most) => {
-          let room = most - (state.field ? 1 : 0);
-          const shown = FIELDS.filter((f) => f === state.field || room-- > 0);
+          const shown = [state.field, ...FIELDS.filter((f) => f !== state.field)].filter(Boolean).slice(0, Math.max(most, 1));
           list.innerHTML = shown.map((f) => chip(f, f, { on: state.field === f })).join("");
           fitTwo(list);
         });
@@ -1013,7 +1013,7 @@ function single(form, ready, key, missing) {
 const measure = document.createElement("canvas").getContext("2d");
 // Steps with a search over their answers: the answers scroll on their own under it (styles/flow.css,
 // .flow__body.has-search). Only as many answers show as fit there, in whole rows: the picked ones
-// first in place, then the most popular others; picked ones always show, scrolling if they must.
+// first, then the most popular others; picked ones always show, scrolling only if they must.
 // Worked out again when the window changes size.
 function fitRows(form, list, most, draw) {
   const sc = list.closest(".flow__scroll");
@@ -1023,6 +1023,7 @@ function fitRows(form, list, most, draw) {
     if (!sc) return;
     const step = () => (document.body.dataset.answers === "grid" && !list.classList.contains("is-one") ? 2 : 1);
     while (n - step() >= 2 && sc.scrollHeight > sc.clientHeight + 1) { n -= step(); draw(n); }
+    sc.scrollTop = 0;   // always opens at the picked ones
   };
   form._refit = run;
   run();
