@@ -4,8 +4,8 @@
 // Prototype only: no code is sent and any 6 digits work. Answers live in sessionStorage so the
 // dashboard can read them. Each screen has its own link (#otp, #name ...).
 
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=160";
-import { matchAdmits, markSrc, logoSrc, campusSrc } from "./admits.js?v=160";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=161";
+import { matchAdmits, markSrc, logoSrc, campusSrc } from "./admits.js?v=161";
 
 const KEY = "ambitio-flow";
 const MAX_COUNTRIES = 5;
@@ -444,7 +444,7 @@ const wirePicker = (form, o) => {
   let m = null;
   const open = () => {
     if (m && menuNow === m) return;
-    m = openMenu({ ...o, host: wrap, input: isPhone() ? null : input, opener: input, onClose: () => { m = null; } });
+    m = openMenu({ ...o, host: wrap, input: isPhone() ? null : input, opener: input, onClose: () => { m = null; o.closed?.(); } });
   };
   input.readOnly = isPhone();
   input.addEventListener("focus", () => { if (!isPhone()) open(); });
@@ -720,32 +720,49 @@ const SCREENS = {
     // A country picked from the menu joins the answers, chosen.
     wire(form, ready) {
       const list = form.querySelector("[data-chips]"), count = form.querySelector("[data-count]");
-      const paint = () => {
-        const full = state.countries.length >= MAX_COUNTRIES;
-        const k = state.countries.length;
+      const nameOf = (c) => COUNTRIES.find(([x]) => x === c)?.[1] || c;
+      const picked = (c) => state.countries.includes(c);
+      let slots = [];
+      const fresh = new Set();
+      const note = () => {
+        const k = state.countries.length, full = k >= MAX_COUNTRIES;
         count.textContent = k ? (full ? `${k} of ${MAX_COUNTRIES} picked. Remove one to change.` : `${k} of ${MAX_COUNTRIES} picked`) : "";
-        fitRows(form, list, featured(), (most) => {
-          // The picked ones first (top left, in the order picked), then the most popular others.
-          const picked = state.countries.map((c) => COUNTRIES.find(([x]) => x === c)).filter(Boolean);
-          const shown = [...picked, ...COUNTRIES.filter(([c]) => !state.countries.includes(c))].slice(0, Math.max(most, picked.length));
-          list.innerHTML = shown.map(([c, n]) => chip(c, n, { on: state.countries.includes(c), multi: true, lead: flag(c) })).join("");
-          fitTwo(list);
-        });
         ready(k > 0);
+      };
+      const render = () => {
+        list.innerHTML = slots.map((c) => chip(c, nameOf(c), { on: picked(c), multi: true, lead: flag(c) })).join("");
+        markFresh(list, fresh);
+        fitTwo(list);
+      };
+      // Laid out on arrival and when the window changes size: the picked ones first (top left, in
+      // the order picked), then the most popular others, only as many as fit. After that answers
+      // keep their places (see keepSlots).
+      const layout = () => {
+        note();
+        fitRows(form, list, featured(), (most) => {
+          slots = [...state.countries, ...COUNTRIES.map(([c]) => c).filter((c) => !picked(c))].slice(0, Math.max(most, state.countries.length));
+          render();
+        });
       };
       // Full: nothing greys out; a sixth tap says why (the count turns red and shakes).
       const tooMany = () => { count.classList.remove("is-warn"); void count.offsetWidth; count.classList.add("is-warn"); shake(count); };
+      // A pick in the search: one already showing is ticked where it is; one that isn't takes the
+      // last unpicked answer's place (bottom right) and settles in when the search closes.
       const toggle = (c) => {
-        if (!state.countries.includes(c) && state.countries.length >= MAX_COUNTRIES) { toast(`You can pick up to ${MAX_COUNTRIES}. Remove one to add another.`); return; }
-        state.countries = state.countries.includes(c) ? state.countries.filter((x) => x !== c) : [...state.countries, c];
-        save(); paint();
+        if (!picked(c) && state.countries.length >= MAX_COUNTRIES) { toast(`You can pick up to ${MAX_COUNTRIES}. Remove one to add another.`); return; }
+        state.countries = picked(c) ? state.countries.filter((x) => x !== c) : [...state.countries, c];
+        save();
+        if (picked(c) && keepSlots(slots, c, picked)) { fresh.add(c); render(); }
+        else { if (!picked(c)) fresh.delete(c); retick(list, picked); }
+        note();
       };
       wirePicker(form, {
         list: "countries", title: "Countries", multi: true,
         items: () => COUNTRIES.map(([c, n]) => ({ id: c, name: n, lead: flag(c) })),
         chosen: () => state.countries,
         pick: (x) => { toggle(x.id); return true; },
-        clear: () => { state.countries = []; save(); paint(); },
+        clear: () => { state.countries = []; fresh.clear(); save(); retick(list, picked); note(); },
+        closed: () => settleIn(list, fresh),
         empty: (q) => `No country called “${q}” yet.`,
         // Under the list: how many are picked and how many are left.
         note: () => {
@@ -753,21 +770,20 @@ const SCREENS = {
           return !k ? `Pick up to ${MAX_COUNTRIES}` : left ? `${k} picked · ${left} left` : `All ${MAX_COUNTRIES} picked`;
         },
       });
+      // A tap ticks or unticks an answer where it is: nothing moves.
       list.addEventListener("click", (e) => {
         const b = e.target.closest(".ds-chip");
         if (!b) return;
         const c = b.dataset.value;
-        if (!state.countries.includes(c) && state.countries.length >= MAX_COUNTRIES) { tooMany(); return; }
+        if (!picked(c) && state.countries.length >= MAX_COUNTRIES) { tooMany(); return; }
         count.classList.remove("is-warn");
-        state.countries = state.countries.includes(c) ? state.countries.filter((x) => x !== c) : [...state.countries, c];
+        state.countries = picked(c) ? state.countries.filter((x) => x !== c) : [...state.countries, c];
         save();
-        const on = state.countries.includes(c), full = state.countries.length >= MAX_COUNTRIES, k = state.countries.length;
-        b.classList.toggle("is-on", on);
-        b.setAttribute("aria-checked", String(on));
-        count.textContent = k ? (full ? `${k} of ${MAX_COUNTRIES} picked. Remove one to change.` : `${k} of ${MAX_COUNTRIES} picked`) : "";
-        ready(k > 0);
+        b.classList.toggle("is-on", picked(c));
+        b.setAttribute("aria-checked", String(picked(c)));
+        note();
       });
-      paint();
+      layout();
       return () => state.countries.length > 0 || need(form, "Pick at least one country to go on.");
     },
   },
@@ -782,27 +798,43 @@ const SCREENS = {
       ${actions("Next")}`,
     wire(form, ready) {
       const list = form.querySelector("[data-chips]");
-      const paint = () => {
+      const picked = (f) => state.field === f;
+      let slots = [];
+      const fresh = new Set();
+      const render = () => {
+        list.innerHTML = slots.map((f) => chip(f, f, { on: picked(f) })).join("");
+        markFresh(list, fresh);
+        fitTwo(list);
+      };
+      // As on Countries: laid out once (the picked one first, then the most popular, as many as
+      // fit); a tap picks where it is; a pick in the search not showing takes the bottom right place.
+      const layout = () => {
         fitRows(form, list, FEATURED_FIELDS, (most) => {
-          const shown = [state.field, ...FIELDS.filter((f) => f !== state.field)].filter(Boolean).slice(0, Math.max(most, 1));
-          list.innerHTML = shown.map((f) => chip(f, f, { on: state.field === f })).join("");
-          fitTwo(list);
+          slots = [state.field, ...FIELDS.filter((f) => f !== state.field)].filter(Boolean).slice(0, Math.max(most, 1));
+          render();
         });
         ready(!!state.field);
       };
       list.addEventListener("click", (e) => {
         const b = e.target.closest(".ds-chip");
         if (!b) return;
-        state.field = b.dataset.value; save(); paint();
+        state.field = b.dataset.value; save(); retick(list, picked); ready(true);
       });
       wirePicker(form, {
         list: "fields", title: "Fields of study",
         items: () => FIELDS.map((f) => ({ id: f, name: f })),
         chosen: () => (state.field ? [state.field] : []),
-        pick: (x) => { state.field = x.id; save(); paint(); const i = form.querySelector("[data-search]"); i.value = ""; form.querySelector("[data-clear]").hidden = true; return false; },
+        pick: (x) => {
+          state.field = x.id; save();
+          if (keepSlots(slots, x.id, picked)) { fresh.clear(); fresh.add(x.id); render(); } else retick(list, picked);
+          ready(true);
+          const i = form.querySelector("[data-search]"); i.value = ""; form.querySelector("[data-clear]").hidden = true;
+          return false;
+        },
+        closed: () => settleIn(list, fresh),
         empty: (q) => `Nothing matches “${q}”. Try a broader word.`,
       });
-      paint();
+      layout();
       return () => !!state.field || need(form, "Choose a field to go on.");
     },
   },
@@ -1011,6 +1043,35 @@ function single(form, ready, key, missing) {
 // otherwise this step's answers go one to a row, as the list. Measured from the words themselves
 // (at the chosen weight, the widest), so the choice never flips back and forth as it changes.
 const measure = document.createElement("canvas").getContext("2d");
+// Answers under a search keep their places once laid out, the way a picker should: a tap ticks an
+// answer where it is and nothing else moves. A pick in the search that is already showing is ticked
+// where it is; one that isn't takes the place of the last unpicked answer (the bottom right one),
+// so the grid keeps its size and shape, and only when every place is picked does it join the end.
+// keepSlots returns true when the answers on show changed.
+const keepSlots = (slots, id, picked) => {
+  if (slots.includes(id)) return false;
+  for (let k = slots.length - 1; k >= 0; k--) if (!picked(slots[k])) { slots[k] = id; return true; }
+  slots.push(id);
+  return true;
+};
+const retick = (list, picked) => list.querySelectorAll(".flow__tile").forEach((t) => {
+  const on = picked(t.dataset.value);
+  t.classList.toggle("is-on", on);
+  t.setAttribute("aria-checked", String(on));
+});
+const markFresh = (list, fresh) => list.querySelectorAll(".flow__tile").forEach((t) => t.classList.toggle("is-fresh", fresh.has(t.dataset.value)));
+// An answer brought in from the search settles into its place once the search has closed (the
+// page shows again), so the eye finds it: it fades up from 94%, expo out. Reduced motion: a fade.
+const settleIn = (list, fresh) => {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  list.querySelectorAll(".flow__tile.is-fresh").forEach((t) => {
+    t.classList.remove("is-fresh");
+    t.animate(still ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "scale(0.94)" }, { opacity: 1, transform: "none" }],
+      { duration: still ? 200 : 420, delay: 140, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "backwards" });
+  });
+  fresh.clear();
+};
+
 // Steps with a search over their answers: the answers scroll on their own under it (styles/flow.css,
 // .flow__body.has-search). Only as many answers show as fit there, in whole rows: the picked ones
 // first, then the most popular others; picked ones always show, scrolling only if they must.
