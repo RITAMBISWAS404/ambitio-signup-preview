@@ -14,6 +14,10 @@
 //              and Oceania read at a glance; their rows say how many countries they hold.
 //   framed     The map in a rounded box under the list, a small caption in its corner naming the
 //              place and its cities.
+//   cards      Live's number, with the title, on the left; instead of the list, a row of small square
+//              maps on its right, one per step, the place on the big map leading and the next ones
+//              waiting smaller and fading; the row slides along with each flight. The top takes half
+//              the height the list did, so the big map gets the room.
 // Every figure comes from the Atlas data (atlas-data.js): nothing is made up. A count added up across
 // several countries keeps the Atlas's small star.
 //
@@ -21,9 +25,10 @@
 // flight leaves after wait ms and takes dur ms; both 0 when the map just jumps), so whatever changes
 // moves with it. clear() says which part of the map the top leaves clear; map lists what the map adds
 // for this version. A click on a row calls ctx.pick(i).
-import { CITIES } from "./atlas-data.js?v=169";
+import { CITIES } from "./atlas-data.js?v=170";
+import { cardSpecs, drawCards } from "./atlas-cards.js?v=170";
 
-export const DEFAULT_TOP = "original";
+export const DEFAULT_TOP = "cards";
 
 const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -240,6 +245,168 @@ const atlasTop = (ctx, o = {}) => {
   };
 };
 
+// ================================================================================================
+// Map cards: Live's number on the left, and on its right a row of small maps that slides with the
+// big one (the maps themselves: scripts/atlas-cards.js).
+// ================================================================================================
+const cardsTop = (ctx) => {
+  const { el, D, byId, ATLAS, MORE, reduce, pick } = ctx;
+  const steps = [{ dest: null }, ...D.map((d) => ({ dest: d.id }))];
+  const N = steps.length;
+  const destOf = (i) => (i > 0 && steps[i]?.dest ? byId.get(steps[i].dest) : null);
+  const nameOf = (i) => { const d = destOf(i); return d ? SHORT[d.id] || d.name : "All destinations"; };
+  const labelOf = (i) => { const d = destOf(i); return d ? `${nameOf(i)}, ${d.students} students` : `All destinations, ${ATLAS.countries} countries`; };
+  const subOf = (d) => (d
+    ? `students at ${d.unis} universities in ${MORE[d.id].countries > 1 ? `${MORE[d.id].countries} countries` : `${MORE[d.id].cities.length} cities`}`
+    : `${ATLAS.universities} universities`);
+
+  el.classList.add("atlas__top");
+  el.innerHTML = `
+    <div class="atop-lead" style="--i:0">
+      <h2 class="atlas__title" id="atlasf-title">Where our students got offers</h2>
+      <p class="atlas__num atop-live">
+        <b class="atop-big atop-odo atop-odo--red" aria-hidden="true"></b>
+        <span aria-hidden="true"><em class="atop-em atop-swapper"></em><i class="atop-sub atop-swapper"></i></span>
+        <span class="atop-sr"></span>
+      </p>
+    </div>
+    <ul class="atop-deck" style="--i:2" aria-label="Destinations">${steps.map((_, k) => `
+      <li class="atop-card" data-k="${k}">
+        <button type="button" aria-pressed="false" aria-label="${esc(labelOf(k))}">
+          <span class="atop-card__face"><canvas aria-hidden="true"></canvas><span class="atop-card__name">${esc(nameOf(k))}</span></span>
+        </button>
+      </li>`).join("")}
+    </ul>`;
+  const lead = el.querySelector(".atop-lead"), big = el.querySelector(".atop-big"), em = el.querySelector(".atop-em");
+  const subEl = el.querySelector(".atop-sub"), sr = el.querySelector(".atop-sr"), deck = el.querySelector(".atop-deck");
+  const cards = [...deck.querySelectorAll(".atop-card")];
+  const canvases = cards.map((c) => c.querySelector("canvas"));
+  const specs = cardSpecs(D, MORE);
+  cards.forEach((c) => c.querySelector("button").addEventListener("click", (e) => pick(Number(c.dataset.k), e)));
+  const odo = odometer(big, reduce);
+
+  // The left column keeps one width through every step (the widest name and line it will show), so
+  // the cards never shift as the words change.
+  const sizeLead = () => {
+    const probe = (host, html) => {
+      const s = document.createElement("span");
+      s.className = "atop-swap"; s.style.cssText = "position:absolute;visibility:hidden"; s.innerHTML = html;
+      host.append(s); const w = s.getBoundingClientRect().width; s.remove(); return w;
+    };
+    const names = Math.max(...["countries", ...D.map((d) => SHORT[d.id] || d.name)].map((n) => probe(em, esc(n))));
+    const line = Math.max(...[null, ...D].map((d) => probe(subEl, subOf(d))));
+    const cs = getComputedStyle(big), t = document.createElement("span");
+    t.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap";
+    ["fontFamily", "fontSize", "fontWeight", "letterSpacing", "fontVariantNumeric"].forEach((k) => { t.style[k] = cs[k]; });
+    t.textContent = "88";
+    el.append(t); const digits = t.getBoundingClientRect().width; t.remove();
+    const gap = parseFloat(getComputedStyle(big.parentElement).columnGap) || 12;
+    // The number and the name on one line, the line under them on its own.
+    lead.style.setProperty("--lead", `${Math.ceil(Math.max(digits + parseFloat(cs.fontSize) * 0.24 + gap + names, line) + 2)}px`);
+  };
+
+  // The row: the leading card full size, the next ones a step smaller, fading as they go; the rest
+  // wait unseen past the edge. A card that leaves the front slips away to the left, then waits at
+  // the back of the row.
+  const OPACITY = [1, 0.5, 0.3, 0.18, 0.1];
+  const SMALL = 0.84, GAP = 12;
+  let geo = null;
+  const measure = () => {
+    const S = cards[0].offsetWidth;
+    if (!S) return false;
+    const xs = [0];
+    for (let k = 1; k <= N; k++) xs.push(k === 1 ? S + GAP : xs[k - 1] + S * SMALL + GAP);
+    const room = deck.clientWidth - 12;
+    let n = 1;
+    while (n < N && xs[n] < room - 24) n++;
+    geo = { xs, n };
+    return true;
+  };
+  const rel = new Array(N).fill(-1);
+  const place = (card, r, { ms = 0, delay = 0, ease = EASE } = {}) => {
+    const shown = r < geo.n;
+    card.style.transition = ms ? `transform ${ms}ms ${ease} ${delay}ms, opacity ${Math.min(ms, 700)}ms ease ${delay}ms` : "none";
+    card.style.transform = `translateX(${geo.xs[Math.min(r, geo.n)]}px) scale(${r ? SMALL : 1})`;
+    card.style.opacity = shown ? OPACITY[Math.min(r, OPACITY.length - 1)] : 0;
+    card.inert = !shown;
+  };
+  const leave = (card, r, delay) => {
+    card.style.transition = `transform 480ms ${EASE} ${delay}ms, opacity 260ms ease ${delay}ms`;
+    card.style.transform = `translateX(-20px) scale(${SMALL})`;
+    card.style.opacity = 0;
+    card.inert = true;
+    card._t = setTimeout(() => {
+      place(card, geo.n);
+      if (r < geo.n) requestAnimationFrame(() => requestAnimationFrame(() => place(card, r, { ms: 600 })));
+    }, delay + 500);
+  };
+  const layout = () => {
+    if (!measure()) return;
+    cards.forEach((c, k) => { if (rel[k] >= 0) { clearTimeout(c._t); place(c, rel[k]); } });
+    drawCards(canvases, specs);
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(deck);
+  const onResize = () => { sizeLead(); layout(); };
+  addEventListener("resize", onResize);
+  sizeLead();
+  document.fonts?.ready.then(() => { if (el.isConnected) sizeLead(); });
+  // The maps are drawn just after the top comes in, so the outlines' decoding never holds it up.
+  const draw0 = setTimeout(() => { if (el.isConnected) drawCards(canvases, specs); }, 0);
+
+  let first = true, at = -1;
+  const worldWords = () => {
+    swap(em, "countries", { instant: true, reduce });
+    const n = swap(subEl, `<span class="atop-unis">${ATLAS.universities}</span> universities`, { instant: true, reduce });
+    countUp(n.querySelector(".atop-unis"), ATLAS.universities, 320, reduce);
+  };
+
+  return {
+    steps, start: 0, layout: "stack",
+    map: { worldDots: false, routes: false, ripple: true, labels: false, homeWorld: false },
+    show(i, how, t) {
+      const d = destOf(i), from = destOf(at), b = beats(how, t, from, d);
+      at = i;
+      sr.textContent = d
+        ? `${d.students} students got offers in ${PLACE[d.id]}, at ${d.unis} universities`
+        : `${ATLAS.countries} countries, ${ATLAS.universities} universities`;
+
+      // The number rolls to the place the map flies to, its name in our accent type beside it.
+      const n = d ? d.students : ATLAS.countries;
+      if (first) { odo.set(0, { instant: true }); odo.set(n, { delay: 260, dur: 1400, star: !!d?.sum }); }
+      else odo.set(n, { instant: b.instant, delay: b.wait, dur: b.roll, ease: b.ease, star: !!d?.sum });
+      if (first && !d) worldWords();
+      else {
+        swap(em, d ? esc(SHORT[d.id] || d.name) : "countries", { at: b.take, instant: b.instant, reduce, dir: b.dir });
+        swap(subEl, subOf(d), { at: b.take + 40, instant: b.instant, reduce, dir: b.dir });
+      }
+
+      // The row slides with the flight: the card for the new place to the front.
+      if (!geo) measure();
+      if (geo) {
+        const still = b.instant || first || reduce.matches;
+        cards.forEach((card, k) => {
+          const r = (k - i + N) % N, was = rel[k];
+          clearTimeout(card._t);
+          card.querySelector("button").setAttribute("aria-pressed", String(r === 0));
+          if (still || was < 0) place(card, r);
+          else if (r > was && was < geo.n) leave(card, r, b.wait);
+          else place(card, r, { ms: b.roll, delay: b.wait, ease: b.ease });
+          rel[k] = r;
+        });
+        if (reduce.matches && !b.instant && !first) deck.animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: 280, easing: "ease" });
+      } else cards.forEach((card, k) => { rel[k] = (k - i + N) % N; card.querySelector("button").setAttribute("aria-pressed", String(rel[k] === 0)); });
+      first = false;
+    },
+    clear: () => ({ t: 40, b: 0, l: 0, r: 0 }),
+    destroy() {
+      ro.disconnect(); removeEventListener("resize", onResize); clearTimeout(draw0);
+      cards.forEach((c) => clearTimeout(c._t));
+      el.classList.remove("atlas__top");
+    },
+  };
+};
+
 const original = (ctx) => atlasTop(ctx);
 const live = (ctx) => atlasTop(ctx, { live: true, ripple: true });
 const ranked = (ctx) => atlasTop(ctx, { ranked: true, worldDots: true });
@@ -247,4 +414,6 @@ const routes = (ctx) => atlasTop(ctx, { routes: true, worldHold: 4400 });
 const countries = (ctx) => atlasTop(ctx, { countries: true, labels: true });
 const framed = (ctx) => atlasTop(ctx, { frame: true, worldDots: true });
 
-export const TOPS = { original, live, ranked, routes, countries, framed };
+const cards = (ctx) => cardsTop(ctx);
+
+export const TOPS = { original, live, cards, ranked, routes, countries, framed };

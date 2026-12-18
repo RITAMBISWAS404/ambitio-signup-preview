@@ -118,3 +118,65 @@
   .atlasf .atlas__rule { margin: 12px 0 8px; }
   .atlasf .atlas__row { min-height: 44px; padding-block: 2px; }
 }
+
+/* ---------- Map cards: the number beside the title, a row of small maps on its right ---------- */
+.atlasf .atop--cards {
+  --S: 152px;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 24px;
+  padding-bottom: 8px;
+}
+.atop--cards .atop-lead { width: var(--lead, 340px); min-width: 0; }
+.atop--cards .atlas__title { text-wrap: balance; }
+/* The number with the place's name beside it, the line about it under both. */
+.atlasf .atop--cards .atlas__num { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 0 12px; }
+.atop--cards .atlas__num > span[aria-hidden] { display: contents; }
+.atop--cards .atlas__num .atop-em { margin-bottom: 7px; }
+.atop--cards .atlas__num .atop-sub { grid-column: 1 / -1; margin-top: 2px; }
+/* The row runs on to the panel's edge and fades there; room round it for the leading card's shadow. */
+.atop--cards .atop-deck {
+  position: relative; list-style: none; padding: 0;
+  height: calc(var(--S) + 24px);
+  margin: -12px calc(-1 * var(--atlas-pad)) -12px -12px;
+  overflow: clip;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 64px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 64px), transparent);
+}
+.atop-card { position: absolute; left: 12px; top: 12px; width: var(--S); height: var(--S); transform-origin: 0 50%; }
+.atop-card > button {
+  appearance: none; display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 0;
+  background: none; font: inherit; color: inherit; text-align: left; cursor: pointer;
+  border-radius: calc(16px * var(--corner-scale));
+}
+.atop-card__face {
+  position: relative; display: flex; flex-direction: column; width: 100%; height: 100%;
+  border-radius: calc(16px * var(--corner-scale));
+  background: var(--white); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.07);
+  transition: transform 200ms var(--ease-x);
+}
+/* The leading card sits a little above the page: its shadow fades in, never grows. */
+.atop-card__face::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.2);
+  opacity: 0; transition: opacity 300ms ease;
+}
+.atop-card > button[aria-pressed="true"] .atop-card__face::after { opacity: 1; }
+/* The little map sits in its own rounded tile inside the card (the card's corner less the gap). */
+.atop-card canvas {
+  display: block; flex: 1; min-height: 0; width: calc(100% - 12px); margin: 6px 6px 0;
+  border-radius: calc(10px * var(--corner-scale)); background: #f3f3f3;
+}
+.atop-card__name {
+  flex: none; padding: 8px 12px 10px;
+  font-size: 12px; line-height: 18px; font-weight: 500; color: var(--ink); white-space: nowrap;
+}
+@supports (corner-shape: superellipse(2)) { .atop-card > button, .atop-card__face { corner-shape: superellipse(1.8); } }
+@media (hover: hover) and (pointer: fine) { .atop-card > button:hover .atop-card__face { transform: translateY(-2px); } }
+.atop-card > button:active .atop-card__face { transform: scale(0.98); }
+@media (prefers-reduced-motion: reduce) { .atop-card__face { transition: none; } }
+@media (max-height: 820px) { .atlasf .atop--cards { --S: 136px; } }
+@media (max-height: 700px) { .atlasf .atop--cards { --S: 128px; } }
+/* A narrow panel: the number over the row. */
+@container (max-width: 519px) {
+  .atlasf .atop--cards { --S: 128px; grid-template-columns: minmax(0, 1fr); row-gap: 16px; }
+  .atop--cards .atop-lead { width: auto; }
+}
