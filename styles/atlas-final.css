@@ -69,6 +69,17 @@
   font-size: 12px; line-height: 18px; font-weight: 500; white-space: nowrap; color: var(--ink);
 }
 .atlasf__home[data-flip="1"] span { left: auto; right: 18px; }
+.atlasf__home i img { display: none; }
+/* The versions that start at India: India's round flag in place of the ring, its rings and tag
+   moved out to suit (our first Atlas keeps its ring). */
+.atlasf:not([data-top="original"]) .atlasf__home i {
+  left: -11px; top: -11px; width: 22px; height: 22px; border: 0; background: var(--white);
+  box-shadow: 0 0 0 2px var(--white), 0 1px 2px 2px rgb(33 33 33 / 0.1), 0 4px 10px 0 rgb(33 33 33 / 0.12);
+}
+.atlasf:not([data-top="original"]) .atlasf__home i img { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.atlasf:not([data-top="original"]) .atlasf__home em { left: -11px; top: -11px; width: 22px; height: 22px; }
+.atlasf:not([data-top="original"]) .atlasf__home span { left: 18px; }
+.atlasf:not([data-top="original"]) .atlasf__home[data-flip="1"] span { right: 18px; }
 
 /* Error: the map could not draw (no internet, or no WebGL). */
 .atlasf.is-nomap .atlasf__map { display: grid; place-items: center; }

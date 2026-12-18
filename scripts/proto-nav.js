@@ -93,10 +93,11 @@ const PANELS = [
 // The computer signup's right half (Atlas final): how the numbers over the map are told.
 const ATOPS = [
   ["original", "Original", "The first Atlas after the website's, as built: 19 countries, 163 universities and the top destinations on top, the map below. The one to compare the others with."],
-  ["statement", "Statement", "The first Atlas's order of type as a sentence: our students got offers from 163 universities in 19 countries. The map starts at India and hops to each place; at its foot, India to the place and the place's figures in a row."],
-  ["poster", "Poster", "The place's students as big as the panel allows, at the map's foot, its name and figures in a column that starts level with the digits and ends on their foot."],
-  ["deck", "Deck", "The first Atlas's numbers on top; at the map's foot, a stack of place cards, the next two peeking out behind. With each hop the front card drops away and the next comes forward."],
-  ["journey", "Journey", "One big number for the place, and the trip under it as a line of stops: India, then each place's flag, with a red dot running along the line as the map flies."],
+  ["statement", "Statement", "The first Atlas's order of type as a sentence: our students got offers from 163 universities in 19 countries. The map starts at India and flies to each place; at its foot, India to the place and the place's figures in a row."],
+  ["sheet", "Sheet", "The first Atlas's head as it is; the top destinations list, as it is, on a white sheet floating over the map's foot, so the map keeps the middle."],
+  ["tiles", "Tiles", "The first Atlas's head; the places as six small cards at the map's foot, each with its students and a bar for how many that is next to the most. The place on show is the raised one."],
+  ["deck", "Deck", "The first Atlas's head; a stack of place cards at the map's foot, the next two peeking out behind. With each flight the front card slides away and the next comes forward."],
+  ["carousel", "Carousel", "The first Atlas's head; place cards in a row at the map's foot, like our student stories, the place on show in the middle, gliding along with the flight."],
 ];
 const LOGOS = [
   ["both", "Card and map", "The logo sits in the story card, and in a pop-up with a small arrow above the city."],
@@ -257,7 +258,7 @@ const here = () => (onDash ? (params.get("next") === "profile" ? "dash-profile" 
 // Links between the two pages carry the build (v=), so a browser never shows a page it saved
 // before the last update (GitHub Pages lets it keep one for 10 minutes).
 const hrefFor = (id) =>
-  id === "dash" ? `flow-dashboard.html?v=178${live ? "&view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile&v=178" : `flow.html?v=178#${id}`;
+  id === "dash" ? `flow-dashboard.html?v=179${live ? "&view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile&v=179" : `flow.html?v=179#${id}`;
 // (The flow keeps its answers in memory, so after filling them in it needs a reload.)
 const go = (id, filled) => {
   const inFlow = !id.startsWith("dash");

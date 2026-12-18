@@ -5,7 +5,7 @@
 // no place names). The world view is the map alone. Picking a destination flies there on the
 // Atlas's path (a long arc that lifts out and settles in), with a red trail from India (or from
 // the last place) that fades in behind its head; on landing the cities with an offer turn into red
-// dots, India gets its ring, and the universities' logos come in on small tags. The map repeats
+// dots, India gets its ring (its round flag where a top starts there), and the universities' logos come in on small tags. The map repeats
 // sideways and never zooms out past the poles, so it never shows an empty edge.
 // With it, the words: our first Atlas's numbers and list, or one of the ways after it (prototype
 // settings: Atlas top, scripts/atlas-tops.js). Each version can ask the map for a little more or less
@@ -17,8 +17,8 @@
 // the pointer leaves), and tells the top how each flight goes, so the numbers move with the map.
 //
 // States to try: ?atlas=nomap (or no internet) shows the panel when the map cannot draw.
-import { ATLAS, DEST_MORE, CITIES, ROUTES } from "./atlas-data.js?v=178";
-import { TOPS, DEFAULT_TOP } from "./atlas-tops.js?v=178";
+import { ATLAS, DEST_MORE, CITIES, ROUTES } from "./atlas-data.js?v=179";
+import { TOPS, DEFAULT_TOP } from "./atlas-tops.js?v=179";
 
 const root = document.querySelector("[data-atlasf]");
 const MAPLIBRE = "https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.mjs";
@@ -135,7 +135,8 @@ if (root) {
   const isPaused = () => paused.hover || paused.hidden || paused.off || paused.pick;
   let timer = 0, left = 0, since = 0, armed = false;
   const holdOf = (i) => (i >= 0 && steps[i].hold) || (i >= 0 && steps[i].dest ? HOLD : WORLD_HOLD);
-  const next = () => { timer = 0; armed = false; go((si + 1) % steps.length, "auto"); };
+  // After the last step, back to the first, or to the top's own loopFrom (India shown once, at the start).
+  const next = () => { timer = 0; armed = false; go(si + 1 < steps.length ? si + 1 : (top.loopFrom ?? 0), "auto"); };
   const run = () => {
     if (!armed || timer || isPaused()) return;
     since = performance.now();
@@ -332,7 +333,7 @@ if (root) {
     // India: a red ring with its name, shown with a place (not on the world view), and only while
     // the map is wide enough to see it.
     const homeEl = document.createElement("div");
-    homeEl.innerHTML = `<div class="atlasf__home" data-vis="0"><em></em><em></em><i></i><span>${ATLAS.home.name}</span></div>`;
+    homeEl.innerHTML = `<div class="atlasf__home" data-vis="0"><em></em><em></em><i><img src="assets/atlas/flags/in.svg?v=179" alt="" width="20" height="20"></i><span>${ATLAS.home.name}</span></div>`;
     const homeIn = homeEl.firstChild;
     // Where every trip starts: as the map comes to India, two soft rings widen out from it, once.
     const pulse = () => {
