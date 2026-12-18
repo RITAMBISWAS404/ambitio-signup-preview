@@ -1,9 +1,8 @@
-// Prototype settings, for the team only: a small floating button in the bottom left corner of the
-// window (the same spot on every screen and in every view) opens one panel with every switch in the
-// prototype, each one labelled, with a line on what it does and a lock to mark it decided. Its
-// second tab, Decisions, lists every choice, locked or open, and copies the list as a summary.
-// Beside the button, a quick switch: PC or Mobile (the page in an iPhone frame), and on the dashboard
-// Side by side (the live dashboard and ours together), so neither needs the browser's tools.
+// Prototype settings, for the team only: one small icon button floats at the left edge of the
+// window, halfway down (the same spot on every screen and in every view; nothing on the page moves
+// for it). It opens one panel with every switch in the prototype, View as (PC or Mobile) and Live
+// and ours included, each one labelled, with a line on what it does and a lock to mark it decided.
+// Its second tab, Decisions, lists every choice, locked or open, and copies the list as a summary.
 // Not part of the product. Hidden inside the preview cards (iframes).
 // Load it before map-outline.js: it picks the map style before the map starts.
 
@@ -506,11 +505,7 @@ function build() {
         <a class="pset__all" href="index.html">All signup variants ${I.out}</a>
       </div>
     </div>
-    <button type="button" class="pset__fab" aria-expanded="false" aria-controls="pset-panel" aria-label="Prototype settings">${I.sliders}<span aria-hidden="true">Prototype</span><em aria-hidden="true" data-fabcount></em></button>
-    <div class="pset__quick" role="group" aria-label="Screen">
-      ${DEVICES.map(([id, name]) => `<button type="button" data-qdevice="${id}" aria-pressed="${id === device}">${I[id]}<span>${name}</span></button>`).join("")}
-      ${onDash ? `<i aria-hidden="true"></i><button type="button" data-qcompare aria-pressed="${cmp}">${I.split}<span>Side by side</span></button>` : ""}
-    </div>`;
+    <button type="button" class="pset__fab" aria-expanded="false" aria-controls="pset-panel" aria-label="Prototype settings" title="Prototype settings">${I.sliders}</button>`;
   document.body.append(root);
   document.body.classList.add("has-pset");
 
@@ -544,25 +539,6 @@ function build() {
 
   fab.addEventListener("click", () => open(!isOpen()));
 
-  // The quick switch sits beside the button, on whichever side has room, level with it.
-  const quick = root.querySelector(".pset__quick");
-  const place = () => {
-    const r = fab.getBoundingClientRect();
-    if (!r.width) return;
-    quick.style.top = `${Math.round(r.top)}px`;
-    if (r.left + r.width / 2 > innerWidth / 2) { quick.style.left = "auto"; quick.style.right = `${Math.round(document.documentElement.clientWidth - r.left + 8)}px`; }
-    else { quick.style.right = "auto"; quick.style.left = `${Math.round(r.right + 8)}px`; }
-  };
-  place();
-  addEventListener("resize", place);
-  new ResizeObserver(place).observe(fab);
-  document.fonts?.ready.then(place);
-  quick.addEventListener("click", (e) => {
-    const b = e.target.closest("button");
-    if (!b) return;
-    if (b.dataset.qdevice && b.dataset.qdevice !== device) reloadWith("device", DEVICE_KEY, b.dataset.qdevice, "computer");
-    else if ("qcompare" in b.dataset) reloadWith("compare", COMPARE_KEY, cmp ? "off" : "on", "off");
-  });
   root.querySelector("[data-close]").addEventListener("click", () => { open(false); fab.focus(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && isOpen()) { open(false); fab.focus(); } });
   document.addEventListener("pointerdown", (e) => { if (!root.contains(e.target)) open(false); });
@@ -579,7 +555,6 @@ function build() {
     root.querySelector("[data-meter]").style.setProperty("--p", (n / all).toFixed(3));
     root.querySelector("[data-decide-list]").innerHTML = listHTML();
     root.querySelector("[data-count]").textContent = `${n}/${all}`;
-    fab.querySelector("[data-fabcount]").textContent = `${n}/${all}`;
     root.querySelector('[data-act="clear"]').disabled = n === 0;
     DECIDE.forEach(([k]) => {
       const btn = root.querySelector(`[data-lock="${k}"]`);

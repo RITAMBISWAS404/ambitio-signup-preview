@@ -1,6 +1,6 @@
-/* Prototype settings (scripts/proto-nav.js), for the team only. A small dark button floats in the
-   bottom left corner of the window, the same spot on every screen and in every view; it opens one
-   white panel above it with every switch, each labelled, each with a line on what the chosen option
+/* Prototype settings (scripts/proto-nav.js), for the team only. One small dark icon tab floats
+   on the left edge of the window, halfway down, the same spot on every screen and in every view;
+   nothing on the page makes room for it or moves. It opens one white panel beside it with every switch, each labelled, each with a line on what the chosen option
    does and a lock to mark it decided. A second tab lists the decisions. On phones the panel is a
    bottom sheet. */
 
@@ -9,9 +9,9 @@
 
 /* ---------- The button ---------- */
 .pset__fab {
-  position: fixed; left: calc(16px + env(safe-area-inset-left)); bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 100;
-  display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px;
-  border: 0; border-radius: calc(10px * var(--corner-scale, 1)); cursor: pointer;
+  position: fixed; left: 0; top: 50%; translate: 0 -50%; z-index: 100;
+  display: grid; place-items: center; width: 28px; height: 44px; padding: 0 0 0 env(safe-area-inset-left);
+  border: 0; border-radius: 0 calc(12px * var(--corner-scale, 1)) calc(12px * var(--corner-scale, 1)) 0; cursor: pointer;
   background: rgb(33 33 33 / 0.88); color: #fff;
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
   box-shadow: 0 1px 0 rgb(255 255 255 / 0.08) inset, 0 8px 24px -8px rgb(0 0 0 / 0.4);
@@ -19,43 +19,22 @@
   -webkit-tap-highlight-color: transparent;
   transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms ease-out;
 }
-.pset__fab svg { width: 18px; height: 18px; }
+.pset__fab svg { width: 16px; height: 16px; }
+/* A slim tab on the left edge, 28 by 44, so it covers as little of any page as it can; a press
+   lands anywhere 44px out from the edge. */
+.pset__fab::after { content: ""; position: absolute; inset: 0 -16px 0 0; }
 @media (hover: hover) { .pset__fab:hover { background: rgb(33 33 33 / 0.96); } }
 .pset__fab:active { transform: scale(0.96); }
 .pset__fab[aria-expanded="true"] { background: #212121; }
-/* How many choices are locked, on the button */
-.pset__fab em { min-width: 32px; height: 20px; padding: 0 6px; border-radius: 999px; background: rgb(255 255 255 / 0.14); font-style: normal; font-size: 12px; line-height: 20px; text-align: center; font-variant-numeric: tabular-nums; color: rgb(255 255 255 / 0.8); }
-
-/* ---------- The quick switch beside the button: PC or Mobile, and Side by side ---------- */
-.pset__quick {
-  position: fixed; z-index: 100; display: flex; align-items: center; gap: 2px; height: 40px; padding: 4px;
-  border-radius: calc(10px * var(--corner-scale, 1)); color: #fff;
-  background: rgb(33 33 33 / 0.88); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-  box-shadow: 0 1px 0 rgb(255 255 255 / 0.08) inset, 0 8px 24px -8px rgb(0 0 0 / 0.4);
-  font-size: 12px; line-height: 18px; font-weight: 500;
-}
-.pset__quick button {
-  display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border: 0;
-  border-radius: calc(8px * var(--corner-scale, 1)); background: transparent; color: rgb(255 255 255 / 0.7);
-  font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
-  transition: background-color 150ms ease-out, color 150ms ease-out, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-@media (hover: hover) { .pset__quick button:hover:not([aria-pressed="true"]) { background: rgb(255 255 255 / 0.1); color: #fff; } }
-.pset__quick button:active { transform: scale(0.96); }
-.pset__quick button[aria-pressed="true"] { background: #fff; color: #212121; }
-.pset__quick > i { width: 1px; height: 20px; margin: 0 4px; background: rgb(255 255 255 / 0.18); }
-@supports (corner-shape: superellipse(2)) { .pset__quick, .pset__quick button { corner-shape: superellipse(1.8); } }
-@media (max-width: 600px) { .pset__quick { display: none; } }   /* on a real phone there is nothing to switch */
-
 /* ---------- The panel: grows out of the button ---------- */
 .pset__panel {
-  position: fixed; left: calc(16px + env(safe-area-inset-left)); bottom: calc(64px + env(safe-area-inset-bottom)); z-index: 101;
+  position: fixed; left: calc(40px + env(safe-area-inset-left)); top: 50%; translate: 0 -50%; z-index: 101;
   display: flex; flex-direction: column;
-  width: 360px; max-width: calc(100vw - 32px); max-height: calc(100dvh - 88px);
+  width: 360px; max-width: calc(100vw - 56px); max-height: calc(100dvh - 32px);
   background: #fff; border-radius: calc(20px * var(--corner-scale, 1));
   box-shadow: 0 0 0 1px rgb(33 33 33 / 0.06), 0 24px 48px -16px rgb(33 33 33 / 0.3);
-  transform-origin: bottom left;
-  opacity: 0; transform: translateY(8px) scale(0.96);
+  transform-origin: left center;
+  opacity: 0; transform: translateX(-8px) scale(0.96);
   transition: opacity 150ms ease-out, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 .pset__panel.is-open { opacity: 1; transform: none; transition-duration: 200ms, 260ms; }
@@ -180,12 +159,13 @@
 @media (max-width: 860px) { .pset__sec--map { display: none; } }
 
 
-/* ---------- Phones: a smaller button, the panel as a bottom sheet ---------- */
+/* ---------- Phones: a narrower tab (24, clear of the page's 24px side room), the panel as a
+   bottom sheet ---------- */
 @media (max-width: 600px) {
-  .pset__fab { left: calc(12px + env(safe-area-inset-left)); bottom: calc(12px + env(safe-area-inset-bottom)); width: 40px; padding: 0; justify-content: center; }
-  .pset__fab span, .pset__fab em { display: none; }
+  .pset__fab { width: 24px; }
+  .pset__fab::after { right: -20px; }
   .pset__panel {
-    left: 8px; right: 8px; bottom: 8px; width: auto; max-width: none; max-height: 82dvh;
+    top: auto; translate: none; left: 8px; right: 8px; bottom: 8px; width: auto; max-width: none; max-height: 82dvh;
     transform-origin: bottom center; transform: translateY(24px);
   }
   .pset__seg button, .pset__chip, .pset__icon, .pset__tabs button, .pset__lock { height: 40px; }
@@ -193,12 +173,6 @@
   .pset__lock { margin: -6px 0; padding: 0 12px 0 10px; }
   .pset__list .pset__icon { width: 40px; height: 40px; margin: -2px -10px -2px 0; }
 }
-/* Room for the button, in the prototype only: the dashboard's sidebar ends in a card with a
-   button, so on a computer the sidebar's foot grows by the button's height and its gap */
-@media (min-width: 961px) { body.has-pset .side__foot { padding-bottom: 68px; } }
-/* On the signup, Back and Next sit higher by the same, so the button never covers them */
-body.has-pset.flow-page .flow__step > .flow__actions { padding-bottom: calc(var(--flow-foot) + 56px + env(safe-area-inset-bottom)); }
-@media (min-width: 601px) { body.has-pset.flow-page:not([data-layout="anchored"]) .flow-main { padding-bottom: 96px; } }
 
 /* ---------- View as: the page on an iPhone screen ----------
    The page itself steps aside; the same page runs in a phone frame in the middle of the window, at
@@ -248,9 +222,6 @@ html.pdev-on body > :not(.pset):not(.pdev) { display: none !important; }
 .pdev__home i { position: absolute; left: 50%; bottom: 8px; width: 140px; height: 5px; translate: -50% 0; border-radius: 3px; background: #212121; }
 .pdev__cap { margin: 0; display: flex; gap: 8px; font-size: 14px; line-height: 20px; font-weight: 500; color: #212121; }
 .pdev__cap span { font-weight: 400; color: #7a7a7a; }
-/* In a frame the button keeps its corner and its word, the switch beside it */
-html.pdev-on .pset__fab { width: auto; padding: 0 12px; }
-html.pdev-on .pset__fab span, html.pdev-on .pset__fab em { display: inline; }
 
 @media (prefers-reduced-motion: reduce) {
   .pset__panel, .pset__panel.is-open { transform: none; transition: opacity 150ms ease; }
