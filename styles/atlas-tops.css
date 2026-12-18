@@ -1,0 +1,368 @@
+/* The Atlas's top (scripts/atlas-tops.js): how the numbers are told beside the design team's map
+   (prototype settings: Atlas top). Type, corners and motion follow the design system: Host
+   Grotesk, controls a quarter of their height, 16 for cards, expo out, only opacity and
+   position move, fades for reduced motion. */
+
+.atop {
+  --ease-x: cubic-bezier(0.16, 1, 0.3, 1);
+  flex: none;
+  padding: 32px var(--atlas-pad) 0;
+  color: var(--ink);
+}
+/* Coming in: each part rises into place after the one before; the map fades up (atlas-panel.css). */
+.atop > * { animation: atlas-in 760ms var(--ease-x) both; animation-delay: calc(80ms + var(--i, 0) * 60ms); }
+@media (prefers-reduced-motion: reduce) { .atop > * { animation: atlas-fade 300ms ease both; } }
+
+.atop__title {
+  margin: 0;
+  font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* ---------- Shared parts ---------- */
+.atop-flags { display: inline-flex; align-items: center; flex: none; }
+.atop-flags img { display: block; width: var(--s); height: var(--s); border-radius: 50%; background: var(--white); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1); }
+.atop-flags img + img { margin-left: calc(var(--s) * -0.45); box-shadow: 0 0 0 2px var(--white), 0 0 0 3px rgb(0 0 0 / 0.06); }
+.atop-globe { flex: none; display: block; color: currentColor; }
+.atop-star { margin-left: 1px; font-size: 0.55em; line-height: 0; font-weight: 400; letter-spacing: 0; vertical-align: 0.6em; color: var(--grey-400); }
+
+/* A line whose words change: the old and the new sit in the same spot while one leaves. */
+.atop-swapper { display: grid; }
+.atop-swapper > .atop-swap { grid-area: 1 / 1; min-width: 0; }
+
+/* A university's logo on a small white tile. */
+.atop-chip {
+  flex: none; box-sizing: border-box;
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 40px; padding: 0 14px; border-radius: 10px;
+  background: var(--white); box-shadow: inset 0 0 0 1px var(--grey-200);
+}
+.atop-chip img { display: block; object-fit: contain; }
+
+/* Round arrows for moving through cards (a mouse can also click the bars under them). */
+.atop-arrows { flex: none; display: flex; gap: 8px; }
+.atop-arrow {
+  all: unset; box-sizing: border-box; cursor: pointer;
+  width: 36px; height: 36px; display: grid; place-items: center;
+  border-radius: 10px; background: var(--white); color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--grey-200);
+  transition: transform 160ms var(--ease-out), background-color 160ms ease;
+}
+.atop-arrow:focus-visible { outline: 1.5px solid rgb(33 33 33 / 0.45); outline-offset: 1px; }
+.atop-arrow:active { transform: scale(0.95); }
+@media (hover: hover) and (pointer: fine) { .atop-arrow:hover { background: var(--grey-50); } }
+
+/* Cards in a row: the one now fills the column; the next peeks in from the panel's edge. */
+.atop-view { --gap: 12px; margin-right: calc(-1 * var(--atlas-pad)); overflow-x: clip; }
+.atop-track {
+  display: flex; gap: var(--gap);
+  width: calc(100% - var(--atlas-pad));
+  transition: transform 860ms var(--ease-x);
+}
+.atop-track > * { flex: 0 0 100%; min-width: 0; transition: opacity 520ms ease; }
+.atop-track > [data-on="0"] { opacity: 0.36; }
+.atop-track.is-snap, .atop-track.is-snap > * { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .atop-track { transition: none; } }
+
+/* Bars, one per step: the ones before full, the one now filling while the map holds there. */
+.atop-segs { display: flex; gap: 6px; margin-top: 12px; }
+.atop-seg { all: unset; box-sizing: border-box; flex: 1 1 0; min-width: 0; height: 16px; display: flex; align-items: center; cursor: pointer; }
+.atop-seg i { display: block; width: 100%; height: 3px; border-radius: 2px; background: var(--grey-200); overflow: hidden; transition: transform 160ms var(--ease-out); }
+.atop-seg b { display: block; height: 100%; background: var(--ink); transform: scaleX(0); transform-origin: left; }
+.atop-seg[data-s="done"] b { transform: scaleX(1); background: var(--grey-300); }
+.atop-seg:focus-visible { outline: 1.5px solid rgb(33 33 33 / 0.45); outline-offset: 2px; border-radius: 4px; }
+@media (hover: hover) and (pointer: fine) { .atop-seg:hover i { transform: scaleY(1.67); } }
+
+@supports (corner-shape: superellipse(2)) {
+  .atop-chip, .atop-arrow, .atop-o__card, .atop-o__mark, .atop-o__mono, .atop-h__nav, .atop-h__dot, .atop-h__knob,
+  .atop-s__card, .atop-b__tile, .atop-b__row, .atop-l__chip, .atop-cap__in .atop-swap, .atop-m__card { corner-shape: superellipse(1.8); }
+}
+
+/* ================================================================================================
+   Offers
+   ================================================================================================ */
+.atop-o__sum { margin: 6px 0 0; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--grey-500); }
+.atop-o__sum b { display: inline-block; text-align: right; font-weight: 500; color: var(--ink); }
+
+.atop-o__bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 24px 0 12px; min-height: 24px; }
+.atop-o__place .atop-swap { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; line-height: 20px; white-space: nowrap; }
+.atop-o__place b { font-weight: 500; }
+.atop-o__count { justify-items: end; }
+.atop-o__count .atop-swap { font-size: 12px; line-height: 18px; color: var(--grey-500); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.atop-o__feed { position: relative; list-style: none; margin: 0; padding: 0; height: 220px; }
+.atop-o__card {
+  position: absolute; left: 0; right: 0; top: 0; box-sizing: border-box;
+  height: 68px; display: flex; align-items: center; gap: 14px; padding: 0 18px 0 12px;
+  border-radius: 16px; background: var(--white);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 24px -14px rgb(0 0 0 / 0.22);
+  transform: translateY(calc(var(--slot, 0) * 76px));
+  transition: transform 780ms var(--ease-x), opacity 520ms ease;
+}
+.atop-o__card[data-enter] { opacity: 0; transform: translateY(-14px) scale(0.97); }
+.atop-o__feed[data-slots="3"] .atop-o__card[data-slot="2"], .atop-o__feed[data-slots="2"] .atop-o__card[data-slot="1"] { opacity: 0.5; }
+.atop-o__card[data-out] { opacity: 0 !important; transform: translateY(calc(var(--slot) * 76px - 40px)) scale(0.95); }
+@media (prefers-reduced-motion: reduce) {
+  .atop-o__card { transition: opacity 300ms ease; }
+  .atop-o__card[data-out] { transform: translateY(calc((var(--slot) - 1) * 76px)); }
+}
+.atop-o__pic { position: relative; flex: none; width: 44px; height: 44px; }
+.atop-o__photo { display: block; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+.atop-o__mark, .atop-o__mono {
+  box-sizing: border-box; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px;
+  background: var(--white); box-shadow: inset 0 0 0 1px var(--grey-200);
+}
+.atop-o__mark img { display: block; max-width: 30px; max-height: 30px; object-fit: contain; }
+.atop-o__mono { background: var(--grey-100); box-shadow: none; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--grey-600); }
+.atop-o__flag { position: absolute; right: -4px; bottom: -4px; width: 20px; height: 20px; border-radius: 50%; background: var(--white); display: grid; place-items: center; }
+.atop-o__flag img { display: block; width: 16px; height: 16px; border-radius: 50%; box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.14); }
+.atop-o__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.atop-o__text b, .atop-o__text i { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.atop-o__text b { font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: -0.01em; }
+.atop-o__text i { font-style: normal; font-size: 12px; line-height: 18px; color: var(--grey-500); }
+
+/* ================================================================================================
+   Headline
+   ================================================================================================ */
+.atop--headline { padding-top: 28px; }
+.atop-h__nav { position: relative; display: inline-flex; gap: 2px; padding: 4px; border-radius: 12px; background: var(--grey-100); }
+.atop-h__dot {
+  all: unset; box-sizing: border-box; position: relative; z-index: 1; cursor: pointer;
+  width: 44px; height: 36px; display: grid; place-items: center; border-radius: 10px;
+  color: var(--grey-500); transition: transform 160ms var(--ease-out);
+}
+.atop-h__dot > * { opacity: 0.6; transition: opacity 200ms ease; }
+.atop-h__dot[aria-pressed="true"] > * { opacity: 1; }
+.atop-h__dot[aria-pressed="true"] { color: var(--ink); }
+.atop-h__dot:active { transform: scale(0.94); }
+.atop-h__dot:focus-visible { outline: 1.5px solid rgb(33 33 33 / 0.45); outline-offset: -1px; }
+@media (hover: hover) and (pointer: fine) { .atop-h__dot:hover > * { opacity: 1; } }
+.atop-h__knob {
+  position: absolute; left: 0; top: 4px; width: 44px; height: 36px; border-radius: 10px;
+  background: var(--white); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 10px -4px rgb(0 0 0 / 0.16);
+  transition: transform 600ms var(--ease-x);
+}
+.atop-h__knob b { position: absolute; left: 14px; right: 14px; bottom: 3px; height: 2px; border-radius: 1px; background: var(--brand); transform: scaleX(0); transform-origin: left; }
+
+.atop-h__lead {
+  margin: 24px 0 0; display: flex; align-items: flex-start; flex-wrap: wrap; column-gap: 0.24em;
+  font-size: 60px; line-height: 64px; font-weight: 600; letter-spacing: -0.04em;
+}
+.atop-h__num { display: inline-flex; font-variant-numeric: tabular-nums; }
+.atop-h__digit { display: block; height: 64px; overflow: clip; }   /* each reel shows one digit */
+.atop-h__reel { display: flex; flex-direction: column; transition: transform 1150ms var(--ease-x); }
+.atop-h__reel i { display: block; height: 64px; font-style: normal; }
+.atop-h__unit .atop-swap { white-space: nowrap; }
+/* A count added up across several countries keeps the Atlas's small star. */
+.atop-h__num[data-star="1"]::after { content: "*"; margin-left: 0.04em; font-size: 0.4em; line-height: 1.6; font-weight: 400; color: var(--grey-400); }
+
+.atop-h__place { margin: 0; font-size: 28px; line-height: 40px; font-weight: 500; letter-spacing: -0.02em; }
+.atop-h__place em {
+  font-family: "Ws Paradose", var(--font); font-style: normal; font-weight: 400;
+  font-size: 34px; letter-spacing: 0; padding-right: 0.08em;
+  background: linear-gradient(96deg, #b10612, #8a0007, #8a0007, #b10612);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+}
+.atop-h__more { margin: 14px 0 0; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--grey-500); }
+.atop-h__logos { margin-top: 12px; }
+.atop-h__logos .atop-swap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.atop-h__rest { padding: 0 6px; font-size: 14px; line-height: 20px; color: var(--grey-500); white-space: nowrap; }
+
+/* ================================================================================================
+   Spotlight
+   ================================================================================================ */
+.atop-s__top, .atop-m__top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.atop--spotlight .atop-view { margin-top: 20px; }
+.atop-s__card {
+  box-sizing: border-box; padding: 20px 22px; border-radius: 16px;
+  background: linear-gradient(180deg, #fafafa, var(--grey-100));
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.04);
+}
+.atop-s__head { display: flex; align-items: center; gap: 10px; min-height: 28px; }
+.atop-s__head h3 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 500; letter-spacing: -0.02em; }
+.atop-s__note { margin-left: auto; font-size: 12px; line-height: 18px; color: var(--grey-500); }
+.atop-s__stats { display: flex; margin-top: 18px; }
+.atop-s__stats p { margin: 0; display: flex; flex-direction: column; gap: 2px; padding-right: 28px; }
+.atop-s__stats p + p { padding-left: 28px; border-left: 1px solid var(--grey-200); }
+.atop-s__stats b { font-size: 48px; line-height: 52px; font-weight: 600; letter-spacing: -0.04em; }
+.atop-s__stats span { font-size: 14px; line-height: 20px; color: var(--grey-500); }
+.atop-s__logos { display: flex; gap: 8px; margin-top: 18px; }
+.atop-s__logos .atop-chip { height: 36px; padding: 0 12px; }
+/* A wide panel: the numbers on the left, the logos two by two on the right. */
+@container (min-width: 660px) {
+  .atop-s__body { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-top: 16px; }
+  .atop-s__stats { margin-top: 0; }
+  .atop-s__logos { margin-top: 0; display: grid; grid-template-columns: repeat(2, 108px); }
+  .atop-s__logos .atop-chip { width: 100%; }
+}
+
+/* ================================================================================================
+   Bento
+   ================================================================================================ */
+.atop-b {
+  display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); grid-template-rows: auto auto;
+  gap: 8px; margin-top: 20px;
+}
+.atop-b__tile { box-sizing: border-box; border-radius: 16px; background: var(--grey-100); padding: 14px 16px; }
+.atop-b__bars { grid-row: span 2; padding-bottom: 10px; }
+.atop-b__label { margin: 0 0 6px; font-size: 12px; line-height: 18px; font-weight: 500; color: var(--grey-500); }
+.atop-b__bars ul { list-style: none; margin: 0 -8px; padding: 0; }
+.atop-b__row {
+  all: unset; box-sizing: border-box; width: 100%; cursor: pointer;
+  display: grid; grid-template-columns: 116px minmax(0, 1fr) 32px; align-items: center; gap: 12px;
+  height: 28px; padding: 0 8px; border-radius: 8px;
+  transition: background-color 160ms ease;
+}
+.atop-b__row:focus-visible { outline: 1.5px solid rgb(33 33 33 / 0.45); outline-offset: -1px; }
+@media (hover: hover) and (pointer: fine) { .atop-b__row:hover { background: rgb(0 0 0 / 0.035); } }
+.atop-b__name { font-size: 14px; line-height: 20px; color: var(--grey-600); white-space: nowrap; transition: color 200ms ease; }
+.atop-b__n { text-align: right; font-size: 14px; line-height: 20px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--grey-600); }
+.atop-b__row[aria-pressed="true"] .atop-b__name, .atop-b__row[aria-pressed="true"] .atop-b__n { color: var(--ink); }
+.atop-b__track { position: relative; height: 6px; border-radius: 3px; background: rgb(0 0 0 / 0.05); }
+.atop-b__fill { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--v) * 100%); border-radius: 3px; transform-origin: left; }
+.atop-b__fill i { position: absolute; inset: 0; border-radius: inherit; transition: opacity 420ms ease; }
+.atop-b__fill .k { background: var(--ink); }
+.atop-b__fill .g { background: var(--grey-300); opacity: 0; }
+.atop-b__fill .r { background: linear-gradient(90deg, var(--brand), #8a0007); opacity: 0; }
+.atop-b[data-place="1"] .atop-b__fill .k { opacity: 0; }
+.atop-b[data-place="1"] .atop-b__fill .g { opacity: 1; }
+.atop-b__row[aria-pressed="true"] .atop-b__fill .r { opacity: 1; }
+
+.atop-b__stat { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+.atop-b__stat p { margin: 0; display: flex; align-items: baseline; gap: 8px; }
+.atop-b__stat b { display: inline-block; text-align: left; font-size: 36px; line-height: 40px; font-weight: 600; letter-spacing: -0.04em; }
+.atop-b__stat p span { font-size: 14px; line-height: 20px; color: var(--grey-500); }
+.atop-b__marks { display: flex; align-items: center; }
+.atop-b__marks > span {
+  box-sizing: border-box; flex: none; width: 32px; height: 32px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--white);
+  box-shadow: 0 0 0 2px var(--grey-100), 0 0 0 1px rgb(0 0 0 / 0.08) inset;
+}
+.atop-b__marks > span + span { margin-left: -6px; }
+.atop-b__marks img { display: block; max-width: 20px; max-height: 20px; object-fit: contain; }
+.atop-b__marks--flags img { width: 28px; height: 28px; max-width: none; max-height: none; border-radius: 50%; }
+.atop-b__marks .atop-b__more { width: auto; padding: 0 10px; border-radius: 16px; font-size: 12px; line-height: 18px; font-weight: 600; color: var(--grey-600); }
+
+/* ================================================================================================
+   Logos
+   ================================================================================================ */
+.atop-l__nums { display: flex; margin-top: 18px; }
+.atop-l__nums p { margin: 0; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding-right: 24px; }
+.atop-l__nums p + p { padding-left: 24px; border-left: 1px solid var(--grey-200); }
+.atop-l__nums b { display: inline-block; font-size: 56px; line-height: 60px; font-weight: 600; letter-spacing: -0.04em; }
+.atop-l__nums span { max-width: 24ch; font-size: 14px; line-height: 20px; color: var(--grey-500); text-wrap: balance; }
+.atop-l__wall { display: flex; flex-direction: column; gap: 10px; margin: 24px calc(-1 * var(--atlas-pad)) 0; }
+.atop-l__lane {
+  overflow-x: clip; padding-block: 2px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 72px, #000 calc(100% - 72px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 72px, #000 calc(100% - 72px), transparent);
+}
+.atop-l__row { display: flex; width: max-content; list-style: none; margin: 0; padding: 0; animation: atop-marquee var(--dur, 120s) linear infinite; }
+.atop-l__row[data-k="1"] { animation-direction: reverse; }
+.atop--logos.is-paused .atop-l__row { animation-play-state: paused; }
+@keyframes atop-marquee { to { transform: translateX(-50%); } }
+.atop-l__chip {
+  flex: none; box-sizing: border-box; height: 56px; padding: 0 20px; margin-right: 10px;
+  display: flex; align-items: center; border-radius: 14px;
+  background: var(--white); box-shadow: inset 0 0 0 1px var(--grey-200);
+}
+.atop-l__chip img { display: block; object-fit: contain; }
+@media (prefers-reduced-motion: reduce) { .atop-l__row { animation: none; } }
+
+/* The card on the map: where it is now, and its numbers. */
+.atop-cap { position: absolute; z-index: 4; left: 16px; bottom: 16px; pointer-events: none; opacity: 0; transform: translateY(6px); transition: opacity 320ms ease, transform 560ms cubic-bezier(0.16, 1, 0.3, 1); }
+.atop-cap[data-on="1"] { opacity: 1; transform: none; }
+.atop-cap__in .atop-swap {
+  display: inline-flex; font-variant-numeric: normal; align-items: center; gap: 8px; box-sizing: border-box;
+  height: 40px; padding: 0 14px 0 10px; border-radius: 12px; white-space: nowrap;
+  background: var(--white); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 8px 20px -10px rgb(0 0 0 / 0.28);
+  font-size: 14px; line-height: 20px;
+}
+.atop-cap__in b { font-weight: 500; }
+.atop-cap__in span { font-size: 12px; line-height: 18px; color: var(--grey-500); }
+@media (prefers-reduced-motion: reduce) { .atop-cap { transform: none; } }
+
+/* ================================================================================================
+   Map first: the map takes the top of the panel, the students sit under it.
+   ================================================================================================ */
+.atlasf.is-mapfirst .atlasf__map { order: -1; margin-top: 0; }
+.atlasf.is-mapfirst .atlasf__edge { top: auto; bottom: 0; transform: scaleY(-1); }
+.atlasf.is-mapfirst .atlasf__map::before {
+  content: ""; position: absolute; z-index: 3; left: 0; right: 0; top: 0; height: 132px; pointer-events: none;
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0.96) 0%, rgb(255 255 255 / 0.86) 40%, rgb(255 255 255 / 0.5) 70%, rgb(255 255 255 / 0) 100%);
+}
+.atlasf.is-mapfirst .atop { padding: 6px var(--atlas-pad) 28px; }
+.atop-m__over { position: absolute; z-index: 4; left: var(--atlas-pad); right: var(--atlas-pad); top: 28px; pointer-events: none; animation: atlas-in 760ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both; }
+.atop-m__title { margin: 0; font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -0.02em; }
+.atop-m__sum {
+  margin: 10px 0 0; display: inline-flex; align-items: center; gap: 10px; box-sizing: border-box;
+  height: 36px; padding: 0 14px 0 8px; border-radius: 18px;
+  background: var(--white); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 6px 16px -10px rgb(0 0 0 / 0.28);
+  font-size: 14px; line-height: 20px; color: var(--grey-600); white-space: nowrap;
+}
+.atop-m__sum b { font-weight: 600; color: var(--ink); }
+.atop-m__sum i { width: 1px; height: 14px; background: var(--grey-200); }
+.atop-m__label { margin: 0; font-size: 18px; line-height: 24px; font-weight: 500; letter-spacing: -0.02em; }
+.atop--mapfirst .atop-view { margin-top: 12px; }
+.atop-m__card {
+  box-sizing: border-box; display: flex; align-items: center; gap: 16px;
+  min-height: 84px; padding: 16px 20px 16px 16px; border-radius: 16px; background: var(--white);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 24px -14px rgb(0 0 0 / 0.22);
+}
+.atop-m__pic { position: relative; flex: none; width: 48px; height: 48px; }
+.atop-m__photo { display: block; width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
+.atop-m__crest { position: absolute; right: -4px; bottom: -4px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--white); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08); }
+.atop-m__crest img { display: block; max-width: 16px; max-height: 16px; object-fit: contain; }
+.atop-m__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.atop-m__text b { font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: -0.01em; }
+.atop-m__text i { font-style: normal; font-size: 14px; line-height: 20px; color: var(--grey-600); }
+.atop-m__text em { font-style: normal; font-size: 12px; line-height: 18px; color: var(--grey-500); }
+.atop-m__logo { flex: none; display: block; width: auto; height: auto; max-width: 120px; max-height: 32px; object-fit: contain; }
+
+/* ================================================================================================
+   Narrower panels (the 60/40 split, smaller screens): the same parts, a step smaller.
+   ================================================================================================ */
+@container (max-width: 600px) {
+  .atop { --atlas-pad: 24px; }
+  .atop-h__lead { font-size: 48px; line-height: 52px; }
+  .atop-h__digit, .atop-h__reel i { height: 52px; }
+  .atop-h__place { font-size: 24px; line-height: 34px; }
+  .atop-h__place em { font-size: 28px; }
+  .atop-s__stats b { font-size: 40px; line-height: 44px; }
+  .atop-s__logos .atop-chip:nth-child(4) { display: none; }
+  .atop-b__row { grid-template-columns: 104px minmax(0, 1fr) 30px; gap: 10px; }
+  .atop-b__name { font-size: 12px; }
+  .atop-l__nums b { font-size: 48px; line-height: 52px; }
+  .atop-m__logo { display: none; }
+  .atop-o__count { display: none; }
+}
+@container (max-width: 500px) {
+  .atop-b { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .atop-b__bars { grid-row: auto; grid-column: span 2; }
+  .atop-h__logos .atop-chip:nth-child(4) { display: none; }
+}
+
+/* Shorter screens: a tighter top, so the map keeps its room. */
+@media (max-height: 820px) {
+  .atop { padding-top: 24px; }
+  .atop__title, .atop-m__title { font-size: 24px; line-height: 30px; }
+  .atop-o__bar { margin: 16px 0 10px; }
+  .atop-h__lead { margin-top: 18px; font-size: 52px; line-height: 56px; }
+  .atop-h__digit, .atop-h__reel i { height: 56px; }
+  .atop-h__more { margin-top: 10px; }
+  .atop--spotlight .atop-view { margin-top: 14px; }
+  .atop-s__card { padding: 16px 20px; }
+  .atop-s__stats { margin-top: 12px; }
+  .atop-s__stats b { font-size: 40px; line-height: 44px; }
+  .atop-s__logos { margin-top: 12px; }
+  .atop-b { margin-top: 14px; }
+  .atop-b__row { height: 26px; }
+  .atop-l__nums { margin-top: 12px; }
+  .atop-l__nums b { font-size: 48px; line-height: 52px; }
+  .atop-l__wall { margin-top: 16px; }
+  .atop-l__chip { height: 48px; padding: 0 16px; border-radius: 12px; }
+}
+@media (max-height: 700px) {
+  .atop-h__logos, .atop-s__logos { display: none; }
+  .atop-l__lane + .atop-l__lane { display: none; }
+}

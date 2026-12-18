@@ -6,13 +6,13 @@
 // Atlas's path (a long arc that lifts out and settles in), with a red trail from India (or from
 // the last place) that fades in behind its head; on landing the cities with an offer turn into red
 // dots, India gets its ring, and the universities' logos come in on small tags.
-// On top, our first Atlas's numbers and list (19 countries, 163 universities, the top
-// destinations), a step tighter on shorter screens so the map keeps its room; the picked row's
-// grey glides along with the map. It walks through the destinations on its own (hovering holds it;
-// a click picks one until the pointer leaves).
+// On top (or under it, with the map first), the numbers told one of several ways (prototype
+// settings: Atlas top, scripts/atlas-tops.js). The map walks through the top's steps on its own
+// (hovering holds it; a click picks one until the pointer leaves).
 //
 // States to try: ?atlas=nomap (or no internet) shows the panel when the map cannot draw.
-import { ATLAS, DEST_MORE } from "./atlas-data.js?v=164";
+import { ATLAS, DEST_MORE } from "./atlas-data.js?v=165";
+import { TOPS, DEFAULT_TOP } from "./atlas-tops.js?v=165";
 
 const root = document.querySelector("[data-atlasf]");
 const MAPLIBRE = "https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.mjs";
@@ -88,100 +88,100 @@ if (root) {
   const byId = new Map(D.map((d) => [d.id, d]));
   const HOME = ATLAS.home.at;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  const list = root.querySelector("[data-atlasf-list]");
+  const topEl = root.querySelector(".atlasf__top");
   const box = root.querySelector(".atlasf__map");
   const mapEl = box.querySelector(".atlasf__gl");
-
-  // ---------- The numbers: the world's totals, as in our first Atlas ----------
-  // They count up once as the panel comes in, each holding its final width from the start so the
-  // words beside it never shift.
-  const big = root.querySelector("[data-n=big]"), unisEl = root.querySelector("[data-n=unis]");
-  const countUp = (el, to, delay) => {
-    el.style.minWidth = `${String(to).length}ch`;
-    if (reduce.matches) { el.textContent = to; return; }
-    el.textContent = "0";
-    const t0 = performance.now() + delay, ms = 1100;
-    const step = (now) => {
-      const t = clamp01((now - t0) / ms);
-      el.textContent = Math.round(to * expoOut(t));
-      if (t < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  };
-  const firstCount = () => { countUp(big, ATLAS.countries, 260); countUp(unisEl, ATLAS.universities, 320); };
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(firstCount); else firstCount();
-
-  // ---------- The list: our first Atlas's rows (flags, the place and its universities, students) ----------
-  const ARROW = `<svg class="atlas__arrow" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10m0 0L8.5 3.5M13 8l-4.5 4.5"/></svg>`;
-  list.innerHTML = D.map((d, i) => `
-    <li style="--i:${i + 4}">
-      <button type="button" class="atlas__row" data-dest="${d.id}" aria-pressed="false">
-        <span class="atlas__flags">${d.flags.map((f) => `<img src="assets/atlas/flags/${f}.svg" alt="" width="28" height="28">`).join("")}</span>
-        <span class="atlas__name">${d.name}<i>${d.unis} universities</i></span>
-        <span class="atlas__count"><b${d.sum ? ` data-sum title="Added up across its countries"` : ""}>${d.students}</b><i>students</i></span>
-        ${ARROW}
-      </button>
-    </li>`).join("") + `<li class="atlasf__hl" aria-hidden="true"></li>`;
-  const rows = [...list.querySelectorAll(".atlas__row")];
-
-  // The picked row's grey glides from row to row with the map (a key moves it at once); on the
-  // world view it fades away where it is.
-  const hl = list.querySelector(".atlasf__hl");
-  let hlOn = false;
-  const moveHl = (id, instant) => {
-    const li = id ? rows.find((b) => b.dataset.dest === id)?.parentElement : null;
-    if (!li) { hl.dataset.on = "0"; hlOn = false; return; }
-    const jump = instant || !hlOn || reduce.matches;
-    hl.style.transition = jump ? "opacity 200ms ease" : "";
-    hl.style.width = `${li.offsetWidth}px`; hl.style.height = `${li.offsetHeight}px`;
-    hl.style.transform = `translate(${li.offsetLeft}px, ${li.offsetTop}px)`;
-    hl.dataset.on = "1"; hlOn = true;
-  };
-  new ResizeObserver(() => { if (cur) moveHl(cur, true); }).observe(list);
 
   // ---------- Error: no map ----------
   const noMap = () => {
     if (root.classList.contains("is-nomap")) return;
     root.classList.add("is-nomap");
-    box.insertAdjacentHTML("beforeend", `<p class="atlasf__nomap">The map could not load here. The numbers above are still right.</p>`);
+    box.insertAdjacentHTML("beforeend", `<p class="atlasf__nomap">The map could not load here. The numbers are still right.</p>`);
   };
 
-  // ---------- Moving between destinations (works with or without the map) ----------
+  // ---------- The top, and the walk through its steps (works with or without the map) ----------
+  // The top (prototype settings: Atlas top, scripts/atlas-tops.js) gives the steps: the world, a
+  // destination, or a student and where they got in. Each step holds, then the next one comes; the
+  // hold pauses while the pointer is over the panel or after a click (until the pointer leaves),
+  // and picks up where it was, so a top's progress bar can stop and go on with it.
   const HOLD = 5600, WORLD_HOLD = 3400;
-  let cur = null, timer = 0, waiting = false;
+  let cur = null, si = -1, top = null, steps = [];
   const paused = { hover: false, hidden: document.hidden, off: false, pick: false };
   const isPaused = () => paused.hover || paused.hidden || paused.off || paused.pick;
-  const schedule = (ms) => {
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      if (isPaused()) { waiting = true; return; }
-      const i = cur ? D.findIndex((d) => d.id === cur) : -1;
-      go(i + 1 < D.length ? D[i + 1].id : null, "auto");
-    }, ms);
+  let timer = 0, left = 0, since = 0, armed = false;
+  const holdOf = (i) => (i >= 0 && steps[i].hold) || (i >= 0 && steps[i].dest ? HOLD : WORLD_HOLD);
+  const next = () => { timer = 0; armed = false; go((si + 1) % steps.length, "auto"); };
+  const run = () => {
+    if (!armed || timer || isPaused()) return;
+    since = performance.now();
+    timer = setTimeout(next, left);
   };
-  const resume = () => { if (waiting && !isPaused()) { waiting = false; schedule(1400); } };
+  const hold = () => {
+    if (!timer) return;
+    clearTimeout(timer); timer = 0;
+    left = Math.max(250, left - (performance.now() - since));
+  };
+  const sync = () => { if (isPaused()) hold(); else run(); top?.pause?.(isPaused()); };
+  const schedule = (ms) => { clearTimeout(timer); timer = 0; armed = true; left = ms; top?.hold?.(ms); sync(); };
   let fly = null;        // set once the map is ready: (id, how) => void
-  function go(id, how) {
-    if (id === cur) return;
+  let refit = () => {};  // set once the map is ready: frames the map again
+  function go(i, how) {
+    if (i === si) return;
+    si = i;
+    clearTimeout(timer); timer = 0; armed = false;
+    top.show(i, how);
+    const id = i >= 0 ? steps[i].dest : null;
+    if (id === cur) { landed(); return; }   // the same place (two students there): no flight
     cur = id;
-    rows.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.dest === id)));
-    moveHl(id, how === "key");
-    clearTimeout(timer); waiting = false;
-    if (fly) fly(id, how); else schedule(id ? HOLD : WORLD_HOLD);
+    if (fly) fly(id, how); else landed();
   }
-  const landed = () => { if (!paused.pick) schedule(cur ? HOLD : WORLD_HOLD); };
+  function landed() {
+    top.landed?.(si);
+    if (paused.pick) top.hold?.(-1); else schedule(holdOf(si));
+  }
+  // A click on a step in the top: go there and stay until the pointer leaves the panel.
+  const pick = (i, e) => {
+    paused.pick = true; sync();
+    if (i === si) { top.hold?.(-1); return; }
+    go(i, e && e.detail === 0 ? "key" : "pick");
+  };
+  const unpick = () => { paused.pick = false; schedule(holdOf(si)); };
 
-  rows.forEach((b) => b.addEventListener("click", (e) => { paused.pick = true; go(b.dataset.dest, e.detail === 0 ? "key" : "pick"); }));
-  root.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") paused.hover = true; });
+  root.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { paused.hover = true; sync(); } });
   root.addEventListener("pointerleave", () => {
     paused.hover = false;
-    if (paused.pick) { paused.pick = false; schedule(HOLD); }
-    resume();
+    if (paused.pick) unpick(); else sync();
   });
-  root.addEventListener("focusout", (e) => { if (!root.contains(e.relatedTarget) && paused.pick && !paused.hover) { paused.pick = false; schedule(HOLD); } });
-  document.addEventListener("visibilitychange", () => { paused.hidden = document.hidden; resume(); });
-  new ResizeObserver(() => { const r = box.getBoundingClientRect(); paused.off = !r.width || !r.height; resume(); }).observe(box);
-  schedule(WORLD_HOLD + 600);
+  root.addEventListener("focusout", (e) => { if (!root.contains(e.relatedTarget) && paused.pick && !paused.hover) unpick(); });
+  document.addEventListener("visibilitychange", () => { paused.hidden = document.hidden; sync(); });
+  new ResizeObserver(() => { const r = box.getBoundingClientRect(); paused.off = !r.width || !r.height; sync(); }).observe(box);
+
+  // Which top: the settings' pick, and again whenever it changes. The map stays where it is and
+  // goes on from the new top's first step.
+  const ctx = { root, el: topEl, box, D, byId, ATLAS, MORE: DEST_MORE, reduce, pick };
+  const mount = (kind) => {
+    top?.destroy?.();
+    const k = TOPS[kind] ? kind : DEFAULT_TOP;
+    topEl.className = k === "list" ? "atlas__top atlasf__top" : `atlasf__top atop atop--${k}`;
+    topEl.textContent = "";
+    root.dataset.top = k;
+    top = TOPS[k](ctx);
+    steps = top.steps;
+    const flipped = root.classList.contains("is-mapfirst") !== !!top.mapFirst;
+    root.classList.toggle("is-mapfirst", !!top.mapFirst);
+    if (flipped) refit();
+  };
+  mount(document.body.dataset.atop);
+  si = top.start ?? 0;
+  cur = si >= 0 ? steps[si].dest : null;
+  top.show(si, "init");
+  schedule(holdOf(si) + 600);
+  addEventListener("proto:atop", (e) => {
+    clearTimeout(timer); timer = 0; armed = false; paused.pick = false;
+    mount(e.detail);
+    si = -2;
+    go(top.start ?? 0, "auto");
+  });
 
   // ---------- The map ----------
   const start = async () => {
@@ -206,12 +206,14 @@ if (root) {
     // The layers the Atlas adds over the map: the cities of the place picked, as red dots.
     const none = { type: "FeatureCollection", features: [] };
     const W = () => mapEl.clientWidth || 1, H = () => mapEl.clientHeight || 1;
-    // The clear part of the map: under the faded top edge.
-    const EDGE = 40;
+    // The clear part of the map: under the faded top edge (the top's words sit above the map), or,
+    // with the map first, under the card on its top left and above its faded foot.
+    const ET = () => (root.classList.contains("is-mapfirst") ? 116 : 40);
+    const EB = () => (root.classList.contains("is-mapfirst") ? 40 : root.dataset.top === "logos" ? 60 : 0);
     // The world: every destination in view, inside the clear part with 8px to spare.
     const worldCam = () => {
       const x0 = mx(-128), x1 = mx(178), y0 = my(64), y1 = my(-46);
-      const k = Math.max(1, Math.min((W() - 16) / (x1 - x0), (H() - EDGE - 16) / (y1 - y0)));
+      const k = Math.max(1, Math.min((W() - 16) / (x1 - x0), (H() - ET() - EB() - 16) / (y1 - y0)));
       return [(x0 + x1) / 2, (y0 + y1) / 2, W() / k];
     };
     // A place: centred on its most central city, close enough that all its cities sit inside the
@@ -225,18 +227,18 @@ if (root) {
     };
     const placeCam = (id) => {
       const K = W(), M = Math.max(40, Math.min(96, Math.round(Math.min(K, H()) * 0.1)));
-      const hx = Math.max(40, K / 2 - M), hy = Math.max(40, (H() - EDGE) / 2 - M), m = middle(id);
+      const hx = Math.max(40, K / 2 - M), hy = Math.max(40, (H() - ET() - EB()) / 2 - M), m = middle(id);
       let need = 1e-9;
       pts(id).forEach((q) => { need = Math.max(need, (Math.abs(q[0] - m[0]) * K) / hx, (Math.abs(q[1] - m[1]) * K) / hy); });
       const z = Math.min(9, Math.max(Math.log2(K / (512 * need)), 1.2));
       return [m[0], m[1], K / (512 * 2 ** z), z];
     };
     // Show a camera, with its point in the middle of the clear part (below the faded edge).
-    const sized = () => mapEl.clientWidth > 40 && mapEl.clientHeight > EDGE + 40;
+    const sized = () => mapEl.clientWidth > 40 && mapEl.clientHeight > ET() + EB() + 40;
     const show = ([x, y, w]) => {
       if (!sized() || !(w > 0)) return;   // hidden (another panel, or a phone): nothing to frame
       const K = W(), z = Math.max(Math.log2(K / (512 * w)), Math.log2(H() / 512) + 0.004), k = 512 * 2 ** z;
-      const cy = y - EDGE / 2 / k;
+      const cy = y - (ET() - EB()) / 2 / k;
       map.jumpTo({ center: [lonOf(x), latOf(cy)], zoom: z, bearing: 0, pitch: 0 });
     };
     let cam = null;           // the camera now, [x, y, w]
@@ -332,7 +334,7 @@ if (root) {
       if (!d) return;
       const items = await Promise.all(d.tags.map(async (t) => ({ t, im: await loadLogo(t.logo) })));
       if (token !== tagToken || cur !== d.id) return;
-      const w = W(), h = H(), clear = { l: 12, t: EDGE, r: w - 20, b: h - 14 };
+      const w = W(), h = H(), clear = { l: 12, t: ET(), r: w - 20, b: h - 14 - EB() };
       const narrow = w < 520, max = w < 420 ? 4 : w < 560 ? 6 : 9;
       const dots = DEST_MORE[d.id].cities.map((ll) => map.project(ll));
       const cands = items.filter((it) => it.im).map((it) => { const q = map.project(it.t.at); return { ...it, x: q.x, y: q.y }; })
@@ -461,8 +463,9 @@ if (root) {
       map.once("idle", () => root.classList.add("is-mapped"));
     });
     map.on("move", () => { moveTags(); homeShow(); });
-    // A new size: the map takes its view again (a flight in progress keeps going).
-    new ResizeObserver(() => {
+    // A new size, or the map moving to the top: it takes its view again (a flight in progress
+    // keeps going).
+    refit = () => {
       if (!sized()) return;
       map.resize();
       if (!ready) return;
@@ -471,7 +474,8 @@ if (root) {
         show(cam);
         if (cur) placeTags(false);
       }
-    }).observe(mapEl);
+    };
+    new ResizeObserver(() => refit()).observe(mapEl);
   };
   start();
 }

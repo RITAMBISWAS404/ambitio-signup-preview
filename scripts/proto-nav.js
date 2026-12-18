@@ -19,6 +19,7 @@ const PHONEBG_KEY = "ambitio-proto-phonebg-2";
 const APP_KEY = "ambitio-proto-app";
 const POP_KEY = "ambitio-proto-pop";
 const SCARD_KEY = "ambitio-proto-scard-2";   // -2: Row became the default
+const ATOP_KEY = "ambitio-proto-atop";
 const FLOW_KEY = "ambitio-flow";
 
 // [id, name, what it does]
@@ -85,9 +86,19 @@ const MAPS = [
 ];
 // The computer signup's right half.
 const PANELS = [
-  ["final", "Atlas final", "Our pick. Our first Atlas’s numbers and top destinations, over the Atlas map as the design team built it (real map tiles: light roads and state lines show as it comes closer)."],
+  ["final", "Atlas final", "Our pick. The Atlas map as the design team built it (real map tiles: light roads and state lines show as it comes closer), with the numbers told the way Atlas top says."],
   ["atlas", "Atlas", "Our first Atlas: the countries and universities, the top destinations, and a drawn map under them."],
   ["stories", "Student stories", "The earlier map: one student at a time, the map flying between their cities."],
+];
+// The computer signup's right half (Atlas final): how the numbers over the map are told.
+const ATOPS = [
+  ["offers", "Offers", "Our pick. Real offers come in as a small stack of cards (the university, the student, the program) from wherever the map is, under the two totals."],
+  ["headline", "Headline", "One sentence that changes with the map, its number rolling over: 59 students got offers in the United States, from 58 universities, with their logos."],
+  ["spotlight", "Spotlight", "One card per destination slides along with the map; a bar under it fills while it holds. Arrows and bars pick one."],
+  ["bento", "Bento", "Universities and countries as two tiles, with crests and flags, beside students by destination as bars. The place on the map turns red."],
+  ["logos", "Logos", "The two totals, then two rows of university logos gliding past (hovering stops them). A card on the map names the place it shows."],
+  ["mapfirst", "Map first", "The map on top with the totals; under it one student at a time, and the map flies to where they got in."],
+  ["list", "Current", "The design before these: the totals and the top destinations as a list."],
 ];
 const LOGOS = [
   ["both", "Card and map", "The logo sits in the story card, and in a pop-up with a small arrow above the city."],
@@ -106,6 +117,7 @@ const DECIDE = [
   ["invite", "“Got in” screen", INVITES, "signup", "got"],
   ["split", "Split", SPLITS, "signup", "split"],
   ["panel", "Right panel", PANELS, "signup", "panel"],
+  ["atop", "Atlas top", ATOPS, "signup", "top"],
   ["logos", "University logos", LOGOS, "signup", "logos"],
   ["pop", "Pop-up", POPS, "dash", "pop"],
   ["scard", "Success stories card", SCARDS, "dash", "scard"],
@@ -234,8 +246,9 @@ const state = {
   app: pick(APPS, APP_KEY, "app", "landing", "app"),
   pop: pick(POPS, POP_KEY, "pop", "call", "pop"),
   scard: pick(SCARDS, SCARD_KEY, "scard", "row", "scard"),
+  atop: pick(ATOPS, ATOP_KEY, "top", "offers", "atop"),
 };
-if (flowPage) Object.assign(document.body.dataset, { layout: state.layout, buttons: state.buttons, answers: state.answers, invite: state.invite, split: state.split, panel: state.panel, progressMode: state.progress, phonebg: state.phonebg });
+if (flowPage) Object.assign(document.body.dataset, { layout: state.layout, buttons: state.buttons, answers: state.answers, invite: state.invite, split: state.split, panel: state.panel, atop: state.atop, progressMode: state.progress, phonebg: state.phonebg });
 const setLogos = (v) => document.body.classList.toggle("logos-map", !!panel && v === "map");
 setLogos(state.logos);
 
@@ -246,7 +259,7 @@ const here = () => (onDash ? (params.get("next") === "profile" ? "dash-profile" 
 // Links between the two pages carry the build (v=), so a browser never shows a page it saved
 // before the last update (GitHub Pages lets it keep one for 10 minutes).
 const hrefFor = (id) =>
-  id === "dash" ? `flow-dashboard.html?v=164${live ? "&view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile&v=164" : `flow.html?v=164#${id}`;
+  id === "dash" ? `flow-dashboard.html?v=165${live ? "&view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile&v=165" : `flow.html?v=165#${id}`;
 // (The flow keeps its answers in memory, so after filling them in it needs a reload.)
 const go = (id, filled) => {
   const inFlow = !id.startsWith("dash");
@@ -474,6 +487,7 @@ function build() {
         </section>
         ${flowPage ? seg("split", "Split", SPLITS, state.split, "pset__sec--map") : ""}
         ${flowPage ? seg("panel", "Right panel", PANELS, state.panel, "pset__sec--map") : ""}
+        ${flowPage ? seg("atop", "Atlas top", ATOPS, state.atop, "pset__sec--map pset__sec--atop") : ""}
         ${flowPage ? seg("layout", "Signup layout", LAYOUTS, state.layout) : ""}
         ${flowPage ? seg("buttons", "Back and Next", BUTTONS, state.buttons) : ""}
         ${flowPage ? seg("answers", "Answers", ANSWERS, state.answers) : ""}
@@ -618,7 +632,7 @@ function build() {
   });
 
   // Mark the chosen option and say what it does.
-  const LISTS = { device: DEVICES, zoom: ZOOMS, compare: COMPARES, layout: LAYOUTS, buttons: BUTTONS, answers: ANSWERS, invite: INVITES, map: MAPS, logos: LOGOS, view: VIEWS, data: DATA, split: SPLITS, panel: PANELS, progress: PROGRESSES, phonebg: PHONEBGS, app: APPS, pop: POPS, scard: SCARDS };
+  const LISTS = { device: DEVICES, zoom: ZOOMS, compare: COMPARES, layout: LAYOUTS, buttons: BUTTONS, answers: ANSWERS, invite: INVITES, map: MAPS, logos: LOGOS, view: VIEWS, data: DATA, split: SPLITS, panel: PANELS, progress: PROGRESSES, phonebg: PHONEBGS, app: APPS, pop: POPS, scard: SCARDS, atop: ATOPS };
   const choose = (key, b) => {
     root.querySelectorAll(`[data-${key}]`).forEach((x) => x.setAttribute("aria-checked", String(x === b)));
     const tip = root.querySelector(`[data-tip="${key}"]`);
@@ -648,6 +662,11 @@ function build() {
       choose("split", b); store(SPLIT_KEY, d.split); document.body.dataset.split = d.split; setParam("split", d.split);
     } else if (d.panel) {
       choose("panel", b); store(PANEL_KEY, d.panel); document.body.dataset.panel = d.panel; setParam("panel", d.panel);
+    } else if (d.atop) {
+      // The panel swaps its top in place (and shows the Atlas, if another panel was up).
+      choose("atop", b); store(ATOP_KEY, d.atop); document.body.dataset.atop = d.atop; setParam("top", d.atop);
+      if (document.body.dataset.panel !== "final") { const f = root.querySelector('[data-panel="final"]'); if (f) { choose("panel", f); store(PANEL_KEY, "final"); document.body.dataset.panel = "final"; setParam("panel", "final"); } }
+      emit("proto:atop", d.atop);
     } else if (d.progress) {
       choose("progress", b); store(PROGRESS_KEY, d.progress); document.body.dataset.progressMode = d.progress; setParam("progress", d.progress);
       emit("proto:progress");
