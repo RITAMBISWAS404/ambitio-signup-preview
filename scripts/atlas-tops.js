@@ -1,21 +1,18 @@
 // The Atlas's top (prototype settings: Atlas top): the words over the design team's map on the
-// computer signup's right half (the map itself: scripts/atlas-final.js). Thirteen ways to tell it:
+// computer signup's right half (the map itself: scripts/atlas-final.js). Twelve ways to tell it:
 //   original   Our first Atlas after the website's, as built: 19 countries, 163 universities and the
 //              top destinations on white, the map under them, fading up into the white.
 //   statement  The same order of type as a sentence: our students got offers from 163 universities
 //              in 19 countries. At the map's foot, India to the place, and the place's figures.
-//   The rest keep our first Atlas's head as it is and run the map the panel's full height:
-//   masthead   Everything on top: our first Atlas's numbers on the left, the place on show on the
-//              right. Nothing at the foot.
-//   caption    One line at the foot, like a film's subtitle: 59 students got offers in the United
-//              States, and under it where.
-//   Then three families of three, each a loop with no end and no India card:
+//   The rest loop with no end and have no India card; their flags are rounded squares.
 //   A pile:    deck (a pile of cards, the one on show swiped away to the back), rolodex (the same
 //              pile as sentences, each card flipping down), fan (three tiles fanned out).
 //   A row:     spotlight (the card on show large in the middle), belt (small cards in a row from
-//              the left, moving along), wheel (the places on a turning drum).
-//   A chart:   bars (every place's students as a bar), bento (the place as tiles), donut (the
-//              places' shares as a ring that turns).
+//              the left, moving along), wheel (the places on a turning drum), bento (the place as
+//              tiles).
+//   Split:     the map on top; under it our first Atlas's head on the left, and on the right dial
+//              (a drum turning behind one card, its figures rolling), stack (a pile of cards, the
+//              front one lifted away) or board (our first Atlas's rows rolling up, the top one a card).
 // The map opens on India, then flies to each place in turn (Statement goes back to India after
 // the last place; the others show India once, at the start). Each place has one round badge (its
 // flag, or a group's flags together in one circle); while the place holds, a thin red ring fills
@@ -29,7 +26,7 @@
 // the walk has stopped for now. clear() says which part of the map the top leaves clear; map lists
 // what the map adds for this version (home: it starts at India rather than the world). A click on a
 // place calls ctx.pick(i).
-import { CITIES } from "./atlas-data.js?v=182";
+import { CITIES } from "./atlas-data.js?v=183";
 
 export const DEFAULT_TOP = "statement";
 
@@ -296,7 +293,6 @@ const makeTop = (ctx, o) => {
   const fillOff = () => {
     fills.forEach((a) => a.cancel()); fills = [];
     $$(".atop-tm i").forEach((x) => { x.style.transform = ""; x.style.opacity = ""; });
-    $$(".atop-grow").forEach((x) => { x.style.transform = ""; });
   };
   // The rings of the place on show: none in words on their way out, and in a part made for one
   // step (data-stop), only that step's.
@@ -307,17 +303,13 @@ const makeTop = (ctx, o) => {
   });
   // The second half waits unseen (atlas-tops.css) until its turn, so its edge never shows as a tick.
   const TURN = [{ transform: "rotate(45deg)", opacity: 1 }, { transform: "rotate(225deg)", opacity: 1 }];
-  // And a bar that fills up while its place holds (Bars).
-  const grows = () => $$(".atop-grow").filter((g) => Number(g.closest("[data-stop]")?.dataset.stop) === at);
   const hold = (ms) => {
     fillOff();
-    const rs = rings(), gs = grows();
+    const rs = rings();
     if (ms < 0 || reduce.matches) {
       rs.forEach((t) => t.querySelectorAll("i").forEach((x) => { x.style.transform = "rotate(225deg)"; x.style.opacity = "1"; }));
-      gs.forEach((g) => { g.style.transform = "none"; });
       return;
     }
-    gs.forEach((g) => fills.push(g.animate([{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }], { duration: ms, easing: "linear", fill: "forwards" })));
     rs.forEach((t) => {
       const [rt, lf] = t.querySelectorAll("i");
       fills.push(rt.animate(TURN, { duration: ms / 2, easing: "linear", fill: "forwards" }),
@@ -418,61 +410,13 @@ const statement = (ctx) => makeTop(ctx, {
   clear: ({ el, extras }) => ({ t: el.offsetHeight + 8, b: extras[0].offsetHeight - 40, l: 16, r: 16 }),
 });
 
-// ---- Masthead: everything on top, the map has the rest ----
-// Our first Atlas's numbers on the left; on the right, past a hairline, the place on show: its badge
-// (the ring filling while it holds), its name, its students and universities. Nothing at the foot.
-const masthead = (ctx) => makeTop(ctx, {
-  firstHold: 2600, loopFrom: 1, layout: "full",
-  map: { home: true, ripple: true },
-  build: ({ ATLAS }) => ({
-    top: `
-      <h2 class="atlas__title" id="atlasf-title" style="--i:0">Where our students got offers</h2>
-      <div class="atop-mh" style="--i:1">
-        <p class="atlas__num" aria-hidden="true">
-          <b class="atop-big" data-to="${ATLAS.countries}">${ATLAS.countries}</b>
-          <span><em>countries</em><i><span class="atop-unis" data-to="${ATLAS.universities}">${ATLAS.universities}</span> universities</i></span>
-        </p>
-        <div class="atop-mh__now atop-swapper" aria-hidden="true"></div>
-      </div>`,
-  }),
-  render: (r) => {
-    const { d, H } = r;
-    r.words(".atop-mh__now", `<span class="atop-now">${badge(d ? d.flags : ["in"])}<span class="atop-now__t"><b>${d ? esc(H.nameOf(d)) : "From India"}</b><i>${d ? `${d.students} students, ${d.unis} universities` : `To ${H.ATLAS.countries} countries`}</i></span></span>`);
-  },
-  clear: ({ el }) => ({ t: el.offsetHeight + 8, b: 16, l: 16, r: 16 }),
-});
-
-// ---- Caption: one line at the map's foot, like a film's subtitle ----
-// "59 students got offers in the United States", and under it where: "At 58 universities in 47
-// cities". The place's badge before it, its ring filling while it holds.
-const caption = (ctx) => makeTop(ctx, {
-  firstHold: 2600, loopFrom: 1, layout: "full",
-  map: { home: true, ripple: true },
-  build: ({ ATLAS }) => ({
-    top: atlasHead(ATLAS),
-    extras: [{ cls: "atop-foot atop-cap", html: `
-      <div class="atop-cap__fl atop-swapper" aria-hidden="true"></div>
-      <div class="atop-cap__t" aria-hidden="true">
-        <p class="atop-cap__a atop-swapper"></p>
-        <p class="atop-cap__b atop-swapper"></p>
-      </div>` }],
-  }),
-  render: (r) => {
-    const { d, H } = r;
-    r.words(".atop-cap__fl", badge(d ? d.flags : ["in"]));
-    r.words(".atop-cap__a", d ? `<b>${d.students} students</b> got offers in ${esc(PLACE[d.id])}` : `From India to <b>${H.ATLAS.countries} countries</b>`, 0);
-    r.words(".atop-cap__b", d ? `At ${d.unis} universities in ${H.cities(d)} cities` : `At ${H.ATLAS.universities} universities in ${CITIES.length} cities`, 60);
-  },
-  clear: ({ el, extras }) => ({ t: el.offsetHeight + 8, b: extras[0].offsetHeight - 40, l: 16, r: 16 }),
-});
-
 // ================================================================================================
 // Nine more, in three families: a pile of cards, a row of cards, and the figures as a chart. Every
 // one is a loop with no end: after the last place comes the first again, the card that leaves one
 // side coming back round at the other. No India card: the map opens on India for a moment and the
 // cards start at the first place. Their flags are rounded squares, from the same set.
 // ================================================================================================
-const SQF = (f) => `<img src="assets/atlas/flags/sq/${f}.svg?v=182" alt="" width="40" height="40">`;
+const SQF = (f) => `<img src="assets/atlas/flags/sq/${f}.svg?v=183" alt="" width="40" height="40">`;
 const sqFlag = (flags) => {
   const two = flags.length > 1 ? (PAIRS[flags.join(",")] || flags.slice(0, 2)) : null;
   return `<span class="atop-sq" data-n="${two ? 2 : 1}">${(two || flags.slice(0, 1)).map(SQF).join("")}${two ? "<i></i>" : ""}</span>`;
@@ -664,42 +608,109 @@ const wheel = (ctx) => cardTop(ctx, {
   },
 });
 
-// ------------------------------- Family 3: the figures as a chart ------------------------------
-
-// The place on show's words, for the charts: its flag and name, its students on reels, and where.
-const placeLines = (H) => `
-  <div class="atop-pl2" aria-hidden="true">
-    <p class="atop-pl2__h atop-swapper"></p>
-    <p class="atop-pl2__n"><b class="atop-odo" data-odo="n1"></b><i>students got offers</i></p>
-    <p class="atop-pl2__w atop-swapper"></p>
-  </div>`;
-const putPlace = (r, d) => {
-  r.words(".atop-pl2__h", `<span class="atop-pl2__p">${sqFlag(d.flags)}<b>${esc(r.H.nameOf(d))}</b></span>`);
-  r.roll("n1", d.students);
-  r.words(".atop-pl2__w", `${d.unis} universities in ${r.H.cities(d)} cities`, 60);
+// ------------------------------- Family 3: the map on top, two halves under it -------------------------------
+// The map has the panel's top. Under it, on white: on the left, our first Atlas's head as it is (the
+// title, 19 countries, 163 universities); on the right, the place on show, with all its figures, in a
+// part that keeps turning round. Dial: a drum of the places turning behind one card. Stack: a pile
+// of cards, the front one lifted away to the back. Board: our first Atlas's rows rolling up, the top
+// one opened into a card.
+const splitTop = (ctx, { kind, html, place, rel, sel, extra }) => {
+  let L;
+  return makeTop(ctx, {
+    firstHold: 2600, loopFrom: 1, layout: "split",
+    map: { home: true, ripple: true },
+    build: (H) => ({
+      top: "",
+      extras: [{ cls: `atop-foot atop-sx atop-sx--${kind}`, html: `<div class="atop-sx__l">${atlasHead(H.ATLAS)}</div><div class="atop-sx__r">${html(H)}</div>` }],
+    }),
+    render: (r) => {
+      if (!L) L = looper([...r.$(sel).children], place, rel, r.reduce);
+      L.move(r.i, { instant: r.instant, wait: r.b.wait, roll: r.b.roll, ease: r.b.ease });
+      extra?.(r);
+    },
+    clear: ({ extras }) => ({ t: 24, b: extras[0].offsetHeight - 40, l: 16, r: 16 }),
+    destroy: () => L?.stop(),
+  });
 };
+// New words that rise into place, as the drum turns (rather than moving with the flight's side).
+const rise = (r, sel, html, extra = 0) => {
+  const host = r.$(sel);
+  if (!host || (!r.first && host.dataset.was === html)) return;
+  host.dataset.was = html;
+  swap(host, html, { at: r.b.take + extra, instant: r.instant, reduce: r.reduce, dir: 0 });
+};
+// A card's three figures: students, universities and cities, each with its word under it.
+const figs = (d, H) => `
+  <span class="atop-fg"><span><b>${d.students}</b><i>students</i></span><span><b>${d.unis}</b><i>universities</i></span><span><b>${H.cities(d)}</b><i>cities</i></span></span>`;
+
+// ---- Dial: the places on a drum turning behind one card, its figures rolling ----
+const dialRow = (d, k, H) => `
+  <${tag(k + 1)} class="atop-dlr" data-stop="${k + 1}">${sqFlag(d.flags)}<b>${esc(H.nameOf(d))}</b><i>${d.students}</i></${end(k + 1)}>`;
+const DIAL = (n) => {
+  const a = Math.abs(n);
+  return { t: `translateY(${n * 84}px) rotateX(${-n * 30}deg) scale(${(1 - Math.min(a, 2) * 0.06).toFixed(2)})`, o: [0, 0.6, 0.16][a] ?? 0, z: 10 - a };
+};
+const dial = (ctx) => splitTop(ctx, {
+  kind: "dial", sel: ".atop-dl__drum", place: DIAL, rel: around,
+  html: (H) => `
+    <div class="atop-dl">
+      <div class="atop-dl__drum">${H.D.map((d, k) => dialRow(d, k, H)).join("")}</div>
+      <div class="atop-dl__card" aria-hidden="true">
+        <span class="atop-dl__h"><span class="atop-dl__p atop-swapper"></span>${TIMER}</span>
+        <span class="atop-fg"><span><b class="atop-odo" data-odo="s1"></b><i>students</i></span><span><b class="atop-odo" data-odo="s2"></b><i>universities</i></span><span><b class="atop-odo" data-odo="s3"></b><i>cities</i></span></span>
+      </div>
+    </div>`,
+  extra: (r) => {
+    const d = r.H.D[cardAt(r.i)];
+    rise(r, ".atop-dl__p", `<span class="atop-dl__id">${sqFlag(d.flags)}<span><i>From India to</i><b>${esc(r.H.nameOf(d))}</b></span></span>`);
+    r.roll("s1", d.students); r.roll("s2", d.unis); r.roll("s3", r.H.cities(d));
+  },
+});
+
+// ---- Stack: a pile of cards, the next two showing under the front one ----
+// Each flight lifts the front card up and away; it goes to the back of the pile, and the next one
+// comes forward.
+const stackCard = (d, k, H) => `
+  <${tag(k + 1)} class="atop-stc" data-stop="${k + 1}">
+    <span class="atop-stc__h">${sqFlag(d.flags)}<span><i>From India to</i><b>${esc(H.nameOf(d))}</b></span>${TIMER}</span>
+    ${figs(d, H)}
+  </${end(k + 1)}>`;
+const STACK = (n) => (n === -1 ? { t: "translateY(-28px) scale(1.02)", o: 0, z: 12 }
+  : n === 0 ? { t: "none", z: 10 }
+  : n <= 2 ? { t: `translateY(${12 * n}px) scale(${(1 - 0.05 * n).toFixed(2)})`, z: 10 - n }
+  : { t: "translateY(24px) scale(0.9)", o: 0, z: 1 });
+const stack = (ctx) => splitTop(ctx, {
+  kind: "stack", sel: ".atop-stk", place: STACK, rel: after,
+  html: (H) => `<div class="atop-stk">${H.D.map((d, k) => stackCard(d, k, H)).join("")}</div>`,
+});
+
+// ---- Board: our first Atlas's rows, rolling up one place each flight ----
+// The top row opens into a card with all its figures; the one that leaves goes back in at the foot.
+const boardRow = (d, k, H) => `
+  <div class="atop-bdr" data-stop="${k + 1}">
+    <button type="button" class="atop-bdr__row" data-k="${k + 1}" tabindex="-1" aria-label="${esc(`${H.nameOf(d)}, ${d.students} students`)}">
+      <span class="atlas__flags">${d.flags.map((f) => flagImg(f, 28)).join("")}</span>
+      <span class="atlas__name">${esc(H.nameOf(d))}<i class="atop-bdr__s"><span>${d.unis} universities</span><span>From India</span></i></span>
+      <span class="atop-bdr__c"><span class="atlas__count"><b>${d.students}</b><i>students</i></span>${TIMER}</span>
+    </button>
+    <span class="atop-bdr__x" aria-hidden="true">${figs(d, H)}</span>
+  </div>`;
+const BOARD = (n) => (n === -1 ? { t: "translateY(-24px)", o: 0, z: 9 }
+  : n === 0 ? { t: "none", z: 10 }
+  : { t: `translateY(${144 + (n - 1) * 56}px)`, o: n <= 2 ? 1 : 0, z: 10 - n });
+const board = (ctx) => splitTop(ctx, {
+  kind: "board", sel: ".atop-brd", place: BOARD, rel: after,
+  html: (H) => `<div class="atop-brd">${H.D.map((d, k) => boardRow(d, k, H)).join("")}</div>`,
+});
+
+// ------------------------------- And the place as tiles ------------------------------
 const chartTop = (ctx, { cls, html, render, destroy }) => makeTop(ctx, {
   firstHold: 2600, loopFrom: 1, layout: "full",
   map: { home: true, ripple: true },
   build: (H) => ({ top: atlasHead(H.ATLAS), extras: [{ cls, html: html(H) }] }),
-  render: (r) => { const d = r.H.D[cardAt(r.i)]; putPlace(r, d); render?.(r, d); },
+  render: (r) => { const d = r.H.D[cardAt(r.i)]; render?.(r, d); },
   clear: ({ el, extras }) => ({ t: el.offsetHeight + 8, b: extras[0].offsetHeight - 40, l: 16, r: 16 }),
   destroy,
-});
-
-// ---- Bars: every place's students as a bar, the one on show filling red while it holds ----
-const bars = (ctx) => chartTop(ctx, {
-  cls: "atop-foot atop-brw",
-  html: (H) => {
-    const top = Math.max(...H.D.map((d) => d.students));
-    return `${placeLines(H)}
-      <div class="atop-bars">${H.D.map((d, k) => `
-        <button type="button" class="atop-bar" data-k="${k + 1}" data-stop="${k + 1}" aria-label="${esc(`${H.nameOf(d)}, ${d.students} students`)}" style="--h:${Math.max(0.06, d.students / top).toFixed(3)};--i:${k}">
-          <span class="atop-bar__c"><i class="atop-bar__g"></i><i class="atop-bar__r atop-grow"></i></span>
-          ${sqFlag(d.flags)}
-        </button>`).join("")}
-      </div>`;
-  },
 });
 
 // ---- Bento: the place as tiles, its name in a wide one, each figure in its own ----
@@ -719,39 +730,4 @@ const bento = (ctx) => chartTop(ctx, {
   },
 });
 
-// ---- Donut: the places' shares of our students as a ring, turning the place on show to the top ----
-const donut = (ctx) => {
-  let turn = 0;
-  const R = 54, C = 2 * Math.PI * R, GAP = 2.5;
-  return chartTop(ctx, {
-    cls: "atop-foot atop-dnw",
-    html: (H) => {
-      const sum = H.D.reduce((a, d) => a + d.students, 0);
-      let at = 0;
-      const segs = H.D.map((d, k) => {
-        const deg = (360 * d.students) / sum, len = Math.max(0.5, deg - GAP) / 360 * C, off = -(at / 360) * C;
-        const s = `<g data-stop="${k + 1}" data-mid="${(at + deg / 2).toFixed(2)}"><circle class="atop-dn__g" r="${R}" cx="64" cy="64" stroke-dasharray="${len.toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/><circle class="atop-dn__r" r="${R}" cx="64" cy="64" stroke-dasharray="${len.toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/></g>`;
-        at += deg;
-        return s;
-      }).join("");
-      return `
-        <div class="atop-dn" aria-hidden="true">
-          <svg class="atop-dn__ring" viewBox="0 0 128 128" width="128" height="128"><g transform="rotate(-90 64 64)">${segs}</g></svg>
-          <span class="atop-dn__fl atop-swapper"></span>
-        </div>
-        ${placeLines(H)}`;
-    },
-    render: (r, d) => {
-      const k = cardAt(r.i), mid = Number(r.$(`.atop-dn [data-stop="${k + 1}"]`).dataset.mid);
-      // Always turn the same way, the place on show coming to the top.
-      const back = (((turn + mid) % 360) + 360) % 360;
-      turn -= back;
-      const ring = r.$(".atop-dn__ring");
-      ring.style.transition = r.instant || r.reduce.matches ? "none" : `transform ${r.b.roll}ms ${r.b.ease} ${r.b.wait}ms`;
-      ring.style.transform = `rotate(${turn}deg)`;
-      r.words(".atop-dn__fl", sqFlag(d.flags));
-    },
-  });
-};
-
-export const TOPS = { original, statement, masthead, caption, deck, rolodex, fan, spotlight, belt, wheel, bars, bento, donut };
+export const TOPS = { original, statement, deck, rolodex, fan, spotlight, belt, wheel, bento, dial, stack, board };
