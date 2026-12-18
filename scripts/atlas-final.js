@@ -5,18 +5,18 @@
 // no place names). The world view is the map alone. Picking a destination flies there on the
 // Atlas's path (a long arc that lifts out and settles in), with a red trail from India (or from
 // the last place) that fades in behind its head; on landing the cities with an offer turn into red
-// dots, India gets its ring, and the universities' logos come in on small tags. Out at the world,
-// every city with an offer glows softly in red, the dots rippling out from India as the world shows.
-// The map sits on the Atlas's grey ground (its sea's grey), as on our website, and repeats sideways,
-// so it never shows an empty edge.
-// With it, the numbers told one of several ways (prototype settings: Atlas top,
-// scripts/atlas-tops.js), set straight on the map with the map fading into the grey behind them. The
-// map walks through the top's steps on its own (hovering holds it; a click picks one until the
-// pointer leaves), and tells the top how each flight goes, so the words move with the map.
+// dots, India gets its ring, and the universities' logos come in on small tags. The map repeats
+// sideways and never zooms out past the poles, so it never shows an empty edge.
+// Above it, our first Atlas's numbers and list, told one of six ways (prototype settings: Atlas top,
+// scripts/atlas-tops.js). Each version can ask the map for a little more (top.map): a dot for every
+// city with an offer out at the world (worldDots), lines from India to each country (routes), the
+// place's dots rippling out from where the trail lands (ripple), or the countries named at a place
+// (labels). The map walks through the steps on its own (hovering holds it; a click picks one until
+// the pointer leaves), and tells the top how each flight goes, so the numbers move with the map.
 //
 // States to try: ?atlas=nomap (or no internet) shows the panel when the map cannot draw.
-import { ATLAS, DEST_MORE, CITIES } from "./atlas-data.js?v=168";
-import { TOPS, DEFAULT_TOP } from "./atlas-tops.js?v=168";
+import { ATLAS, DEST_MORE, CITIES, ROUTES } from "./atlas-data.js?v=169";
+import { TOPS, DEFAULT_TOP } from "./atlas-tops.js?v=169";
 
 const root = document.querySelector("[data-atlasf]");
 const MAPLIBRE = "https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.mjs";
@@ -36,6 +36,17 @@ const AUS = poly([[112.5,-44.8],[154.8,-44.8],[154.8,-10.4],[112.5,-10.4]]);
 // Everything south of 60°S (Antarctica, where no one studies), painted in the sea's grey, so the world
 // view ends in sea instead of a white block.
 const SOUTH = { type: "Feature", properties: {}, geometry: poly([[-180, -60], [180, -60], [180, -85.06], [-180, -85.06]]) };
+// The countries each destination holds, named on the map at a place (labels): a spot inside each
+// country, clear of its cities, and its students (the Atlas's routes from India, ROUTES[k]).
+const NAMES = {
+  USA: [["United States", -98.6, 39.2, 0]],
+  UK: [["United Kingdom", -4.4, 57.3, 1]],
+  Germany: [["Germany", 10.4, 51.6, 2]],
+  "Rest of Europe": [["Netherlands", 5.8, 53, 3], ["France", 2.4, 46.4, 5], ["Ireland", -8.6, 53.7, 6], ["Italy", 12.3, 43, 7], ["Spain", -4.2, 41.4, 11],
+    ["Switzerland", 8.1, 46.7, 12], ["Czechia", 16, 49.4, 13], ["Poland", 18.6, 52.3, 16], ["Austria", 14.2, 47.4, 17]],
+  "Asia and Oceania": [["Australia", 134, -25, 4], ["Singapore", 103.82, 4.5, 8], ["New Zealand", 171.5, -43, 10], ["UAE", 54.4, 27.5, 14], ["Hong Kong", 114.17, 25.5, 15]],
+  Americas: [["Canada", -79.5, 45.6, 9]],
+};
 const byZoom = (a, b, s = 1) => ["interpolate", ["linear"], ["zoom"], 3.2, a * s, 9, b * s];
 const STYLE = {
   version: 8,
@@ -182,6 +193,8 @@ if (root) {
     root.dataset.layout = top.layout || "top";
     requestAnimationFrame(() => refit());
   };
+  const feat = () => top?.map || {};
+  let fresh = () => {};   // set once the map is ready: shows what the new top asks the map for
   mount(document.body.dataset.atop);
   si = top.start ?? 0;
   cur = si >= 0 ? steps[si].dest : null;
@@ -192,6 +205,7 @@ if (root) {
     mount(e.detail);
     si = -2;
     go(top.start ?? 0, "auto");
+    fresh();
   });
 
   // ---------- The map ----------
@@ -307,7 +321,7 @@ if (root) {
     homeEl.innerHTML = `<div class="atlasf__home" data-vis="0"><i></i><span>${ATLAS.home.name}</span></div>`;
     const homeIn = homeEl.firstChild;
     const homeShow = () => {
-      const on = !!cur && map.getZoom() < 5.2;
+      const on = (!!cur || !!feat().homeWorld) && map.getZoom() < 5.2;
       if (homeIn.dataset.vis !== (on ? "1" : "0")) homeIn.dataset.vis = on ? "1" : "0";
       const x = map.project(HOME).x, tag = homeIn.querySelector("span");
       homeIn.dataset.flip = x + 12 + tag.offsetWidth > W() - 12 ? "1" : "0";
@@ -343,12 +357,51 @@ if (root) {
         ["b", x - w / 2 - q, y - g - h], ["b", x - w / 2 + q, y - g - h], ["t", x - w / 2 - q, y + g], ["t", x - w / 2 + q, y + g]]
         .map(([d, l, t]) => ({ d, l, t, r: l + w, b: t + h, cx: x - l }));
     };
-    let tagToken = 0, placed = [];
-    const hideTags = () => { tagToken++; tagHost.dataset.on = "0"; };
-    const moveTags = () => placed.forEach((p) => {
-      const q = map.project(p.c.t.at);
-      p.el.style.transform = `translate(${(q.x + p.dx).toFixed(1)}px, ${(q.y + p.dy).toFixed(1)}px)`;
-    });
+    let tagToken = 0, placed = [], named = [];
+    const hideTags = () => { tagToken++; tagHost.dataset.on = "0"; nameHost.dataset.on = "0"; };
+    const moveTags = () => {
+      placed.forEach((p) => {
+        const q = map.project(p.c.t.at);
+        p.el.style.transform = `translate(${(q.x + p.dx).toFixed(1)}px, ${(q.y + p.dy).toFixed(1)}px)`;
+      });
+      named.forEach((p) => {
+        const q = map.project(p.at);
+        p.el.style.transform = `translate(${(q.x + p.dx).toFixed(1)}px, ${(q.y + p.dy).toFixed(1)}px)`;
+      });
+    };
+
+    // ---------- The countries' names (labels): each country of the place, with its students ----------
+    // On a small soft tag in the Atlas's own label style, at a spot inside the country; if its cities
+    // or another name are in the way, it moves just off that spot. The logo tags keep clear of them.
+    const nameHost = document.createElement("div");
+    nameHost.className = "atlasf__names";
+    nameHost.dataset.on = "0";
+    const placeNames = (d, clear, dots, animate) => {
+      nameHost.textContent = "";
+      named = [];
+      if (!feat().labels || !NAMES[d.id]) return [];
+      const out = [];
+      NAMES[d.id].forEach(([name, lon, lat, k], i) => {
+        const el = document.createElement("span");
+        el.className = "atlasf__name";
+        el.innerHTML = `${name}<b>${ROUTES[k][2]}</b>`;
+        el.style.setProperty("--d", `${animate ? 80 + i * 50 : 0}ms`);
+        nameHost.append(el);
+        const w = el.offsetWidth, h = el.offsetHeight, q = map.project([lon, lat]);
+        const at = [[0, 0], [0, -16], [0, 16], [-(w / 2 + 10), 0], [w / 2 + 10, 0], [0, -30], [0, 30], [-(w / 2 + 10), -16], [-(w / 2 + 10), 16], [w / 2 + 10, -16], [w / 2 + 10, 16]].map(([x, y]) => ({ l: q.x + x - w / 2, t: q.y + y - h / 2 }))
+          .map((s) => ({ ...s, r: s.l + w, b: s.t + h }));
+        const ok = (s) => s.l >= clear.l && s.r <= clear.r && s.t >= clear.t && s.b <= clear.b
+          && !out.some((p) => s.l < p.r + 6 && s.r > p.l - 6 && s.t < p.b + 4 && s.b > p.t - 4)
+          && !dots.some((o) => o.x > s.l - 4 && o.x < s.r + 4 && o.y > s.t - 4 && o.y < s.b + 4);
+        const s = at.find(ok);
+        if (!s) { el.remove(); return; }
+        out.push(s);
+        named.push({ el, at: [lon, lat], dx: s.l - q.x, dy: s.t - q.y });
+      });
+      moveTags();
+      nameHost.dataset.on = "1";
+      return out;
+    };
     const placeTags = async (animate) => {
       const token = ++tagToken, d = byId.get(cur);
       if (!d) return;
@@ -356,8 +409,9 @@ if (root) {
       if (token !== tagToken || cur !== d.id) return;
       const w = W(), h = H(), clear = { l: Math.max(16, EL()), t: ET(), r: w - Math.max(20, ER()), b: h - Math.max(16, EB()) };
       const keep = edges.k;   // words in a corner: no tag under them
-      const narrow = w < 520, max = w < 420 ? 4 : w < 560 ? 6 : 9;
+      const narrow = w < 520, max = feat().labels ? (w < 520 ? 3 : 5) : w < 420 ? 4 : w < 560 ? 6 : 9;
       const dots = DEST_MORE[d.id].cities.map((ll) => map.project(ll));
+      const names = placeNames(d, clear, dots, animate);
       const cands = items.filter((it) => it.im).map((it) => { const q = map.project(it.t.at); return { ...it, x: q.x, y: q.y }; })
         .filter((c) => c.x >= clear.l + 4 && c.x <= clear.r - 4 && c.y >= clear.t + 4 && c.y <= clear.b - 4 && !(keep && c.x < keep[0] && c.y < keep[1]));
       const out = [];
@@ -366,7 +420,7 @@ if (root) {
         const g = sizeOf(narrow, c.t.ar, c.im.naturalWidth / 2);
         for (const strict of [true, false]) {
           const s = spots(c.x, c.y, g.w, g.h, 7).find((s) => s.l >= clear.l && s.r <= clear.r && s.t >= clear.t && s.b <= clear.b && !(keep && s.l < keep[0] && s.t < keep[1])
-            && !out.some((p) => s.l < p.r + 6 && s.r > p.l - 6 && s.t < p.b + 6 && s.b > p.t - 6)
+            && ![...out, ...names].some((p) => s.l < p.r + 6 && s.r > p.l - 6 && s.t < p.b + 6 && s.b > p.t - 6)
             && !(strict && dots.some((o) => Math.hypot(o.x - c.x, o.y - c.y) > 1 && o.x > s.l - 5 && o.x < s.r + 5 && o.y > s.t - 5 && o.y < s.b + 5)));
           if (s) { out.push({ ...s, g, c }); break; }
         }
@@ -387,24 +441,23 @@ if (root) {
       tagHost.dataset.on = "1";
     };
 
-    // ---------- The world: every city with an offer, rippling out from India ----------
-    // A soft red glow where the offers gather, and a dot for each city. Both show only while the map
-    // is out at the world, fading as it comes closer. Each time the world shows, the dots come in as
-    // a ripple from India outwards, nearest first, while the top's count rolls up; the glow follows.
+    // ---------- The world: every city with an offer, rippling out from India (worldDots) ----------
+    // A small red dot for each city, shown only while the map is out at the world, fading as it comes
+    // closer. Each time the world shows, they come in as a ripple from India outwards, nearest first.
     const HX = mx(HOME[0]), HY = my(HOME[1]);
     const far = Math.max(...CITIES.map(([lon, lat]) => Math.hypot(mx(lon) - HX, my(lat) - HY)));
     const offers = { type: "FeatureCollection", features: CITIES.map(([lon, lat]) => ({ type: "Feature", properties: { d: Math.hypot(mx(lon) - HX, my(lat) - HY) / far }, geometry: { type: "Point", coordinates: [lon, lat] } })) };
-    const OUT = [1.4, 2.4];   // between these zooms the world's dots and glow fade away
+    const OUT = [1.4, 2.4];   // between these zooms the world's dots fade away
     const waveAt = (r) => {
+      if (!feat().worldDots) { map.setPaintProperty("offers-dot", "circle-opacity", 0); return; }
       const k = ["-", r, ["get", "d"]];
       map.setPaintProperty("offers-dot", "circle-opacity", ["interpolate", ["linear"], ["zoom"], OUT[0], ["interpolate", ["linear"], k, -0.001, 0, 0.03, 1], OUT[1], 0]);
-      map.setPaintProperty("offers-dot", "circle-radius", ["interpolate", ["linear"], k, -0.001, 0, 0.03, 4.5, 0.16, 2.2]);
-      map.setPaintProperty("offers-glow", "heatmap-opacity", ["interpolate", ["linear"], ["zoom"], OUT[0], clamp01((r - 0.45) / 0.6), OUT[1], 0]);
+      map.setPaintProperty("offers-dot", "circle-radius", ["interpolate", ["linear"], k, -0.001, 0, 0.03, 4, 0.16, 2.2]);
     };
     let waveRaf = 0;
     const wave = (still) => {
       cancelAnimationFrame(waveRaf);
-      if (still || reduce.matches) { waveAt(2); return; }
+      if (still || reduce.matches || !feat().worldDots) { waveAt(2); return; }
       const t0 = performance.now(), T = 1400;
       const step = (t) => {
         const p = clamp01((t - t0) / T);
@@ -415,10 +468,90 @@ if (root) {
       waveRaf = requestAnimationFrame(step);
     };
 
+    // ---------- The world: a line from India to each country (routes) ----------
+    // The Atlas's routes: one to each country our students got into, bending north like the trail,
+    // thicker where more students went, each ending in a small red dot. Out at the world they draw
+    // in from India one after another, nearest first; flying to a place, they fade away.
+    const routeCv = document.createElement("canvas");
+    routeCv.className = "atlasf__routes";
+    routeCv.dataset.on = "0";
+    const RT = ROUTES.map(([lon, lat, n]) => {
+      const a = [HX, HY], b = [mx(lon), my(lat)], dist = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      let nx = -(b[1] - a[1]), ny = b[0] - a[0];
+      if (ny > 0) { nx = -nx; ny = -ny; }
+      const nl = Math.hypot(nx, ny) || 1;
+      return { a, b, dist, w: 0.75 + 2.25 * Math.sqrt(n / 59), c: [(a[0] + b[0]) / 2 + (nx / nl) * dist * 0.22, (a[1] + b[1]) / 2 + (ny / nl) * dist * 0.22] };
+    }).sort((p, q) => p.dist - q.dist);
+    let routeT0 = -1, routeRaf = 0;
+    const drawRoutes = (now = performance.now()) => {
+      const g = routeCv.getContext("2d"), w = W(), h = H(), dpr = Math.min(2, devicePixelRatio || 1);
+      if (routeCv.width !== Math.round(w * dpr) || routeCv.height !== Math.round(h * dpr)) {
+        routeCv.width = Math.round(w * dpr); routeCv.height = Math.round(h * dpr);
+        routeCv.style.width = `${w}px`; routeCv.style.height = `${h}px`;
+      }
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, w, h);
+      if (!feat().routes || routeT0 < 0) return false;
+      const el = now - routeT0;
+      let more = false;
+      g.lineCap = "round";
+      RT.forEach((r, i) => {
+        const q = reduce.matches ? 1 : cubicOut(clamp01((el - i * 60) / 760));
+        if (q < 1) more = true;
+        if (q <= 0) return;
+        const P = [];
+        for (let k = 0; k <= 28; k++) {
+          const s = (q * k) / 28, u = 1 - s;
+          P.push(map.project([lonOf(u * u * r.a[0] + 2 * u * s * r.c[0] + s * s * r.b[0]), latOf(u * u * r.a[1] + 2 * u * s * r.c[1] + s * s * r.b[1])]));
+        }
+        g.strokeStyle = "rgba(177, 6, 15, 0.42)"; g.lineWidth = r.w;
+        g.beginPath(); g.moveTo(P[0].x, P[0].y); P.forEach((p) => g.lineTo(p.x, p.y)); g.stroke();
+        if (q >= 1) {
+          const e = P[28];
+          g.fillStyle = RED; g.strokeStyle = "#fff"; g.lineWidth = 1.5;
+          g.beginPath(); g.arc(e.x, e.y, 1.6 + r.w * 0.5, 0, 6.2832); g.fill(); g.stroke();
+        }
+      });
+      return more;
+    };
+    const routesIn = (still) => {
+      cancelAnimationFrame(routeRaf);
+      if (!feat().routes) { routeT0 = -1; routeCv.dataset.on = "0"; drawRoutes(); return; }
+      routeCv.dataset.on = "1";
+      routeT0 = still ? -1e9 : performance.now();
+      const step = (t) => { if (drawRoutes(t)) routeRaf = requestAnimationFrame(step); };
+      routeRaf = requestAnimationFrame(step);
+    };
+    const routesOut = () => { cancelAnimationFrame(routeRaf); routeCv.dataset.on = "0"; };
+
     // ---------- What a place shows once the map is there ----------
-    const showPlace = (id) => {
-      map.getSource("cities").setData(id ? { type: "FeatureCollection", features: DEST_MORE[id].cities.map((ll) => ({ type: "Feature", properties: {}, geometry: { type: "Point", coordinates: ll } })) } : none);
+    // With ripple, the dots come in from where the trail lands, nearest first, each swelling a little
+    // as it arrives; otherwise they are simply there.
+    let rippleRaf = 0;
+    const rippleAt = (r) => {
+      const k = ["-", r, ["get", "d"]];
+      map.setPaintProperty("cities-dot", "circle-opacity", r >= 2 ? 1 : ["interpolate", ["linear"], k, -0.001, 0, 0.04, 1]);
+      map.setPaintProperty("cities-dot", "circle-radius", r >= 2 ? 2.5 : ["interpolate", ["linear"], k, -0.001, 1, 0.05, 4, 0.24, 2.5]);
+    };
+    const showPlace = (id, animate) => {
+      let feats = [];
+      if (id) {
+        const m = middle(id), p = pts(id), far = Math.max(1e-9, ...p.map((q) => Math.hypot(q[0] - m[0], q[1] - m[1])));
+        feats = DEST_MORE[id].cities.map((ll, i) => ({ type: "Feature", properties: { d: Math.hypot(p[i][0] - m[0], p[i][1] - m[1]) / far }, geometry: { type: "Point", coordinates: ll } }));
+      }
+      map.getSource("cities").setData({ type: "FeatureCollection", features: feats });
       map.setLayoutProperty("cities-dot", "visibility", id ? "visible" : "none");
+      cancelAnimationFrame(rippleRaf);
+      if (id && animate && feat().ripple && !reduce.matches) {
+        const t0 = performance.now(), T = 1100;
+        const step = (t) => {
+          const q = clamp01((t - t0) / T);
+          rippleAt(q < 1 ? 1.3 * cubicOut(q) : 2);
+          if (q < 1) rippleRaf = requestAnimationFrame(step);
+        };
+        rippleAt(0);
+        rippleRaf = requestAnimationFrame(step);
+      } else rippleAt(2);
       homeShow();
     };
 
@@ -436,7 +569,7 @@ if (root) {
       if (!cam || reduce.matches || how === "key") {
         cancelAnimationFrame(raf); flying = false; trail = null; drawTrail(0);
         cam = toCam; show(cam); showPlace(id);
-        if (!id) wave(true);
+        if (!id) { wave(true); routesIn(true); } else routesOut();
         if (reduce.matches && how !== "key") mapEl.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 280, easing: "ease-out" });
         landedOnce = !!id; prevId = id;
         if (id) setTimeout(() => token === run && placeTags(false), 120);
@@ -466,6 +599,7 @@ if (root) {
       trail = { a, b, c: [(a[0] + b[0]) / 2 + (nx / nl) * dist * 0.28, (a[1] + b[1]) / 2 + (ny / nl) * dist * 0.28], t0, dur, landedAt: null };
       landedOnce = false; flying = true;
       if (!id) { showPlace(null); cancelAnimationFrame(waveRaf); waveAt(0); }
+      routesOut();
       let landAt = 0, vel = 0;
       const tick = (t) => {
         if (token !== run) return;
@@ -481,9 +615,9 @@ if (root) {
             vel = (Math.log(at(1)[2]) - Math.log(at(fl(1 - e))[2])) / dur;
             trail.landedAt = t;
             landedOnce = !!id;
-            showPlace(id);
+            showPlace(id, true);
             if (id) setTimeout(() => token === run && placeTags(true), 460);
-            else wave();   // once the settle has stopped, so the tags sit where they stay
+            else { wave(); routesIn(); }
             prevId = id;
           }
           // A critically damped settle (about 90 ms), from the wider end to the place.
@@ -503,17 +637,11 @@ if (root) {
 
     map.on("load", () => {
       map.addSource("offers", { type: "geojson", data: offers });
-      map.addLayer({ id: "offers-glow", type: "heatmap", source: "offers", paint: {
-        "heatmap-weight": 1, "heatmap-intensity": 0.6,
-        "heatmap-radius": ["interpolate", ["linear"], ["zoom"], 0, 14, 2.4, 30],
-        "heatmap-color": ["interpolate", ["linear"], ["heatmap-density"], 0, "rgba(177,6,15,0)", 0.2, "rgba(177,6,15,0.08)", 0.55, "rgba(177,6,15,0.18)", 1, "rgba(177,6,15,0.3)"],
-        "heatmap-opacity": 0,
-      } });
       map.addLayer({ id: "offers-dot", type: "circle", source: "offers", paint: { "circle-color": RED, "circle-radius": 2.2, "circle-opacity": 0 } });
       map.addSource("cities", { type: "geojson", data: none });
       map.addLayer({ id: "cities-dot", type: "circle", source: "cities", layout: { visibility: "none" }, paint: { "circle-radius": 2.5, "circle-color": RED } });
       const host = map.getCanvasContainer();
-      host.parentNode.append(trailCv, tagHost);
+      host.parentNode.append(routeCv, trailCv, nameHost, tagHost);
       new ml.Marker({ element: homeEl, anchor: "center" }).setLngLat(HOME).addTo(map);
       ready = true;
       measure();
@@ -522,9 +650,25 @@ if (root) {
       show(cam); showPlace(cur);
       if (cur) placeTags(false);
       waveAt(cur ? 2 : 0);
-      map.once("idle", () => { root.classList.add("is-mapped"); if (!cur) wave(); });
+      map.once("idle", () => {
+        root.classList.add("is-mapped");
+        if (cur) return;
+        wave(); routesIn();
+        // A world with something to draw (dots, routes) holds from when they start, so a slow map
+        // still shows them whole before the first flight.
+        if (armed && (feat().routes || feat().worldDots)) schedule(holdOf(si));
+      });
+      // On a slow line the map may still be fetching tiles as the first flight leaves (and so never
+      // idle): it fades up anyway after a moment, rather than staying blank.
+      setTimeout(() => root.classList.add("is-mapped"), 1600);
     });
-    map.on("move", () => { moveTags(); homeShow(); });
+    map.on("move", () => { moveTags(); homeShow(); if (routeCv.dataset.on === "1") drawRoutes(); });
+    // A new top: what it asks the map for shows at once where the map already is.
+    fresh = () => {
+      if (!ready || flying) return;
+      if (!cur) { wave(true); routesIn(); } else { waveAt(2); routesOut(); rippleAt(2); placeTags(false); }
+      homeShow();
+    };
     // A new size, or the map moving to the top: it takes its view again (a flight in progress
     // keeps going).
     refit = () => {

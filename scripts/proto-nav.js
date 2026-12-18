@@ -92,11 +92,12 @@ const PANELS = [
 ];
 // The computer signup's right half (Atlas final): how the numbers over the map are told.
 const ATOPS = [
-  ["bars", "Bars", "Our pick. The destinations as a small bar chart at the foot, students per place, the one the map shows in red; the place, its universities and cities on top. Click a bar to fly there."],
-  ["corner", "Corner", "A big red number in the top corner with the map fading in round it, and the flags down the right edge."],
-  ["headline", "Headline", "Flags, then one sentence on the map: 59 students got offers in the United States, at 58 universities in 47 cities."],
-  ["stats", "Numbers", "Two big red numbers over the map, as on our website. They roll to the place the map flies to."],
-  ["mapfirst", "Map first", "The map takes the panel; the place, its students, universities and cities, and the flags at its foot."],
+  ["original", "Original", "The first Atlas after the website's, as built: 19 countries, 163 universities and the top destinations on top, the map below. The one to compare the others with."],
+  ["live", "Live number", "The big number follows the map: 19 countries out at the world, then each place's students, its name in our accent type. The place's dots ripple in from where the trail lands."],
+  ["ranked", "Ranked", "A thin bar in each destination row for its students, filling red for the place on the map. Out at the world, a dot for every city with an offer, rippling out from India."],
+  ["routes", "Routes", "Out at the world, a line from India to each country our students got into, thicker where more of them went, drawn in while the count rolls up."],
+  ["countries", "Countries", "At a place, the map names each country with its students, so Rest of Europe and Asia and Oceania read at a glance; their rows say how many countries they hold."],
+  ["framed", "Framed", "The map in a rounded box under the list, a small caption in its corner naming the place and its cities."],
 ];
 const LOGOS = [
   ["both", "Card and map", "The logo sits in the story card, and in a pop-up with a small arrow above the city."],
@@ -244,7 +245,7 @@ const state = {
   app: pick(APPS, APP_KEY, "app", "landing", "app"),
   pop: pick(POPS, POP_KEY, "pop", "call", "pop"),
   scard: pick(SCARDS, SCARD_KEY, "scard", "row", "scard"),
-  atop: pick(ATOPS, ATOP_KEY, "top", "bars", "atop"),
+  atop: pick(ATOPS, ATOP_KEY, "top", "original", "atop"),
 };
 if (flowPage) Object.assign(document.body.dataset, { layout: state.layout, buttons: state.buttons, answers: state.answers, invite: state.invite, split: state.split, panel: state.panel, atop: state.atop, progressMode: state.progress, phonebg: state.phonebg });
 const setLogos = (v) => document.body.classList.toggle("logos-map", !!panel && v === "map");
@@ -257,7 +258,7 @@ const here = () => (onDash ? (params.get("next") === "profile" ? "dash-profile" 
 // Links between the two pages carry the build (v=), so a browser never shows a page it saved
 // before the last update (GitHub Pages lets it keep one for 10 minutes).
 const hrefFor = (id) =>
-  id === "dash" ? `flow-dashboard.html?v=168${live ? "&view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile&v=168" : `flow.html?v=168#${id}`;
+  id === "dash" ? `flow-dashboard.html?v=169${live ? "&view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile&v=169" : `flow.html?v=169#${id}`;
 // (The flow keeps its answers in memory, so after filling them in it needs a reload.)
 const go = (id, filled) => {
   const inFlow = !id.startsWith("dash");

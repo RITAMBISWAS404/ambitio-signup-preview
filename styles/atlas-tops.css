@@ -1,87 +1,45 @@
-/* The Atlas's top (scripts/atlas-tops.js): how the numbers are told on the design team's map
-   (prototype settings: Atlas top). The map fills the panel on the Atlas's grey ground (its sea's
-   grey, as on our website), so its edges never show; the words sit straight on it, and behind them
-   the map fades into that grey on the website Atlas's eased curve. No frames or cards inside the
-   panel. Type, corners and motion follow the design system: Host Grotesk, expo out, only opacity
-   and position move, fades for reduced motion. */
+/* The Atlas's top (scripts/atlas-tops.js): our first Atlas's numbers and top destinations on white,
+   the map under them (atlas-final.css), told one of six ways (prototype settings: Atlas top). The
+   parts and type are the first Atlas's (atlas-panel.css); this file adds what the versions change.
+   Corners and motion follow the design system: expo out, only opacity and position move, fades for
+   reduced motion. */
 
-/* ================================================================================================
-   The map fills the panel; the words sit on it
-   ================================================================================================ */
-.atlasf { position: relative; }
-.atlasf .atlasf__map { position: absolute; inset: 0; margin: 0; min-height: 0; }
+.atlasf { --ease-x: cubic-bezier(0.16, 1, 0.3, 1); }
+.atlasf .atlasf__top { position: relative; z-index: 4; }
 
-/* The grey behind the words: solid under them (--atlas-solid-t, --atlas-solid-b, measured by the
-   top), then the map fading in over --atlas-fade-t / --atlas-fade-b. Where no words sit there is no
-   fade: the map runs to the panel's edge. Over the sea the fade cannot be seen (the same grey); it
-   only softens the land. Each is a full-height sheet slid into place, so a change glides. */
-.atlasf .atlasf__edge,
-.atlasf .atlasf__map::after {
-  --w0: rgb(241 241 241 / 0); --w1: rgb(241 241 241 / 0.028); --w2: rgb(241 241 241 / 0.104); --w3: rgb(241 241 241 / 0.216);
-  --w4: rgb(241 241 241 / 0.352); --w5: rgb(241 241 241 / 0.5); --w6: rgb(241 241 241 / 0.648); --w7: rgb(241 241 241 / 0.784);
-  --w8: rgb(241 241 241 / 0.896); --w9: rgb(241 241 241 / 0.972); --wa: rgb(241 241 241 / 1);
-  position: absolute; z-index: 3; left: 0; right: 0; height: 100%; pointer-events: none;
-  transition: transform 720ms cubic-bezier(0.16, 1, 0.3, 1);
+/* ---------- The list's picked grey: one shape that glides between rows with the map ---------- */
+.atlasf .atlas__list { position: relative; }
+.atlasf .atlas__list li:not(.atlasf__hl) { z-index: 1; }
+.atlasf .atlas__row[aria-pressed="true"], .atlasf .atlas__row[aria-pressed="true"]:hover { background: transparent; }
+.atlasf .atlas__list li.atlasf__hl {
+  position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none;
+  border-radius: calc(14px * var(--corner-scale)); background: var(--grey-200);
+  opacity: 0; animation: none !important;
+  transition: transform 560ms var(--ease-x), opacity 200ms ease;
 }
-.atlasf .atlasf__edge {
-  top: 0;
-  transform: translateY(calc(var(--atlas-solid-t, 0px) + var(--atlas-fade-t, 0px) - 100%));
-  background: linear-gradient(to top,
-    var(--w0) 0, var(--w1) calc(var(--atlas-fade-t, 0px) * 0.1), var(--w2) calc(var(--atlas-fade-t, 0px) * 0.2), var(--w3) calc(var(--atlas-fade-t, 0px) * 0.3),
-    var(--w4) calc(var(--atlas-fade-t, 0px) * 0.4), var(--w5) calc(var(--atlas-fade-t, 0px) * 0.5), var(--w6) calc(var(--atlas-fade-t, 0px) * 0.6), var(--w7) calc(var(--atlas-fade-t, 0px) * 0.7),
-    var(--w8) calc(var(--atlas-fade-t, 0px) * 0.8), var(--w9) calc(var(--atlas-fade-t, 0px) * 0.9), var(--wa) var(--atlas-fade-t, 0px));
-}
-.atlasf .atlasf__map::after {
-  content: ""; top: 0;
-  transform: translateY(calc(100% - var(--atlas-solid-b, 0px) - var(--atlas-fade-b, 0px)));
-  background: linear-gradient(to bottom,
-    var(--w0) 0, var(--w1) calc(var(--atlas-fade-b, 0px) * 0.1), var(--w2) calc(var(--atlas-fade-b, 0px) * 0.2), var(--w3) calc(var(--atlas-fade-b, 0px) * 0.3),
-    var(--w4) calc(var(--atlas-fade-b, 0px) * 0.4), var(--w5) calc(var(--atlas-fade-b, 0px) * 0.5), var(--w6) calc(var(--atlas-fade-b, 0px) * 0.6), var(--w7) calc(var(--atlas-fade-b, 0px) * 0.7),
-    var(--w8) calc(var(--atlas-fade-b, 0px) * 0.8), var(--w9) calc(var(--atlas-fade-b, 0px) * 0.9), var(--wa) var(--atlas-fade-b, 0px));
-}
-/* In a corner: the grey sits round the words in the top corner and fades out in a wide oval. */
-.atlasf[data-fade="corner"] .atlasf__edge {
-  transform: none;
-  background: radial-gradient(calc(var(--atlas-corner-x, 0px) * 1.6) calc(var(--atlas-corner-y, 0px) * 1.5) at 0 0,
-    var(--wa) 0, var(--wa) 58%, var(--w9) 62.2%, var(--w8) 66.4%, var(--w7) 70.6%, var(--w6) 74.8%, var(--w5) 79%,
-    var(--w4) 83.2%, var(--w3) 87.4%, var(--w2) 91.6%, var(--w1) 95.8%, var(--w0) 100%);
-}
-@media (prefers-reduced-motion: reduce) { .atlasf .atlasf__edge, .atlasf .atlasf__map::after { transition: none; } }
+.atlasf .atlas__list li.atlasf__hl[data-on="1"] { opacity: 1; }
+.atlasf .atlas__list li.atlasf__hl::before { display: none; }
+@supports (corner-shape: superellipse(2)) { .atlasf__hl { corner-shape: superellipse(1.8); } }
+@media (prefers-reduced-motion: reduce) { .atlasf .atlas__list li.atlasf__hl { transition: opacity 200ms ease; } }
 
-/* Where the words sit: along the top (the default), at the foot, top and foot (bars), or in the top corner with the flags down the side (corner). */
-.atop {
-  --ease-x: cubic-bezier(0.16, 1, 0.3, 1);
-  position: absolute; z-index: 5; left: 0; right: 0; top: 0;
-  padding: 32px var(--atlas-pad) 0;
-  color: var(--ink);
-  pointer-events: none;
-}
-.atop > * { pointer-events: auto; }
-.atlasf[data-layout="bottom"] .atop { top: auto; bottom: 0; padding: 0 var(--atlas-pad) 24px; }
-.atlasf[data-layout="bars"] .atop { bottom: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 28px var(--atlas-pad) 24px; }
-.atlasf[data-layout="corner"] .atop { bottom: 0; padding: 28px var(--atlas-pad) 0; }
-
-/* Coming in: each part rises into place after the one before; the map fades up (atlas-panel.css). */
-.atop > * { animation: atlas-in 760ms var(--ease-x) both; animation-delay: calc(80ms + var(--i, 0) * 60ms); }
-@media (prefers-reduced-motion: reduce) { .atop > * { animation: atlas-fade 300ms ease both; } }
-
-.atop__title { margin: 0; font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+/* ---------- The numbers ---------- */
 .atop-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-
-/* ================================================================================================
-   Shared parts
-   ================================================================================================ */
-.atop-flags { display: inline-flex; align-items: center; flex: none; }
-.atop-flags img { display: block; width: var(--s); height: var(--s); border-radius: 50%; background: var(--white); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1); }
-.atop-flags img + img { margin-left: calc(var(--s) * -0.4); box-shadow: 0 0 0 2px var(--white), 0 0 0 3px rgb(0 0 0 / 0.06); }
-.atop-globe { flex: none; display: block; color: currentColor; }
-
 /* A line whose words change: the old and the new sit in the same spot while one leaves. */
 .atop-swapper { display: grid; }
-.atop-swapper > .atop-swap { grid-area: 1 / 1; min-width: 0; }
+.atop-swapper > .atop-swap { grid-area: 1 / 1; min-width: 0; white-space: nowrap; }
+/* The accent word: the gradient sits on each version of the word, so it stays whole as one leaves. */
+.atlasf .atlas__num em.atop-em { background: none; -webkit-text-fill-color: currentColor; color: inherit; padding-right: 0; width: auto; }
+.atlasf .atlas__num em.atop-em > .atop-swap {
+  width: fit-content; padding-right: 0.08em;
+  background: linear-gradient(96deg, #b10612, #8a0007, #8a0007, #b10612);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+}
+.atop-unis { display: inline-block; text-align: right; font-variant-numeric: tabular-nums; }
 
-/* A number on reels: one digit shows in each window; the reels roll while the map flies. */
-.atop-odo { display: inline-flex; font-variant-numeric: tabular-nums; }
+/* Live: the big number on reels, each digit rolling to the place the map flies to. */
+.atlasf .atlas__num.atop-live { align-items: flex-end; }   /* the reels' hidden digits must not set the baseline */
+.atlasf .atlas__num > b.atop-odo { display: inline-flex; background: none; -webkit-text-fill-color: currentColor; color: var(--brand); text-align: left; }
+.atop-odo { font-variant-numeric: tabular-nums; }
 .atop-odo__d {
   display: block; height: 1lh; overflow: clip;
   -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
@@ -89,182 +47,74 @@
 }
 .atop-odo__r { display: flex; flex-direction: column; }
 .atop-odo__r i { display: block; height: 1lh; font-style: normal; }
-/* Our website's big numbers: red, darkening down the figure. */
+/* (the digits are i's: not the small grey line under the number) */
+.atlasf .atlas__num .atop-odo i { font-size: inherit; line-height: inherit; letter-spacing: inherit; color: inherit; }
 .atop-odo--red .atop-odo__r i {
   background: linear-gradient(165deg, #b1060f, #4b0306);
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
 }
-/* A count added up across several countries keeps the Atlas's small star. */
 .atop-odo[data-star="1"]::after { content: "*"; margin-left: 0.04em; font-size: 0.4em; line-height: 1.6; font-weight: 400; color: var(--grey-400); -webkit-text-fill-color: currentColor; }
 
-/* A place in a sentence: Ws Paradose in our red, as on the website. */
-.atop em {
-  font-family: "Ws Paradose", var(--font); font-style: normal; font-weight: 400; letter-spacing: 0; padding-right: 0.08em;
-  background: linear-gradient(96deg, #b10612, #8a0007, #8a0007, #b10612);
-  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+/* ---------- Ranked: a thin bar in each row for its students ----------
+   It sits along the row's foot where the dotted line was, from the name to the count; the place the
+   map shows fills red. The bars grow in, one after another, as the list comes in. */
+.atop-ranked { --bar-l: 76px; --bar-r: 12px; }
+.atop-ranked li + li::before { display: none; }
+.atop-ranked .atlas__row { position: relative; }
+.atop-bar { position: absolute; left: var(--bar-l); right: var(--bar-r); bottom: 4px; height: 2px; border-radius: 1px; background: var(--grey-100); pointer-events: none; }
+.atop-bar i {
+  position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--v) * 100%); border-radius: 1px;
+  background: var(--grey-300); transform-origin: left;
+  animation: atop-grow 900ms var(--ease-x) both; animation-delay: calc(480ms + var(--j) * 60ms);
+  transition: background-color 300ms ease;
 }
+.atlas__row[aria-pressed="true"] .atop-bar i { background: var(--brand); }
+@media (hover: hover) and (pointer: fine) { .atlas__row:hover .atop-bar i { background: var(--grey-400); } .atlas__row[aria-pressed="true"]:hover .atop-bar i { background: var(--brand); } }
+@keyframes atop-grow { from { transform: scaleX(0); } }
+@container (min-width: 440px) { .atop-ranked { --bar-l: 70px; } }
+@container (min-width: 440px) and (max-width: 599px) { .atop-ranked { --bar-l: 62px; --bar-r: 10px; } }
 
-/* The places as round flags on the map, no track behind them: the one the map shows in full, the
-   rest faint; a short line under it glides along and fills in red while the map holds there. */
-.atop-tabs { position: relative; display: flex; gap: 2px; margin-left: -11px; padding-bottom: 6px; width: max-content; max-width: calc(100% + 11px); }
-.atop-tab {
-  all: unset; box-sizing: border-box; cursor: pointer;
-  width: 44px; height: 40px; display: grid; place-items: center; border-radius: 10px;
-  color: var(--ink); transition: transform 160ms var(--ease-x);
+/* ---------- Framed: the map in a rounded box under the list, a caption in its corner ---------- */
+.atlasf[data-layout="framed"] .atlasf__map {
+  margin: 12px var(--atlas-pad) var(--atlas-pad); border-radius: 16px; overflow: hidden; isolation: isolate;
+  background: #f1f1f1;   /* the map's sea, while it loads */
 }
-.atop-tab > * { opacity: 0.5; transition: opacity 240ms ease; }
-.atop-tab[aria-pressed="true"] > * { opacity: 1; }
-.atop-tab:active { transform: scale(0.94); }
-.atop-tab:focus-visible { outline: 1.5px solid rgb(33 33 33 / 0.45); outline-offset: -2px; }
-@media (hover: hover) and (pointer: fine) { .atop-tab:hover > * { opacity: 0.8; } .atop-tab[aria-pressed="true"]:hover > * { opacity: 1; } }
-.atop-tabs__line {
-  position: absolute; left: 0; bottom: 0; width: 20px; height: 2px; border-radius: 1px; overflow: hidden;
-  background: var(--grey-200); transition: transform 600ms var(--ease-x);
+@supports (corner-shape: superellipse(2)) { .atlasf[data-layout="framed"] .atlasf__map { corner-shape: superellipse(1.8); } }
+.atlasf[data-layout="framed"] .atlasf__map::after { content: ""; position: absolute; inset: 0; z-index: 4; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06); pointer-events: none; }
+.atlasf[data-layout="framed"] .atlasf__edge { display: none; }
+.atop-cap { position: absolute; left: 12px; bottom: 12px; z-index: 5; pointer-events: none; }
+.atop-cap__in {
+  display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px 0 8px;
+  border-radius: 10px; background: var(--white);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 12px -6px rgb(0 0 0 / 0.16);
+  white-space: nowrap;
 }
-.atop-tabs__line b { display: block; height: 100%; background: var(--brand); transform: scaleX(0); transform-origin: left; }
-@media (prefers-reduced-motion: reduce) { .atop-tabs__line { transition: none; } }
-/* Down the side: the line sits beside the flag and fills downwards. */
-.atop-tabs--down { flex-direction: column; margin: 0; padding: 0 0 0 8px; max-width: none; }
-.atop-tabs--down .atop-tabs__line { top: 0; bottom: auto; width: 2px; height: 20px; }
-.atop-tabs--down .atop-tabs__line b { width: 100%; transform: scaleY(0); transform-origin: top; }
+.atop-cap__in b { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); }
+.atop-cap__in i { font-style: normal; font-size: 12px; line-height: 16px; color: var(--grey-500); }
+.atop-cap .atop-globe { color: var(--grey-600); }
+.atop-flags { display: inline-flex; align-items: center; flex: none; }
+.atop-flags img { display: block; width: var(--s); height: var(--s); border-radius: 50%; background: var(--white); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1); }
+.atop-flags img + img { margin-left: calc(var(--s) * -0.4); box-shadow: 0 0 0 2px var(--white), 0 0 0 3px rgb(0 0 0 / 0.06); }
+.atop-globe { flex: none; display: block; }
 
-/* ================================================================================================
-   Headline: the flags, then one sentence that changes with the map
-   ================================================================================================ */
-.atop--headline { padding-top: 24px; }
-.atop-h__lead {
-  margin: 20px 0 0; display: flex; align-items: flex-start; flex-wrap: wrap; column-gap: 0.24em;
-  font-size: 60px; line-height: 64px; font-weight: 600; letter-spacing: -0.04em;
-}
-.atop-h__unit .atop-swap { white-space: nowrap; }
-.atop-h__place { margin: 0; font-size: 28px; line-height: 40px; font-weight: 500; letter-spacing: -0.02em; }
-.atop-h__place em { font-size: 34px; }
-.atop-h__more { margin: 10px 0 0; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--grey-500); }
-
-/* ================================================================================================
-   Numbers: two big red numbers that turn to the place the map flies to
-   ================================================================================================ */
-.atop-n { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; max-width: 560px; margin-top: 16px; }
-.atop-n p { margin: 0; min-width: 0; display: flex; flex-direction: column; }
-.atop-n .atop-odo { align-self: flex-start; font-size: 88px; line-height: 92px; font-weight: 500; letter-spacing: -0.04em; }
-.atop-n__label { margin-top: 2px; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--grey-500); }
-.atop-n__label .atop-swap { text-wrap: balance; }
-
-/* ================================================================================================
-   Map first: the map takes the panel; the place, its numbers and the flags at its foot
-   ================================================================================================ */
-.atop-f__place { margin: 0; font-size: 28px; line-height: 40px; font-weight: 600; letter-spacing: -0.02em; }
-.atop-f__place em { font-size: 34px; }
-.atop-f__stats { display: flex; gap: 40px; margin-top: 12px; }
-.atop-f__stats p { margin: 0; display: flex; flex-direction: column; }
-.atop-f__stats .atop-odo { align-self: flex-start; font-size: 44px; line-height: 48px; font-weight: 600; letter-spacing: -0.04em; }
-.atop-f__label { font-size: 14px; line-height: 20px; color: var(--grey-500); white-space: nowrap; }
-.atop--mapfirst .atop-tabs { margin-top: 16px; }
-
-/* ================================================================================================
-   Bars: the place on top; the destinations as a bar chart at the foot
-   ================================================================================================ */
-.atop-b__title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; color: var(--grey-600); }
-.atop-b__place { margin: 2px 0 0; font-size: 44px; line-height: 52px; }
-.atop-b__place .atop-swap { white-space: nowrap; }
-.atop-b__more { margin: 4px 0 0; display: flex; align-items: flex-start; column-gap: 0.28em; font-size: 18px; line-height: 26px; letter-spacing: -0.01em; color: var(--grey-600); }
-.atop-b__more .atop-odo { font-weight: 600; color: var(--ink); }
-.atop-b__unit .atop-swap { white-space: nowrap; }
-
-/* The chart: one column a place, tallest first. Its bar is white like the map's land; the place the
-   map shows fills in our red, its number in ink. The bars rise in, one after another. */
-.atop-b { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 8px; padding-bottom: 10px; }
-.atop-b__col {
-  all: unset; box-sizing: border-box; cursor: pointer; min-width: 0;
-  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px;
-  padding-top: 4px; transition: transform 160ms var(--ease-x);
-}
-.atop-b__col:active { transform: scale(0.96); }
-.atop-b__col:focus-visible { outline: 1.5px solid rgb(33 33 33 / 0.45); outline-offset: 2px; border-radius: 8px; }
-.atop-b__n { font-size: 16px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; color: var(--grey-500); font-variant-numeric: tabular-nums; transition: color 240ms ease; }
-.atop-b__n i { font-style: normal; font-size: 0.7em; vertical-align: 0.4em; color: var(--grey-400); }
-.atop-b__bar {
-  position: relative; display: block; width: 100%; max-width: 56px;
-  height: max(6px, calc(var(--h) * 96px)); border-radius: 6px 6px 2px 2px; overflow: hidden;
-  background: var(--white); box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
-  transform-origin: bottom; animation: atop-rise 900ms var(--ease-x) both; animation-delay: calc(260ms + var(--j) * 70ms);
-}
-.atop-b__bar i { position: absolute; inset: 0; background: linear-gradient(165deg, #b1060f, #4b0306); opacity: 0; transition: opacity 360ms ease; }
-.atop-b__col .atop-flags { opacity: 0.6; transition: opacity 240ms ease; }
-.atop-b__col[aria-pressed="true"] .atop-b__n { color: var(--ink); font-weight: 600; }
-.atop-b__col[aria-pressed="true"] .atop-b__bar i,
-.atop-b__col[aria-pressed="true"] .atop-flags { opacity: 1; }
-@media (hover: hover) and (pointer: fine) {
-  .atop-b__col:hover .atop-b__n { color: var(--ink); }
-  .atop-b__col:hover .atop-flags { opacity: 1; }
-}
-@keyframes atop-rise { from { transform: scaleY(0); } }
-/* Under the place the map shows: a short line that fills in red while the map holds there. */
-.atop-b__line {
-  position: absolute; left: 0; bottom: 0; width: 20px; height: 2px; border-radius: 1px; overflow: hidden;
-  background: var(--grey-300); opacity: 0; transition: transform 600ms var(--ease-x), opacity 240ms ease;
-}
-.atop-b[data-on="1"] .atop-b__line { opacity: 1; }
-.atop-b__line b { display: block; height: 100%; background: var(--brand); transform: scaleX(0); transform-origin: left; }
-
-/* ================================================================================================
-   Corner: a big red number in the top corner; the flags down the right edge
-   ================================================================================================ */
-.atop-k { width: max-content; max-width: 66%; }
-.atop-k__h { margin: 0; display: flex; flex-direction: column; }
-.atop-k__h .atop-odo { align-self: flex-start; font-size: 136px; line-height: 128px; font-weight: 500; letter-spacing: -0.05em; margin-left: -0.04em; }
-.atop-k__unit { margin-top: 6px; font-size: 22px; line-height: 30px; font-weight: 500; letter-spacing: -0.02em; }
-.atop-k__place { font-size: 40px; line-height: 48px; font-weight: 400; }
-.atop-k__unit .atop-swap, .atop-k__place .atop-swap { white-space: nowrap; }
-.atop-k__more { margin: 10px 0 0; max-width: 30ch; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--grey-600); }
-.atop--corner .atop-tabs--down { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); }
-
-/* ================================================================================================
-   Narrower panels (the 60/40 split, smaller screens): the same parts, a step smaller.
-   ================================================================================================ */
-@container (max-width: 600px) {
-  .atop { --atlas-pad: 24px; }
-  .atop-h__lead { font-size: 48px; line-height: 52px; }
-  .atop-h__place { font-size: 24px; line-height: 34px; }
-  .atop-h__place em, .atop-f__place em { font-size: 28px; }
-  .atop-f__place { font-size: 24px; line-height: 34px; }
-  .atop-n { column-gap: 24px; }
-  .atop-n .atop-odo { font-size: 72px; line-height: 76px; }
-  .atop-f__stats { gap: 28px; }
-  .atop-f__stats .atop-odo { font-size: 36px; line-height: 40px; }
-  .atop-b__place { font-size: 36px; line-height: 44px; }
-  .atop-b__more { font-size: 16px; line-height: 24px; }
-  .atop-b { column-gap: 6px; }
-  .atop-k__h .atop-odo { font-size: 112px; line-height: 108px; }
-  .atop-k__place { font-size: 34px; line-height: 42px; }
-  .atop-k__unit { font-size: 20px; line-height: 28px; }
-  .atop-tab { width: 40px; }
-}
-@container (max-width: 500px) {
-  .atop-tab { width: 36px; }
-  .atop-tabs { margin-left: -7px; }
-  .atop-h__lead { font-size: 44px; line-height: 48px; }
-  .atop-n .atop-odo { font-size: 64px; line-height: 68px; }
-  .atop-b__place { font-size: 32px; line-height: 40px; }
-  .atop-k__h .atop-odo { font-size: 96px; line-height: 92px; }
-  .atop-b__n { font-size: 14px; }
-}
-
-/* Shorter screens: a tighter top, so the map keeps its room. */
+/* ---------- Shorter screens: the same parts, a step smaller, so the map keeps its room ---------- */
 @media (max-height: 820px) {
-  .atop { padding-top: 24px; }
-  .atop--headline { padding-top: 18px; }
-  .atop__title { font-size: 24px; line-height: 30px; }
-  .atop-h__lead { margin-top: 14px; font-size: 52px; line-height: 56px; }
-  .atop-h__more { margin-top: 6px; }
-  .atop-n { margin-top: 10px; }
-  .atop-n .atop-odo { font-size: 72px; line-height: 76px; }
-  .atop-f__stats .atop-odo { font-size: 36px; line-height: 40px; }
-  .atop-b__place { font-size: 36px; line-height: 44px; }
-  .atop-b__bar { height: max(6px, calc(var(--h) * 72px)); }
-  .atop-k__h .atop-odo { font-size: 112px; line-height: 108px; }
-  .atlasf[data-layout="bars"] .atop { padding-top: 22px; }
+  .atlasf .atlas__top { padding-top: 24px; }
+  .atlasf .atlas__title { font-size: 24px; line-height: 30px; }
+  .atlasf .atlas__num { margin-top: 8px; }
+  .atlasf .atlas__num > b { font-size: 52px; line-height: 52px; }
+  .atlasf .atlas__num > span { padding-bottom: 4px; }
+  .atlasf .atlas__num em { font-size: 26px; line-height: 28px; }
+  .atlasf .atlas__rule { margin: 14px 0 10px; }
+  .atlasf .atlas__row { min-height: 48px; padding-block: 4px; }
+  .atlasf .atlas__list li.atlasf__hl { border-radius: calc(12px * var(--corner-scale)); }
+  .atlasf[data-layout="framed"] .atlasf__map { margin-bottom: 24px; }
 }
 @media (max-height: 700px) {
-  .atop-h__more, .atop-k__more { display: none; }
+  .atlasf .atlas__top { padding-top: 20px; }
+  .atlasf .atlas__title { font-size: 22px; line-height: 28px; }
+  .atlasf .atlas__num > b { font-size: 44px; line-height: 44px; }
+  .atlasf .atlas__num em { font-size: 24px; line-height: 26px; }
+  .atlasf .atlas__rule { margin: 12px 0 8px; }
+  .atlasf .atlas__row { min-height: 44px; padding-block: 2px; }
 }
