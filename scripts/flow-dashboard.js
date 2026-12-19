@@ -12,8 +12,8 @@
 //   phone it is the same web page, laid out to fit (the live code's separate phone Home is not
 //   shown: the team compares the web pages).
 // Reads the answers saved by the flow; opened directly, it uses sample answers.
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=188";
-import { ADMITS, matchAdmits, logoSrc, markSrc, photoSrc, who } from "./admits.js?v=188";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=189";
+import { ADMITS, matchAdmits, logoSrc, markSrc, photoSrc, who } from "./admits.js?v=189";
 
 const KEY = "ambitio-flow";
 const SAMPLE = { name: "Aarav", degree: "Master’s", countries: ["us", "gb", "de"], field: "Computer Science", intake: "Fall 2027" };
@@ -100,7 +100,7 @@ const navItem = ([name, ic, icOn, on, locked]) => `
 
 document.querySelector("[data-side]").innerHTML = `
   <div class="side__logo">
-    <a href="flow.html?v=188" aria-label="Ambitio, back to signup"><img src="assets/ambitio-wordmark-dot.svg" alt="Ambitio"></a>
+    <a href="flow.html?v=189" aria-label="Ambitio, back to signup"><img src="assets/ambitio-wordmark-dot.svg" alt="Ambitio"></a>
   </div>
   <button class="side__search" type="button" ${soon("Search")}>${I.search}<span>Search</span><span class="side__keys"><kbd>⌘ K</kbd></span></button>
   <div class="side__menu">
@@ -131,7 +131,7 @@ document.querySelectorAll(".side__head").forEach((b) => b.addEventListener("clic
 // ---------- The header ----------
 const header = `
   <header class="head">
-    <a class="head__mark" href="flow.html?v=188" aria-label="Ambitio"><img src="assets/ambitio-wordmark-dot.svg" alt=""></a>
+    <a class="head__mark" href="flow.html?v=189" aria-label="Ambitio"><img src="assets/ambitio-wordmark-dot.svg" alt=""></a>
     <h1 class="head__title">${I.home}<span>Home</span></h1>
     <div class="head__tools">
       ${LIVE ? `<button class="head__pill" type="button" ${soon("The questionnaire")}><span class="head__pill-icon">${I.note}</span><span>Fill out the questionnaire</span></button>` : ""}
@@ -161,7 +161,7 @@ const RED = 'fill="url(#glyph-red)"';
 const quick = `
   <nav class="quick ds-enter" ${at()} aria-label="Quick actions">
     ${[["Explore", "explore", finder], ["Shortlist", "shortlist", "Manage Shortlist"], ["Applications", "applications", "Manage Applications"]]
-      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=188" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
+      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=189" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
   </nav>`;
 
 // The profile card, kept simple: a heading, one line under it, and one button at the bottom left.
@@ -382,7 +382,7 @@ const APP_LINE = "Chat and join calls with your expert.";
 // The app's icon in our own container. The store art has rounder corners of its own baked in, so
 // it is drawn a little larger and cut by a corner from our scale (a quarter of its size, rounded up
 // to even), as every tile is. Sizes: 28 to 88.
-const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=188" alt="" width="${s}" height="${s}"></span>`;
+const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=189" alt="" width="${s}" height="${s}"></span>`;
 
 // ---------- Booking the free call: a sheet of its own ----------
 // Every ask on Home opens it, so nothing is booked at the top of the page: a bottom sheet on phones
@@ -1047,9 +1047,9 @@ const appBody = () => `
 
 
 // ---------- The pop-up, once a visit (prototype settings: Pop-up and Pop-up shows) ----------
-// What: the free call (our pick: the page's goal) or the app (phones only: a computer always offers
-// the free call, as the app means little there). When: a moment after landing, once
-// the student has scrolled past the ask, or never. Picking one in the panel shows it again.
+// Phones only: a computer shows no pop-up (the team's call, 19 Dec). What: the free call (our
+// pick: the page's goal) or the app. When: a moment after landing, once the student has scrolled
+// past the ask, or never. Picking one in the panel shows it again.
 // Never in the live view, on the page behind the prototype's phone frame (the page inside the
 // frame offers it), or in the small previews on other pages (phones.html).
 const POPS = ["call", "app"];
@@ -1064,7 +1064,7 @@ let appPrompt = (() => { const v = params.get("app") || ss.get("ambitio-proto-ap
 const preview = (() => { try { return window.self !== window.top && !/flow-dashboard\.html$/.test(parent.location.pathname); } catch { return true; } })();
 let offerTimer = 0;
 function offerApp(force) {
-  if (LIVE || preview || document.documentElement.classList.contains("pdev-on")) return;
+  if (LIVE || preview || document.documentElement.classList.contains("pdev-on") || !PHONE.matches) return;
   if (!force && (appPrompt === "off" || ss.get(OFFERED_KEY))) return;
   if (Object.values(sheets).some((d) => d.open)) return;   // never over a sheet the student opened
   ss.set(OFFERED_KEY, "1");

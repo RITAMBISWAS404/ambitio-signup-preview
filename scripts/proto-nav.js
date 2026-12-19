@@ -43,8 +43,8 @@ const PHONEBGS = [
 ];
 // A pop-up once a visit, apart from the page: the free call (the page's goal) or the app.
 const POPS = [
-  ["call", "Free call", "Messages about the call over a phone, then Book a free call. Phones: a sheet. Computers: a card in the middle of the screen, the phone on its left."],
-  ["app", "App", "Phones only: a store card, students like you drifting behind the app’s icon, both stores. Computers still offer the free call."],
+  ["call", "Free call", "Messages about the call over a phone, then Book a free call, as a sheet. Phones only: a computer shows no pop-up."],
+  ["app", "App", "A store card, students like you drifting behind the app’s icon, both stores. Phones only: a computer shows no pop-up."],
 ];
 // Success stories on the phone Home: how each student's card looks.
 const SCARDS = [
@@ -173,7 +173,7 @@ const TRIES = [
   ["Name error", "digits or symbols"],
   ["Offline", "turn off the internet, then press Next"],
   ["Menu open", "on a computer, open a country or field menu: the rest fades back"],
-  ["Atlas", "on a computer: it walks through the destinations and the grey glides to each one in the list; hover holds it, a click picks one; add ?atlas=nomap to the address (or go offline) to see it when the map cannot draw"],
+  ["Atlas", "on a computer: it walks through the destinations, the front card lifting away to the back of the stack as each new one lands; hover holds it, a click on a card picks it; add ?atlas=nomap to the address (or go offline) to see it when the map cannot draw"],
   ["Decisions", "Lock beside a choice, then the Decisions tab: Copy summary, Clear all (tap twice)"],
 ];
 // The same for the dashboard.
@@ -192,7 +192,7 @@ const DASH_TRIES = [
   ["No times today", "Dashboard data: Empty, then Book (or Slots on Home)"],
   ["Times fail", "Dashboard data: Error, then Book, then Try again"],
   ["Students row", "touch it to stop it, swipe it, let go and it carries on; reduce motion: it moves only by hand; Loading shows it still"],
-  ["Pop-up", "Free call or App; pick one (or On landing, After a scroll) to see it again"],
+  ["Pop-up", "phones only: Free call or App; pick one (or On landing, After a scroll) to see it again"],
   ["Still hero", "turn on reduce motion: everything arrives with a fade and stays still"],
   ["Decisions", "Lock beside a choice, then the Decisions tab: Copy summary, Clear all (tap twice)"],
 ];
@@ -260,7 +260,7 @@ const state = {
   app: pick(APPS, APP_KEY, "app", "landing", "app"),
   pop: pick(POPS, POP_KEY, "pop", "call", "pop"),
   scard: pick(SCARDS, SCARD_KEY, "scard", "row", "scard"),
-  atop: pick(ATOPS, ATOP_KEY, "top", "statement", "atop"),
+  atop: pick(ATOPS, ATOP_KEY, "top", "stack", "atop"),
   shead: pick(SHEADS, SHEAD_KEY, "head", "two", "shead"),
 };
 if (flowPage) Object.assign(document.body.dataset, { layout: state.layout, buttons: state.buttons, answers: state.answers, invite: state.invite, split: state.split, panel: state.panel, atop: state.atop, shead: state.shead, progressMode: state.progress, phonebg: state.phonebg });
@@ -274,7 +274,7 @@ const here = () => (onDash ? (params.get("next") === "profile" ? "dash-profile" 
 // Links between the two pages carry the build (v=), so a browser never shows a page it saved
 // before the last update (GitHub Pages lets it keep one for 10 minutes).
 const hrefFor = (id) =>
-  id === "dash" ? `flow-dashboard.html?v=188${live ? "&view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile&v=188" : `flow.html?v=188#${id}`;
+  id === "dash" ? `flow-dashboard.html?v=189${live ? "&view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile&v=189" : `flow.html?v=189#${id}`;
 // (The flow keeps its answers in memory, so after filling them in it needs a reload.)
 const go = (id, filled) => {
   const inFlow = !id.startsWith("dash");

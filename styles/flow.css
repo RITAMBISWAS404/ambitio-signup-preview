@@ -53,6 +53,13 @@
   .flow-page .showcase__page { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .flow-page[data-split="sixty"] .showcase__page { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
   .flow-page .showcase__panel { position: sticky; top: 16px; align-self: start; height: calc(100dvh - 32px); min-height: 0; }
+  /* A narrow half (a browser at half a screen, 861 to about 1000px wide): the column gives way
+     instead of running under the map. Its one track never grows past the half, and a question
+     wider than the column may use the side room but stays 32px clear of the half's edges, so a
+     long one wraps (balanced) rather than touching the map. */
+  .flow-page .flow-main { grid-template-columns: minmax(0, 1fr); --main-w: 50vw; }
+  .flow-page[data-split="sixty"] .flow-main { --main-w: 60vw; }
+  .flow-page .flow__title { max-width: min(max(480px, var(--flow-w)), calc(var(--main-w) - 64px)); }
 }
 .flow-main__logo { justify-self: center; display: inline-flex; padding: 4px; border-radius: calc(8px * var(--corner-scale)); }
 .flow-main__logo img { height: 24px; width: auto; display: block; }
