@@ -20,7 +20,7 @@ const APP_KEY = "ambitio-proto-app";
 const POP_KEY = "ambitio-proto-pop";
 const SCARD_KEY = "ambitio-proto-scard-2";   // -2: Row became the default
 const ATOP_KEY = "ambitio-proto-atop";
-const SHEAD_KEY = "ambitio-proto-shead";
+const SHEAD_KEY = "ambitio-proto-shead-2";
 const FLOW_KEY = "ambitio-flow";
 
 // [id, name, what it does]
@@ -109,9 +109,9 @@ const ATOPS = [
 ];
 // The split tops' (Dial, Stack, Reel, Board) heading on the left, over 19 countries.
 const SHEADS = [
+  ["two", "Two lines", "The first Atlas's title, Where our students got offers, on two lines over 19. In Stack it reaches the foot of the cards behind, with 19 at 104. In Dial, Reel and Board, as before."],
   ["across", "Offers across", "One line, then a bigger 19: Offers across 19 countries, 163 universities. The title's capitals meet the card's top and 19's baseline its foot. For Dial, Stack, Reel and Board."],
   ["ours", "Our students", "One line in the first Atlas's own words, then a bigger 19: Our students got offers in 19 countries. For Dial, Stack, Reel and Board."],
-  ["two", "Two lines", "The first Atlas's title as it was, Where our students got offers, over 19 at its first size. For Dial, Stack, Reel and Board."],
 ];
 const LOGOS = [
   ["both", "Card and map", "The logo sits in the story card, and in a pop-up with a small arrow above the city."],
@@ -261,7 +261,7 @@ const state = {
   pop: pick(POPS, POP_KEY, "pop", "call", "pop"),
   scard: pick(SCARDS, SCARD_KEY, "scard", "row", "scard"),
   atop: pick(ATOPS, ATOP_KEY, "top", "statement", "atop"),
-  shead: pick(SHEADS, SHEAD_KEY, "head", "across", "shead"),
+  shead: pick(SHEADS, SHEAD_KEY, "head", "two", "shead"),
 };
 if (flowPage) Object.assign(document.body.dataset, { layout: state.layout, buttons: state.buttons, answers: state.answers, invite: state.invite, split: state.split, panel: state.panel, atop: state.atop, shead: state.shead, progressMode: state.progress, phonebg: state.phonebg });
 const setLogos = (v) => document.body.classList.toggle("logos-map", !!panel && v === "map");
@@ -274,7 +274,7 @@ const here = () => (onDash ? (params.get("next") === "profile" ? "dash-profile" 
 // Links between the two pages carry the build (v=), so a browser never shows a page it saved
 // before the last update (GitHub Pages lets it keep one for 10 minutes).
 const hrefFor = (id) =>
-  id === "dash" ? `flow-dashboard.html?v=186${live ? "&view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile&v=186" : `flow.html?v=186#${id}`;
+  id === "dash" ? `flow-dashboard.html?v=187${live ? "&view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile&v=187" : `flow.html?v=187#${id}`;
 // (The flow keeps its answers in memory, so after filling them in it needs a reload.)
 const go = (id, filled) => {
   const inFlow = !id.startsWith("dash");

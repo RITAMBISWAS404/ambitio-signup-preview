@@ -491,25 +491,25 @@
    title too. Under 600 wide, the halves one over the other again.
    Two lines: the first Atlas's title over 19 at its first size, as above. */
 .atop-sxh > span { display: none; }
-body:not([data-shead="ours"], [data-shead="two"]) .atop-sxh__a, body[data-shead="ours"] .atop-sxh__o, body[data-shead="two"] .atop-sxh__t { display: inline; }
-body:not([data-shead="two"]) .atop-sx { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+body[data-shead="across"] .atop-sxh__a, body[data-shead="ours"] .atop-sxh__o, body:not([data-shead="across"], [data-shead="ours"]) .atop-sxh__t { display: inline; }
+body:is([data-shead="across"], [data-shead="ours"]) .atop-sx { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 /* Both lines trimmed to the letters top and foot, so the room between them is all the gap there is. */
-body:not([data-shead="two"]) .atop-sx .atlas__title { font-size: 32px; line-height: 40px; max-width: none; white-space: nowrap; text-box: trim-both cap alphabetic; }
+body:is([data-shead="across"], [data-shead="ours"]) .atop-sx .atlas__title { font-size: 32px; line-height: 40px; max-width: none; white-space: nowrap; text-box: trim-both cap alphabetic; }
 body[data-shead="ours"] .atop-sx .atlas__title { font-size: clamp(20px, round(down, calc((50cqi - 48px) / 11.4), 2px), 26px); line-height: 1.25; }
-body:not([data-shead="two"]) .atop-sx .atlas__num > b {
+body:is([data-shead="across"], [data-shead="ours"]) .atop-sx .atlas__num > b {
   font-size: clamp(96px, round(down, calc((50cqi - 181px) / 1.22), 2px), 116px); line-height: 1;
   margin-right: -0.08em;   /* the room kept for two digits while it counts, given back */
   text-box: trim-both cap alphabetic; padding-top: 2px; margin-top: -2px;
 }
 @supports not (text-box: trim-both cap alphabetic) {
-  body:not([data-shead="two"]) .atop-sx .atlas__title { margin: -0.264em 0 -0.286em; }
-  body:not([data-shead="two"]) .atop-sx .atlas__num > b { margin-top: calc(-0.152em - 2px); }
+  body:is([data-shead="across"], [data-shead="ours"]) .atop-sx .atlas__title { margin: -0.264em 0 -0.286em; }
+  body:is([data-shead="across"], [data-shead="ours"]) .atop-sx .atlas__num > b { margin-top: calc(-0.152em - 2px); }
 }
 @container (max-width: 599px) {
-  body:not([data-shead="two"]) .atop-sx { grid-template-columns: minmax(0, 1fr); row-gap: 20px; padding-bottom: 24px; }
-  body:not([data-shead="two"]) .atop-sx__l { padding: 0; justify-content: flex-start; gap: 12px; }
-  body:not([data-shead="two"]) .atop-sx .atlas__title { font-size: 22px; line-height: 28px; white-space: normal; }
-  body:not([data-shead="two"]) .atop-sx .atlas__num > b { font-size: 56px; }
+  body:is([data-shead="across"], [data-shead="ours"]) .atop-sx { grid-template-columns: minmax(0, 1fr); row-gap: 20px; padding-bottom: 24px; }
+  body:is([data-shead="across"], [data-shead="ours"]) .atop-sx__l { padding: 0; justify-content: flex-start; gap: 12px; }
+  body:is([data-shead="across"], [data-shead="ours"]) .atop-sx .atlas__title { font-size: 22px; line-height: 28px; white-space: normal; }
+  body:is([data-shead="across"], [data-shead="ours"]) .atop-sx .atlas__num > b { font-size: 56px; }
 }
 
 /* ---------- Stack with a one-line head ----------
@@ -518,12 +518,33 @@ body:not([data-shead="two"]) .atop-sx .atlas__num > b {
    19 is 136 where the left half has the room (40's capitals, 34, then 19's), else as big as the half
    allows. Under 696 wide the halves tilt 1.12 to 1 and countries drops to 24, so 19 stays near 136. */
 @container (min-width: 600px) {
-  body:not([data-shead="two"]) .atop-sx--stack { --sx-b: 0px; }
-  body:not([data-shead="ours"], [data-shead="two"]) .atop-sx--stack .atlas__title { font-size: 40px; line-height: 48px; }
-  body:not([data-shead="two"]) .atop-sx--stack .atlas__num > b { font-size: clamp(96px, round(down, calc((50cqi - 181px) / 1.22), 2px), 136px); }
+  body:is([data-shead="across"], [data-shead="ours"]) .atop-sx--stack { --sx-b: 0px; }
+  body[data-shead="across"] .atop-sx--stack .atlas__title { font-size: 40px; line-height: 48px; }
+  body:is([data-shead="across"], [data-shead="ours"]) .atop-sx--stack .atlas__num > b { font-size: clamp(96px, round(down, calc((50cqi - 181px) / 1.22), 2px), 136px); }
 }
 @container (600px <= width < 696px) {
-  body:not([data-shead="two"]) .atop-sx--stack { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
-  body:not([data-shead="two"]) .atop-sx--stack .atlas__num em { font-size: 24px; line-height: 26px; }
-  body:not([data-shead="two"]) .atop-sx--stack .atlas__num > b { font-size: clamp(96px, round(down, calc(43.3cqi - 139.9px), 2px), 136px); }
+  body:is([data-shead="across"], [data-shead="ours"]) .atop-sx--stack { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
+  body:is([data-shead="across"], [data-shead="ours"]) .atop-sx--stack .atlas__num em { font-size: 24px; line-height: 26px; }
+  body:is([data-shead="across"], [data-shead="ours"]) .atop-sx--stack .atlas__num > b { font-size: clamp(96px, round(down, calc(43.3cqi - 139.9px), 2px), 136px); }
+}
+
+/* ---------- Stack with the two-line head ----------
+   The title on its two lines (28/34) and 19 under it run to the foot of the cards behind: the title's
+   capitals on the front card's top, 19's baseline on the last card's foot, 158 apart. The halves even,
+   so 19 can be 104 from 1280 wide up (what the left half allows beside its words, below that), which
+   leaves 32 between the title's last line and 19. 19 trimmed to its capitals, so its empty ascent
+   above them never makes the left half taller than the stack. */
+@container (min-width: 600px) {
+  body:not([data-shead="across"], [data-shead="ours"]) .atop-sx--stack { --sx-b: 0px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  /* 28 on short screens too: here the stack sets the height, not the title. */
+  body:not([data-shead="across"], [data-shead="ours"]) .atop-sx--stack .atlas__title { font-size: 28px; line-height: 34px; }
+  body:not([data-shead="across"], [data-shead="ours"]) .atop-sx--stack .atlas__num > b {
+    font-size: min(104px, round(down, calc((50cqi - 181px) / 1.22), 2px)); line-height: 1;
+    margin-right: -0.08em;   /* the room kept for two digits while it counts, given back */
+    text-box: trim-both cap alphabetic; padding-top: 2px; margin-top: -2px;
+  }
+  @supports not (text-box: trim-both cap alphabetic) {
+    body:not([data-shead="across"], [data-shead="ours"]) .atop-sx--stack .atlas__num > b { margin-top: calc(-0.152em - 2px); }
+    body:not([data-shead="across"], [data-shead="ours"]) .atop-sx--stack .atlas__title { margin-top: -7px; }
+  }
 }
