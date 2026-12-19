@@ -323,12 +323,12 @@
 .code__box.is-next { border-color: var(--fg-primary); }
 /* The code's states (the design system's CodeField, plus a right state from its success colours):
    wrong, every edge Error 500; right, every box Success 50 with a Success 500 edge; locked after
-   too many tries, at half opacity. One line under the boxes says what happened; it sits where the
+   too many tries, at half strength (solid, not see-through). One line under the boxes says what happened; it sits where the
    resend timer is, so nothing below moves. */
 .code__box { transition: border-color 150ms ease-out, background-color 150ms ease-out, color 150ms ease-out; }
 .code.is-wrong .code__box { border-color: var(--error-500); }
 .code.is-right .code__box { border-color: var(--success-500); background: var(--success-50); color: var(--success-600); }
-.code.is-locked .code__box { opacity: 0.5; }
+.code.is-locked .code__box { color: color-mix(in srgb, var(--fg-primary) 50%, var(--white)); border-color: color-mix(in srgb, var(--grey-200) 50%, var(--white)); }   /* half strength, painted solid: no glow shows through */
 .code.is-locked .code__input { cursor: not-allowed; }
 .code__line { display: grid; justify-items: center; width: 100%; min-height: 20px; }
 .code__line > * { grid-area: 1 / 1; }

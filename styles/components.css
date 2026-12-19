@@ -127,7 +127,8 @@
   box-shadow: 0 1px 8px rgba(0, 0, 0, 0.12), inset 0 -3px 0 rgba(255, 255, 255, 0.06);
 }
 .btn--primary:hover { background: var(--black); }
-.btn--primary[disabled] { opacity: 0.4; cursor: not-allowed; }
+/* Off: solid, 40% ink on white (not 40% opacity), so a tinted page never shows through. */
+.btn--primary[disabled] { cursor: not-allowed; background: color-mix(in srgb, var(--ink) 40%, var(--white)); border-color: color-mix(in srgb, var(--black) 40%, var(--white)); box-shadow: none; }
 .btn--primary.is-loading { cursor: progress; }
 .btn--primary.is-loading .btn__label,
 .btn--primary.is-loading .btn__icon { visibility: hidden; }

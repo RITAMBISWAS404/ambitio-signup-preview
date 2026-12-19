@@ -142,7 +142,19 @@
 }
 .ds-btn:active:not(:disabled) { transform: scale(0.98); transition-duration: 160ms; }
 .ds-btn:active:not(:disabled) .ds-btn__face { transform: translateY(3px); box-shadow: 0 1px 0 0 var(--edge, var(--black)); transition-duration: 160ms; }
-.ds-btn:disabled { cursor: not-allowed; opacity: 0.5; }
+/* Off (disabled, or loading below): the design system's half-strength look, painted solid. Each
+   colour is mixed half with white instead of the whole button going to 50% opacity, so it looks
+   the same on white but a tinted background (the phone's foot glow, a photo) never shows through
+   and the edge never doubles up under the face. */
+.ds-btn:disabled { cursor: not-allowed; }
+.ds-btn--dark:is(:disabled, .is-loading) .ds-btn__face {
+  --edge: color-mix(in srgb, var(--black) 50%, var(--white));
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--black) 50%, var(--white)) 0%, color-mix(in srgb, var(--grey-600) 50%, var(--white)) 100%);
+}
+.ds-btn--white:is(:disabled, .is-loading) .ds-btn__face {
+  --edge: color-mix(in srgb, var(--grey-200) 50%, var(--white));
+  border-color: var(--edge); color: color-mix(in srgb, var(--fg-primary) 50%, var(--white));
+}
 
 /* The hover arrow, only on buttons that start or open something: the label steps left by half
    the arrow and its gap, the arrow slides in beside it, both centred. */
@@ -159,11 +171,11 @@
 }
 
 /* Loading: the label gives way to a small spinner; the button keeps its size. */
-.ds-btn.is-loading { pointer-events: none; opacity: 0.5; }
+.ds-btn.is-loading { pointer-events: none; }
 .ds-btn.is-loading .ds-btn__face > * { visibility: hidden; }
 .ds-btn.is-loading .ds-btn__face::before {
   content: ""; position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px;
-  border-radius: 50%; border: 2px solid var(--fg-secondary); border-bottom-color: transparent;
+  border-radius: 50%; border: 2px solid currentColor; border-bottom-color: transparent;
   animation: ds-spin 1s linear infinite;
 }
 @keyframes ds-spin { to { transform: rotate(360deg); } }
@@ -266,7 +278,7 @@
 @media (hover: hover) { .ds-chip:hover:not(:disabled):not(.is-on) { background: var(--surface-tile); } }
 .ds-chip:active:not(:disabled) { transform: scale(0.97); }
 .ds-chip.is-on { background: var(--surface-panel); border-color: var(--fg-primary); border-bottom-width: 2.5px; font-weight: 500; }
-.ds-chip:disabled { opacity: 0.5; cursor: not-allowed; }
+.ds-chip:disabled { cursor: not-allowed; color: color-mix(in srgb, var(--fg-primary) 50%, var(--white)); border-color: color-mix(in srgb, var(--grey-200) 50%, var(--white)); }
 
 /* ---------- Cards ---------- */
 .ds-card {

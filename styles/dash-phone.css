@@ -61,7 +61,9 @@
 
 /* ---------- The booking sheet's day and times ----------
    The day's thumb and the time's ring glide to the pick (the iOS sheet's curve); nothing else
-   moves. The times keep their height in every state, so the sheet never jumps. */
+   moves. The times sit three to a row in a box of their own height (four rows and half of the
+   fifth), scrolling inside it with a soft edge where more sit above or below, so the sheet keeps
+   one height in every state and never jumps. Off times (taken) are solid, never faded. */
 .slots__seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; height: 44px; padding: 4px; border-radius: calc(12px * var(--corner-scale)); background: var(--grey-100); }
 .slots__thumb {
   position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: calc(8px * var(--corner-scale));
@@ -74,28 +76,41 @@
 }
 .slots__seg [aria-checked="true"] { color: var(--fg-primary); }
 .slots__slot { margin-top: 12px; }
-.slots__times { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.slots__box { position: relative; height: 236px; }
+.slots__scroll {
+  margin: 0 -4px; padding: 2px 4px 4px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.slots__scroll::-webkit-scrollbar { display: none; }
+.slots__scroll[data-more] { -webkit-mask-image: linear-gradient(#000 calc(100% - 32px), transparent); mask-image: linear-gradient(#000 calc(100% - 32px), transparent); }
+.slots__scroll[data-top] { -webkit-mask-image: linear-gradient(transparent, #000 24px); mask-image: linear-gradient(transparent, #000 24px); }
+.slots__scroll[data-top][data-more] { -webkit-mask-image: linear-gradient(transparent, #000 24px, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(transparent, #000 24px, #000 calc(100% - 32px), transparent); }
+.slots__times { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .slots__time {
-  display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border: 0;
+  display: flex; align-items: center; justify-content: center; gap: 6px; height: 44px; padding: 0 4px; border: 0; white-space: nowrap;
   border-radius: calc(12px * var(--corner-scale)); background: var(--white); box-shadow: inset 0 0 0 1px var(--edge-default);
-  font: inherit; font-size: 16px; line-height: 24px; color: var(--fg-primary); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  font: inherit; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--fg-primary); cursor: pointer; -webkit-tap-highlight-color: transparent;
   animation: ds-fade 200ms ease-out backwards; transition: transform 160ms var(--ease-out);
 }
-.slots__time:active { transform: scale(0.97); }
+.slots__time:active:not(:disabled) { transform: scale(0.97); }
 .slots__time[aria-checked="true"] { font-weight: 500; }
-@media (hover: hover) { .slots__time:hover { background: var(--surface-tile); } }
-/* The ring on the picked time, above the buttons, so it covers their grey edge */
+@media (hover: hover) { .slots__time:hover:not(:disabled) { background: var(--surface-tile); } }
+/* Taken: solid grey with a line through, in its place so nothing shifts */
+.slots__time:disabled { cursor: not-allowed; color: var(--grey-400); background: var(--surface-tile); box-shadow: inset 0 0 0 1px var(--edge-soft); text-decoration: line-through; }
+/* The ring on the picked time, above the buttons, so it covers their grey edge. The first pick
+   fades it in where it lands; later picks glide it there. */
 .slots__pick {
-  position: absolute; z-index: 2; left: 0; top: 0; width: calc(50% - 4px); height: 48px; pointer-events: none;
+  position: absolute; z-index: 2; left: 0; top: 0; width: calc((100% - 16px) / 3); height: 44px; pointer-events: none;
   border-radius: calc(12px * var(--corner-scale)); box-shadow: inset 0 0 0 1.5px var(--fg-primary);
-  transform: translate(calc(var(--c) * (100% + 8px)), calc(var(--r) * (100% + 8px))); transition: transform 380ms cubic-bezier(0.32, 0.72, 0, 1);
+  transform: translate(calc(var(--c) * (100% + 8px)), calc(var(--r) * (44px + 8px))); opacity: 0; transition: opacity 160ms ease;
 }
-.slots__now { width: 8px; height: 8px; border-radius: 50%; background: var(--red-500); box-shadow: 0 0 0 4px rgb(177 6 15 / 0.12); animation: slots-live 1.6s ease-in-out infinite alternate; }
+.has-pick > .slots__pick { opacity: 1; transition: transform 380ms cubic-bezier(0.32, 0.72, 0, 1), opacity 160ms ease; }
+.slots__now { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--red-500); box-shadow: 0 0 0 4px rgb(177 6 15 / 0.12); animation: slots-live 1.6s ease-in-out infinite alternate; }
 @keyframes slots-live { to { opacity: 0.4; } }
-.slots__sk { height: 48px; border-radius: calc(12px * var(--corner-scale)); }
+.slots__sk { height: 44px; border-radius: calc(12px * var(--corner-scale)); }
 .slots__msg {
-  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0 8px; min-height: 104px; padding: 16px;
-  border-radius: calc(12px * var(--corner-scale)); background: var(--surface-tile); text-align: center; animation: ds-fade 200ms ease-out backwards;
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; align-content: center; gap: 0 8px; height: 236px; padding: 16px;
+  border-radius: calc(16px * var(--corner-scale)); background: var(--surface-tile); text-align: center; animation: ds-fade 200ms ease-out backwards;
 }
 .slots__msg p { margin: 0; font-size: 14px; line-height: 20px; color: var(--fg-secondary); }
 .slots__msg-icon { display: flex; color: var(--error-500); }
@@ -104,6 +119,11 @@
   min-height: 44px; padding: 0 8px; border: 0; background: none; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500;
   color: var(--fg-primary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
 }
+/* Short phones (under 700px tall): three rows and half of the fourth, so the sheet still fits */
+@media (max-width: 600px) and (max-height: 700px) { .slots__box, .slots__msg { height: 184px; } }
+/* Under the times: whose clock they follow, or why a pick was lost (one line, same height) */
+.slots__tz, .slots__note { margin: 8px 0 0; font-size: 12px; line-height: 18px; color: var(--fg-secondary); text-align: center; }
+.slots__note { color: var(--error-600); animation: ds-fade 200ms ease-out backwards; }
 /* ---------- Success stories: four simple cards (prototype settings: Success stories card) ----------
    compact, row and logo sit on white cards with the computer's card shadow; faces has no card. The
    photos are 96px, so none is larger than 56. */
@@ -222,7 +242,7 @@
     animation: asheet-pop 420ms var(--spring);
   }
   .asheet__grab { display: none; }
-  .bk { padding-top: 16px; }
+  .bk { padding-top: 8px; }
   /* The way out, top right, on white or over the pop-up's picture */
   .asheet__x {
     position: absolute; z-index: 1; top: 12px; right: 12px; display: grid; place-items: center; width: 32px; height: 32px; border: 0;
@@ -310,18 +330,24 @@
 @media (hover: hover) { .asheet .store:hover { background: var(--black); } }
 
 /* Booking: the free call's day and time, then the booked state with Add to calendar and Done */
-.bk__head, .bk__done { display: grid; justify-items: center; text-align: center; padding-top: 16px; }
-.bk__title { margin: 16px 0 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; }
+/* Air around the icon: 28px under the grabber (its glow clears it) and 20px down to the title, as
+   iOS sheets with a hero icon do; the foot keeps 24px under the button. */
+.bk__head, .bk__done { display: grid; justify-items: center; text-align: center; padding-top: 28px; }
+.bk__title { margin: 20px 0 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; }
 .bk__sub { max-width: 320px; margin: 8px 0 0; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; color: var(--fg-secondary); text-wrap: balance; }
+.bk__num { white-space: nowrap; color: var(--fg-primary); }   /* the number reads as one, never split */
 .bk__pick { margin-top: 24px; }
 .bk__foot { margin-top: 16px; }
-.bk__done { padding-top: 24px; animation: ds-fade 300ms ease-out backwards; }
+.asheet--book .asheet__panel { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+.bk__done { animation: ds-fade 300ms ease-out backwards; }
 .bk__tick { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; color: var(--white); background: var(--success-500); animation: slots-pop 560ms var(--spring) backwards; }
 .bk__tick svg { width: 28px; height: 28px; stroke-width: 2; }
 .bk__pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; margin-top: 24px; }
+.bk__pair--one { grid-template-columns: 1fr; }
 .bk__pair .ds-btn__face { padding: 0 16px; }
+.bk__links { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
 .bk__link {
-  min-height: 44px; margin-top: 8px; padding: 0 8px; border: 0; background: none; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500;
+  min-height: 44px; padding: 0 8px; border: 0; background: none; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500;
   color: var(--fg-secondary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
 }
 @keyframes slots-pop { from { opacity: 0; transform: scale(0.8); } }
@@ -411,12 +437,14 @@ body.is-apphome .dash__panel { background: var(--white); }
 .apphero__tilt { position: absolute; left: 50%; top: -24%; display: flex; gap: 12px; margin-left: -346px; transform: rotate(-6deg) scale(1.04); }
 .apphero__col { flex: none; width: 164px; }
 @media (max-width: 389px) { .apphero__tilt { transform: rotate(-6deg) scale(0.96); } }
-.apphero__track { display: grid; gap: 12px; padding-bottom: 12px; animation: apb-up 40s linear infinite; }   /* the padding makes each half one step long, so the loop never jumps */
+/* Each column holds ten students twice over (the loop), so it fills the picture from the first frame;
+   the times are for ten, so they drift at the same gentle speed as before. */
+.apphero__track { display: grid; gap: 12px; padding-bottom: 12px; animation: apb-up 80s linear infinite; }   /* the padding makes each half one step long, so the loop never jumps */
 .apphero.is-away .apphero__track, .apphero.is-away .apphero__aura { animation-play-state: paused; }
 .apphero__col--0 .apphero__track { margin-top: -20px; }
-.apphero__col--1 .apphero__track { margin-top: -48px; animation-name: apb-down; animation-duration: 46s; }
-.apphero__col--2 .apphero__track { margin-top: -8px; animation-duration: 36s; }
-.apphero__col--3 .apphero__track { margin-top: -60px; animation-name: apb-down; animation-duration: 50s; }
+.apphero__col--1 .apphero__track { margin-top: -48px; animation-name: apb-down; animation-duration: 92s; }
+.apphero__col--2 .apphero__track { margin-top: -8px; animation-duration: 72s; }
+.apphero__col--3 .apphero__track { margin-top: -60px; animation-name: apb-down; animation-duration: 100s; }
 /* A student, larger here than in the pop-up: the photo 44 with the crest on its corner */
 .apphero .apc { gap: 12px; padding: 10px 12px 10px 10px; border-radius: calc(16px * var(--corner-scale)); }
 .apphero .apc__who, .apphero .apc__photo { width: 44px; height: 44px; }

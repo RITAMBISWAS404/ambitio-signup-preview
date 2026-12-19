@@ -188,7 +188,7 @@ const DASH_TRIES = [
   ["Phone Home", "Mobile: the store buttons open the stores; the students move on their own and swipe either way; View all says the success stories page comes next; Copy copies the dashboard’s address and turns into Copied (blocked copying says where to go); Book a free call at the foot"],
   ["Success stories card", "Prototype settings: Success stories card: Compact, Row, Logo or Faces; each moves and swipes the same"],
   ["Phone Home, no students", "Dashboard data: Empty or Error: the row and the drifting cards step aside; Loading shows the row’s placeholders"],
-  ["Booking", "any Book button opens the sheet: pick a day and a time, Book, then Done or Change the time; on a phone, swipe it down"],
+  ["Booking", "any Book button opens the sheet: pick a day and a time (Book stays off until you do), Book, then Done, Change the time or Cancel the call; on a phone, swipe it down from the top; add ?book=taken to see a time taken first, ?clock=20:50 to set the time of day"],
   ["No times today", "Dashboard data: Empty, then Book (or Slots on Home)"],
   ["Times fail", "Dashboard data: Error, then Book, then Try again"],
   ["Students row", "touch it to stop it, swipe it, let go and it carries on; reduce motion: it moves only by hand; Loading shows it still"],
@@ -274,7 +274,7 @@ const here = () => (onDash ? (params.get("next") === "profile" ? "dash-profile" 
 // Links between the two pages carry the build (v=), so a browser never shows a page it saved
 // before the last update (GitHub Pages lets it keep one for 10 minutes).
 const hrefFor = (id) =>
-  id === "dash" ? `flow-dashboard.html?v=189${live ? "&view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile&v=189" : `flow.html?v=189#${id}`;
+  id === "dash" ? `flow-dashboard.html?v=190${live ? "&view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile&v=190" : `flow.html?v=190#${id}`;
 // (The flow keeps its answers in memory, so after filling them in it needs a reload.)
 const go = (id, filled) => {
   const inFlow = !id.startsWith("dash");

@@ -12,8 +12,8 @@
 //   phone it is the same web page, laid out to fit (the live code's separate phone Home is not
 //   shown: the team compares the web pages).
 // Reads the answers saved by the flow; opened directly, it uses sample answers.
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=189";
-import { ADMITS, matchAdmits, logoSrc, markSrc, photoSrc, who } from "./admits.js?v=189";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=190";
+import { ADMITS, matchAdmits, logoSrc, markSrc, photoSrc, who } from "./admits.js?v=190";
 
 const KEY = "ambitio-flow";
 const SAMPLE = { name: "Aarav", degree: "Master’s", countries: ["us", "gb", "de"], field: "Computer Science", intake: "Fall 2027" };
@@ -100,7 +100,7 @@ const navItem = ([name, ic, icOn, on, locked]) => `
 
 document.querySelector("[data-side]").innerHTML = `
   <div class="side__logo">
-    <a href="flow.html?v=189" aria-label="Ambitio, back to signup"><img src="assets/ambitio-wordmark-dot.svg" alt="Ambitio"></a>
+    <a href="flow.html?v=190" aria-label="Ambitio, back to signup"><img src="assets/ambitio-wordmark-dot.svg" alt="Ambitio"></a>
   </div>
   <button class="side__search" type="button" ${soon("Search")}>${I.search}<span>Search</span><span class="side__keys"><kbd>⌘ K</kbd></span></button>
   <div class="side__menu">
@@ -131,7 +131,7 @@ document.querySelectorAll(".side__head").forEach((b) => b.addEventListener("clic
 // ---------- The header ----------
 const header = `
   <header class="head">
-    <a class="head__mark" href="flow.html?v=189" aria-label="Ambitio"><img src="assets/ambitio-wordmark-dot.svg" alt=""></a>
+    <a class="head__mark" href="flow.html?v=190" aria-label="Ambitio"><img src="assets/ambitio-wordmark-dot.svg" alt=""></a>
     <h1 class="head__title">${I.home}<span>Home</span></h1>
     <div class="head__tools">
       ${LIVE ? `<button class="head__pill" type="button" ${soon("The questionnaire")}><span class="head__pill-icon">${I.note}</span><span>Fill out the questionnaire</span></button>` : ""}
@@ -161,7 +161,7 @@ const RED = 'fill="url(#glyph-red)"';
 const quick = `
   <nav class="quick ds-enter" ${at()} aria-label="Quick actions">
     ${[["Explore", "explore", finder], ["Shortlist", "shortlist", "Manage Shortlist"], ["Applications", "applications", "Manage Applications"]]
-      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=189" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
+      .map(([nm, k, dest]) => `<a class="quick__item ds-card ds-card--tap" href="#" ${soon(dest)}><img src="assets/dash/quick-${k}.svg?v=190" alt="" width="44" height="44"><span>${nm}</span></a>`).join("")}
   </nav>`;
 
 // The profile card, kept simple: a heading, one line under it, and one button at the bottom left.
@@ -382,49 +382,89 @@ const APP_LINE = "Chat and join calls with your expert.";
 // The app's icon in our own container. The store art has rounder corners of its own baked in, so
 // it is drawn a little larger and cut by a corner from our scale (a quarter of its size, rounded up
 // to even), as every tile is. Sizes: 28 to 88.
-const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=189" alt="" width="${s}" height="${s}"></span>`;
+const appIcon = (s, cls = "") => `<span class="appicon${cls ? ` ${cls}` : ""}" style="--s:${s}px;--r:${Math.ceil(s / 8) * 2}px" aria-hidden="true"><img src="assets/dash/app-icon.png?v=190" alt="" width="${s}" height="${s}"></span>`;
 
 // ---------- Booking the free call: a sheet of its own ----------
 // Every ask on Home opens it, so nothing is booked at the top of the page: a bottom sheet on phones
-// (it follows a finger down), a card in the middle of the screen on computers. Pick today or
-// tomorrow and a time, as the live "Request a Call Back" does; the button follows the pick; Book
-// shows the booked state in the sheet. Sample times. The times follow Dashboard data: loading
-// (placeholders), empty (none left today), error (Try again).
-const DAYS = { today: ["Now", "4:30 pm", "6:00 pm", "7:30 pm"], tomorrow: ["10:00 am", "11:30 am", "4:00 pm", "6:30 pm"] };
-const slot = { day: "today", time: "6:00 pm", booked: false };
+// (it follows a finger down), a card in the middle of the screen on computers. As the live "Request
+// a Call Back": calls run from 10:00 am to 9:00 pm, every half hour, today or tomorrow; today's
+// times start at least 15 minutes from now and lead with Now while calls are running. Nothing is
+// picked at first, so the button says Pick a time (off) until a time is tapped; then it says what
+// will happen. The times keep one height in every state, so the sheet never jumps. States: times
+// loading, couldn't load (Try again), none left today (See tomorrow), a time just taken (?book=taken:
+// the first Book fails), booking, booked (Change the time, Cancel the call). Sample times.
+const OPENS = 600, CLOSES = 1260;   // minutes into the day: 10:00 am and 9:00 pm
+// Prototype: ?clock=14:40 sets the time of day; the handoff shots (?cap) use 14:40.
+const CLOCK = (() => {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(params.get("clock") || (params.has("cap") ? "14:40" : ""));
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+})();
+const BOOK_FAILS = !LIVE && params.get("book") === "taken";
+const nowMin = () => { if (CLOCK !== null) return CLOCK; const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+const hhmm = (m) => `${((Math.floor(m / 60) + 11) % 12) + 1}:${String(m % 60).padStart(2, "0")} ${m >= 720 ? "pm" : "am"}`;
+const fromTo = (from) => { const out = []; for (let m = from; m <= CLOSES; m += 30) out.push(hhmm(m)); return out; };
+const slot = { day: "today", time: null, booked: false, taken: [], note: "" };
 let slotState = data;   // the times' own state: Dashboard data, until Try again loads them
-const slotWhen = () => (slot.time === "Now" ? "now" : `${slot.day}, ${slot.time}`);
-const slotOpen = (state) => !(state === "loading" || state === "error" || (state === "empty" && slot.day === "today"));
-const slotSk = `<div class="slots__times" aria-busy="true"><span class="visually-hidden">Loading times</span>${[0, 1, 2, 3].map(() => `<span class="sk slots__sk" aria-hidden="true"></span>`).join("")}</div>`;
-const slotErr = `<div class="slots__msg" role="alert"><span class="slots__msg-icon" aria-hidden="true">${I.dangerOn}</span><p>We couldn’t load the times.</p><button class="slots__link" type="button" data-slots-retry>Try again</button></div>`;
-const slotTimes = (state) => {
-  if (state === "loading") return slotSk;
-  if (state === "error") return slotErr;
-  if (state === "empty" && slot.day === "today") return `<div class="slots__msg"><p>No times left today.</p><button class="slots__link" type="button" data-day="tomorrow">See tomorrow</button></div>`;
-  const list = DAYS[slot.day];
-  const k = Math.max(0, list.indexOf(slot.time));
-  return `<div class="slots__times" role="radiogroup" aria-label="Time" style="--c:${k % 2};--r:${Math.floor(k / 2)}">
-      <i class="slots__pick" aria-hidden="true"></i>
-      ${list.map((t, i) => `<button class="slots__time" type="button" role="radio" aria-checked="${i === k}" data-time="${t}">${t === "Now" ? `<i class="slots__now" aria-hidden="true"></i>Now` : t}</button>`).join("")}
-    </div>`;
+let bookFailed = false;
+// A day's times. "Empty" data plays a late evening: none left today.
+const timesOf = (day) => {
+  if (day === "tomorrow") return fromTo(OPENS);
+  if (slotState === "empty") return [];
+  const n = nowMin();
+  return [...(n >= OPENS && n < CLOSES ? ["Now"] : []), ...fromTo(Math.max(OPENS, Math.ceil((n + 15) / 30) * 30))];
 };
+const isTaken = (t, day = slot.day) => slot.taken.includes(`${day} ${t}`);
+const slotReady = () => slotState !== "loading" && slotState !== "error";
+const canBook = () => slotReady() && !!slot.time && timesOf(slot.day).includes(slot.time) && !isTaken(slot.time);
+// The number the call goes to: the one verified at signup (sample when opened directly).
+const callNumber = (() => {
+  const d = String(a.phone || "").replace(/\D/g, "");
+  if (!d) return "+91 98765 43210";
+  return !a.dial || a.dial === "in" ? `+91 ${d.length > 5 ? `${d.slice(0, 5)} ${d.slice(5)}` : d}` : "your number";
+})();
+const SLOT_TZ = `<p class="slots__tz">Times are in your time zone.</p>`;
+const slotSk = `<div class="slots__box" aria-busy="true"><span class="visually-hidden">Loading times</span><div class="slots__times">${Array.from({ length: 12 }, () => `<span class="sk slots__sk" aria-hidden="true"></span>`).join("")}</div></div>${SLOT_TZ}`;
+const slotErr = `<div class="slots__msg" role="alert"><span class="slots__msg-icon" aria-hidden="true">${I.dangerOn}</span><p>We couldn’t load the times.</p><button class="slots__link" type="button" data-slots-retry>Try again</button></div>${SLOT_TZ}`;
+const slotTimes = () => {
+  if (slotState === "loading") return slotSk;
+  if (slotState === "error") return slotErr;
+  const list = timesOf(slot.day);
+  if (!list.length) return `<div class="slots__msg"><p>No times left today.</p><button class="slots__link" type="button" data-day="tomorrow">See tomorrow</button></div>${SLOT_TZ}`;
+  const k = list.indexOf(slot.time), at = Math.max(0, k);
+  return `<div class="slots__box slots__scroll" data-slots-scroll>
+      <div class="slots__times${k >= 0 ? " has-pick" : ""}" role="radiogroup" aria-label="Time" style="--c:${at % 3};--r:${Math.floor(at / 3)}">
+        <i class="slots__pick" aria-hidden="true"></i>
+        ${list.map((t, i) => {
+          const gone = isTaken(t);
+          return `<button class="slots__time" type="button" role="radio" aria-checked="${i === k}" data-time="${t}"${gone ? ` disabled aria-label="${t}, taken"` : ""}>${t === "Now" ? `<i class="slots__now" aria-hidden="true"></i>Now` : t}</button>`;
+        }).join("")}
+      </div>
+    </div>${slot.note ? `<p class="slots__note" role="alert">${esc(slot.note)}</p>` : SLOT_TZ}`;
+};
+const slotWhen = () => (slot.time === "Now" ? "now" : `${slot.day}, ${slot.time}`);
 const bookPick = () => `
     <div class="slots__seg" role="radiogroup" aria-label="Day" style="--at:${slot.day === "today" ? 0 : 1}">
       <i class="slots__thumb" aria-hidden="true"></i>
       ${["today", "tomorrow"].map((d) => `<button type="button" role="radio" aria-checked="${slot.day === d}" data-day="${d}">${d === "today" ? "Today" : "Tomorrow"}</button>`).join("")}
     </div>
-    <div class="slots__slot" data-slot-times>${slotTimes(slotState)}</div>`;
-const bookCta = () => `<button class="ds-btn ds-btn--dark ds-btn--48 ds-btn--block" type="button" data-bk-book${slotOpen(slotState) ? "" : " disabled"}><span class="ds-btn__face"><span class="ds-arrow-label">${slot.time === "Now" ? "Call me now" : `Book ${slotWhen()}`}${I.arrow}</span></span></button>`;
+    <div class="slots__slot" data-slot-times>${slotTimes()}</div>`;
+// The button follows the pick: off (solid, never faded) until there is one.
+const bookCta = () => (canBook()
+  ? `<button class="ds-btn ds-btn--dark ds-btn--48 ds-btn--block" type="button" data-bk-book><span class="ds-btn__face"><span class="ds-arrow-label">${slot.time === "Now" ? "Call me now" : `Book ${slotWhen()}`}${I.arrow}</span></span></button>`
+  : `<button class="ds-btn ds-btn--dark ds-btn--48 ds-btn--block" type="button" disabled><span class="ds-btn__face">Pick a time</span></button>`);
 const bookBody = () => `<div class="bk">${slot.booked
   ? `<div class="bk__done" role="status">
       <span class="bk__tick" aria-hidden="true">${I.tick}</span>
       <h2 class="bk__title" id="bk-title">You’re booked</h2>
-      <p class="bk__sub">${slot.time === "Now" ? "We’ll call you in a few minutes." : `We’ll call you ${slotWhen()}.`}</p>
-      <div class="bk__pair">
-        <button class="ds-btn ds-btn--white ds-btn--48" type="button" data-toast="Calendar invites aren’t part of this prototype yet."><span class="ds-btn__face">Add to calendar</span></button>
+      <p class="bk__sub">We’ll call <span class="bk__num">${callNumber}</span> ${slot.time === "Now" ? "in a few minutes" : `${slot.day} at ${slot.time}`}.</p>
+      <div class="bk__pair${slot.time === "Now" ? " bk__pair--one" : ""}">
+        ${slot.time === "Now" ? "" : `<button class="ds-btn ds-btn--white ds-btn--48" type="button" data-toast="Calendar invites aren’t part of this prototype yet."><span class="ds-btn__face">Add to calendar</span></button>`}
         <button class="ds-btn ds-btn--dark ds-btn--48" type="button" data-bk-close><span class="ds-btn__face">Done</span></button>
       </div>
-      <button class="bk__link" type="button" data-bk-change>Change the time</button>
+      <div class="bk__links">
+        <button class="bk__link" type="button" data-bk-change>Change the time</button>
+        <button class="bk__link" type="button" data-bk-cancel>Cancel the call</button>
+      </div>
     </div>`
   : `<div class="bk__head">
       ${itile(HEADSET, 48)}
@@ -513,7 +553,9 @@ const hasStories = (state) => state !== "empty" && state !== "error" && stripFac
 // sits beside themselves.
 // Four columns, so the middle two are both in full view with a little of the outer two at the sides.
 // Side by side, neighbouring columns never show the same student.
-const heroCols = () => [3, 0, 1, 4].map((o) => [0, 1, 2, 3, 4].map((k) => FACES[(o + k * 2) % FACES.length]));
+// Ten students a column (twice over, for the loop): one round is taller than the tallest phone's
+// picture, so every column covers it top to bottom from the first frame to the last.
+const heroCols = () => [3, 0, 1, 4].map((o) => Array.from({ length: 10 }, (_, k) => FACES[(o + k * 2) % FACES.length]));
 const appHero = (state) => `
   <section class="apphero" aria-labelledby="apphero-title">
     <div class="apphero__art" aria-hidden="true">
@@ -729,25 +771,22 @@ if (!LIVE) {
     await wait(900);
     setSection(key, "ready");
   });
-  // Booking: every ask opens the sheet. In it, the
-  // day, the time, Book, Change the time and Try again are drawn in place, so the day's thumb and
-  // the time's ring glide to the pick.
+  // Booking: every ask opens the sheet. In it, the day, the time, Book, Change the time, Cancel and
+  // Try again are drawn in place, so the day's thumb and the time's ring glide to the pick.
   const pickDay = (day) => {
-    const k = DAYS[slot.day].indexOf(slot.time);
     slot.day = day;
-    slot.time = DAYS[day][Math.max(0, k)];
+    slot.note = "";
+    if (!timesOf(day).includes(slot.time) || isTaken(slot.time)) slot.time = null;   // the same time, if that day has it
   };
   document.addEventListener("click", async (e) => {
-    const open = e.target.closest("[data-book]");
-    if (open) {
+    if (e.target.closest("[data-book]")) {
       e.preventDefault();
-      const d = open.dataset;
-      if (d.bookDay && d.bookDay !== slot.day) pickDay(d.bookDay);
-      if (d.bookTime) { slot.day = "today"; slot.time = d.bookTime; }
+      // With no times left today, it opens on tomorrow.
+      if (!slot.booked && slot.day === "today" && slotReady() && !timesOf("today").length) pickDay("tomorrow");
       openBook();
       return;
     }
-    const t = e.target.closest(".bk [data-day], .bk [data-time], [data-bk-book], [data-bk-change], [data-bk-close], [data-slots-retry]");
+    const t = e.target.closest(".bk [data-day], .bk [data-time], [data-bk-book], [data-bk-change], [data-bk-cancel], [data-bk-close], [data-slots-retry]");
     if (!t) return;
     const d = t.dataset;
     if (d.day) {
@@ -760,22 +799,40 @@ if (!LIVE) {
       }
       bookDraw("times");
     } else if (d.time) {
+      if (t.disabled) return;
       slot.time = d.time;
-      const g = t.parentElement, k = DAYS[slot.day].indexOf(d.time);
-      g.style.setProperty("--c", k % 2);
-      g.style.setProperty("--r", Math.floor(k / 2));
+      const g = t.closest(".slots__times"), k = [...g.querySelectorAll("[data-time]")].indexOf(t);
+      const first = !g.classList.contains("has-pick");
+      g.style.setProperty("--c", k % 3);
+      g.style.setProperty("--r", Math.floor(k / 3));
+      if (first) { void g.offsetWidth; g.classList.add("has-pick"); }   // the ring fades in where it is, then glides
       g.querySelectorAll("[data-time]").forEach((b) => b.setAttribute("aria-checked", String(b === t)));
+      if (slot.note) { slot.note = ""; t.closest("[data-slot-times]").querySelector(".slots__note")?.replaceWith(Object.assign(document.createElement("p"), { className: "slots__tz", textContent: "Times are in your time zone." })); }
       bookDraw("cta");
     } else if ("bkBook" in d) {
       if (!navigator.onLine) { toast(OFFLINE); return; }
-      t.disabled = true;
-      t.querySelector(".ds-arrow-label").textContent = "Booking…";
+      t.classList.add("is-loading");
+      t.setAttribute("aria-busy", "true");
       await wait(800);
+      // Prototype: ?book=taken plays someone else taking the time first, once.
+      if (BOOK_FAILS && !bookFailed && slot.time !== "Now") {
+        bookFailed = true;
+        slot.taken.push(`${slot.day} ${slot.time}`);
+        slot.note = `${slot.time} was just taken. Pick another time.`;
+        slot.time = null;
+        bookDraw("times");
+        return;
+      }
       slot.booked = true;
       bookDraw();
     } else if ("bkChange" in d) {
       slot.booked = false;
       bookDraw();
+    } else if ("bkCancel" in d) {
+      slot.booked = false;
+      slot.time = null;
+      bookDraw();
+      toast("Your call is cancelled.");
     } else if ("bkClose" in d) {
       closeSheet("book");
     } else if ("slotsRetry" in d) {
@@ -838,14 +895,30 @@ function wireNx() {
   nx.addEventListener("cancel", (e) => { e.preventDefault(); closeNx(); });
 }
 
+// The times scroll in their own box: a soft edge where more times sit above or below.
+function wireSlotScroll(root) {
+  const box = root?.querySelector("[data-slots-scroll]");
+  if (!box || box.dataset.wired) return;
+  box.dataset.wired = "1";
+  const edge = () => {
+    box.toggleAttribute("data-top", box.scrollTop > 2);
+    box.toggleAttribute("data-more", box.scrollTop + box.clientHeight < box.scrollHeight - 2);
+  };
+  box.addEventListener("scroll", edge, { passive: true });
+  edge();
+  // The picked time in view (from Change the time, or a day that keeps it)
+  const on = box.querySelector('[aria-checked="true"]');
+  if (on && on.offsetTop + on.offsetHeight > box.clientHeight) box.scrollTop = on.offsetTop - 8;
+}
 // The booking sheet: its times (and its button), or the whole of it, drawn again in place.
 function bookDraw(part) {
   const body = sheets.book?.open && sheets.book.querySelector("[data-asheet-body]");
   if (!body) return;
   const times = body.querySelector("[data-slot-times]");
-  if (part === "times" && times) { times.innerHTML = slotTimes(slotState); body.querySelector("[data-bk-cta]").innerHTML = bookCta(); }
+  if (part === "times" && times) { times.innerHTML = slotTimes(); body.querySelector("[data-bk-cta]").innerHTML = bookCta(); }
   else if (part === "cta") body.querySelector("[data-bk-cta]").innerHTML = bookCta();
   else body.innerHTML = bookBody();
+  wireSlotScroll(body);
 }
 
 // Students like you got in: the row moves on its own, slowly (about 20px a second), and a finger can
@@ -940,7 +1013,7 @@ function makeSheet(id) {
   // it went a third of the way or was flicked; otherwise it springs back.
   let drag = null;
   panel.addEventListener("pointerdown", (e) => {
-    if (!PHONE.matches || e.button !== 0 || e.target.closest("a, button")) return;
+    if (!PHONE.matches || e.button !== 0 || e.target.closest("a, button, [data-slots-scroll]")) return;   // the times scroll instead
     drag = { id: e.pointerId, y0: e.clientY, y: e.clientY, t: e.timeStamp, v: 0 };
     panel.setPointerCapture(e.pointerId);
     panel.style.transition = "none";
@@ -996,6 +1069,7 @@ async function openBook() {
   const nx = document.querySelector("[data-nx]");
   if (nx?.open) nx.close();
   openSheet("book", bookBody(), "bk-title");
+  wireSlotScroll(sheets.book);
 }
 
 // The free call, offered once a visit (prototype settings: Pop-up): the messages about the call
