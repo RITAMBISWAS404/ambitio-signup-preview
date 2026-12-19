@@ -26,7 +26,7 @@
 // the walk has stopped for now. clear() says which part of the map the top leaves clear; map lists
 // what the map adds for this version (home: it starts at India rather than the world). A click on a
 // place calls ctx.pick(i).
-import { CITIES } from "./atlas-data.js?v=187";
+import { CITIES } from "./atlas-data.js?v=188";
 
 export const DEFAULT_TOP = "statement";
 
@@ -416,7 +416,7 @@ const statement = (ctx) => makeTop(ctx, {
 // side coming back round at the other. No India card: the map opens on India for a moment and the
 // cards start at the first place. Their flags are rounded squares, from the same set.
 // ================================================================================================
-const SQF = (f) => `<img src="assets/atlas/flags/sq/${f}.svg?v=187" alt="" width="40" height="40">`;
+const SQF = (f) => `<img src="assets/atlas/flags/sq/${f}.svg?v=188" alt="" width="40" height="40">`;
 const sqFlag = (flags) => {
   const two = flags.length > 1 ? (PAIRS[flags.join(",")] || flags.slice(0, 2)) : null;
   return `<span class="atop-sq" data-n="${two ? 2 : 1}">${(two || flags.slice(0, 1)).map(SQF).join("")}${two ? "<i></i>" : ""}</span>`;
@@ -432,9 +432,9 @@ const after = (k, c, P) => ((k - c) % P + P) % P;
 // Moves cards round their loop: `place(n)` gives the look of the nth place. A card moving one or two
 // places glides there with the flight; one that runs off an end goes out that way, then comes back
 // in, unseen, from past the other end.
-const looper = (cards, place, rel, reduce, zt = false) => {
+const looper = (cards, place, rel, reduce, zt = false, custom = null) => {
   const P = cards.length;
-  let timers = [];
+  let timers = [], anims = [];
   const put = (c, n, tr) => {
     const p = place(n);
     c.style.transition = tr;
@@ -447,12 +447,17 @@ const looper = (cards, place, rel, reduce, zt = false) => {
   };
   const move = (i, { instant, wait, roll, ease }) => {
     timers.forEach(clearTimeout); timers = [];
+    anims.forEach((a) => a.cancel()); anims = [];
+    if (instant) cards[0]?.parentElement.style.removeProperty("--stk-in");
     const ci = cardAt(i);
     const go = () => cards.forEach((c, k) => {
       const n = rel(k, ci, P), was = c.dataset.n == null ? null : Number(c.dataset.n);
       if (instant || was === null) { put(c, n, "none"); return; }
       if (n === was) return;
       if (reduce.matches) { put(c, n, "opacity 240ms ease"); return; }
+      // custom: a version's own moves (Stack's lift); true when it moved the card, or the animation it plays.
+      const own = custom?.(c, n, was, put, roll);
+      if (own) { if (own !== true) anims.push(own); return; }
       // zt: the order front to back turns with the cards (a wheel), so the one coming in passes in front
       // halfway, not at once.
       const tr = `transform ${roll}ms ${ease}, opacity ${Math.round(roll * 0.5)}ms ease${zt ? `, z-index ${roll}ms ${ease}` : ""}`;
@@ -463,7 +468,7 @@ const looper = (cards, place, rel, reduce, zt = false) => {
     });
     if (instant) go(); else timers.push(setTimeout(go, wait));
   };
-  return { move, stop: () => timers.forEach(clearTimeout) };
+  return { move, stop: () => { timers.forEach(clearTimeout); anims.forEach((a) => a.cancel()); } };
 };
 
 // The shared frame of a card version: our first Atlas's head, a part at the foot, the cards moving
@@ -619,7 +624,7 @@ const wheel = (ctx) => cardTop(ctx, {
 // away above and below the one on show.
 // Every one lines up with the head on the left: the card's top with the title's capitals, its foot
 // with the 19's baseline (styles: --sx-a and --sx-b, the part's room above and below its card).
-const splitTop = (ctx, { kind, html, place, rel, sel, extra, zt }) => {
+const splitTop = (ctx, { kind, html, place, rel, sel, extra, zt, custom }) => {
   let L;
   return makeTop(ctx, {
     firstHold: 2600, loopFrom: 1, layout: "split",
@@ -629,7 +634,7 @@ const splitTop = (ctx, { kind, html, place, rel, sel, extra, zt }) => {
       extras: [{ cls: `atop-foot atop-sx atop-sx--${kind}`, html: `<div class="atop-sx__l">${splitHead(H.ATLAS)}</div><div class="atop-sx__r">${html(H)}</div>` }],
     }),
     render: (r) => {
-      if (!L) L = looper([...r.$(sel).children], place, rel, r.reduce, zt);
+      if (!L) L = looper([...r.$(sel).children], place, rel, r.reduce, zt, custom);
       L.move(r.i, { instant: r.instant, wait: r.b.wait, roll: r.b.roll, ease: r.b.ease });
       extra?.(r);
     },
@@ -692,8 +697,31 @@ const STACK = (n) => (n === -1 ? { t: "translateY(-28px) scale(1.02)", o: 0, z: 
   : n === 0 ? { t: "none", z: 10 }
   : n <= 2 ? { t: `translateY(${12 * n}px) scale(${(1 - 0.05 * n).toFixed(2)})`, z: 10 - n }
   : { t: "translateY(24px) scale(0.9)", o: 0, z: 1 });
+// Stack's turn, like a hand cycling a deck: the front card is lifted off (up 64, a touch smaller, tilting
+// 2 degrees), slips in behind at the top of its lift and settles as the stack's last card, while the
+// ones behind step forward a place each, the nearer first, on expo out. Its words fade as it lifts; the new
+// front card's rise in as it lands (--stk-in). The card new at the back shows only as the lifted one
+// reaches its place, both blank there, so the stack never shows four. Within 960 to 1200ms.
+const STACK_LIFT = "translateY(-64px) scale(0.96) rotate(-2deg)";
+const stackMove = (c, n, was, put, roll) => {
+  const D = Math.max(960, Math.min(1200, roll));
+  c.parentElement.style.setProperty("--stk-in", `${Math.round(D * 0.42)}ms`);
+  if (was === 0 && n > 2) {
+    c.style.setProperty("--stk-out", `${Math.round(D * 0.34)}ms`);   // its words fade over the lift
+    put(c, n, "none");   // where it ends: hidden at the back; the lift plays over that
+    return c.animate([
+      { offset: 0, transform: "translateY(0px) scale(1) rotate(0deg)", opacity: 1, zIndex: 12, easing: "cubic-bezier(0.25, 0.8, 0.3, 1)" },
+      { offset: 0.4, transform: STACK_LIFT, opacity: 1, zIndex: 12 },
+      { offset: 0.4, transform: STACK_LIFT, opacity: 1, zIndex: 7, easing: "cubic-bezier(0.55, 0, 0.25, 1)" },
+      { offset: 1, transform: "translateY(24px) scale(0.9) rotate(0deg)", opacity: 1, zIndex: 7 },
+    ], { duration: D });
+  }
+  if (was > 2 && n === 2) { put(c, n, `opacity 0ms linear ${D - 60}ms`); return true; }
+  if (n < was) { put(c, n, `transform ${Math.round(D * 0.6)}ms ${EASE} ${Math.round(D * (n === 0 ? 0.1 : 0.16))}ms`); return true; }
+  return false;
+};
 const stack = (ctx) => splitTop(ctx, {
-  kind: "stack", sel: ".atop-stk", place: STACK, rel: after,
+  kind: "stack", sel: ".atop-stk", place: STACK, rel: after, custom: stackMove,
   html: (H) => `<div class="atop-stk">${H.D.map((d, k) => placeCard("atop-stc")(d, k, H)).join("")}</div>`,
 });
 
