@@ -20,6 +20,7 @@ const APP_KEY = "ambitio-proto-app";
 const POP_KEY = "ambitio-proto-pop";
 const SCARD_KEY = "ambitio-proto-scard-2";   // -2: Row became the default
 const ATOP_KEY = "ambitio-proto-atop";
+const SHEAD_KEY = "ambitio-proto-shead";
 const FLOW_KEY = "ambitio-flow";
 
 // [id, name, what it does]
@@ -106,6 +107,12 @@ const ATOPS = [
   ["reel", "Reel", "The map on top; under it the first Atlas's numbers on the left and, on the right, Stack's cards on a wheel, the ones before and after leaning away."],
   ["board", "Board", "The map on top; under it the first Atlas's numbers on the left and, on the right, the first Atlas's rows rolling up, the top one a card."],
 ];
+// The split tops' (Dial, Stack, Reel, Board) heading on the left, over 19 countries.
+const SHEADS = [
+  ["across", "Offers across", "One line, then a bigger 19: Offers across 19 countries, 163 universities. The title's capitals meet the card's top and 19's baseline its foot. For Dial, Stack, Reel and Board."],
+  ["ours", "Our students", "One line in the first Atlas's own words, then a bigger 19: Our students got offers in 19 countries. For Dial, Stack, Reel and Board."],
+  ["two", "Two lines", "The first Atlas's title as it was, Where our students got offers, over 19 at its first size. For Dial, Stack, Reel and Board."],
+];
 const LOGOS = [
   ["both", "Card and map", "The logo sits in the story card, and in a pop-up with a small arrow above the city."],
   ["map", "Map only", "The logos leave the cards; the pop-up above the city is the only place they show."],
@@ -124,6 +131,7 @@ const DECIDE = [
   ["split", "Split", SPLITS, "signup", "split"],
   ["panel", "Right panel", PANELS, "signup", "panel"],
   ["atop", "Atlas top", ATOPS, "signup", "top"],
+  ["shead", "Split heading", SHEADS, "signup", "head"],
   ["logos", "University logos", LOGOS, "signup", "logos"],
   ["pop", "Pop-up", POPS, "dash", "pop"],
   ["scard", "Success stories card", SCARDS, "dash", "scard"],
@@ -253,8 +261,9 @@ const state = {
   pop: pick(POPS, POP_KEY, "pop", "call", "pop"),
   scard: pick(SCARDS, SCARD_KEY, "scard", "row", "scard"),
   atop: pick(ATOPS, ATOP_KEY, "top", "statement", "atop"),
+  shead: pick(SHEADS, SHEAD_KEY, "head", "across", "shead"),
 };
-if (flowPage) Object.assign(document.body.dataset, { layout: state.layout, buttons: state.buttons, answers: state.answers, invite: state.invite, split: state.split, panel: state.panel, atop: state.atop, progressMode: state.progress, phonebg: state.phonebg });
+if (flowPage) Object.assign(document.body.dataset, { layout: state.layout, buttons: state.buttons, answers: state.answers, invite: state.invite, split: state.split, panel: state.panel, atop: state.atop, shead: state.shead, progressMode: state.progress, phonebg: state.phonebg });
 const setLogos = (v) => document.body.classList.toggle("logos-map", !!panel && v === "map");
 setLogos(state.logos);
 
@@ -265,7 +274,7 @@ const here = () => (onDash ? (params.get("next") === "profile" ? "dash-profile" 
 // Links between the two pages carry the build (v=), so a browser never shows a page it saved
 // before the last update (GitHub Pages lets it keep one for 10 minutes).
 const hrefFor = (id) =>
-  id === "dash" ? `flow-dashboard.html?v=184${live ? "&view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile&v=184" : `flow.html?v=184#${id}`;
+  id === "dash" ? `flow-dashboard.html?v=185${live ? "&view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile&v=185" : `flow.html?v=185#${id}`;
 // (The flow keeps its answers in memory, so after filling them in it needs a reload.)
 const go = (id, filled) => {
   const inFlow = !id.startsWith("dash");
@@ -494,6 +503,7 @@ function build() {
         ${flowPage ? seg("split", "Split", SPLITS, state.split, "pset__sec--map") : ""}
         ${flowPage ? seg("panel", "Right panel", PANELS, state.panel, "pset__sec--map") : ""}
         ${flowPage ? seg("atop", "Atlas top", ATOPS, state.atop, "pset__sec--map pset__sec--atop") : ""}
+        ${flowPage ? seg("shead", "Split heading", SHEADS, state.shead, "pset__sec--map") : ""}
         ${flowPage ? seg("layout", "Signup layout", LAYOUTS, state.layout) : ""}
         ${flowPage ? seg("buttons", "Back and Next", BUTTONS, state.buttons) : ""}
         ${flowPage ? seg("answers", "Answers", ANSWERS, state.answers) : ""}
@@ -638,7 +648,7 @@ function build() {
   });
 
   // Mark the chosen option and say what it does.
-  const LISTS = { device: DEVICES, zoom: ZOOMS, compare: COMPARES, layout: LAYOUTS, buttons: BUTTONS, answers: ANSWERS, invite: INVITES, map: MAPS, logos: LOGOS, view: VIEWS, data: DATA, split: SPLITS, panel: PANELS, progress: PROGRESSES, phonebg: PHONEBGS, app: APPS, pop: POPS, scard: SCARDS, atop: ATOPS };
+  const LISTS = { device: DEVICES, zoom: ZOOMS, compare: COMPARES, layout: LAYOUTS, buttons: BUTTONS, answers: ANSWERS, invite: INVITES, map: MAPS, logos: LOGOS, view: VIEWS, data: DATA, split: SPLITS, panel: PANELS, progress: PROGRESSES, phonebg: PHONEBGS, app: APPS, pop: POPS, scard: SCARDS, atop: ATOPS, shead: SHEADS };
   const choose = (key, b) => {
     root.querySelectorAll(`[data-${key}]`).forEach((x) => x.setAttribute("aria-checked", String(x === b)));
     const tip = root.querySelector(`[data-tip="${key}"]`);
@@ -673,6 +683,9 @@ function build() {
       choose("atop", b); store(ATOP_KEY, d.atop); document.body.dataset.atop = d.atop; setParam("top", d.atop);
       if (document.body.dataset.panel !== "final") { const f = root.querySelector('[data-panel="final"]'); if (f) { choose("panel", f); store(PANEL_KEY, "final"); document.body.dataset.panel = "final"; setParam("panel", "final"); } }
       emit("proto:atop", d.atop);
+    } else if (d.shead) {
+      // Only the words and sizes change, so the panel keeps its place.
+      choose("shead", b); store(SHEAD_KEY, d.shead); document.body.dataset.shead = d.shead; setParam("head", d.shead);
     } else if (d.progress) {
       choose("progress", b); store(PROGRESS_KEY, d.progress); document.body.dataset.progressMode = d.progress; setParam("progress", d.progress);
       emit("proto:progress");

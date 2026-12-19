@@ -389,7 +389,10 @@
 
 /* A card: flag and name, then its three figures, hairlines between. */
 .atop-stc, .atop-rlc, .atop-dl__card { display: flex; flex-direction: column; gap: 16px; padding: 16px; }
-.atop-fg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* Thirds, but never narrower than a figure's word and 12 after it, so a narrow card never runs a word
+   into the next hairline. */
+.atop-fg { display: grid; grid-template-columns: repeat(3, minmax(max-content, 1fr)); }
+.atop-fg > span:not(:last-child) { padding-right: 12px; }
 .atop-fg > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-left: 16px; border-left: 1px solid var(--grey-200); }
 .atop-fg > span:first-child { padding-left: 0; border-left: 0; }
 .atop-fg b { display: inline-flex; font-size: 24px; line-height: 28px; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--ink); }
@@ -478,4 +481,33 @@
   .atop-sx .atlas__num > b { font-size: 52px; line-height: 52px; }
   .atop-sx .atlas__num em { font-size: 26px; line-height: 28px; }
   @supports not (text-box: trim-both cap alphabetic) { .atop-sx .atlas__title { margin-top: -6px; } }
+}
+
+/* ---------- The head's wording (Settings, Split heading) ----------
+   Offers across, and Our students got offers in: the title on one line, so 19 can be the size the
+   card's height calls for (its capitals 116 at most, 30 to 42 under the title's baseline), and the
+   two halves even, so it has the width. 19 is as big as the left half lets it be beside its words
+   (1.22 of its size, 16, then countries' 113, with 4 spare), in even pixels; the second wording's
+   title too. Under 600 wide, the halves one over the other again.
+   Two lines: the first Atlas's title over 19 at its first size, as above. */
+.atop-sxh > span { display: none; }
+body:not([data-shead="ours"], [data-shead="two"]) .atop-sxh__a, body[data-shead="ours"] .atop-sxh__o, body[data-shead="two"] .atop-sxh__t { display: inline; }
+body:not([data-shead="two"]) .atop-sx { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+/* Both lines trimmed to the letters top and foot, so the room between them is all the gap there is. */
+body:not([data-shead="two"]) .atop-sx .atlas__title { font-size: 32px; line-height: 40px; max-width: none; white-space: nowrap; text-box: trim-both cap alphabetic; }
+body[data-shead="ours"] .atop-sx .atlas__title { font-size: clamp(20px, round(down, calc((50cqi - 48px) / 11.4), 2px), 26px); line-height: 1.25; }
+body:not([data-shead="two"]) .atop-sx .atlas__num > b {
+  font-size: clamp(96px, round(down, calc((50cqi - 181px) / 1.22), 2px), 116px); line-height: 1;
+  margin-right: -0.08em;   /* the room kept for two digits while it counts, given back */
+  text-box: trim-both cap alphabetic; padding-top: 2px; margin-top: -2px;
+}
+@supports not (text-box: trim-both cap alphabetic) {
+  body:not([data-shead="two"]) .atop-sx .atlas__title { margin: -0.264em 0 -0.286em; }
+  body:not([data-shead="two"]) .atop-sx .atlas__num > b { margin-top: calc(-0.152em - 2px); }
+}
+@container (max-width: 599px) {
+  body:not([data-shead="two"]) .atop-sx { grid-template-columns: minmax(0, 1fr); row-gap: 20px; padding-bottom: 24px; }
+  body:not([data-shead="two"]) .atop-sx__l { padding: 0; justify-content: flex-start; gap: 12px; }
+  body:not([data-shead="two"]) .atop-sx .atlas__title { font-size: 22px; line-height: 28px; white-space: normal; }
+  body:not([data-shead="two"]) .atop-sx .atlas__num > b { font-size: 56px; }
 }

@@ -26,7 +26,7 @@
 // the walk has stopped for now. clear() says which part of the map the top leaves clear; map lists
 // what the map adds for this version (home: it starts at India rather than the world). A click on a
 // place calls ctx.pick(i).
-import { CITIES } from "./atlas-data.js?v=184";
+import { CITIES } from "./atlas-data.js?v=185";
 
 export const DEFAULT_TOP = "statement";
 
@@ -416,7 +416,7 @@ const statement = (ctx) => makeTop(ctx, {
 // side coming back round at the other. No India card: the map opens on India for a moment and the
 // cards start at the first place. Their flags are rounded squares, from the same set.
 // ================================================================================================
-const SQF = (f) => `<img src="assets/atlas/flags/sq/${f}.svg?v=184" alt="" width="40" height="40">`;
+const SQF = (f) => `<img src="assets/atlas/flags/sq/${f}.svg?v=185" alt="" width="40" height="40">`;
 const sqFlag = (flags) => {
   const two = flags.length > 1 ? (PAIRS[flags.join(",")] || flags.slice(0, 2)) : null;
   return `<span class="atop-sq" data-n="${two ? 2 : 1}">${(two || flags.slice(0, 1)).map(SQF).join("")}${two ? "<i></i>" : ""}</span>`;
@@ -626,7 +626,7 @@ const splitTop = (ctx, { kind, html, place, rel, sel, extra, zt }) => {
     map: { home: true, ripple: true },
     build: (H) => ({
       top: "",
-      extras: [{ cls: `atop-foot atop-sx atop-sx--${kind}`, html: `<div class="atop-sx__l">${atlasHead(H.ATLAS)}</div><div class="atop-sx__r">${html(H)}</div>` }],
+      extras: [{ cls: `atop-foot atop-sx atop-sx--${kind}`, html: `<div class="atop-sx__l">${splitHead(H.ATLAS)}</div><div class="atop-sx__r">${html(H)}</div>` }],
     }),
     render: (r) => {
       if (!L) L = looper([...r.$(sel).children], place, rel, r.reduce, zt);
@@ -644,6 +644,14 @@ const rise = (r, sel, html, extra = 0) => {
   host.dataset.was = html;
   swap(host, html, { at: r.b.take + extra, instant: r.instant, reduce: r.reduce, dir: 0 });
 };
+// The head on the left: the title in one of three wordings (Settings, Split heading), only the one
+// picked shown, over 19 countries and 163 universities.
+const splitHead = (ATLAS) => `
+  <h2 class="atlas__title atop-sxh" id="atlasf-title" style="--i:0"><span class="atop-sxh__a">Offers across</span><span class="atop-sxh__o">Our students got offers in</span><span class="atop-sxh__t">Where our students got offers</span></h2>
+  <p class="atlas__num" aria-hidden="true" style="--i:1">
+    <b class="atop-big" data-to="${ATLAS.countries}">${ATLAS.countries}</b>
+    <span><em>countries</em><i><span class="atop-unis" data-to="${ATLAS.universities}">${ATLAS.universities}</span> universities</i></span>
+  </p>`;
 // A card's three figures: students, universities and cities, each with its word under it.
 const figs = (d, H) => `
   <span class="atop-fg"><span><b>${d.students}</b><i>students</i></span><span><b>${d.unis}</b><i>universities</i></span><span><b>${H.cities(d)}</b><i>cities</i></span></span>`;
