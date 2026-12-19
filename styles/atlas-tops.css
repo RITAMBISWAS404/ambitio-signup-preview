@@ -511,3 +511,19 @@ body:not([data-shead="two"]) .atop-sx .atlas__num > b {
   body:not([data-shead="two"]) .atop-sx .atlas__title { font-size: 22px; line-height: 28px; white-space: normal; }
   body:not([data-shead="two"]) .atop-sx .atlas__num > b { font-size: 56px; }
 }
+
+/* ---------- Stack with a one-line head ----------
+   Stack's two cards behind hang 24 under the front one, so the head runs to their foot: the title's
+   capitals on the front card's top, 19's baseline on the last card's foot, 158 apart. The title is 40;
+   19 is 136 where the left half has the room (40's capitals, 34, then 19's), else as big as the half
+   allows. Under 696 wide the halves tilt 1.12 to 1 and countries drops to 24, so 19 stays near 136. */
+@container (min-width: 600px) {
+  body:not([data-shead="two"]) .atop-sx--stack { --sx-b: 0px; }
+  body:not([data-shead="ours"], [data-shead="two"]) .atop-sx--stack .atlas__title { font-size: 40px; line-height: 48px; }
+  body:not([data-shead="two"]) .atop-sx--stack .atlas__num > b { font-size: clamp(96px, round(down, calc((50cqi - 181px) / 1.22), 2px), 136px); }
+}
+@container (600px <= width < 696px) {
+  body:not([data-shead="two"]) .atop-sx--stack { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
+  body:not([data-shead="two"]) .atop-sx--stack .atlas__num em { font-size: 24px; line-height: 26px; }
+  body:not([data-shead="two"]) .atop-sx--stack .atlas__num > b { font-size: clamp(96px, round(down, calc(43.3cqi - 139.9px), 2px), 136px); }
+}

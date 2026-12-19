@@ -10,8 +10,8 @@
 // own rules: above the dot first, then below, then to a side).
 //
 // States to try: ?atlas=nomap shows the panel when the map cannot draw (the list still works).
-import { OUTLINE } from "./world-outline.js?v=185";
-import { ATLAS, CITIES, ROUTES } from "./atlas-data.js?v=185";
+import { OUTLINE } from "./world-outline.js?v=186";
+import { ATLAS, CITIES, ROUTES } from "./atlas-data.js?v=186";
 
 const root = document.querySelector("[data-atlas]");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");

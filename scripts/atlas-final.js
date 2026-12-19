@@ -17,8 +17,8 @@
 // the pointer leaves), and tells the top how each flight goes, so the numbers move with the map.
 //
 // States to try: ?atlas=nomap (or no internet) shows the panel when the map cannot draw.
-import { ATLAS, DEST_MORE, CITIES, ROUTES } from "./atlas-data.js?v=185";
-import { TOPS, DEFAULT_TOP } from "./atlas-tops.js?v=185";
+import { ATLAS, DEST_MORE, CITIES, ROUTES } from "./atlas-data.js?v=186";
+import { TOPS, DEFAULT_TOP } from "./atlas-tops.js?v=186";
 
 const root = document.querySelector("[data-atlasf]");
 const MAPLIBRE = "https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.mjs";
@@ -333,7 +333,7 @@ if (root) {
     // India: a red ring with its name, shown with a place (not on the world view), and only while
     // the map is wide enough to see it.
     const homeEl = document.createElement("div");
-    homeEl.innerHTML = `<div class="atlasf__home" data-vis="0"><em></em><em></em><i><img src="assets/atlas/flags/in.svg?v=185" alt="" width="20" height="20"></i><span>${ATLAS.home.name}</span></div>`;
+    homeEl.innerHTML = `<div class="atlasf__home" data-vis="0"><em></em><em></em><i><img src="assets/atlas/flags/in.svg?v=186" alt="" width="20" height="20"></i><span>${ATLAS.home.name}</span></div>`;
     const homeIn = homeEl.firstChild;
     // Where every trip starts: as the map comes to India, two soft rings widen out from it, once.
     const pulse = () => {
