@@ -26,7 +26,7 @@
 // the walk has stopped for now. clear() says which part of the map the top leaves clear; map lists
 // what the map adds for this version (home: it starts at India rather than the world). A click on a
 // place calls ctx.pick(i).
-import { CITIES } from "./atlas-data.js?v=183";
+import { CITIES } from "./atlas-data.js?v=184";
 
 export const DEFAULT_TOP = "statement";
 
@@ -416,7 +416,7 @@ const statement = (ctx) => makeTop(ctx, {
 // side coming back round at the other. No India card: the map opens on India for a moment and the
 // cards start at the first place. Their flags are rounded squares, from the same set.
 // ================================================================================================
-const SQF = (f) => `<img src="assets/atlas/flags/sq/${f}.svg?v=183" alt="" width="40" height="40">`;
+const SQF = (f) => `<img src="assets/atlas/flags/sq/${f}.svg?v=184" alt="" width="40" height="40">`;
 const sqFlag = (flags) => {
   const two = flags.length > 1 ? (PAIRS[flags.join(",")] || flags.slice(0, 2)) : null;
   return `<span class="atop-sq" data-n="${two ? 2 : 1}">${(two || flags.slice(0, 1)).map(SQF).join("")}${two ? "<i></i>" : ""}</span>`;
@@ -432,7 +432,7 @@ const after = (k, c, P) => ((k - c) % P + P) % P;
 // Moves cards round their loop: `place(n)` gives the look of the nth place. A card moving one or two
 // places glides there with the flight; one that runs off an end goes out that way, then comes back
 // in, unseen, from past the other end.
-const looper = (cards, place, rel, reduce) => {
+const looper = (cards, place, rel, reduce, zt = false) => {
   const P = cards.length;
   let timers = [];
   const put = (c, n, tr) => {
@@ -453,7 +453,9 @@ const looper = (cards, place, rel, reduce) => {
       if (instant || was === null) { put(c, n, "none"); return; }
       if (n === was) return;
       if (reduce.matches) { put(c, n, "opacity 240ms ease"); return; }
-      const tr = `transform ${roll}ms ${ease}, opacity ${Math.round(roll * 0.5)}ms ease`;
+      // zt: the order front to back turns with the cards (a wheel), so the one coming in passes in front
+      // halfway, not at once.
+      const tr = `transform ${roll}ms ${ease}, opacity ${Math.round(roll * 0.5)}ms ease${zt ? `, z-index ${roll}ms ${ease}` : ""}`;
       if (Math.abs(n - was) <= 2) { put(c, n, tr); return; }
       const e = n > was ? -1 : 1;
       put(c, was + e, tr);
@@ -613,8 +615,11 @@ const wheel = (ctx) => cardTop(ctx, {
 // title, 19 countries, 163 universities); on the right, the place on show, with all its figures, in a
 // part that keeps turning round. Dial: a drum of the places turning behind one card. Stack: a pile
 // of cards, the front one lifted away to the back. Board: our first Atlas's rows rolling up, the top
-// one opened into a card.
-const splitTop = (ctx, { kind, html, place, rel, sel, extra }) => {
+// one opened into a card. Reel: the same cards as Stack on a wheel, the ones before and after leaning
+// away above and below the one on show.
+// Every one lines up with the head on the left: the card's top with the title's capitals, its foot
+// with the 19's baseline (styles: --sx-a and --sx-b, the part's room above and below its card).
+const splitTop = (ctx, { kind, html, place, rel, sel, extra, zt }) => {
   let L;
   return makeTop(ctx, {
     firstHold: 2600, loopFrom: 1, layout: "split",
@@ -624,7 +629,7 @@ const splitTop = (ctx, { kind, html, place, rel, sel, extra }) => {
       extras: [{ cls: `atop-foot atop-sx atop-sx--${kind}`, html: `<div class="atop-sx__l">${atlasHead(H.ATLAS)}</div><div class="atop-sx__r">${html(H)}</div>` }],
     }),
     render: (r) => {
-      if (!L) L = looper([...r.$(sel).children], place, rel, r.reduce);
+      if (!L) L = looper([...r.$(sel).children], place, rel, r.reduce, zt);
       L.move(r.i, { instant: r.instant, wait: r.b.wait, roll: r.b.roll, ease: r.b.ease });
       extra?.(r);
     },
@@ -670,8 +675,8 @@ const dial = (ctx) => splitTop(ctx, {
 // ---- Stack: a pile of cards, the next two showing under the front one ----
 // Each flight lifts the front card up and away; it goes to the back of the pile, and the next one
 // comes forward.
-const stackCard = (d, k, H) => `
-  <${tag(k + 1)} class="atop-stc" data-stop="${k + 1}">
+const placeCard = (cls) => (d, k, H) => `
+  <${tag(k + 1)} class="${cls}" data-stop="${k + 1}">
     <span class="atop-stc__h">${sqFlag(d.flags)}<span><i>From India to</i><b>${esc(H.nameOf(d))}</b></span>${TIMER}</span>
     ${figs(d, H)}
   </${end(k + 1)}>`;
@@ -681,7 +686,21 @@ const STACK = (n) => (n === -1 ? { t: "translateY(-28px) scale(1.02)", o: 0, z: 
   : { t: "translateY(24px) scale(0.9)", o: 0, z: 1 });
 const stack = (ctx) => splitTop(ctx, {
   kind: "stack", sel: ".atop-stk", place: STACK, rel: after,
-  html: (H) => `<div class="atop-stk">${H.D.map((d, k) => stackCard(d, k, H)).join("")}</div>`,
+  html: (H) => `<div class="atop-stk">${H.D.map((d, k) => placeCard("atop-stc")(d, k, H)).join("")}</div>`,
+});
+
+// ---- Reel: Stack's cards on a wheel, turning up one place each flight ----
+// The card on show faces us; the one before leans away above it and the one after below it, as on a
+// drum seen side on, so the turn reads as a wheel going round.
+const REEL = (n) => {
+  const a = Math.abs(n), s = Math.sign(n);
+  return a === 0 ? { t: "translateY(0px) rotateX(0deg) scale(1)", z: 20 }
+    : a === 1 ? { t: `translateY(${s * 58}px) rotateX(${-s * 48}deg) scale(0.92)`, z: 10 }
+    : { t: `translateY(${s * 92}px) rotateX(${-s * 80}deg) scale(0.84)`, o: 0, z: 0 };
+};
+const reel = (ctx) => splitTop(ctx, {
+  kind: "reel", sel: ".atop-rl", place: REEL, rel: around, zt: true,
+  html: (H) => `<div class="atop-rl">${H.D.map((d, k) => placeCard("atop-rlc")(d, k, H)).join("")}</div>`,
 });
 
 // ---- Board: our first Atlas's rows, rolling up one place each flight ----
@@ -697,7 +716,7 @@ const boardRow = (d, k, H) => `
   </div>`;
 const BOARD = (n) => (n === -1 ? { t: "translateY(-24px)", o: 0, z: 9 }
   : n === 0 ? { t: "none", z: 10 }
-  : { t: `translateY(${144 + (n - 1) * 56}px)`, o: n <= 2 ? 1 : 0, z: 10 - n });
+  : { t: `translateY(${134 + (n - 1) * 56}px)`, o: n === 1 ? 1 : 0, z: 10 - n });
 const board = (ctx) => splitTop(ctx, {
   kind: "board", sel: ".atop-brd", place: BOARD, rel: after,
   html: (H) => `<div class="atop-brd">${H.D.map((d, k) => boardRow(d, k, H)).join("")}</div>`,
@@ -730,4 +749,4 @@ const bento = (ctx) => chartTop(ctx, {
   },
 });
 
-export const TOPS = { original, statement, deck, rolodex, fan, spotlight, belt, wheel, bento, dial, stack, board };
+export const TOPS = { original, statement, deck, rolodex, fan, spotlight, belt, wheel, bento, dial, stack, reel, board };

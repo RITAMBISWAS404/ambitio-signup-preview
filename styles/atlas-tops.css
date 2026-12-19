@@ -193,14 +193,14 @@
 .atop-tmr .atop-tm { inset: 0; }
 
 /* Cards: white, 16 round, lifted. */
-.atop-rc, .atop-ft, .atop-spc, .atop-stc, .atop-dl__card { box-sizing: border-box; border-radius: calc(16px * var(--corner-scale)); background: var(--white); box-shadow: var(--shadow-card-hover); }
+.atop-rc, .atop-ft, .atop-spc, .atop-stc, .atop-rlc, .atop-dl__card { box-sizing: border-box; border-radius: calc(16px * var(--corner-scale)); background: var(--white); box-shadow: var(--shadow-card-hover); }
 @supports (corner-shape: superellipse(2)) {
-  .atop-sq, .atop-sq::after, .atop-rc, .atop-ft, .atop-spc, .atop-blc, .atop-blc::before, .atop-bnt, .atop-wh::before, .atop-stc, .atop-dl__card, .atop-bdr::before { corner-shape: superellipse(1.8); }
+  .atop-sq, .atop-sq::after, .atop-rc, .atop-ft, .atop-spc, .atop-blc, .atop-blc::before, .atop-bnt, .atop-wh::before, .atop-stc, .atop-rlc, .atop-dl__card, .atop-bdr::before { corner-shape: superellipse(1.8); }
 }
-:where(button.atop-ft, button.atop-spc, button.atop-blc, button.atop-whr, button.atop-stc, button.atop-dlr, button.atop-bdr__row) {
+:where(button.atop-ft, button.atop-spc, button.atop-blc, button.atop-whr, button.atop-stc, button.atop-rlc, button.atop-dlr, button.atop-bdr__row) {
   all: unset; box-sizing: border-box; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
-:where(.atop-ft, .atop-spc, .atop-blc, .atop-whr, .atop-stc, .atop-dlr, .atop-bdr__row):focus-visible { outline: 1.5px solid rgb(33 33 33 / 0.45); outline-offset: 2px; }
+:where(.atop-ft, .atop-spc, .atop-blc, .atop-whr, .atop-stc, .atop-rlc, .atop-dlr, .atop-bdr__row):focus-visible { outline: 1.5px solid rgb(33 33 33 / 0.45); outline-offset: 2px; }
 /* A part floating at the foot, the map running on under it. */
 .atop-xb { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; padding: 0 var(--atlas-pad) 16px; pointer-events: none; animation: atlas-in 720ms var(--ease-x) 360ms both; }
 
@@ -349,26 +349,51 @@
 }
 
 /* ================================================================================================
-   Split (Dial, Stack, Board): the map the panel's full height with nothing over its top; at its
-   foot, on the white it fades into, our first Atlas's head on the left and the place on show on
+   Split (Dial, Stack, Reel, Board): the map the panel's full height with nothing over its top; at
+   its foot, on the white it fades into, our first Atlas's head on the left and the place on show on
    the right, in a part that keeps turning round.
+   Two lines run across both halves: the card's top is the title's cap height, and the card's foot
+   is the baseline of 19 and of 163 universities. Each part says how much of it stands above and
+   below its card (--sx-a, --sx-b), and the head takes the same room. Every card is 134 tall:
+   16 round, the 40 flag and name, 16, the 46 figures, 16.
    ================================================================================================ */
 .atlasf[data-layout="split"] .atlasf__top { position: absolute; left: 0; right: 0; top: 0; height: 0; padding: 0; }
 .atlasf[data-layout="split"] .atlasf__map { margin-top: 0; }
 .atlasf[data-layout="split"] .atlasf__edge { display: none; }
-.atop-sx { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); column-gap: 32px; align-items: end; padding-bottom: 28px; }
-.atop-sx__l { min-width: 0; padding-bottom: 2px; }
+.atop-sx {
+  --sx-a: 0px; --sx-b: 0px;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); column-gap: 32px; align-items: stretch;
+  padding-bottom: var(--atlas-pad);
+}
+.atop-sx--stack { --sx-b: 24px; }
+.atop-sx--dial { --sx-a: 45px; --sx-b: 45px; }
+.atop-sx--reel { --sx-a: 28px; --sx-b: 28px; }
+.atop-sx--board { --sx-b: 56px; }
+.atop-sx__l { min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; padding: var(--sx-a) 0 var(--sx-b); }
 .atop-sx__r { min-width: 0; pointer-events: auto; }
-.atop-sx .atlas__title { font-size: 24px; line-height: 30px; max-width: 9em; text-wrap: wrap; }
-.atlasf .atop-sx .atlas__num { margin-top: 12px; }
+/* The head's lines trimmed to the letters: the title from its capitals, 19 and its words to their
+   baseline, so the two lines above fall on the card's edges exactly. */
+.atop-sx .atlas__title { font-size: 28px; line-height: 34px; max-width: 9em; text-wrap: wrap; text-box: trim-start cap alphabetic; }
+.atlasf .atop-sx .atlas__num { margin: 0; align-items: flex-end; }
+/* 19 starts where the title starts: set from its left, less the 1's own side room. */
+.atop-sx .atlas__num > b { font-size: 64px; line-height: 64px; text-box: trim-end cap alphabetic; margin: 0 0 -2px -0.0625em; text-align: left; }
+/* The card sets the head's height, so on shorter screens 19 keeps its size (only the title steps down). */
+.atop-sx .atlas__num em { font-size: 28px; line-height: 30px; }
+.atop-sx .atlas__num > span { padding-bottom: 0; }
+.atop-sx .atlas__num i { text-box: trim-end cap alphabetic; }
+@supports not (text-box: trim-both cap alphabetic) {
+  .atop-sx .atlas__title { margin-top: -7px; }
+  .atop-sx .atlas__num > b { margin-bottom: calc(-0.148em - 2px); }
+  .atop-sx .atlas__num i { margin-bottom: -5px; }
+}
 
-/* A card's three figures, hairlines between. */
+/* A card: flag and name, then its three figures, hairlines between. */
+.atop-stc, .atop-rlc, .atop-dl__card { display: flex; flex-direction: column; gap: 16px; padding: 16px; }
 .atop-fg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .atop-fg > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-left: 16px; border-left: 1px solid var(--grey-200); }
 .atop-fg > span:first-child { padding-left: 0; border-left: 0; }
 .atop-fg b { display: inline-flex; font-size: 24px; line-height: 28px; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--ink); }
 .atop-fg > span > i { font-style: normal; font-size: 12px; line-height: 16px; color: var(--grey-600); white-space: nowrap; }
-/* A place's flag and name: From India to, then the name. */
 .atop-dl__id, .atop-stc__h { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .atop-dl__id .atop-sq, .atop-stc__h .atop-sq { --q: 40px; }
 .atop-dl__id > span:not(.atop-sq), .atop-stc__h > span:not(.atop-tmr, .atop-sq) { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -381,36 +406,49 @@
   grid-area: 1 / 1; height: 100%; display: grid; align-items: center; perspective: 720px;
   -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
 }
-.atop-dlr { grid-area: 1 / 1; position: relative; height: 40px; display: flex; align-items: center; gap: 12px; padding: 0 18px; backface-visibility: hidden; }
+.atop-dlr { grid-area: 1 / 1; position: relative; height: 40px; display: flex; align-items: center; gap: 12px; padding: 0 16px; backface-visibility: hidden; }
 .atop-dlr .atop-sq { --q: 24px; }
 .atop-dlr b { flex: 1; min-width: 0; font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
 .atop-dlr i { font-style: normal; font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; color: var(--grey-600); }
-.atop-dl__card { grid-area: 1 / 1; position: relative; z-index: 20; display: flex; flex-direction: column; gap: 16px; padding: 16px 18px; }
+.atop-dl__card { grid-area: 1 / 1; position: relative; z-index: 20; }
 .atop-dl__h { display: flex; align-items: center; gap: 12px; }
 .atop-dl__p { flex: 1; min-width: 0; }
 
 /* ---------- Stack: a pile of cards, the next two showing under the front one ---------- */
 .atop-stk { display: grid; padding-bottom: 24px; }
-.atop-stc { grid-area: 1 / 1; display: flex; flex-direction: column; gap: 16px; padding: 16px 18px; transform-origin: 50% 100%; }
+.atop-stc { grid-area: 1 / 1; transform-origin: 50% 100%; }
 .atop-stc > * { transition: opacity 320ms ease; }
 .atop-stc:not(.is-mid) > * { opacity: 0; }
 
-/* ---------- Board: our first Atlas's rows rolling up, the top one opened into a card ---------- */
-.atop-brd {
-  display: grid; align-content: start; height: 224px;
-  -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent);
+/* ---------- Reel: the same cards on a wheel, the ones either side leaning away ---------- */
+/* Wider than the column by the cards' shadow, so the fade at its ends never cuts a shadow's side. */
+.atop-rl {
+  display: grid; align-items: center; height: 190px; margin: 0 -24px; padding: 0 24px; perspective: 800px;
+  -webkit-mask-image: linear-gradient(transparent, #000 20px, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(transparent, #000 20px, #000 calc(100% - 20px), transparent);
 }
-.atop-bdr { grid-area: 1 / 1; position: relative; height: 136px; pointer-events: none; }
+.atop-rlc { grid-area: 1 / 1; backface-visibility: hidden; }
+/* The cards either side show only their flag and name: the one before, leaning away above, reads;
+   the one after, below, shows its blank foot, never a figure cut in half. */
+/* The cards stay solid, so the one turning away never shows the next through it; only their words
+   step back. */
+.atop-rlc .atop-tmr, .atop-rlc .atop-fg, .atop-rlc .atop-stc__h { transition: opacity 320ms ease; }
+.atop-rlc:not(.is-mid) :is(.atop-tmr, .atop-fg) { opacity: 0; }
+.atop-rlc:not(.is-mid) .atop-stc__h { opacity: 0.56; }
+/* The figures of the card coming round wait till it has risen clear of the one going away. */
+.atop-rlc.is-mid .atop-fg { transition-delay: 240ms; }
+
+/* ---------- Board: our first Atlas's rows rolling up, the top one opened into a card ---------- */
+/* The card, then the next place as a row of the first Atlas; the rest wait out of sight. */
+.atop-brd { display: grid; align-content: start; height: 190px; }
+.atop-bdr { grid-area: 1 / 1; position: relative; height: 134px; pointer-events: none; }
 .atop-bdr::before {
   content: ""; position: absolute; inset: 0; border-radius: calc(16px * var(--corner-scale));
   background: var(--white); box-shadow: var(--shadow-card-hover); opacity: 0; transition: opacity 320ms ease;
 }
 .atop-bdr.is-mid::before { opacity: 1; }
-/* The first Atlas's dotted line over each row under the card's. */
-.atop-bdr::after { content: ""; position: absolute; left: 12px; right: 12px; top: 0; border-top: 1px dotted #d9d9d9; opacity: 0; transition: opacity 320ms ease; }
-.atop-bdr:is([data-n="2"], [data-n="3"])::after { opacity: 1; }
-.atop-bdr__row { position: relative; width: 100%; height: 52px; margin-top: 4px; display: flex; align-items: center; gap: 12px; padding: 6px 18px 6px 4px; pointer-events: auto; }
+.atop-bdr__row { position: relative; width: 100%; height: 56px; margin-top: 8px; display: flex; align-items: center; gap: 12px; padding: 0 16px 0 4px; pointer-events: auto; }
 .atop-bdr.is-mid .atop-bdr__row { cursor: default; }
+.atop-bdr .atlas__name { gap: 4px; }
 /* Under the name: its universities as a row, From India as the card; the count gives way to the ring. */
 .atop-bdr .atop-bdr__s { display: grid; color: var(--grey-600); }
 .atop-bdr__s > span { grid-area: 1 / 1; transition: opacity 320ms ease; }
@@ -420,20 +458,24 @@
 .atop-bdr__c > * { grid-area: 1 / 1; transition: opacity 320ms ease; }
 .atop-bdr__c .atop-tmr, .atop-bdr.is-mid .atlas__count { opacity: 0; }
 .atop-bdr.is-mid .atop-bdr__c .atop-tmr { opacity: 1; }
-.atop-bdr__x { position: absolute; left: 18px; right: 18px; top: 60px; padding-top: 12px; border-top: 1px solid var(--grey-150); opacity: 0; transition: opacity 240ms ease; }
+.atop-bdr__x { position: absolute; left: 16px; right: 16px; top: 72px; opacity: 0; transition: opacity 240ms ease; }
 .atop-bdr.is-mid .atop-bdr__x { opacity: 1; transition-delay: 240ms; }
 @media (hover: hover) and (pointer: fine) { .atop-bdr:not(.is-mid) .atop-bdr__row:hover .atlas__name { color: var(--grey-600); } }
 
-/* Shorter and narrower: a step smaller, then the halves one over the other. */
+/* Shorter: the title a step smaller and the drum shorter; the lines still meet. Narrower: the halves
+   one over the other, so the lines no longer apply. */
 @media (max-height: 760px) {
-  .atop-sx { padding-bottom: 20px; }
-  .atop-dl { height: 196px; }
-  .atop-fg b { font-size: 20px; line-height: 24px; }
+  .atop-sx { padding-bottom: 24px; }
+  .atop-sx .atlas__title { font-size: 24px; line-height: 30px; }
+  .atop-dl { height: 198px; }
+  .atop-sx--dial { --sx-a: 32px; --sx-b: 32px; }
+  @supports not (text-box: trim-both cap alphabetic) { .atop-sx .atlas__title { margin-top: -6px; } }
 }
 @container (max-width: 559px) {
-  .atop-sx { grid-template-columns: minmax(0, 1fr); row-gap: 16px; padding-bottom: 20px; }
+  .atop-sx { grid-template-columns: minmax(0, 1fr); row-gap: 20px; padding-bottom: 24px; }
+  .atop-sx__l { padding: 0; justify-content: flex-start; gap: 12px; }
   .atop-sx .atlas__title { font-size: 20px; line-height: 26px; max-width: none; }
-  .atlasf .atop-sx .atlas__num { margin-top: 6px; }
-  .atop-dl { height: 196px; }
-  .atop-fg b { font-size: 20px; line-height: 24px; }
+  .atop-sx .atlas__num > b { font-size: 52px; line-height: 52px; }
+  .atop-sx .atlas__num em { font-size: 26px; line-height: 28px; }
+  @supports not (text-box: trim-both cap alphabetic) { .atop-sx .atlas__title { margin-top: -6px; } }
 }

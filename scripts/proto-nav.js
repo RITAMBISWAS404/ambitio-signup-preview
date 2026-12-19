@@ -103,6 +103,7 @@ const ATOPS = [
   ["bento", "Bento", "The place as tiles: its name in a wide white one, its students, universities and cities each in their own."],
   ["dial", "Dial", "The map on top; under it the first Atlas's numbers on the left and, on the right, a drum of the places turning behind one card, its figures rolling."],
   ["stack", "Stack", "The map on top; under it the first Atlas's numbers on the left and, on the right, a pile of cards, the front one lifted away to the back."],
+  ["reel", "Reel", "The map on top; under it the first Atlas's numbers on the left and, on the right, Stack's cards on a wheel, the ones before and after leaning away."],
   ["board", "Board", "The map on top; under it the first Atlas's numbers on the left and, on the right, the first Atlas's rows rolling up, the top one a card."],
 ];
 const LOGOS = [
@@ -264,7 +265,7 @@ const here = () => (onDash ? (params.get("next") === "profile" ? "dash-profile" 
 // Links between the two pages carry the build (v=), so a browser never shows a page it saved
 // before the last update (GitHub Pages lets it keep one for 10 minutes).
 const hrefFor = (id) =>
-  id === "dash" ? `flow-dashboard.html?v=183${live ? "&view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile&v=183" : `flow.html?v=183#${id}`;
+  id === "dash" ? `flow-dashboard.html?v=184${live ? "&view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile&v=184" : `flow.html?v=184#${id}`;
 // (The flow keeps its answers in memory, so after filling them in it needs a reload.)
 const go = (id, filled) => {
   const inFlow = !id.startsWith("dash");
