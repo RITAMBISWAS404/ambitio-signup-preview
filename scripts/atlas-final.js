@@ -17,8 +17,9 @@
 // the pointer leaves), and tells the top how each flight goes, so the numbers move with the map.
 //
 // States to try: ?atlas=nomap (or no internet) shows the panel when the map cannot draw.
-import { ATLAS, DEST_MORE, CITIES, ROUTES } from "./atlas-data.js?v=190";
-import { TOPS, DEFAULT_TOP } from "./atlas-tops.js?v=190";
+import { ATLAS, DEST_MORE, CITIES, ROUTES } from "./atlas-data.js?v=191";
+import { TOPS, DEFAULT_TOP } from "./atlas-tops.js?v=191";
+import { MASK as KASHMIR, LINE as KASHMIR_LINE } from "./india-kashmir.js?v=191";
 
 const root = document.querySelector("[data-atlasf]");
 const MAPLIBRE = "https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.mjs";
@@ -52,11 +53,17 @@ const NAMES = {
   "Asia and Oceania": [["Australia", 134, -25, 4], ["Singapore", 103.82, 4.5, 8], ["New Zealand", 171.5, -43, 10], ["UAE", 54.4, 27.5, 14], ["Hong Kong", 114.17, 25.5, 15]],
   Americas: [["Canada", -79.5, 45.6, 9]],
 };
+// India's northern border as India shows it (india-kashmir.js): the tiles draw it where it runs on
+// the ground, with a Line of Control through Kashmir. Over that area the land's white hides the
+// tiles' lines, the lakes and rivers that lie wholly inside come back on top, and India's own
+// outline is drawn in the borders' grey.
+const KMASK = { type: "Polygon", coordinates: [KASHMIR] };
+const KLINE = { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: KASHMIR_LINE } };
 const byZoom = (a, b, s = 1) => ["interpolate", ["linear"], ["zoom"], 3.2, a * s, 9, b * s];
 const STYLE = {
   version: 8,
   name: "Ambitio atlas (ambitio)",
-  sources: { omt: { type: "vector", url: TILES, attribution: "© OpenMapTiles © OpenStreetMap contributors" }, south: { type: "geojson", data: SOUTH }, dateline: { type: "geojson", data: DATELINE } },
+  sources: { omt: { type: "vector", url: TILES, attribution: "© OpenMapTiles © OpenStreetMap contributors" }, south: { type: "geojson", data: SOUTH }, dateline: { type: "geojson", data: DATELINE }, kashmir: { type: "geojson", data: { type: "Feature", properties: {}, geometry: KMASK } }, "kashmir-line": { type: "geojson", data: KLINE } },
   layers: [
     { id: "background", type: "background", paint: { "background-color": C.land } },
     { id: "landcover", type: "fill", source: "omt", "source-layer": "landcover", filter: ["in", ["get", "class"], ["literal", ["wood", "grass"]]], paint: { "fill-color": C.cover, "fill-opacity": 1 } },
@@ -69,6 +76,11 @@ const STYLE = {
     { id: "river", type: "line", source: "omt", "source-layer": "waterway", minzoom: 4.5, filter: ["==", ["get", "class"], "river"], paint: { "line-color": C.river, "line-width": ["interpolate", ["linear"], ["zoom"], 4.5, 0.4, 9, 1.2] } },
     { id: "state-border", type: "line", source: "omt", "source-layer": "boundary", minzoom: 3.5, filter: ["all", ["==", ["get", "admin_level"], 4], ["!=", ["get", "maritime"], 1], ["any", ["within", US48], ["within", AUS]]], paint: { "line-color": C.state, "line-width": 0.6, "line-dasharray": [3, 2] } },
     { id: "country-border", type: "line", source: "omt", "source-layer": "boundary", filter: ["all", ["==", ["get", "admin_level"], 2], ["==", ["get", "maritime"], 0]], paint: { "line-color": C.border, "line-opacity": C.borderOpacity, "line-width": ["interpolate", ["linear"], ["zoom"], 3, C.borderWidth, 8, C.borderWidth * 1.6] } },
+    { id: "kashmir-mask", type: "fill", source: "kashmir", paint: { "fill-color": C.land } },
+    { id: "kashmir-water", type: "fill", source: "omt", "source-layer": "water", filter: ["within", KMASK], paint: { "fill-color": C.water } },
+    { id: "kashmir-coast", type: "line", source: "omt", "source-layer": "water", filter: ["within", KMASK], paint: { "line-color": C.coast, "line-width": ["interpolate", ["linear"], ["zoom"], 1, 0.5, 6, 0.8, 10, 1] } },
+    { id: "kashmir-river", type: "line", source: "omt", "source-layer": "waterway", minzoom: 4.5, filter: ["all", ["==", ["get", "class"], "river"], ["within", KMASK]], paint: { "line-color": C.river, "line-width": ["interpolate", ["linear"], ["zoom"], 4.5, 0.4, 9, 1.2] } },
+    { id: "kashmir-border", type: "line", source: "kashmir-line", paint: { "line-color": C.border, "line-opacity": C.borderOpacity, "line-width": ["interpolate", ["linear"], ["zoom"], 3, C.borderWidth, 8, C.borderWidth * 1.6] } },
     { id: "road-primary", type: "line", source: "omt", "source-layer": "transportation", minzoom: 4, filter: ["==", ["get", "class"], "primary"], paint: { "line-color": C.road, "line-opacity": C.primaryOpacity, "line-width": byZoom(0.4, 0.7, C.roadScale) } },
     { id: "road-trunk", type: "line", source: "omt", "source-layer": "transportation", minzoom: 3, filter: ["in", ["get", "class"], ["literal", ["motorway", "trunk"]]], paint: { "line-color": C.roadMajor, "line-opacity": C.motorwayOpacity, "line-width": byZoom(0.5, 0.9, C.roadScale) } },
   ],
@@ -111,6 +123,15 @@ const flight = (p0, p1, rho = 1.3) => {
 if (root) {
   const D = ATLAS.dests;
   const byId = new Map(D.map((d) => [d.id, d]));
+  // Strategy's Australia tab (atlas-tops.js): the Atlas's "Asia and Oceania" cut to Australia, so the
+  // map shows only Australia's cities and logos under that name. Its figures stay the group's and
+  // are never shown (the Atlas has no count for Australia alone).
+  const inAus = ([lon, lat]) => lon > 112 && lon < 155 && lat < -9 && lat > -45;
+  const AO = byId.get("Asia and Oceania");
+  if (AO && DEST_MORE[AO.id]) {
+    DEST_MORE.Australia = { ...DEST_MORE[AO.id], countries: 1, place: "Australia", cities: DEST_MORE[AO.id].cities.filter(inAus) };
+    byId.set("Australia", { ...AO, id: "Australia", name: "Australia", flags: ["au"], sum: false, bounds: [[113, -44], [154, -10]], tags: AO.tags.filter((t) => inAus(t.at)) });
+  }
   const HOME = ATLAS.home.at;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const topEl = root.querySelector(".atlasf__top");
@@ -253,9 +274,10 @@ if (root) {
       const cx = kk > k ? x0 + (W() / 2 - EL() - 8) / kk : (x0 + x1) / 2;
       return [cx, (y0 + y1) / 2, W() / k];
     };
-    // India, where every trip starts (home): India and its neighbours, in the middle of the clear part.
+    // India, where every trip starts (home): India and its neighbours, in the middle of the clear part,
+    // up to 38 N so all of India's northern border (Kashmir and Ladakh) shows.
     const homeCam = () => {
-      const x0 = mx(58), x1 = mx(102), y0 = my(36), y1 = my(2);
+      const x0 = mx(58), x1 = mx(102), y0 = my(38), y1 = my(2);
       const k = Math.min((W() - EL() - ER() - 16) / (x1 - x0), (H() - ET() - EB() - 16) / (y1 - y0));
       return [(x0 + x1) / 2, (y0 + y1) / 2, W() / k];
     };
@@ -333,7 +355,7 @@ if (root) {
     // India: a red ring with its name, shown with a place (not on the world view), and only while
     // the map is wide enough to see it.
     const homeEl = document.createElement("div");
-    homeEl.innerHTML = `<div class="atlasf__home" data-vis="0"><em></em><em></em><i><img src="assets/atlas/flags/in.svg?v=190" alt="" width="20" height="20"></i><span>${ATLAS.home.name}</span></div>`;
+    homeEl.innerHTML = `<div class="atlasf__home" data-vis="0"><em></em><em></em><i><img src="assets/atlas/flags/in.svg?v=191" alt="" width="20" height="20"></i><span>${ATLAS.home.name}</span></div>`;
     const homeIn = homeEl.firstChild;
     // Where every trip starts: as the map comes to India, two soft rings widen out from it, once.
     const pulse = () => {

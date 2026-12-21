@@ -19,7 +19,8 @@ const PHONEBG_KEY = "ambitio-proto-phonebg-2";
 const APP_KEY = "ambitio-proto-app";
 const POP_KEY = "ambitio-proto-pop";
 const SCARD_KEY = "ambitio-proto-scard-2";   // -2: Row became the default
-const ATOP_KEY = "ambitio-proto-atop";
+// v191: a new key, so a browser that saw Stack before opens on Strategy, the new pick.
+const ATOP_KEY = "ambitio-proto-atop-191";
 const SHEAD_KEY = "ambitio-proto-shead-2";
 const FLOW_KEY = "ambitio-flow";
 
@@ -93,6 +94,7 @@ const PANELS = [
 ];
 // The computer signup's right half (Atlas final): how the numbers over the map are told.
 const ATOPS = [
+  ["strategy", "Strategy", "Our pick. The design team's sign-in panel: 7x better outcomes with the right strategy at the top, the map under it, and the places as tabs at its foot (USA, UK, Germany, Australia, Canada). The map flies to each in turn; a click on a tab picks it."],
   ["original", "Original", "The first Atlas after the website's, as built: 19 countries, 163 universities and the top destinations on top, the map below. The one to compare the others with."],
   ["statement", "Statement", "The first Atlas's numbers as a sentence: our students got offers from 163 universities in 19 countries. At the map's foot, India to the place, a ring filling round its badge, and the place's figures."],
   ["deck", "Deck", "A pile of cards at the map's foot, the next two showing behind. Each flight swipes the card on show away to the left and it goes to the back."],
@@ -147,6 +149,8 @@ if (locks.phonebg === "sides" || locks.answers === "list") {
   try { localStorage.setItem(LOCKS_KEY, JSON.stringify(locks)); } catch {}
 }
 // 18 Dec: the right panel is now Atlas final. A lock on an older panel goes.
+// v191: Strategy is the new pick for the Atlas top, so an older lock on it gives way.
+if (locks.atop && locks.atop !== "strategy") { delete locks.atop; try { localStorage.setItem(LOCKS_KEY, JSON.stringify(locks)); } catch {} }
 if (locks.panel && locks.panel !== "final") { delete locks.panel; try { localStorage.setItem(LOCKS_KEY, JSON.stringify(locks)); } catch {} }
 // Forget a lock on an option that no longer exists.
 Object.keys(locks).forEach((k) => { const d = DECIDE.find(([key]) => key === k); if (!d || !d[2].some(([id]) => id === locks[k])) delete locks[k]; });
@@ -260,7 +264,7 @@ const state = {
   app: pick(APPS, APP_KEY, "app", "landing", "app"),
   pop: pick(POPS, POP_KEY, "pop", "call", "pop"),
   scard: pick(SCARDS, SCARD_KEY, "scard", "row", "scard"),
-  atop: pick(ATOPS, ATOP_KEY, "top", "stack", "atop"),
+  atop: pick(ATOPS, ATOP_KEY, "top", "strategy", "atop"),
   shead: pick(SHEADS, SHEAD_KEY, "head", "two", "shead"),
 };
 if (flowPage) Object.assign(document.body.dataset, { layout: state.layout, buttons: state.buttons, answers: state.answers, invite: state.invite, split: state.split, panel: state.panel, atop: state.atop, shead: state.shead, progressMode: state.progress, phonebg: state.phonebg });
@@ -274,7 +278,7 @@ const here = () => (onDash ? (params.get("next") === "profile" ? "dash-profile" 
 // Links between the two pages carry the build (v=), so a browser never shows a page it saved
 // before the last update (GitHub Pages lets it keep one for 10 minutes).
 const hrefFor = (id) =>
-  id === "dash" ? `flow-dashboard.html?v=190${live ? "&view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile&v=190" : `flow.html?v=190#${id}`;
+  id === "dash" ? `flow-dashboard.html?v=191${live ? "&view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile&v=190" : `flow.html?v=191#${id}`;
 // (The flow keeps its answers in memory, so after filling them in it needs a reload.)
 const go = (id, filled) => {
   const inFlow = !id.startsWith("dash");

@@ -555,3 +555,49 @@ body:is([data-shead="across"], [data-shead="ours"]) .atop-sx .atlas__num > b {
     body:not([data-shead="across"], [data-shead="ours"]) .atop-sx--stack .atlas__title { margin-top: -7px; }
   }
 }
+
+/* ---------- Strategy: the design team's sign-in panel (atlas-tops.js, strategy) ----------
+   A line centred at the top, its accent words in our accent type and red, a grey line under it; the
+   map under them at full height; the places as one row of tabs at the map's foot. */
+.atlasf[data-top="strategy"] .atlas__top { padding: 40px var(--atlas-pad) 8px; text-align: center; }
+.atop-sg__t {
+  margin: 0; font-size: 24px; line-height: 30px; font-weight: 500; letter-spacing: -0.02em; color: var(--ink);
+  text-wrap: balance;
+}
+.atop-sg__t em {
+  font-family: "Ws Paradose", var(--font); font-style: normal; font-weight: 400; font-size: 28px; letter-spacing: 0;
+  padding-right: 0.08em; color: var(--brand);
+}
+.atop-sg__s { margin: 8px auto 0; max-width: 560px; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--grey-600); text-wrap: balance; }
+/* The tabs: a soft grey tray, the place on show a white tab in it. The white fades across as the
+   map takes off (opacity only). */
+.atop-sg { display: flex; justify-content: center; padding: 56px var(--atlas-pad) 32px; }
+.atop-seg {
+  pointer-events: auto; display: flex; gap: 4px; max-width: 100%; padding: 4px;
+  border-radius: 12px; corner-shape: superellipse(1.8); background: var(--surface);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.03);
+}
+.atop-seg__b {
+  position: relative; display: inline-flex; align-items: center; gap: 8px; flex: 0 1 auto; min-width: 0;
+  height: 36px; padding: 0 20px; border: 0; border-radius: 9px; corner-shape: superellipse(1.8); background: none;
+  font: inherit; font-size: 14px; line-height: 20px; font-weight: 400; letter-spacing: -0.01em; color: var(--grey-600);
+  white-space: nowrap; cursor: pointer; transition: color 240ms ease;
+}
+.atop-seg__b::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; corner-shape: superellipse(1.8); background: var(--white);
+  box-shadow: 0 1px 2px rgb(33 33 33 / 0.08), 0 2px 8px -2px rgb(33 33 33 / 0.08);
+  opacity: 0; transition: opacity 320ms var(--ease-x, ease);
+}
+.atop-seg__b > * { position: relative; }
+.atop-seg__b img { flex: none; width: 16px; height: 16px; border-radius: 50%; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06); }
+.atop-seg__b:hover { color: var(--ink); }
+.atop-seg__b.is-on { color: var(--ink); font-weight: 500; }
+.atop-seg__b.is-on::before { opacity: 1; }
+.atop-seg__b:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* A narrower panel: tighter tabs, so the row still fits on one line. */
+@container (max-width: 600px) { .atop-seg__b { padding: 0 14px; gap: 6px; } }
+@container (max-width: 500px) { .atop-seg__b { padding: 0 10px; } .atop-sg__t { font-size: 22px; line-height: 28px; } .atop-sg__t em { font-size: 26px; } }
+@media (max-height: 700px) {
+  .atlasf[data-top="strategy"] .atlas__top { padding-top: 28px; }
+  .atop-sg { padding-bottom: 20px; }
+}

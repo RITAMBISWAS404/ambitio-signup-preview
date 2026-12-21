@@ -1,5 +1,7 @@
 // The Atlas's top (prototype settings: Atlas top): the words over the design team's map on the
-// computer signup's right half (the map itself: scripts/atlas-final.js). Twelve ways to tell it:
+// computer signup's right half (the map itself: scripts/atlas-final.js). Thirteen ways to tell it:
+//   strategy   The design team's sign-in panel: a line at the top, the map, the places as tabs at its
+//              foot. Our pick (the default).
 //   original   Our first Atlas after the website's, as built: 19 countries, 163 universities and the
 //              top destinations on white, the map under them, fading up into the white.
 //   statement  The same order of type as a sentence: our students got offers from 163 universities
@@ -26,9 +28,9 @@
 // the walk has stopped for now. clear() says which part of the map the top leaves clear; map lists
 // what the map adds for this version (home: it starts at India rather than the world). A click on a
 // place calls ctx.pick(i).
-import { CITIES } from "./atlas-data.js?v=190";
+import { CITIES } from "./atlas-data.js?v=191";
 
-export const DEFAULT_TOP = "stack";
+export const DEFAULT_TOP = "strategy";
 
 const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -416,7 +418,7 @@ const statement = (ctx) => makeTop(ctx, {
 // side coming back round at the other. No India card: the map opens on India for a moment and the
 // cards start at the first place. Their flags are rounded squares, from the same set.
 // ================================================================================================
-const SQF = (f) => `<img src="assets/atlas/flags/sq/${f}.svg?v=190" alt="" width="40" height="40">`;
+const SQF = (f) => `<img src="assets/atlas/flags/sq/${f}.svg?v=191" alt="" width="40" height="40">`;
 const sqFlag = (flags) => {
   const two = flags.length > 1 ? (PAIRS[flags.join(",")] || flags.slice(0, 2)) : null;
   return `<span class="atop-sq" data-n="${two ? 2 : 1}">${(two || flags.slice(0, 1)).map(SQF).join("")}${two ? "<i></i>" : ""}</span>`;
@@ -785,4 +787,36 @@ const bento = (ctx) => chartTop(ctx, {
   },
 });
 
-export const TOPS = { original, statement, deck, rolodex, fan, spotlight, belt, wheel, bento, dial, stack, reel, board };
+// ================================================================================================
+// Strategy: the design team's sign-in panel (their Figma, Login Flow). A line at the top, the map
+// under it at full height, and the places as a row of tabs at its foot: USA, UK, Germany, Australia,
+// Canada. The map opens on India, then flies to each tab's place in turn and goes round again; a
+// click on a tab flies there and stays. No figures: the line says it.
+// Australia is the Atlas's "Asia and Oceania" cut to Australia's cities and logos (atlas-final.js);
+// Canada is the Atlas's "Americas", which is Canada alone. Rest of Europe has no tab and is left out.
+// ================================================================================================
+const TABS = [["USA", "USA", "us"], ["UK", "UK", "gb"], ["Germany", "Germany", "de"], ["Australia", "Australia", "au"], ["Americas", "Canada", "ca"]];
+const strategy = (ctx) => {
+  const D = TABS.map(([id]) => ctx.byId.get(id)).filter(Boolean);
+  const tab = new Map(TABS.map(([id, name, flag]) => [id, { name, flag }]));
+  return makeTop({ ...ctx, D }, {
+    firstHold: 2600, loopFrom: 1, layout: "full",
+    map: { home: true, ripple: true },
+    build: (H) => ({
+      top: `
+        <h2 class="atop-sg__t" id="atlasf-title" style="--i:0"><em>7x better outcomes</em> with the right strategy</h2>
+        <p class="atop-sg__s" style="--i:1">Stronger strategy leads to higher-rank admits, achieved through intelligent planning.</p>`,
+      extras: [{ cls: "atop-foot atop-sg", html: `
+        <div class="atop-seg" role="group" aria-label="Where our students got offers">${H.D.map((d, k) => `
+          <button type="button" class="atop-seg__b" data-k="${k + 1}" aria-pressed="false">
+            <img src="assets/atlas/flags/${tab.get(d.id).flag}.svg" alt="" width="16" height="16"><span>${esc(tab.get(d.id).name)}</span>
+          </button>`).join("")}
+        </div>` }],
+    }),
+    // For screen readers: the place on show, no figures (the tabs show none).
+    render: ({ d, $ }) => { $(".atop-sr").textContent = d ? `Where our students got offers: ${tab.get(d.id).name}` : "Where our students got offers, starting from India"; },
+    clear: ({ el, extras }) => ({ t: el.offsetHeight + 36, b: extras[0].offsetHeight - 24, l: 24, r: 24 }),
+  });
+};
+
+export const TOPS = { strategy, original, statement, deck, rolodex, fan, spotlight, belt, wheel, bento, dial, stack, reel, board };
