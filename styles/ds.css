@@ -133,15 +133,15 @@
   border: 1px solid var(--edge-default); border-bottom: 0;
 }
 @media (hover: hover) {
-  .ds-btn:hover:not(:disabled) .ds-btn__face { transform: translateY(-1px); box-shadow: 0 5px 0 0 var(--edge, var(--black)); }
-  .ds-btn--dark:hover:not(:disabled) { box-shadow: 0 4px 10px 0 #00000029; border-radius: calc(10px * var(--corner-scale)); }
-  .ds-btn--dark.ds-btn--44:hover:not(:disabled), .ds-btn--dark.ds-btn--48:hover:not(:disabled) { border-radius: calc(12px * var(--corner-scale)); }
-  .ds-btn--dark.ds-btn--32:hover:not(:disabled) { border-radius: calc(8px * var(--corner-scale)); }
-  .ds-btn--dark:hover:not(:disabled) .ds-btn__face::after { opacity: 0.5; }
-  .ds-btn--white:hover:not(:disabled) .ds-btn__face { background: var(--surface-tile); }
+  .ds-btn:hover:not(:disabled, [aria-disabled="true"]) .ds-btn__face { transform: translateY(-1px); box-shadow: 0 5px 0 0 var(--edge, var(--black)); }
+  .ds-btn--dark:hover:not(:disabled, [aria-disabled="true"]) { box-shadow: 0 4px 10px 0 #00000029; border-radius: calc(10px * var(--corner-scale)); }
+  .ds-btn--dark.ds-btn--44:hover:not(:disabled, [aria-disabled="true"]), .ds-btn--dark.ds-btn--48:hover:not(:disabled, [aria-disabled="true"]) { border-radius: calc(12px * var(--corner-scale)); }
+  .ds-btn--dark.ds-btn--32:hover:not(:disabled, [aria-disabled="true"]) { border-radius: calc(8px * var(--corner-scale)); }
+  .ds-btn--dark:hover:not(:disabled, [aria-disabled="true"]) .ds-btn__face::after { opacity: 0.5; }
+  .ds-btn--white:hover:not(:disabled, [aria-disabled="true"]) .ds-btn__face { background: var(--surface-tile); }
 }
-.ds-btn:active:not(:disabled) { transform: scale(0.98); transition-duration: 160ms; }
-.ds-btn:active:not(:disabled) .ds-btn__face { transform: translateY(3px); box-shadow: 0 1px 0 0 var(--edge, var(--black)); transition-duration: 160ms; }
+.ds-btn:active:not(:disabled, [aria-disabled="true"]) { transform: scale(0.98); transition-duration: 160ms; }
+.ds-btn:active:not(:disabled, [aria-disabled="true"]) .ds-btn__face { transform: translateY(3px); box-shadow: 0 1px 0 0 var(--edge, var(--black)); transition-duration: 160ms; }
 /* Off (disabled, or loading below): the design system's half-strength look, painted solid. Each
    colour is mixed half with white instead of the whole button going to 50% opacity, so it looks
    the same on white but a tinted background (the phone's foot glow, a photo) never shows through
@@ -150,6 +150,14 @@
 .ds-btn--dark:is(:disabled, .is-loading) .ds-btn__face {
   --edge: color-mix(in srgb, var(--black) 50%, var(--white));
   background-image: linear-gradient(180deg, color-mix(in srgb, var(--black) 50%, var(--white)) 0%, color-mix(in srgb, var(--grey-600) 50%, var(--white)) 100%);
+}
+/* Off but still pressable (aria-disabled: a step not answered yet; a press says what is missing).
+   The same half-strength look, made with a half-white veil inside the face so it fades on and off
+   with the edge instead of snapping (the dark gradient itself can't animate). */
+.ds-btn[aria-disabled="true"] { cursor: default; }
+.ds-btn--dark[aria-disabled="true"] .ds-btn__face {
+  --edge: color-mix(in srgb, var(--black) 50%, var(--white));
+  box-shadow: 0 4px 0 0 var(--edge), inset 0 0 0 999px color-mix(in srgb, var(--white) 50%, transparent);
 }
 .ds-btn--white:is(:disabled, .is-loading) .ds-btn__face {
   --edge: color-mix(in srgb, var(--grey-200) 50%, var(--white));
@@ -166,8 +174,8 @@
   transition: opacity 320ms var(--ease-smooth), transform 320ms var(--ease-smooth);
 }
 @media (hover: hover) {
-  .ds-btn:hover:not(:disabled) .ds-arrow-label { transform: translateX(calc(-0.5em - 2px)); }
-  .ds-btn:hover:not(:disabled) .ds-arrow-label > svg { opacity: 1; transform: translate(0, -50%); }
+  .ds-btn:hover:not(:disabled, [aria-disabled="true"]) .ds-arrow-label { transform: translateX(calc(-0.5em - 2px)); }
+  .ds-btn:hover:not(:disabled, [aria-disabled="true"]) .ds-arrow-label > svg { opacity: 1; transform: translate(0, -50%); }
 }
 
 /* Loading: the label gives way to a small spinner; the button keeps its size. */

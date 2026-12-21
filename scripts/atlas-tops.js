@@ -28,7 +28,7 @@
 // the walk has stopped for now. clear() says which part of the map the top leaves clear; map lists
 // what the map adds for this version (home: it starts at India rather than the world). A click on a
 // place calls ctx.pick(i).
-import { CITIES } from "./atlas-data.js?v=192";
+import { CITIES } from "./atlas-data.js?v=193";
 
 export const DEFAULT_TOP = "strategy";
 
@@ -418,7 +418,7 @@ const statement = (ctx) => makeTop(ctx, {
 // side coming back round at the other. No India card: the map opens on India for a moment and the
 // cards start at the first place. Their flags are rounded squares, from the same set.
 // ================================================================================================
-const SQF = (f) => `<img src="assets/atlas/flags/sq/${f}.svg?v=192" alt="" width="40" height="40">`;
+const SQF = (f) => `<img src="assets/atlas/flags/sq/${f}.svg?v=193" alt="" width="40" height="40">`;
 const sqFlag = (flags) => {
   const two = flags.length > 1 ? (PAIRS[flags.join(",")] || flags.slice(0, 2)) : null;
   return `<span class="atop-sq" data-n="${two ? 2 : 1}">${(two || flags.slice(0, 1)).map(SQF).join("")}${two ? "<i></i>" : ""}</span>`;

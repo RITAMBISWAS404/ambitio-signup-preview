@@ -4,8 +4,8 @@
 // Prototype only: no code is sent and any 6 digits work. Answers live in sessionStorage so the
 // dashboard can read them. Each screen has its own link (#otp, #name ...).
 
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=192";
-import { matchAdmits, markSrc, logoSrc, campusSrc } from "./admits.js?v=192";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=193";
+import { matchAdmits, markSrc, logoSrc, campusSrc } from "./admits.js?v=193";
 
 const KEY = "ambitio-flow";
 const MAX_COUNTRIES = 5;
@@ -101,6 +101,7 @@ const progressMode = () => (document.body.dataset.progressMode === "all" ? "all"
 const stepsNow = () => (progressMode() === "all" ? 7 : 6);
 // The code that verifies in this prototype; any other is wrong. Three wrong codes lock the boxes.
 const RIGHT_CODE = "123456";
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const CODE_TRIES = 3;
 const OFFLINE = "You’re offline. Check your connection, then try again.";
 // Common slips in email domains, offered back as a suggestion under the field.
@@ -236,10 +237,11 @@ const clearError = (box) => {
   box.querySelector(".ds-field__error")?.remove();
 };
 
-// Next never greys out (the design system has no inactive look for it, and half opacity read as
-// broken). Pressed too soon, it says what is missing: the line under the question turns into the
-// reason, in the error colour, and the answers give a small shake, the same "no" as a wrong code.
-// The line goes back to itself as soon as the step is ready.
+// Next stays off (the design system's half-strength look) until the step is answered, and turns on
+// as soon as it is. Off is aria-disabled, not disabled: it can still be pressed (and Enter still
+// works), and then it says what is missing: the line under the question turns into the reason, in
+// the error colour, and the answers give a small shake, the same "no" as a wrong code. A field says
+// it under itself instead. The line goes back to itself as soon as the step is ready.
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const shake = (el) => {
   if (!el || still()) return;
@@ -473,9 +475,16 @@ const SCREENS = {
     loading: 700,
     // The calling code opens a searchable menu of countries (by name or code): under the field on a
     // computer, a bottom sheet on a phone. India's numbers are checked closely; others by length.
-    wire(form) {
+    wire(form, ready) {
       const box = form.querySelector("[data-field]"), input = box.querySelector("input"), code = form.querySelector("[data-dial]");
       const max = () => (state.dial === "in" ? 10 : 12);
+      const digits = () => input.value.replace(/\D/g, "");
+      const whyNot = (d) => (!d.length ? "Enter your mobile number."
+        : state.dial === "in" && d.length < 10 ? "Enter all 10 digits of your mobile number."
+        : state.dial === "in" && !/^[6-9]/.test(d) ? "Indian mobile numbers start with 6, 7, 8 or 9."
+        : d.length < 6 ? "Enter your full mobile number."
+        : "");
+      const check = () => ready(!whyNot(digits()));
       const label = () => { const [, n, d] = dialOf(state.dial); code.setAttribute("aria-label", `Country code, ${n} ${d}`); code.innerHTML = dialButton(); };
       label();
       input.addEventListener("input", () => {
@@ -486,6 +495,7 @@ const SCREENS = {
         else if (d.length > max() && d.startsWith("0")) d = d.slice(1);
         input.value = fmtPhone(d.slice(0, max()));
         clearError(box);
+        check();
       });
       code.addEventListener("click", () => {
         if (menuNow && code.getAttribute("aria-expanded") === "true") { closeMenu(); return; }
@@ -497,7 +507,7 @@ const SCREENS = {
           pick: (x) => {
             state.dial = x.id; save(); label();
             input.value = fmtPhone(input.value.replace(/\D/g, "").slice(0, max()));
-            clearError(box);
+            clearError(box); check();
             if (!isPhone()) setTimeout(() => input.focus({ preventScroll: true }), 0);
             return false;
           },
@@ -505,13 +515,9 @@ const SCREENS = {
           onClose: () => code.setAttribute("aria-expanded", "false"),
         });
       });
+      check();
       return () => {
-        const d = input.value.replace(/\D/g, "");
-        const why = !d.length ? "Enter your mobile number."
-          : state.dial === "in" && d.length < 10 ? "Enter all 10 digits of your mobile number."
-          : state.dial === "in" && !/^[6-9]/.test(d) ? "Indian mobile numbers start with 6, 7, 8 or 9."
-          : d.length < 6 ? "Enter your full mobile number."
-          : "";
+        const d = digits(), why = whyNot(d);
         if (why) { showError(box, why); input.focus(); return false; }
         state.phone = d;
         return true;
@@ -644,15 +650,17 @@ const SCREENS = {
       ${head("name", "What should we call you?", "This helps us personalise your experience.")}
       <div class="flow__body">${field({ id: "name", placeholder: "Your first name", auto: "given-name", label: "First name", value: state.name, attrs: 'maxlength="40" autocapitalize="words"' })}</div>
       ${actions("Next")}`,
-    wire(form) {
+    wire(form, ready) {
       const box = form.querySelector("[data-field]"), input = box.querySelector("input");
-      input.addEventListener("input", () => clearError(box));
+      const clean = () => input.value.trim().replace(/\s+/g, " ");
+      const whyNot = (v) => (!v ? "Enter your first name."
+        : /[^\p{L}\p{M}\s'’.-]/u.test(v) ? "Use letters only, no numbers or symbols."
+        : v.replace(/[^\p{L}]/gu, "").length < 2 ? "Enter at least 2 letters."
+        : "");
+      input.addEventListener("input", () => { clearError(box); ready(!whyNot(clean())); });
+      ready(!whyNot(clean()));
       return () => {
-        const v = input.value.trim().replace(/\s+/g, " ");
-        const why = !v ? "Enter your first name."
-          : /[^\p{L}\p{M}\s'’.-]/u.test(v) ? "Use letters only, no numbers or symbols."
-          : v.replace(/[^\p{L}]/gu, "").length < 2 ? "Enter at least 2 letters."
-          : "";
+        const v = clean(), why = whyNot(v);
         if (why) { showError(box, why); input.focus(); return false; }
         state.name = v;
         return true;
@@ -670,24 +678,26 @@ const SCREENS = {
       ${actions("Next")}`,
     // A hint, not an error: a likely slip in the domain is offered back, one tap to take it.
     // Checking: the button spins while the address is looked up; one already in use is an error.
-    wire(form) {
+    wire(form, ready) {
       const box = form.querySelector("[data-field]"), input = box.querySelector("input"), hint = form.querySelector("[data-suggest]");
       const suggest = () => {
         const v = input.value.trim().toLowerCase(), at = v.lastIndexOf("@");
         const fix = at > 0 && TYPOS[v.slice(at + 1)];
         hint.innerHTML = fix ? `Did you mean <button class="ds-link ds-link--ink" type="button" data-fix="${esc(v.slice(0, at + 1) + fix)}">${esc(v.slice(0, at + 1) + fix)}</button>?` : "";
       };
-      input.addEventListener("input", () => { clearError(box); suggest(); });
+      const looksRight = () => EMAIL.test(input.value.trim());
+      input.addEventListener("input", () => { clearError(box); suggest(); ready(looksRight()); });
       hint.addEventListener("click", (e) => {
         const b = e.target.closest("[data-fix]");
         if (!b) return;
-        input.value = b.dataset.fix; hint.innerHTML = ""; clearError(box);
+        input.value = b.dataset.fix; hint.innerHTML = ""; clearError(box); ready(looksRight());
         input.focus({ preventScroll: true });
       });
       suggest();
+      ready(looksRight());
       return () => {
         const v = input.value.trim();
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { showError(box, v ? "Enter a valid email address, like name@example.com." : "Enter your email address."); input.focus(); return false; }
+        if (!EMAIL.test(v)) { showError(box, v ? "Enter a valid email address, like name@example.com." : "Enter your email address."); input.focus(); return false; }
         input.readOnly = true;
         return wait(600).then(() => {
           input.readOnly = false;
@@ -874,7 +884,7 @@ const SCREENS = {
       const buttons = `
         <div class="flow__actions flow__actions--invite">
           <a class="ds-btn ds-btn--dark ds-btn--48 ds-btn--block" href="flow-dashboard.html?next=profile&amp;v=190"><span class="ds-btn__face"><span class="ds-arrow-label">Complete profile${I.arrowRight}</span></span></a>
-          <a class="ds-btn ds-btn--white ds-btn--48 ds-btn--block" href="flow-dashboard.html?v=192"><span class="ds-btn__face"><span>Continue to dashboard</span></span></a>
+          <a class="ds-btn ds-btn--white ds-btn--48 ds-btn--block" href="flow-dashboard.html?v=193"><span class="ds-btn__face"><span>Continue to dashboard</span></span></a>
         </div>`;
 
       // Stack: the Shortlist's rows, each lifted into its own card. They overlap a little and sit
@@ -1246,6 +1256,7 @@ function render(id, dir = 1) {
   // A step that becomes ready to go on gives the glow a smaller pulse (not on arrival).
   let wasReady = null;
   const ready = (ok) => {
+    next?.setAttribute("aria-disabled", String(!ok));
     if (ok) unneed(form);
     if (ok && wasReady === false) pulseGlow(0.6);
     wasReady = !!ok;

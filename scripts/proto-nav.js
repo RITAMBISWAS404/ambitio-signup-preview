@@ -278,18 +278,27 @@ const here = () => (onDash ? (params.get("next") === "profile" ? "dash-profile" 
 // Links between the two pages carry the build (v=), so a browser never shows a page it saved
 // before the last update (GitHub Pages lets it keep one for 10 minutes).
 const hrefFor = (id) =>
-  id === "dash" ? `flow-dashboard.html?v=192${live ? "&view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile&v=190" : `flow.html?v=192#${id}`;
+  id === "dash" ? `flow-dashboard.html?v=193${live ? "&view=live" : ""}` : id === "dash-profile" ? "flow-dashboard.html?next=profile&v=193" : `flow.html?v=193#${id}`;
 // (The flow keeps its answers in memory, so after filling them in it needs a reload.)
 const go = (id, filled) => {
   const inFlow = !id.startsWith("dash");
   if (flowPage && inFlow) { location.hash = id; if (filled) location.reload(); }
   else location.href = hrefFor(id);
 };
-// Jumping ahead with nothing filled in: use the Master's sample, so every screen has content.
-const fill = () => {
-  const now = read(FLOW_KEY);
-  if (now && now !== "{}") return false;
-  store(FLOW_KEY, JSON.stringify(SAMPLES.masters));
+// Jumping to a question shows it as a new person sees it: nothing picked. That answer and the
+// ones after it are cleared (earlier answers stay, so the email still greets by name). Got in and
+// the dashboard fill their own gaps with a sample, so jumping there writes nothing in. The flow's
+// own Back still shows what the person chose. Sample answers, below, fill every step on purpose.
+const QUESTIONS = [["phone", "phone"], ["otp", ""], ["name", "name"], ["email", "email"], ["degree", "degree"], ["countries", "countries"], ["field", "field"], ["intake", "intake"]];
+const fresh = (id) => {
+  const at = QUESTIONS.findIndex(([s]) => s === id);
+  if (at < 0) return false;
+  let now = {};
+  try { now = JSON.parse(read(FLOW_KEY)) || {}; } catch {}
+  const drop = QUESTIONS.slice(at).map(([, k]) => k).filter((k) => k && k in now);
+  if (!drop.length) return false;
+  drop.forEach((k) => delete now[k]);
+  store(FLOW_KEY, JSON.stringify(now));
   return true;
 };
 
@@ -674,9 +683,9 @@ function build() {
       zoom = d.zoom; store(ZOOM_KEY, zoom); choose("zoom", b); refit();
     } else if (d.move) {
       const i = STEPS.findIndex(([s]) => s === here()) + Number(d.move);
-      if (STEPS[i]) go(STEPS[i][0], fill());
+      if (STEPS[i]) go(STEPS[i][0], fresh(STEPS[i][0]));
     } else if (d.step) {
-      open(false); go(d.step, fill());
+      open(false); go(d.step, fresh(d.step));
     } else if (d.split) {
       // The map listens for its own size, so it redraws as the halves change.
       choose("split", b); store(SPLIT_KEY, d.split); document.body.dataset.split = d.split; setParam("split", d.split);
@@ -716,7 +725,7 @@ function build() {
     } else if (d.invite) {
       choose("invite", b); store(INVITE_KEY, d.invite); document.body.dataset.invite = d.invite; setParam("got", d.invite);
       // Show the screen the choice is about.
-      if (here() !== "invite") go("invite", fill());
+      if (here() !== "invite") go("invite", false);
       else emit("proto:invite");
     } else if (d.logos) {
       choose("logos", b); store(LOGOS_KEY, d.logos);
