@@ -17,9 +17,9 @@
 // the pointer leaves), and tells the top how each flight goes, so the numbers move with the map.
 //
 // States to try: ?atlas=nomap (or no internet) shows the panel when the map cannot draw.
-import { ATLAS, DEST_MORE, CITIES, ROUTES } from "./atlas-data.js?v=191";
-import { TOPS, DEFAULT_TOP } from "./atlas-tops.js?v=191";
-import { MASK as KASHMIR, LINE as KASHMIR_LINE } from "./india-kashmir.js?v=191";
+import { ATLAS, DEST_MORE, CITIES, ROUTES } from "./atlas-data.js?v=192";
+import { TOPS, DEFAULT_TOP } from "./atlas-tops.js?v=192";
+import { MASK as KASHMIR, LINE as KASHMIR_LINE } from "./india-kashmir.js?v=192";
 
 const root = document.querySelector("[data-atlasf]");
 const MAPLIBRE = "https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.mjs";
@@ -142,7 +142,9 @@ if (root) {
   const noMap = () => {
     if (root.classList.contains("is-nomap")) return;
     root.classList.add("is-nomap");
-    box.insertAdjacentHTML("beforeend", `<p class="atlasf__nomap">The map could not load here. The numbers are still right.</p>`);
+    // Strategy shows no figures, so it says only that the map could not load.
+    const line = root.dataset.top === "strategy" ? "The map could not load here." : "The map could not load here. The numbers are still right.";
+    box.insertAdjacentHTML("beforeend", `<p class="atlasf__nomap">${line}</p>`);
   };
 
   // ---------- The top, and the walk through its steps (works with or without the map) ----------
@@ -355,7 +357,7 @@ if (root) {
     // India: a red ring with its name, shown with a place (not on the world view), and only while
     // the map is wide enough to see it.
     const homeEl = document.createElement("div");
-    homeEl.innerHTML = `<div class="atlasf__home" data-vis="0"><em></em><em></em><i><img src="assets/atlas/flags/in.svg?v=191" alt="" width="20" height="20"></i><span>${ATLAS.home.name}</span></div>`;
+    homeEl.innerHTML = `<div class="atlasf__home" data-vis="0"><em></em><em></em><i><img src="assets/atlas/flags/in.svg?v=192" alt="" width="20" height="20"></i><span>${ATLAS.home.name}</span></div>`;
     const homeIn = homeEl.firstChild;
     // Where every trip starts: as the map comes to India, two soft rings widen out from it, once.
     const pulse = () => {
