@@ -4,8 +4,8 @@
 // Prototype only: no code is sent and any 6 digits work. Answers live in sessionStorage so the
 // dashboard can read them. Each screen has its own link (#otp, #name ...).
 
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=195";
-import { matchAdmits, markSrc, logoSrc, campusSrc } from "./admits.js?v=195";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=196";
+import { matchAdmits, markSrc, logoSrc, campusSrc } from "./admits.js?v=196";
 
 const KEY = "ambitio-flow";
 const MAX_COUNTRIES = 5;
@@ -470,9 +470,11 @@ const SCREENS = {
         </div>
       </div>
       ${actions("Send code", { back: false, extra: `
-        <p class="flow__aside">Already have an account? <a class="ds-link ds-link--ink" href="#" data-toast="Sign in isn’t part of this prototype.">Sign in</a></p>
         <p class="flow__legal">By continuing, you agree to Ambitio’s <a class="flow__legal-link" href="#" data-toast="Terms aren’t part of this prototype.">Terms</a> and <a class="flow__legal-link" href="#" data-toast="The privacy policy isn’t part of this prototype.">privacy policy</a>.</p>` })}`,
     loading: 700,
+    // One way in for everyone, so there is no separate Sign in: after the code, a number we already
+    // know goes straight to its dashboard, and a new one goes on to the questions (the product
+    // decides; this prototype always plays a new student).
     // The calling code opens a searchable menu of countries (by name or code): under the field on a
     // computer, a bottom sheet on a phone. India's numbers are checked closely; others by length.
     wire(form, ready) {
@@ -894,8 +896,8 @@ const SCREENS = {
         <p class="flow__desc">${desc}</p>`;
       const buttons = `
         <div class="flow__actions flow__actions--invite">
-          <a class="ds-btn ds-btn--dark ds-btn--48 ds-btn--block" href="flow-dashboard.html?next=profile&amp;v=195"><span class="ds-btn__face"><span class="ds-arrow-label">Complete profile${I.arrowRight}</span></span></a>
-          <a class="ds-btn ds-btn--white ds-btn--48 ds-btn--block" href="flow-dashboard.html?v=195"><span class="ds-btn__face"><span>Continue to dashboard</span></span></a>
+          <a class="ds-btn ds-btn--dark ds-btn--48 ds-btn--block" href="flow-dashboard.html?next=profile&amp;v=196"><span class="ds-btn__face"><span class="ds-arrow-label">Complete profile${I.arrowRight}</span></span></a>
+          <a class="ds-btn ds-btn--white ds-btn--48 ds-btn--block" href="flow-dashboard.html?v=196"><span class="ds-btn__face"><span>Continue to dashboard</span></span></a>
         </div>`;
 
       // Stack: the Shortlist's rows, each lifted into its own card. They overlap a little and sit
@@ -1229,7 +1231,7 @@ function render(id, dir = 1) {
   const s = SCREENS[screen];
   clearInterval(timer);
   document.body.dataset.step = screen;
-  document.title = `Ambitio · ${{ phone: "Create your account", otp: "Verify your number", name: "Your name", email: "Your email", degree: "Your degree", countries: "Where to study", field: "What to study", intake: "When to start", invite: "You’re all set" }[screen]}`;
+  document.title = `Ambitio · ${{ phone: "Your number", otp: "Verify your number", name: "Your name", email: "Your email", degree: "Your degree", countries: "Where to study", field: "What to study", intake: "When to start", invite: "You’re all set" }[screen]}`;
 
   closeMenu(true);
   // Check again once the new step is in, and once the old one has left.

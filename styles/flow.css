@@ -243,7 +243,6 @@
 .flow__nav > .ds-btn--block { flex: 1; width: auto; min-width: 0; }
 .flow__back { width: 48px; flex: none; }
 .flow__back .ds-btn__face { padding: 0; color: var(--fg-primary); }
-.flow__aside { margin: 0; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: var(--fg-secondary); }
 /* The other two button placements (computers and tablets; phones always use the row). */
 @media (min-width: 601px) {
   /* Ends: Back at the column's left end, Next at its right, Next as wide as its words */
