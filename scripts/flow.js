@@ -4,8 +4,8 @@
 // Prototype only: no code is sent and any 6 digits work. Answers live in sessionStorage so the
 // dashboard can read them. Each screen has its own link (#otp, #name ...).
 
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=193";
-import { matchAdmits, markSrc, logoSrc, campusSrc } from "./admits.js?v=193";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=194";
+import { matchAdmits, markSrc, logoSrc, campusSrc } from "./admits.js?v=194";
 
 const KEY = "ambitio-flow";
 const MAX_COUNTRIES = 5;
@@ -883,8 +883,8 @@ const SCREENS = {
         <p class="flow__desc">${desc}</p>`;
       const buttons = `
         <div class="flow__actions flow__actions--invite">
-          <a class="ds-btn ds-btn--dark ds-btn--48 ds-btn--block" href="flow-dashboard.html?next=profile&amp;v=190"><span class="ds-btn__face"><span class="ds-arrow-label">Complete profile${I.arrowRight}</span></span></a>
-          <a class="ds-btn ds-btn--white ds-btn--48 ds-btn--block" href="flow-dashboard.html?v=193"><span class="ds-btn__face"><span>Continue to dashboard</span></span></a>
+          <a class="ds-btn ds-btn--dark ds-btn--48 ds-btn--block" href="flow-dashboard.html?next=profile&amp;v=194"><span class="ds-btn__face"><span class="ds-arrow-label">Complete profile${I.arrowRight}</span></span></a>
+          <a class="ds-btn ds-btn--white ds-btn--48 ds-btn--block" href="flow-dashboard.html?v=194"><span class="ds-btn__face"><span>Continue to dashboard</span></span></a>
         </div>`;
 
       // Stack: the Shortlist's rows, each lifted into its own card. They overlap a little and sit
