@@ -4,8 +4,8 @@
 // Prototype only: no code is sent and any 6 digits work. Answers live in sessionStorage so the
 // dashboard can read them. Each screen has its own link (#otp, #name ...).
 
-import { ICONS, ICON_DEFS } from "./dash-icons.js?v=194";
-import { matchAdmits, markSrc, logoSrc, campusSrc } from "./admits.js?v=194";
+import { ICONS, ICON_DEFS } from "./dash-icons.js?v=195";
+import { matchAdmits, markSrc, logoSrc, campusSrc } from "./admits.js?v=195";
 
 const KEY = "ambitio-flow";
 const MAX_COUNTRIES = 5;
@@ -567,8 +567,19 @@ const SCREENS = {
         input.removeAttribute("aria-invalid");
         say("");
       };
-      // Typing over a wrong code starts again from the first box, so there is nothing to delete.
-      input.addEventListener("beforeinput", () => { if (wrap.classList.contains("is-wrong")) { input.value = ""; clearWrong(); } });
+      // The digits only ever grow or shrink at the end: the caret is kept after the last one, so a
+      // click on any box, or arrow keys, can't leave it at the start where Backspace has nothing to
+      // delete. Over a wrong code, a new digit starts again from the first box; Backspace takes off
+      // the last digit and clears the red.
+      const toEnd = () => { const n = input.value.length; if (input.selectionStart !== n || input.selectionEnd !== n) input.setSelectionRange(n, n); };
+      ["focus", "click", "mouseup", "select", "keyup"].forEach((ev) => input.addEventListener(ev, () => requestAnimationFrame(toEnd)));
+      input.addEventListener("keydown", toEnd);
+      input.addEventListener("beforeinput", (e) => {
+        toEnd();
+        if (!wrap.classList.contains("is-wrong")) return;
+        if (e.inputType.startsWith("insert")) input.value = "";
+        clearWrong();
+      });
       input.addEventListener("input", () => {
         input.value = input.value.replace(/\D/g, "").slice(0, 6);
         clearWrong();
@@ -883,8 +894,8 @@ const SCREENS = {
         <p class="flow__desc">${desc}</p>`;
       const buttons = `
         <div class="flow__actions flow__actions--invite">
-          <a class="ds-btn ds-btn--dark ds-btn--48 ds-btn--block" href="flow-dashboard.html?next=profile&amp;v=194"><span class="ds-btn__face"><span class="ds-arrow-label">Complete profile${I.arrowRight}</span></span></a>
-          <a class="ds-btn ds-btn--white ds-btn--48 ds-btn--block" href="flow-dashboard.html?v=194"><span class="ds-btn__face"><span>Continue to dashboard</span></span></a>
+          <a class="ds-btn ds-btn--dark ds-btn--48 ds-btn--block" href="flow-dashboard.html?next=profile&amp;v=195"><span class="ds-btn__face"><span class="ds-arrow-label">Complete profile${I.arrowRight}</span></span></a>
+          <a class="ds-btn ds-btn--white ds-btn--48 ds-btn--block" href="flow-dashboard.html?v=195"><span class="ds-btn__face"><span>Continue to dashboard</span></span></a>
         </div>`;
 
       // Stack: the Shortlist's rows, each lifted into its own card. They overlap a little and sit
